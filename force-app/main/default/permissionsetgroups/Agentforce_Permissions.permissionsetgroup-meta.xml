@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<PermissionSetGroup xmlns="http://soap.sforce.com/2006/04/metadata">
+    <hasActivationRequired>false</hasActivationRequired>
+    <label>Agentforce Permissions</label>
+    <permissionSets>AgentforceComercial</permissionSets>
+    <permissionSets>force__AgentPlatformBuilder</permissionSets>
+    <permissionSets>force__CopilotSalesforceAdmin</permissionSets>
+    <permissionSets>force__CopilotSalesforceUser</permissionSets>
+    <status>Updated</status>
+</PermissionSetGroup>
