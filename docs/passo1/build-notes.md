@@ -37,8 +37,20 @@ sf org assign permset --name LOBA_Agentes_Vendas
 
 1. Setup → Data Integration Rules → activate **Geocodes for Account Billing Address** (fills the coordinates `LOBA_Distancia_Armazem_km__c` needs).
 2. Assign `LOBA_Agentes_Vendas` to the users (and later to the agent user).
-3. Page layouts or Dynamic Forms for the two record types (section _Perfil LOBA_ on top, read-only). Not in this change; until then, add the fields to the Account layout by hand to see them in the UI.
-4. Create the ten sample accounts (PDF p. 18) and check Perfil and Potencial for each.
+3. Page layouts or Dynamic Forms for the two record types (section _Perfil LOBA_ on top, read-only), assigned in the **Lobite** app. Not built yet.
+4. ~~Create the ten sample accounts (PDF p. 18)~~ Done differently, see below.
+
+## Sample accounts (replaces the ten fictitious ones on PDF p. 18)
+
+Decided 2026-10-14: real businesses, 5 per tipo (50 Estabelecimentos + 14 Entidades), see [data/passo1/contas-exemplo.md](../../data/passo1/contas-exemplo.md).
+
+- **Real, from public sources:** name, tipo, stars, rooms, address, coordinates and registration nº, from Turismo de Portugal open data (RNET CSV, RNAL ArcGIS layer), Visit Portugal (Madeira hotel), OpenStreetMap and press for restauração e bebidas and group sizes. INE was checked first but only publishes aggregates.
+- **Simulated and flagged** in each account's Description: cliente/prospect, fornecedor atual (fictitious names), assistance contract, last order, remodelação, colaboradores, sazonalidade, lugares, refeições, compras centralizadas, apoio financeiro.
+- **Privacy:** no names or NIF of private individuals; AL and small businesses are stored by their commercial name only. NIF is left blank everywhere (not verified).
+- **AL rooms** are estimated as half the guest capacity (the register only has guests).
+- **Not covered:** the "registo cancelado" case, since the open AL layer only lists active registrations; pousadas have no stars in the register, so Classificação is blank for them.
+- Build: `python -I scripts/passo1/build_contas_exemplo.py <et.csv> <al_picks.json> data/passo1`. Load: run `data/passo1/apex/1-…` to `6-…` in order with `sf apex run`; `0-limpar.apex` deletes the whole set. Anonymous Apex rejects one big script, hence the chunks.
+- Checked after load: Potencial matched the expected value for all 50. Five accounts without source coordinates get their distance once the geocode rule is active and the record is saved again.
 
 ## Not built on purpose
 

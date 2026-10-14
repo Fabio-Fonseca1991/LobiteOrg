@@ -22,10 +22,12 @@ Work is shared between this VS Code setup and a **Claude project ("Lobite")** wh
 ## Current state (2026-10-14)
 
 - The repo is a **raw `sf project retrieve`** of a Developer Edition org (API 67.0, ~4.9k files under `force-app/main/default`): standard objects, layouts, profiles, settings.
-- **Passo 1 data model is in source** (record types, value sets, 31 Account fields, formulas, CMDTs, validation rules, permission set `LOBA_Agentes_Vendas`), not yet deployed. See `docs/passo1/build-notes.md`. No Apex or LWC yet.
+- **The Lobite Lightning app is where all work happens** (`applications/Lobite.app-meta.xml`, utility bar `Lobite_UtilityBar`, created by Fábio 2026-10-14). New tabs, record pages and agent surfaces go into this app; `LOBA_Agentes_Vendas` grants its visibility.
+- **Passo 1 data model is deployed to LobiteOrg** (record types, value sets, 31 Account fields, formulas, CMDTs, validation rules, permission set `LOBA_Agentes_Vendas`). See `docs/passo1/build-notes.md`. No Apex or LWC yet.
+- **Sample data: 14 Entidades + 50 Estabelecimentos** (5 per tipo) built from real public registers with simulated commercial fields; see `data/passo1/contas-exemplo.md`. Reload with the scripts in `data/passo1/apex/` (`0-limpar` removes them).
 - No agent metadata yet (no `GenAiPlanner`, `GenAiPlugin`, `GenAiFunction`, `Bot`, prompt templates). `manifest/package.xml` does not include GenAi* types, so agent metadata must be retrieved explicitly.
 - Org has AgentPlatform and EinsteinGpt enabled; EinsteinCopilot and Bot settings disabled. Permission set `AgentforceComercial` and PSG `Agentforce_Permissions` exist.
-- **Next step:** Fábio validates and deploys the Passo 1 model (`manifest/passo1.xml`), then layouts/Dynamic Forms and the ten sample accounts.
+- **Next step:** Lightning record pages (Dynamic Forms) for Entidade and Estabelecimento, assigned in the Lobite app: *Perfil LOBA* section on top, read-only; entity section on an Estabelecimento only when it has no Conta-mãe.
 
 ## Passo 1 · Account data model for F&B (v3, cut scope)
 
