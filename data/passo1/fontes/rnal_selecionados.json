@@ -1,0 +1,225 @@
+{
+  "displayFieldName": "Denominacao",
+  "fieldAliases": {
+    "NrRNAL": "Nº do RNAL",
+    "Denominacao": "Denominação",
+    "Modalidade": "Modalidade",
+    "NrUtentes": "Nº de utentes",
+    "Endereco": "Endereço",
+    "CodigoPostal": "Código postal",
+    "LOCALIDADE": "Localidade do código postal",
+    "Concelho": "Concelho",
+    "NUTSII": "NUTS II",
+    "LatLong": "Latitude, Longitude"
+  },
+  "geometryType": "esriGeometryPoint",
+  "spatialReference": { "wkid": 102100, "latestWkid": 3857 },
+  "fields": [
+    { "name": "NrRNAL", "type": "esriFieldTypeInteger", "alias": "Nº do RNAL" },
+    {
+      "name": "Denominacao",
+      "type": "esriFieldTypeString",
+      "alias": "Denominação",
+      "length": 80
+    },
+    {
+      "name": "Modalidade",
+      "type": "esriFieldTypeString",
+      "alias": "Modalidade",
+      "length": 100
+    },
+    {
+      "name": "NrUtentes",
+      "type": "esriFieldTypeInteger",
+      "alias": "Nº de utentes"
+    },
+    {
+      "name": "Endereco",
+      "type": "esriFieldTypeString",
+      "alias": "Endereço",
+      "length": 184
+    },
+    {
+      "name": "CodigoPostal",
+      "type": "esriFieldTypeString",
+      "alias": "Código postal",
+      "length": 50
+    },
+    {
+      "name": "LOCALIDADE",
+      "type": "esriFieldTypeString",
+      "alias": "Localidade do código postal",
+      "length": 100
+    },
+    {
+      "name": "Concelho",
+      "type": "esriFieldTypeString",
+      "alias": "Concelho",
+      "length": 50
+    },
+    {
+      "name": "NUTSII",
+      "type": "esriFieldTypeString",
+      "alias": "NUTS II",
+      "length": 255
+    },
+    {
+      "name": "LatLong",
+      "type": "esriFieldTypeString",
+      "alias": "Latitude, Longitude",
+      "length": 100
+    }
+  ],
+  "features": [
+    {
+      "attributes": {
+        "NrRNAL": 85620,
+        "Denominacao": "Hello Lisbon Baixa Ouro Collection Apartments 3D",
+        "Modalidade": "Apartamento",
+        "NrUtentes": 4,
+        "Endereco": "Rua Rua Crucifixo 6 3 D",
+        "CodigoPostal": "1100-183",
+        "LOCALIDADE": "Lisboa",
+        "Concelho": "Lisboa",
+        "NUTSII": "Grande Lisboa",
+        "LatLong": "38,709423522827 ; -9,13846936343425"
+      },
+      "geometry": { "x": -1017289.7562000006, "y": 4680134.0432000011 }
+    },
+    {
+      "attributes": {
+        "NrRNAL": 177344,
+        "Denominacao": "Miraflores Modern Apt w/ Balcony by LovelyStay",
+        "Modalidade": "Apartamento",
+        "NrUtentes": 6,
+        "Endereco": "Alameda Engenheiro José Mattos E Silva 5 8 A",
+        "CodigoPostal": "1495-211",
+        "LOCALIDADE": "Miraflores",
+        "Concelho": "Oeiras",
+        "NUTSII": "Grande Lisboa",
+        "LatLong": "38.7102778 ; -9.224368"
+      },
+      "geometry": { "x": -1026851.9525999986, "y": 4680255.9174000025 }
+    },
+    {
+      "attributes": {
+        "NrRNAL": 179134,
+        "Denominacao": "2BDR Trafaria House by LovelyStay",
+        "Modalidade": "Moradia",
+        "NrUtentes": 4,
+        "Endereco": "Largo João Marcos Ascenção 11  ",
+        "CodigoPostal": "2825-857",
+        "LOCALIDADE": "Trafaria",
+        "Concelho": "Almada",
+        "NUTSII": "Península de Setúbal",
+        "LatLong": "38.6723475 ; -9.231692"
+      },
+      "geometry": { "x": -1027667.2564999983, "y": 4674846.246299997 }
+    },
+    {
+      "attributes": {
+        "NrRNAL": 180425,
+        "Denominacao": "Liiiving in Porto | Bonjardim1079 SB",
+        "Modalidade": "Apartamento",
+        "NrUtentes": 4,
+        "Endereco": "Rua do Bonjardim 1079 4º F",
+        "CodigoPostal": "4000-133",
+        "LOCALIDADE": "Porto",
+        "Concelho": "Porto",
+        "NUTSII": "Norte",
+        "LatLong": "41.1596067 ; -8.6059671"
+      },
+      "geometry": { "x": -958011.877700001, "y": 5035912.202200003 }
+    },
+    {
+      "attributes": {
+        "NrRNAL": 181575,
+        "Denominacao": "The Atlantic – Luxury Villa",
+        "Modalidade": "Moradia",
+        "NrUtentes": 10,
+        "Endereco": "Urbanização Bacelos do Rio Lote 14  ",
+        "CodigoPostal": "8670-230",
+        "LOCALIDADE": "Carrapateira",
+        "Concelho": "Aljezur",
+        "NUTSII": "Algarve",
+        "LatLong": "37.1883782 ; -8.8982533"
+      },
+      "geometry": { "x": -990549.02690000087, "y": 4465396.9007999972 }
+    },
+    {
+      "attributes": {
+        "NrRNAL": 181699,
+        "Denominacao": "Quinta da Barra By Algartur",
+        "Modalidade": "Moradia",
+        "NrUtentes": 8,
+        "Endereco": "Urbanização Quinta da Barra 90  ",
+        "CodigoPostal": "8800-215",
+        "LOCALIDADE": "Tavira",
+        "Concelho": "Tavira",
+        "NUTSII": "Algarve",
+        "LatLong": "37.1379548 ; -7.6427014"
+      },
+      "geometry": { "x": -850781.62929999828, "y": 4458353.3957000002 }
+    },
+    {
+      "attributes": {
+        "NrRNAL": 181747,
+        "Denominacao": "Casa Veronica",
+        "Modalidade": "Apartamento",
+        "NrUtentes": 4,
+        "Endereco": "Travessa da Cerca do Cemitério Lote 2 1ºdt Fracção C",
+        "CodigoPostal": "8600-708",
+        "LOCALIDADE": "Lagos",
+        "Concelho": "Lagos",
+        "NUTSII": "Algarve",
+        "LatLong": "37.1037 ; -8.67858"
+      },
+      "geometry": { "x": -966095.10280000046, "y": 4453571.1062999964 }
+    },
+    {
+      "attributes": {
+        "NrRNAL": 181846,
+        "Denominacao": "Blue House - Bombarda",
+        "Modalidade": "Apartamento",
+        "NrUtentes": 2,
+        "Endereco": "Rua Miguel Bombarda 496 piso 1 A",
+        "CodigoPostal": "4050-378",
+        "LOCALIDADE": "Porto",
+        "Concelho": "Porto",
+        "NUTSII": "Norte",
+        "LatLong": "41.1494147 ; -8.6227471"
+      },
+      "geometry": { "x": -959879.81700000167, "y": 5034405.3378999978 }
+    },
+    {
+      "attributes": {
+        "NrRNAL": 181847,
+        "Denominacao": "Casa do Carvalhido",
+        "Modalidade": "Moradia",
+        "NrUtentes": 8,
+        "Endereco": "Rua de Carvalhido 462  ",
+        "CodigoPostal": "4940-015",
+        "LOCALIDADE": "Carvalhido",
+        "Concelho": "Paredes de Coura",
+        "NUTSII": "Norte",
+        "LatLong": "41.9109843 ; -8.5595851"
+      },
+      "geometry": { "x": -952848.65469999984, "y": 5147654.6363999993 }
+    },
+    {
+      "attributes": {
+        "NrRNAL": 181861,
+        "Denominacao": "Sunrise Escape by Portugal Active",
+        "Modalidade": "Moradia",
+        "NrUtentes": 9,
+        "Endereco": "Rua Cova do Ladrão 679  ",
+        "CodigoPostal": "4900-278",
+        "LOCALIDADE": "Carreço",
+        "Concelho": "Viana do Castelo",
+        "NUTSII": "Norte",
+        "LatLong": "41.7432778 ; -8.8605149"
+      },
+      "geometry": { "x": -986348.00420000032, "y": 5122600.9406000003 }
+    }
+  ]
+}

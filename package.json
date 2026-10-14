@@ -13,7 +13,10 @@
     "prettier": "prettier --write \"**/*.{cls,cmp,component,css,html,js,json,md,page,trigger,xml,yaml,yml}\"",
     "prettier:verify": "prettier --check \"**/*.{cls,cmp,component,css,html,js,json,md,page,trigger,xml,yaml,yml}\"",
     "prepare": "husky || true",
-    "precommit": "lint-staged"
+    "precommit": "lint-staged",
+    "validate:passo1": "sf project deploy start --manifest manifest/passo1.xml --dry-run --wait 30",
+    "deploy:passo1": "sf project deploy start --manifest manifest/passo1.xml --wait 30 && sf project deploy start --metadata-dir deploy/passo1-layout-assignments --wait 20",
+    "data:passo1": "python -I scripts/passo1/build_contas_exemplo.py data/passo1/fontes/rnet_selecionados.csv data/passo1/fontes/rnal_selecionados.json data/passo1"
   },
   "devDependencies": {
     "@lwc/eslint-plugin-lwc": "^3.1.0",
@@ -38,7 +41,7 @@
       "eslint"
     ],
     "**/lwc/**": [
-        "sfdx-lwc-jest -- --bail --findRelatedTests --passWithNoTests"
+      "sfdx-lwc-jest -- --bail --findRelatedTests --passWithNoTests"
     ]
   }
 }
