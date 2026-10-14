@@ -38,7 +38,7 @@ sf org assign permset --name LOBA_Agentes_Vendas
 
 1. Setup → Data Integration Rules → activate **Geocodes for Account Billing Address** (fills the coordinates `LOBA_Distancia_Armazem_km__c` needs).
 2. Assign `LOBA_Agentes_Vendas` to the users (and later to the agent user).
-3. Page layouts or Dynamic Forms for the two record types (section _Perfil LOBA_ on top, read-only), assigned in the **Lobite** app. Not built yet.
+3. ~~Dynamic Forms pages~~ Done: `LOBA_Estabelecimento_Record_Page` and `LOBA_Entidade_Record_Page`, assigned in the Lobite app (Admin and Standard profiles). Still manual: on the Entidade page, add a *Dynamic Related List – Single* for child Accounts (Estabelecimentos) in App Builder, then retrieve the page.
 4. ~~Create the ten sample accounts (PDF p. 18)~~ Done differently, see below.
 
 ## Sample accounts (replaces the ten fictitious ones on PDF p. 18)

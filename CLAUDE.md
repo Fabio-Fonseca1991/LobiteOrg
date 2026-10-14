@@ -28,7 +28,8 @@ Work is shared between this VS Code setup and a **Claude project ("Lobite")** wh
 - **Sample data: 15 Entidades + 55 Estabelecimentos** (5 per tipo) built from real public registers with simulated commercial fields; see `data/passo1/contas-exemplo.md`. Reload with the scripts in `data/passo1/apex/` (`0-limpar` removes them).
 - No agent metadata yet (no `GenAiPlanner`, `GenAiPlugin`, `GenAiFunction`, `Bot`, prompt templates). `manifest/package.xml` does not include GenAi* types, so agent metadata must be retrieved explicitly.
 - Org has AgentPlatform and EinsteinGpt enabled; EinsteinCopilot and Bot settings disabled. Permission set `AgentforceComercial` and PSG `Agentforce_Permissions` exist.
-- **Next step:** Lightning record pages (Dynamic Forms) for Entidade and Estabelecimento, assigned in the Lobite app: *Perfil LOBA* section on top, read-only; entity section on an Estabelecimento only when it has no Conta-mãe.
+- **Record pages deployed** (Dynamic Forms): `LOBA_Estabelecimento_Record_Page` and `LOBA_Entidade_Record_Page`, assigned in the Lobite app per record type for profiles Admin and Standard (desktop and phone). Visibility: registo/quartos only for alojamento, lugares/refeições only for restauração, meses only when sazonal, Empresa section only when `Parent.Name` is blank (lookups can't use EQUAL in visibility rules). Lobite uses the org theme `LobiteBranding` (app override off).
+- **Next step:** Passo 1 is complete except the Estabelecimentos related list on the Entidade page (add in App Builder). Next phase to be agreed with Fábio (Fase 2 risk batch or the agents).
 
 ## Passo 1 · Account data model for F&B (v3, cut scope)
 

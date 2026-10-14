@@ -5,6 +5,8 @@
         <name>CustomApplication</name>
     </types>
     <types>
+        <members>LOBA_Entidade_Record_Page</members>
+        <members>LOBA_Estabelecimento_Record_Page</members>
         <members>Lobite_UtilityBar</members>
         <name>FlexiPage</name>
     </types>
