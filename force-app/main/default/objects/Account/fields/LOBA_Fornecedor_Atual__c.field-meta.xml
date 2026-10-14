@@ -1,10 +1,12 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
     <fullName>LOBA_Fornecedor_Atual__c</fullName>
-    <description>Estabelecimento · Cozinha e sinais de compra</description>
+    <description
+  >Estabelecimento · Cozinha e sinais de compra. API name mantém &quot;Fornecedor&quot;; o rótulo passou a &quot;Concorrente atual&quot; (2026-10-14).</description>
     <externalId>false</externalId>
-    <inlineHelpText>Objeções e argumentos no role-play.</inlineHelpText>
-    <label>Fornecedor atual</label>
+    <inlineHelpText
+  >Concorrente que ainda fornece equipamento ou assistência a este estabelecimento; vazio se só compra à LOBA. Usado nas objeções do role-play.</inlineHelpText>
+    <label>Concorrente atual</label>
     <length>80</length>
     <required>false</required>
     <trackFeedHistory>false</trackFeedHistory>

@@ -5,6 +5,8 @@
         <name>CustomApplication</name>
     </types>
     <types>
+        <members>LOBA_Entidade_Record_Page</members>
+        <members>LOBA_Estabelecimento_Record_Page</members>
         <members>Lobite_UtilityBar</members>
         <name>FlexiPage</name>
     </types>
@@ -90,6 +92,10 @@
     <types>
         <members>AccountType</members>
         <name>StandardValueSet</name>
+    </types>
+    <types>
+        <members>lobaEstabelecimentos</members>
+        <name>LightningComponentBundle</name>
     </types>
     <types>
         <members>Account.LOBA_Capacidade_Por_Categoria</members>

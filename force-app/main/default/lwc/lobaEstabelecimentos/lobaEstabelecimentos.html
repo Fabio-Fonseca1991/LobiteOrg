@@ -1,0 +1,31 @@
+<template>
+  <lightning-card title={title} icon-name="standard:account">
+    <div class="slds-var-p-horizontal_small">
+      <template lwc:if={hasRows}>
+        <lightning-datatable
+          key-field="Id"
+          data={rows}
+          columns={columns}
+          hide-checkbox-column
+          aria-label="Estabelecimentos desta entidade"
+        ></lightning-datatable>
+      </template>
+      <template lwc:elseif={error}>
+        <p data-id="erro" class="slds-text-color_error" role="alert">
+          Não foi possível carregar os estabelecimentos.
+        </p>
+      </template>
+      <template lwc:elseif={isEmpty}>
+        <p data-id="vazio" class="slds-text-color_weak">
+          Esta entidade ainda não tem estabelecimentos.
+        </p>
+      </template>
+      <template lwc:else>
+        <lightning-spinner
+          alternative-text="A carregar"
+          size="small"
+        ></lightning-spinner>
+      </template>
+    </div>
+  </lightning-card>
+</template>
