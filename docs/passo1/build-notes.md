@@ -20,6 +20,7 @@ What is in source for the Passo 1 Account data model, how to deploy it and what 
 - **Single-site businesses** are one `LOBA_Estabelecimento` with no Conta-mãe; the entity fields (NIF, CAE, Gestão, NumberOfEmployees…) are filled on it. An Entidade is created only for groups (2+ sites or central purchasing).
 - **`LOBA_Conta_Com_Tipologia`** only applies to Estabelecimento accounts, so group deals (e.g. a contrato-quadro) can be opened on the Entidade.
 - **`LOBA_Perfil__c`** leaves the seasonality part out while `LOBA_Sazonalidade__c` is blank, instead of showing "sazonal".
+- **`LOBA_Fornecedor_Atual__c` is labelled "Concorrente atual"**: the competitor that still supplies equipment or assistance to the establishment (blank if it only buys from LOBA). A LOBA client can still have one for the part of the kitchen LOBA does not supply yet. API name unchanged.
 - **Restaurante** added as an 11th Tipo under "Restauração e bebidas" (CAE 56111–56115, 56117). Potencial, Perfil, the capacity rule and the stars rule already cover it; no formula changed.
 
 ## Convention: picklist API names are ASCII
@@ -38,7 +39,7 @@ sf org assign permset --name LOBA_Agentes_Vendas
 
 1. Setup → Data Integration Rules → activate **Geocodes for Account Billing Address** (fills the coordinates `LOBA_Distancia_Armazem_km__c` needs).
 2. Assign `LOBA_Agentes_Vendas` to the users (and later to the agent user).
-3. ~~Dynamic Forms pages~~ Done: `LOBA_Estabelecimento_Record_Page` and `LOBA_Entidade_Record_Page`, assigned in the Lobite app (Admin and Standard profiles). Still manual: on the Entidade page, add a *Dynamic Related List – Single* for child Accounts (Estabelecimentos) in App Builder, then retrieve the page.
+3. ~~Dynamic Forms pages~~ Done: `LOBA_Estabelecimento_Record_Page` and `LOBA_Entidade_Record_Page`, assigned in the Lobite app (Admin and Standard profiles). Lightning has no related list for child Accounts (App Builder only offers "Accounts for Parent D&B Company", a Data.com list), so the Entidade page uses the LWC `lobaEstabelecimentos` (GraphQL, no Apex) to list its Estabelecimentos with Tipo, Potencial, Perfil and distância.
 4. ~~Create the ten sample accounts (PDF p. 18)~~ Done differently, see below.
 
 ## Sample accounts (replaces the ten fictitious ones on PDF p. 18)
@@ -46,7 +47,7 @@ sf org assign permset --name LOBA_Agentes_Vendas
 Decided 2026-10-14: real businesses, 5 per tipo (55 Estabelecimentos + 15 Entidades), see [data/passo1/contas-exemplo.md](../../data/passo1/contas-exemplo.md).
 
 - **Real, from public sources:** name, tipo, stars, rooms, address, coordinates and registration nº, from Turismo de Portugal open data (RNET CSV, RNAL ArcGIS layer), Visit Portugal (Madeira hotel), OpenStreetMap and press for restauração e bebidas and group sizes. INE was checked first but only publishes aggregates.
-- **Simulated and flagged** in each account's Description: cliente/prospect, fornecedor atual (fictitious names), assistance contract, last order, remodelação, colaboradores, sazonalidade, lugares, refeições, compras centralizadas, apoio financeiro.
+- **Simulated and flagged** in each account's Description: cliente/prospect, concorrente atual (field `LOBA_Fornecedor_Atual__c`, fictitious competitor names), assistance contract, last order, remodelação, colaboradores, sazonalidade, lugares, refeições, compras centralizadas, apoio financeiro.
 - **Privacy:** no names or NIF of private individuals; AL and small businesses are stored by their commercial name only. NIF is left blank everywhere (not verified).
 - **AL rooms** are estimated as half the guest capacity (the register only has guests).
 - **Not covered:** the "registo cancelado" case, since the open AL layer only lists active registrations; pousadas have no stars in the register, so Classificação is blank for them.

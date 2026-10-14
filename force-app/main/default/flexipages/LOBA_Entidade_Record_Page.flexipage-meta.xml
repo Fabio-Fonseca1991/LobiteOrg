@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="UTF-8"?>
+<?xml version="1.0" encoding="UTF-8" ?>
 <FlexiPage xmlns="http://soap.sforce.com/2006/04/metadata">
     <flexiPageRegions>
         <itemInstances>
@@ -32,7 +32,8 @@
                     <value>none</value>
                 </fieldInstanceProperties>
                 <fieldItem>Record.LOBA_Num_Unidades__c</fieldItem>
-                <identifier>RecordLOBA_Num_Unidades__cSecondaryField1</identifier>
+                <identifier
+        >RecordLOBA_Num_Unidades__cSecondaryField1</identifier>
             </fieldInstance>
         </itemInstances>
         <itemInstances>
@@ -42,7 +43,8 @@
                     <value>none</value>
                 </fieldInstanceProperties>
                 <fieldItem>Record.LOBA_Dimensao_UE__c</fieldItem>
-                <identifier>RecordLOBA_Dimensao_UE__cSecondaryField2</identifier>
+                <identifier
+        >RecordLOBA_Dimensao_UE__cSecondaryField2</identifier>
             </fieldInstance>
         </itemInstances>
         <itemInstances>
@@ -94,7 +96,8 @@
                     <name>secondaryFields</name>
                     <value>Facet-SecondaryFields</value>
                 </componentInstanceProperties>
-                <componentName>record_flexipage:dynamicHighlights</componentName>
+                <componentName
+        >record_flexipage:dynamicHighlights</componentName>
                 <identifier>record_flexipage_dynamicHighlights</identifier>
             </componentInstance>
         </itemInstances>
@@ -195,7 +198,8 @@
                     <value>none</value>
                 </fieldInstanceProperties>
                 <fieldItem>Record.LOBA_Compras_Centralizadas__c</fieldItem>
-                <identifier>RecordLOBA_Compras_Centralizadas__c_entidade_c2f2</identifier>
+                <identifier
+        >RecordLOBA_Compras_Centralizadas__c_entidade_c2f2</identifier>
             </fieldInstance>
         </itemInstances>
         <itemInstances>
@@ -205,7 +209,8 @@
                     <value>none</value>
                 </fieldInstanceProperties>
                 <fieldItem>Record.LOBA_Num_Unidades__c</fieldItem>
-                <identifier>RecordLOBA_Num_Unidades__c_entidade_c2f3</identifier>
+                <identifier
+        >RecordLOBA_Num_Unidades__c_entidade_c2f3</identifier>
             </fieldInstance>
         </itemInstances>
         <name>Facet-entidade-Column2</name>
@@ -305,7 +310,8 @@
                     <value>none</value>
                 </fieldInstanceProperties>
                 <fieldItem>Record.LOBA_Apoio_Financeiro__c</fieldItem>
-                <identifier>RecordLOBA_Apoio_Financeiro__c_apoio_c1f0</identifier>
+                <identifier
+        >RecordLOBA_Apoio_Financeiro__c_apoio_c1f0</identifier>
             </fieldInstance>
         </itemInstances>
         <name>Facet-apoio-Column1</name>
@@ -322,7 +328,8 @@
                 <identifier>RecordLOBA_Prazo_Apoio__c_apoio_c2f0</identifier>
                 <visibilityRule>
                     <criteria>
-                        <leftValue>{!Record.LOBA_Apoio_Financeiro__c}</leftValue>
+                        <leftValue
+            >{!Record.LOBA_Apoio_Financeiro__c}</leftValue>
                         <operator>NE</operator>
                         <rightValue>Nenhum</rightValue>
                     </criteria>
@@ -501,6 +508,12 @@
         </itemInstances>
         <itemInstances>
             <componentInstance>
+                <componentName>c:lobaEstabelecimentos</componentName>
+                <identifier>c_lobaEstabelecimentos</identifier>
+            </componentInstance>
+        </itemInstances>
+        <itemInstances>
+            <componentInstance>
                 <componentInstanceProperties>
                     <name>columns</name>
                     <value>Facet-dimensao-Columns</value>
@@ -631,7 +644,8 @@
                     <name>showLegacyActivityComposer</name>
                     <value>false</value>
                 </componentInstanceProperties>
-                <componentName>runtime_sales_activities:activityPanel</componentName>
+                <componentName
+        >runtime_sales_activities:activityPanel</componentName>
                 <identifier>runtime_sales_activities_activityPanel</identifier>
             </componentInstance>
         </itemInstances>
@@ -674,7 +688,8 @@
         <name>sidebar</name>
         <type>Region</type>
     </flexiPageRegions>
-    <description>Página da Entidade (conta-mãe) do Passo 1: quem decide e paga pelos estabelecimentos.</description>
+    <description
+  >Página da Entidade (conta-mãe) do Passo 1: quem decide e paga pelos estabelecimentos.</description>
     <masterLabel>Entidade LOBA</masterLabel>
     <sobjectType>Account</sobjectType>
     <template>

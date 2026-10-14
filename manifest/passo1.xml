@@ -94,6 +94,10 @@
         <name>StandardValueSet</name>
     </types>
     <types>
+        <members>lobaEstabelecimentos</members>
+        <name>LightningComponentBundle</name>
+    </types>
+    <types>
         <members>Account.LOBA_Capacidade_Por_Categoria</members>
         <members>Account.LOBA_Estrelas_Por_Tipo</members>
         <members>Account.LOBA_NIF_Valido</members>

@@ -18,7 +18,7 @@ from pathlib import Path
 
 ET_CSV, AL_JSON, OUT = sys.argv[1], sys.argv[2], Path(sys.argv[3])
 
-SIM_BASE = ("tipo de cliente, fornecedor atual, contrato de assistência, última encomenda, "
+SIM_BASE = ("tipo de cliente, concorrente atual, contrato de assistência, última encomenda, "
             "ano de remodelação, colaboradores e sazonalidade")
 
 # ---------------------------------------------------------------- entidades
@@ -74,7 +74,7 @@ ENTIDADES = {
 
 # ------------------------------------------------------------ estabelecimentos
 # Fields per row: key, tipo, source ref, parent, sazonalidade, epoca alta, fechado, zona,
-# type, remodelação, fornecedor, fim assistência, última encomenda, colaboradores,
+# type, remodelação, concorrente, fim assistência, última encomenda, colaboradores,
 # lugares, refeições/dia, serve para testar.
 # Months use the LOBA_Meses API names.
 VER = "Junho;Julho;Agosto;Setembro"
@@ -356,7 +356,7 @@ for i in range(0, len(estabs), CHUNK):
 TIPO_PT = {"Turismo no espaco rural": "TER", "Cafe": "Café", "AL Moradia": "AL moradia", "AL Apartamento": "AL apartamento"}
 md = ["# Passo 1 · Contas de exemplo (dados reais + dados comerciais simulados)", "",
       "Gerado por `scripts/passo1/build_contas_exemplo.py`. Nome, tipologia, classificação, capacidade, morada e nº de "
-      "registo vêm de fontes públicas; os dados comerciais (cliente/prospect, fornecedor, contratos, encomendas, "
+      "registo vêm de fontes públicas; os dados comerciais (cliente/prospect, concorrente, contratos, encomendas, "
       "colaboradores, sazonalidade, lugares, refeições) são **simulados** e assinalados na descrição de cada conta. "
       "Não se guardam nomes nem NIF de pessoas singulares.", "",
       "## Entidades", "", "| Entidade | Gestão | Nº unidades | Fonte das unidades |", "|---|---|---|---|"]

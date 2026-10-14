@@ -23,13 +23,14 @@ Work is shared between this VS Code setup and a **Claude project ("Lobite")** wh
 
 - The repo is a **raw `sf project retrieve`** of a Developer Edition org (API 67.0, ~4.9k files under `force-app/main/default`): standard objects, layouts, profiles, settings.
 - **The Lobite Lightning app is where all work happens** (`applications/Lobite.app-meta.xml`, utility bar `Lobite_UtilityBar`, created by Fábio 2026-10-14). New tabs, record pages and agent surfaces go into this app; `LOBA_Agentes_Vendas` grants its visibility.
-- **Passo 1 data model is deployed to LobiteOrg** (record types, value sets, 31 Account fields, formulas, CMDTs, validation rules, permission set `LOBA_Agentes_Vendas`). See `docs/passo1/build-notes.md`. No Apex or LWC yet.
+- **Passo 1 data model is deployed to LobiteOrg** (record types, value sets, 31 Account fields, formulas, CMDTs, validation rules, permission set `LOBA_Agentes_Vendas`). See `docs/passo1/build-notes.md`. No Apex yet; one LWC (`lobaEstabelecimentos`).
 - **Org My Domain is `lobite-dev-ed.develop.my.salesforce.com`** (renamed 2026-10-14; the old `orgfarm-a425c923a4` URL redirects and breaks CLI writes). Log in with `--instance-url https://lobite-dev-ed.develop.my.salesforce.com`.
 - **Sample data: 15 Entidades + 55 Estabelecimentos** (5 per tipo) built from real public registers with simulated commercial fields; see `data/passo1/contas-exemplo.md`. Reload with the scripts in `data/passo1/apex/` (`0-limpar` removes them).
 - No agent metadata yet (no `GenAiPlanner`, `GenAiPlugin`, `GenAiFunction`, `Bot`, prompt templates). `manifest/package.xml` does not include GenAi* types, so agent metadata must be retrieved explicitly.
 - Org has AgentPlatform and EinsteinGpt enabled; EinsteinCopilot and Bot settings disabled. Permission set `AgentforceComercial` and PSG `Agentforce_Permissions` exist.
 - **Record pages deployed** (Dynamic Forms): `LOBA_Estabelecimento_Record_Page` and `LOBA_Entidade_Record_Page`, assigned in the Lobite app per record type for profiles Admin and Standard (desktop and phone). Visibility: registo/quartos only for alojamento, lugares/refeições only for restauração, meses only when sazonal, Empresa section only when `Parent.Name` is blank (lookups can't use EQUAL in visibility rules). Lobite uses the org theme `LobiteBranding` (app override off).
-- **Next step:** Passo 1 is complete except the Estabelecimentos related list on the Entidade page (add in App Builder). Next phase to be agreed with Fábio (Fase 2 risk batch or the agents).
+- The Entidade page lists its Estabelecimentos with the LWC `lobaEstabelecimentos` (Lightning has no child-Account related list).
+- **Next step:** Passo 1 is complete. Next phase to be agreed with Fábio (Fase 2 risk batch or the agents).
 
 ## Passo 1 · Account data model for F&B (v3, cut scope)
 
@@ -41,16 +42,16 @@ Account has two record types: **Entidade** (legal entity / group) and **Estabele
 
 ### Kept tipologia (decided by Fábio, 2026-10-14)
 
-| Categoria | Tipo | CAE-Rev.4 | Stars |
-|---|---|---|---|
-| Empreendimento turístico (RNET) | Hotel | 55101 | 1–5 |
-| Empreendimento turístico (RNET) | Pousada | 55103 | 3 or 4 |
-| Empreendimento turístico (RNET) | Hotel rural | 55106 | 3–5 |
-| Empreendimento turístico (RNET) | Turismo no espaço rural (casa de campo, agroturismo, turismo de aldeia) | 55202 | none |
-| Alojamento local (RNAL) | AL Moradia, AL Apartamento | 55201 | none |
-| Restauração e bebidas | Take-away / refeições prontas | 56116 | — |
-| Restauração e bebidas | Café 56301, Bar 56302, Pastelaria / casa de chá 56303 | 563xx | — |
-| Restauração e bebidas | Restaurante (added by Fábio, 2026-10-14) | 56111–56115, 56117 | — |
+| Categoria                       | Tipo                                                                    | CAE-Rev.4          | Stars  |
+| ------------------------------- | ----------------------------------------------------------------------- | ------------------ | ------ |
+| Empreendimento turístico (RNET) | Hotel                                                                   | 55101              | 1–5    |
+| Empreendimento turístico (RNET) | Pousada                                                                 | 55103              | 3 or 4 |
+| Empreendimento turístico (RNET) | Hotel rural                                                             | 55106              | 3–5    |
+| Empreendimento turístico (RNET) | Turismo no espaço rural (casa de campo, agroturismo, turismo de aldeia) | 55202              | none   |
+| Alojamento local (RNAL)         | AL Moradia, AL Apartamento                                              | 55201              | none   |
+| Restauração e bebidas           | Take-away / refeições prontas                                           | 56116              | —      |
+| Restauração e bebidas           | Café 56301, Bar 56302, Pastelaria / casa de chá 56303                   | 563xx              | —      |
+| Restauração e bebidas           | Restaurante (added by Fábio, 2026-10-14)                                | 56111–56115, 56117 | —      |
 
 So `LOBA_Categoria__c` has 3 values and `LOBA_Tipo_Estabelecimento__c` 11. Everything else (hotel-apartamento, aldeamento, AL hostel, restauração coletiva, catering, cantinas) is **out**.
 
@@ -60,13 +61,13 @@ Restaurante playbook (adds a row to PDF p. 9): buys full kitchens (fogões, forn
 
 Rule: a field stays if a formula, a validation rule or one of the two agents reads it.
 
-| Group | Fields |
-|---|---|
-| Identidade e registo (8) | Registo_Turismo, Estado_Registo, Classificacao, NIF, CAE, Gestao, Compras_Centralizadas, Num_Unidades |
-| Dimensão (7) | NumberOfEmployees, Dimensao_UE (formula), AnnualRevenue, Colaboradores, Num_Quartos, Lugares, Refeicoes_Dia |
-| Sazonalidade (3) | Sazonalidade, Meses_Epoca_Alta, Meses_Fechado |
-| Geolocalização (4) | Billing address + geocode, Regiao, Zona, Distancia_Armazem_km |
-| Cozinha e sinais (7) | Ano_Ultima_Remodelacao, Fornecedor_Atual, Fim_Contrato_Assistencia, Apoio_Financeiro, Prazo_Apoio, Type, Ultima_Encomenda |
+| Group                    | Fields                                                                                                                    |
+| ------------------------ | ------------------------------------------------------------------------------------------------------------------------- |
+| Identidade e registo (8) | Registo_Turismo, Estado_Registo, Classificacao, NIF, CAE, Gestao, Compras_Centralizadas, Num_Unidades                     |
+| Dimensão (7)             | NumberOfEmployees, Dimensao_UE (formula), AnnualRevenue, Colaboradores, Num_Quartos, Lugares, Refeicoes_Dia               |
+| Sazonalidade (3)         | Sazonalidade, Meses_Epoca_Alta, Meses_Fechado                                                                             |
+| Geolocalização (4)       | Billing address + geocode, Regiao, Zona, Distancia_Armazem_km                                                             |
+| Cozinha e sinais (7)     | Ano_Ultima_Remodelacao, Fornecedor_Atual, Fim_Contrato_Assistencia, Apoio_Financeiro, Prazo_Apoio, Type, Ultima_Encomenda |
 
 Cut (do not build): Operador_Concessionario, Fim_Concessao, Compra_Publica, Registo_Verificado_Em, Publico_Principal, Colaboradores_Epoca_Alta, Ocupacao_Media, Pontos_FB, Certificacao_Sustentavel, Intervalo_Encomendas_Dias.
 
