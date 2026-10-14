@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>LOBA_Classificacao__c</fullName>
+    <description>Estabelecimento · Identidade e registo</description>
+    <externalId>false</externalId>
+    <inlineHelpText
+  >Estrelas atribuídas. Define a gama de equipamento e a exigência de serviço.</inlineHelpText>
+    <label>Classificação</label>
+    <required>false</required>
+    <trackFeedHistory>false</trackFeedHistory>
+    <trackHistory>false</trackHistory>
+    <type>Picklist</type>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>1 estrela</fullName>
+                <default>false</default>
+                <label>1 estrela</label>
+            </value>
+            <value>
+                <fullName>2 estrelas</fullName>
+                <default>false</default>
+                <label>2 estrelas</label>
+            </value>
+            <value>
+                <fullName>3 estrelas</fullName>
+                <default>false</default>
+                <label>3 estrelas</label>
+            </value>
+            <value>
+                <fullName>4 estrelas</fullName>
+                <default>false</default>
+                <label>4 estrelas</label>
+            </value>
+            <value>
+                <fullName>5 estrelas</fullName>
+                <default>false</default>
+                <label>5 estrelas</label>
+            </value>
+            <value>
+                <fullName>Sem classificacao</fullName>
+                <default>false</default>
+                <label>Sem classificação</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+</CustomField>

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>LOBA_Conta_Com_Tipologia</fullName>
+    <active>true</active>
+    <description
+  >Estabelecimento sem tipologia não tem oportunidades.</description>
+    <errorConditionFormula
+  >ISBLANK(TEXT(Account.LOBA_Tipo_Estabelecimento__c))</errorConditionFormula>
+    <errorMessage
+  >A conta tem de ser um Estabelecimento com o tipo de estabelecimento preenchido.</errorMessage>
+</ValidationRule>

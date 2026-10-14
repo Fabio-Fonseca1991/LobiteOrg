@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>LOBA_Ultima_Encomenda__c</fullName>
+    <description>Estabelecimento · Cozinha e sinais de compra</description>
+    <externalId>false</externalId>
+    <inlineHelpText
+  >Cliente a escapar. Preenchido à mão até haver integração com o ERP.</inlineHelpText>
+    <label>Última encomenda de consumíveis</label>
+    <required>false</required>
+    <trackFeedHistory>false</trackFeedHistory>
+    <trackHistory>false</trackHistory>
+    <type>Date</type>
+</CustomField>

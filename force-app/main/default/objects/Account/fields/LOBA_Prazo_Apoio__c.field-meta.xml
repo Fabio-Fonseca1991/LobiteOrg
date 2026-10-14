@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>LOBA_Prazo_Apoio__c</fullName>
+    <description>Entidade · Cozinha e sinais de compra</description>
+    <externalId>false</externalId>
+    <inlineHelpText>Urgência real, com data.</inlineHelpText>
+    <label>Prazo do apoio</label>
+    <required>false</required>
+    <trackFeedHistory>false</trackFeedHistory>
+    <trackHistory>false</trackHistory>
+    <type>Date</type>
+</CustomField>

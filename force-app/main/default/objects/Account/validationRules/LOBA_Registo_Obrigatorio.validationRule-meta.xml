@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>LOBA_Registo_Obrigatorio</fullName>
+    <active>true</active>
+    <description
+  >Empreendimentos turísticos e alojamento local exigem nº de registo e estado do registo.</description>
+    <errorConditionFormula>AND(
+  $RecordType.DeveloperName = "LOBA_Estabelecimento",
+  OR(ISPICKVAL(LOBA_Categoria__c, "Empreendimento turistico"),
+     ISPICKVAL(LOBA_Categoria__c, "Alojamento local")),
+  OR(ISBLANK(LOBA_Registo_Turismo__c),
+     ISBLANK(TEXT(LOBA_Estado_Registo__c)))
+)</errorConditionFormula>
+    <errorMessage
+  >Indica o nº de registo (RNET ou RNAL) e o estado do registo.</errorMessage>
+</ValidationRule>

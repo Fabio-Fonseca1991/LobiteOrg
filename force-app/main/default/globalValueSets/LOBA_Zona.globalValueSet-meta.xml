@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<GlobalValueSet xmlns="http://soap.sforce.com/2006/04/metadata">
+    <customValue>
+        <fullName>Litoral turistico</fullName>
+        <default>false</default>
+        <label>Litoral turístico</label>
+    </customValue>
+    <customValue>
+        <fullName>Centro urbano</fullName>
+        <default>false</default>
+        <label>Centro urbano</label>
+    </customValue>
+    <customValue>
+        <fullName>Interior rural</fullName>
+        <default>false</default>
+        <label>Interior / rural</label>
+    </customValue>
+    <customValue>
+        <fullName>Ilhas</fullName>
+        <default>false</default>
+        <label>Ilhas</label>
+    </customValue>
+    <description
+  >Separa o litoral turístico do centro urbano e do interior na mesma região; Ilhas entra nas regras de risco de prazo.</description>
+    <masterLabel>LOBA Zona</masterLabel>
+    <sorted>false</sorted>
+</GlobalValueSet>

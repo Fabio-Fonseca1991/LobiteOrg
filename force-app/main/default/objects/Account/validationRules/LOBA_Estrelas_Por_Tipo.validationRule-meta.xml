@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>LOBA_Estrelas_Por_Tipo</fullName>
+    <active>true</active>
+    <description
+  >Estrelas só onde a lei as prevê: hotel 1 a 5, pousada 3 ou 4, hotel rural 3 a 5, restantes sem classificação.</description>
+    <errorConditionFormula>AND(
+  NOT(ISBLANK(TEXT(LOBA_Classificacao__c))),
+  NOT(ISBLANK(TEXT(LOBA_Tipo_Estabelecimento__c))),
+  CASE(TEXT(LOBA_Tipo_Estabelecimento__c),
+    "Hotel", IF(ISPICKVAL(LOBA_Classificacao__c, "Sem classificacao"), 1, 0),
+    "Pousada", IF(OR(ISPICKVAL(LOBA_Classificacao__c, "3 estrelas"),
+                     ISPICKVAL(LOBA_Classificacao__c, "4 estrelas")), 0, 1),
+    "Hotel rural", IF(OR(ISPICKVAL(LOBA_Classificacao__c, "3 estrelas"),
+                         ISPICKVAL(LOBA_Classificacao__c, "4 estrelas"),
+                         ISPICKVAL(LOBA_Classificacao__c, "5 estrelas")), 0, 1),
+    IF(ISPICKVAL(LOBA_Classificacao__c, "Sem classificacao"), 0, 1)
+  ) = 1
+)</errorConditionFormula>
+    <errorDisplayField>LOBA_Classificacao__c</errorDisplayField>
+    <errorMessage
+  >Classificação inválida para este tipo: hotel 1 a 5 estrelas, pousada 3 ou 4, hotel rural 3 a 5; os restantes são “Sem classificação”.</errorMessage>
+</ValidationRule>

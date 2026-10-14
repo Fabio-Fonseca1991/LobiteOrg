@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>LOBA_Ano_Ultima_Remodelacao__c</fullName>
+    <description>Estabelecimento · Cozinha e sinais de compra</description>
+    <externalId>false</externalId>
+    <inlineHelpText
+  >Cozinha com 10+ anos = oportunidade de projeto ou substituição.</inlineHelpText>
+    <label>Ano da última remodelação</label>
+    <precision>4</precision>
+    <required>false</required>
+    <scale>0</scale>
+    <trackFeedHistory>false</trackFeedHistory>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Number</type>
+</CustomField>

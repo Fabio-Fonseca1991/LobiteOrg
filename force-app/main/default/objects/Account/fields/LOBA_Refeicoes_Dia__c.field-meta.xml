@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>LOBA_Refeicoes_Dia__c</fullName>
+    <description>Estabelecimento · Dimensão</description>
+    <externalId>false</externalId>
+    <inlineHelpText
+  >O melhor indicador único de capacidade de cozinha, sobretudo no take-away.</inlineHelpText>
+    <label>Refeições por dia</label>
+    <precision>6</precision>
+    <required>false</required>
+    <scale>0</scale>
+    <trackFeedHistory>false</trackFeedHistory>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Number</type>
+</CustomField>

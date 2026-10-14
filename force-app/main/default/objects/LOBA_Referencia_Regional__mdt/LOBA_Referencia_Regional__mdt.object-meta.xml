@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<CustomObject xmlns="http://soap.sforce.com/2006/04/metadata">
+    <description
+  >Indicadores oficiais por região NUTS II (sazonalidade, RevPAR) usados quando a conta está incompleta. Atualizado uma vez por ano a partir do TravelBI.</description>
+    <label>LOBA Referência Regional</label>
+    <pluralLabel>LOBA Referências Regionais</pluralLabel>
+    <visibility>Public</visibility>
+</CustomObject>

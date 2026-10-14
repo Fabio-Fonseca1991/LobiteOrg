@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>LOBA_Fornecedor_Atual__c</fullName>
+    <description>Estabelecimento · Cozinha e sinais de compra</description>
+    <externalId>false</externalId>
+    <inlineHelpText>Objeções e argumentos no role-play.</inlineHelpText>
+    <label>Fornecedor atual</label>
+    <length>80</length>
+    <required>false</required>
+    <trackFeedHistory>false</trackFeedHistory>
+    <trackHistory>false</trackHistory>
+    <type>Text</type>
+    <unique>false</unique>
+</CustomField>

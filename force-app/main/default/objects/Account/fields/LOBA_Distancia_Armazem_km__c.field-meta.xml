@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>LOBA_Distancia_Armazem_km__c</fullName>
+    <description
+  >Estabelecimento · Geolocalização · fórmula; atualizar as coordenadas se o armazém mudar</description>
+    <externalId>false</externalId>
+    <formula
+  >DISTANCE(BillingAddress, GEOLOCATION(38.7223, -9.1393), "km")</formula>
+    <formulaTreatBlanksAs>BlankAsBlank</formulaTreatBlanksAs>
+    <inlineHelpText
+  >Distância em linha reta ao armazém (Lisboa). Precisa das coordenadas da morada de faturação.</inlineHelpText>
+    <label>Distância ao armazém (km)</label>
+    <precision>18</precision>
+    <scale>1</scale>
+    <trackFeedHistory>false</trackFeedHistory>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Number</type>
+</CustomField>

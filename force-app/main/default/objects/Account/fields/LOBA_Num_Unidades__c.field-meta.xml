@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>LOBA_Num_Unidades__c</fullName>
+    <description>Entidade · Identidade e registo</description>
+    <externalId>false</externalId>
+    <inlineHelpText
+  >Hotéis da cadeia, AL geridos ou cafés e take-aways do grupo.</inlineHelpText>
+    <label>Nº de unidades</label>
+    <precision>6</precision>
+    <required>false</required>
+    <scale>0</scale>
+    <trackFeedHistory>false</trackFeedHistory>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Number</type>
+</CustomField>

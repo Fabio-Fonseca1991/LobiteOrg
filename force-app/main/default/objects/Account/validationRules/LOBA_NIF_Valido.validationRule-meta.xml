@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>LOBA_NIF_Valido</fullName>
+    <active>true</active>
+    <description>O NIF tem exatamente 9 dígitos.</description>
+    <errorConditionFormula>AND(
+  NOT(ISBLANK(LOBA_NIF__c)),
+  NOT(REGEX(LOBA_NIF__c, "\\d{9}"))
+)</errorConditionFormula>
+    <errorDisplayField>LOBA_NIF__c</errorDisplayField>
+    <errorMessage>O NIF tem de ter exatamente 9 dígitos.</errorMessage>
+</ValidationRule>

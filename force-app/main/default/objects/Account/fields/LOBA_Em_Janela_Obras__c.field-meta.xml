@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>LOBA_Em_Janela_Obras__c</fullName>
+    <defaultValue>false</defaultValue>
+    <description
+  >Perfil · escrito pelo batch diário (Fase 2), não editar</description>
+    <externalId>false</externalId>
+    <inlineHelpText
+  >Calculado pelo batch diário: fechado agora ou fecha nos próximos 60 dias.</inlineHelpText>
+    <label>Em janela de obras</label>
+    <trackFeedHistory>false</trackFeedHistory>
+    <trackHistory>false</trackHistory>
+    <type>Checkbox</type>
+</CustomField>

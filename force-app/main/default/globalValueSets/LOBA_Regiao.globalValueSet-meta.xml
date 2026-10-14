@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<GlobalValueSet xmlns="http://soap.sforce.com/2006/04/metadata">
+    <customValue>
+        <fullName>Norte</fullName>
+        <default>false</default>
+        <label>Norte</label>
+    </customValue>
+    <customValue>
+        <fullName>Centro</fullName>
+        <default>false</default>
+        <label>Centro</label>
+    </customValue>
+    <customValue>
+        <fullName>Oeste e Vale do Tejo</fullName>
+        <default>false</default>
+        <label>Oeste e Vale do Tejo</label>
+    </customValue>
+    <customValue>
+        <fullName>Grande Lisboa</fullName>
+        <default>false</default>
+        <label>Grande Lisboa</label>
+    </customValue>
+    <customValue>
+        <fullName>Peninsula de Setubal</fullName>
+        <default>false</default>
+        <label>Península de Setúbal</label>
+    </customValue>
+    <customValue>
+        <fullName>Alentejo</fullName>
+        <default>false</default>
+        <label>Alentejo</label>
+    </customValue>
+    <customValue>
+        <fullName>Algarve</fullName>
+        <default>false</default>
+        <label>Algarve</label>
+    </customValue>
+    <customValue>
+        <fullName>RA Acores</fullName>
+        <default>false</default>
+        <label>R. A. Açores</label>
+    </customValue>
+    <customValue>
+        <fullName>RA Madeira</fullName>
+        <default>false</default>
+        <label>R. A. Madeira</label>
+    </customValue>
+    <description
+  >Regiões NUTS II em vigor desde 2024, iguais às estatísticas oficiais do INE.</description>
+    <masterLabel>LOBA Região (NUTS II 2024)</masterLabel>
+    <sorted>false</sorted>
+</GlobalValueSet>
