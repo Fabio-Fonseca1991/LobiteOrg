@@ -1,15 +1,17 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
     <fullName>LOBA_Dimensao_UE__c</fullName>
-    <description>Entidade · Dimensão · fórmula</description>
+    <description
+  >Entidade · Dimensão · fórmula. Num estabelecimento de um grupo usa os colaboradores da conta-mãe.</description>
     <externalId>false</externalId>
-    <formula>IF(ISBLANK(NumberOfEmployees), "",
-IF(NumberOfEmployees &lt; 10, "Micro",
-IF(NumberOfEmployees &lt; 50, "Pequena",
-IF(NumberOfEmployees &lt; 250, "Média", "Grande"))))</formula>
+    <formula
+  >IF(ISBLANK(IF(ISBLANK(ParentId), NumberOfEmployees, BLANKVALUE(Parent.NumberOfEmployees, NumberOfEmployees))), "",
+IF(IF(ISBLANK(ParentId), NumberOfEmployees, BLANKVALUE(Parent.NumberOfEmployees, NumberOfEmployees)) &lt; 10, "Micro",
+IF(IF(ISBLANK(ParentId), NumberOfEmployees, BLANKVALUE(Parent.NumberOfEmployees, NumberOfEmployees)) &lt; 50, "Pequena",
+IF(IF(ISBLANK(ParentId), NumberOfEmployees, BLANKVALUE(Parent.NumberOfEmployees, NumberOfEmployees)) &lt; 250, "Média", "Grande"))))</formula>
     <formulaTreatBlanksAs>BlankAsBlank</formulaTreatBlanksAs>
     <inlineHelpText
-  >Calculada a partir do nº de colaboradores (Recomendação 2003/361/CE).</inlineHelpText>
+  >Calculada a partir do nº de colaboradores da entidade que decide: a conta-mãe quando existe (Recomendação 2003/361/CE).</inlineHelpText>
     <label>Classe de dimensão (UE)</label>
     <trackFeedHistory>false</trackFeedHistory>
     <trackHistory>false</trackHistory>

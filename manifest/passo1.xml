@@ -99,12 +99,26 @@
     </types>
     <types>
         <members>Account.LOBA_Capacidade_Por_Categoria</members>
+        <members>Account.LOBA_Conta_Mae_Entidade</members>
         <members>Account.LOBA_Estrelas_Por_Tipo</members>
+        <members>Account.LOBA_Fechado_Exige_Meses</members>
         <members>Account.LOBA_NIF_Valido</members>
         <members>Account.LOBA_Registo_Obrigatorio</members>
         <members>Account.LOBA_Sazonal_Exige_Calendario</members>
         <members>Opportunity.LOBA_Conta_Com_Tipologia</members>
         <name>ValidationRule</name>
+    </types>
+    <types>
+        <members>Account-LOBA Entidade</members>
+        <members>Account-LOBA Estabelecimento</members>
+        <name>Layout</name>
+    </types>
+    <types>
+        <members>Account.LOBA_Clientes_Sem_Encomenda</members>
+        <members>Account.LOBA_Entidades</members>
+        <members>Account.LOBA_Estabelecimentos</members>
+        <members>Account.LOBA_Potencial_A</members>
+        <name>ListView</name>
     </types>
     <version>67.0</version>
 </Package>

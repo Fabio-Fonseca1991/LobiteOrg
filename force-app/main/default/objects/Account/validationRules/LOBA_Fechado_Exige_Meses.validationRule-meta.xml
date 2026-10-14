@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>LOBA_Fechado_Exige_Meses</fullName>
+    <active>true</active>
+    <description
+  >Quem fecha parte do ano indica os meses fechado: é a janela de obras, o indicador mais valioso de F&amp;B.</description>
+    <errorConditionFormula>AND(
+  ISPICKVAL(LOBA_Sazonalidade__c, "Fecha parte do ano"),
+  ISBLANK(LOBA_Meses_Fechado__c)
+)</errorConditionFormula>
+    <errorDisplayField>LOBA_Meses_Fechado__c</errorDisplayField>
+    <errorMessage
+  >Se fecha parte do ano, indica os meses em que está fechado.</errorMessage>
+</ValidationRule>

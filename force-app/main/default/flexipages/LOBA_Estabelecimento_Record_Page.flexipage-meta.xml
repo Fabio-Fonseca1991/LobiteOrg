@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="UTF-8"?>
+<?xml version="1.0" encoding="UTF-8" ?>
 <FlexiPage xmlns="http://soap.sforce.com/2006/04/metadata">
     <flexiPageRegions>
         <itemInstances>
@@ -22,7 +22,8 @@
                     <value>none</value>
                 </fieldInstanceProperties>
                 <fieldItem>Record.LOBA_Tipo_Estabelecimento__c</fieldItem>
-                <identifier>RecordLOBA_Tipo_Estabelecimento__cSecondaryField0</identifier>
+                <identifier
+        >RecordLOBA_Tipo_Estabelecimento__cSecondaryField0</identifier>
             </fieldInstance>
         </itemInstances>
         <itemInstances>
@@ -104,7 +105,8 @@
                     <name>secondaryFields</name>
                     <value>Facet-SecondaryFields</value>
                 </componentInstanceProperties>
-                <componentName>record_flexipage:dynamicHighlights</componentName>
+                <componentName
+        >record_flexipage:dynamicHighlights</componentName>
                 <identifier>record_flexipage_dynamicHighlights</identifier>
             </componentInstance>
         </itemInstances>
@@ -175,7 +177,8 @@
                     <value>readonly</value>
                 </fieldInstanceProperties>
                 <fieldItem>Record.LOBA_Distancia_Armazem_km__c</fieldItem>
-                <identifier>RecordLOBA_Distancia_Armazem_km__c_perfil_c2f0</identifier>
+                <identifier
+        >RecordLOBA_Distancia_Armazem_km__c_perfil_c2f0</identifier>
             </fieldInstance>
         </itemInstances>
         <itemInstances>
@@ -185,7 +188,15 @@
                     <value>readonly</value>
                 </fieldInstanceProperties>
                 <fieldItem>Record.LOBA_Dias_Ate_Epoca__c</fieldItem>
-                <identifier>RecordLOBA_Dias_Ate_Epoca__c_perfil_c2f1</identifier>
+                <identifier
+        >RecordLOBA_Dias_Ate_Epoca__c_perfil_c2f1</identifier>
+                <visibilityRule>
+                    <criteria>
+                        <leftValue>{!Record.LOBA_Dias_Ate_Epoca__c}</leftValue>
+                        <operator>GE</operator>
+                        <rightValue>0</rightValue>
+                    </criteria>
+                </visibilityRule>
             </fieldInstance>
         </itemInstances>
         <itemInstances>
@@ -195,7 +206,15 @@
                     <value>readonly</value>
                 </fieldInstanceProperties>
                 <fieldItem>Record.LOBA_Em_Janela_Obras__c</fieldItem>
-                <identifier>RecordLOBA_Em_Janela_Obras__c_perfil_c2f2</identifier>
+                <identifier
+        >RecordLOBA_Em_Janela_Obras__c_perfil_c2f2</identifier>
+                <visibilityRule>
+                    <criteria>
+                        <leftValue>{!Record.LOBA_Em_Janela_Obras__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>true</rightValue>
+                    </criteria>
+                </visibilityRule>
             </fieldInstance>
         </itemInstances>
         <name>Facet-perfil-Column2</name>
@@ -253,7 +272,8 @@
                     <value>none</value>
                 </fieldInstanceProperties>
                 <fieldItem>Record.LOBA_Categoria__c</fieldItem>
-                <identifier>RecordLOBA_Categoria__c_identificacao_c1f2</identifier>
+                <identifier
+        >RecordLOBA_Categoria__c_identificacao_c1f2</identifier>
             </fieldInstance>
         </itemInstances>
         <itemInstances>
@@ -263,7 +283,8 @@
                     <value>none</value>
                 </fieldInstanceProperties>
                 <fieldItem>Record.LOBA_Tipo_Estabelecimento__c</fieldItem>
-                <identifier>RecordLOBA_Tipo_Estabelecimento__c_identificacao_c1f3</identifier>
+                <identifier
+        >RecordLOBA_Tipo_Estabelecimento__c_identificacao_c1f3</identifier>
             </fieldInstance>
         </itemInstances>
         <itemInstances>
@@ -273,7 +294,8 @@
                     <value>none</value>
                 </fieldInstanceProperties>
                 <fieldItem>Record.LOBA_Classificacao__c</fieldItem>
-                <identifier>RecordLOBA_Classificacao__c_identificacao_c1f4</identifier>
+                <identifier
+        >RecordLOBA_Classificacao__c_identificacao_c1f4</identifier>
             </fieldInstance>
         </itemInstances>
         <name>Facet-identificacao-Column1</name>
@@ -307,7 +329,8 @@
                     <value>none</value>
                 </fieldInstanceProperties>
                 <fieldItem>Record.LOBA_Registo_Turismo__c</fieldItem>
-                <identifier>RecordLOBA_Registo_Turismo__c_identificacao_c2f2</identifier>
+                <identifier
+        >RecordLOBA_Registo_Turismo__c_identificacao_c2f2</identifier>
                 <visibilityRule>
                     <criteria>
                         <leftValue>{!Record.LOBA_Categoria__c}</leftValue>
@@ -324,7 +347,8 @@
                     <value>none</value>
                 </fieldInstanceProperties>
                 <fieldItem>Record.LOBA_Estado_Registo__c</fieldItem>
-                <identifier>RecordLOBA_Estado_Registo__c_identificacao_c2f3</identifier>
+                <identifier
+        >RecordLOBA_Estado_Registo__c_identificacao_c2f3</identifier>
                 <visibilityRule>
                     <criteria>
                         <leftValue>{!Record.LOBA_Categoria__c}</leftValue>
@@ -389,7 +413,8 @@
                     <value>none</value>
                 </fieldInstanceProperties>
                 <fieldItem>Record.LOBA_Colaboradores__c</fieldItem>
-                <identifier>RecordLOBA_Colaboradores__c_dimensao_c1f0</identifier>
+                <identifier
+        >RecordLOBA_Colaboradores__c_dimensao_c1f0</identifier>
             </fieldInstance>
         </itemInstances>
         <itemInstances>
@@ -437,7 +462,8 @@
                     <value>none</value>
                 </fieldInstanceProperties>
                 <fieldItem>Record.LOBA_Refeicoes_Dia__c</fieldItem>
-                <identifier>RecordLOBA_Refeicoes_Dia__c_dimensao_c2f1</identifier>
+                <identifier
+        >RecordLOBA_Refeicoes_Dia__c_dimensao_c2f1</identifier>
                 <visibilityRule>
                     <criteria>
                         <leftValue>{!Record.LOBA_Categoria__c}</leftValue>
@@ -482,7 +508,8 @@
                     <value>none</value>
                 </fieldInstanceProperties>
                 <fieldItem>Record.LOBA_Sazonalidade__c</fieldItem>
-                <identifier>RecordLOBA_Sazonalidade__c_sazonalidade_c1f0</identifier>
+                <identifier
+        >RecordLOBA_Sazonalidade__c_sazonalidade_c1f0</identifier>
             </fieldInstance>
         </itemInstances>
         <name>Facet-sazonalidade-Column1</name>
@@ -496,7 +523,8 @@
                     <value>none</value>
                 </fieldInstanceProperties>
                 <fieldItem>Record.LOBA_Meses_Epoca_Alta__c</fieldItem>
-                <identifier>RecordLOBA_Meses_Epoca_Alta__c_sazonalidade_c2f0</identifier>
+                <identifier
+        >RecordLOBA_Meses_Epoca_Alta__c_sazonalidade_c2f0</identifier>
                 <visibilityRule>
                     <criteria>
                         <leftValue>{!Record.LOBA_Sazonalidade__c}</leftValue>
@@ -513,7 +541,8 @@
                     <value>none</value>
                 </fieldInstanceProperties>
                 <fieldItem>Record.LOBA_Meses_Fechado__c</fieldItem>
-                <identifier>RecordLOBA_Meses_Fechado__c_sazonalidade_c2f1</identifier>
+                <identifier
+        >RecordLOBA_Meses_Fechado__c_sazonalidade_c2f1</identifier>
                 <visibilityRule>
                     <criteria>
                         <leftValue>{!Record.LOBA_Sazonalidade__c}</leftValue>
@@ -620,7 +649,8 @@
                     <value>none</value>
                 </fieldInstanceProperties>
                 <fieldItem>Record.LOBA_Ano_Ultima_Remodelacao__c</fieldItem>
-                <identifier>RecordLOBA_Ano_Ultima_Remodelacao__c_cozinha_c1f0</identifier>
+                <identifier
+        >RecordLOBA_Ano_Ultima_Remodelacao__c_cozinha_c1f0</identifier>
             </fieldInstance>
         </itemInstances>
         <itemInstances>
@@ -630,7 +660,8 @@
                     <value>none</value>
                 </fieldInstanceProperties>
                 <fieldItem>Record.LOBA_Fornecedor_Atual__c</fieldItem>
-                <identifier>RecordLOBA_Fornecedor_Atual__c_cozinha_c1f1</identifier>
+                <identifier
+        >RecordLOBA_Fornecedor_Atual__c_cozinha_c1f1</identifier>
             </fieldInstance>
         </itemInstances>
         <name>Facet-cozinha-Column1</name>
@@ -644,7 +675,8 @@
                     <value>none</value>
                 </fieldInstanceProperties>
                 <fieldItem>Record.LOBA_Fim_Contrato_Assistencia__c</fieldItem>
-                <identifier>RecordLOBA_Fim_Contrato_Assistencia__c_cozinha_c2f0</identifier>
+                <identifier
+        >RecordLOBA_Fim_Contrato_Assistencia__c_cozinha_c2f0</identifier>
             </fieldInstance>
         </itemInstances>
         <itemInstances>
@@ -654,7 +686,8 @@
                     <value>none</value>
                 </fieldInstanceProperties>
                 <fieldItem>Record.LOBA_Ultima_Encomenda__c</fieldItem>
-                <identifier>RecordLOBA_Ultima_Encomenda__c_cozinha_c2f1</identifier>
+                <identifier
+        >RecordLOBA_Ultima_Encomenda__c_cozinha_c2f1</identifier>
             </fieldInstance>
         </itemInstances>
         <name>Facet-cozinha-Column2</name>
@@ -746,7 +779,8 @@
                     <value>none</value>
                 </fieldInstanceProperties>
                 <fieldItem>Record.LOBA_Apoio_Financeiro__c</fieldItem>
-                <identifier>RecordLOBA_Apoio_Financeiro__c_empresa_c2f2</identifier>
+                <identifier
+        >RecordLOBA_Apoio_Financeiro__c_empresa_c2f2</identifier>
             </fieldInstance>
         </itemInstances>
         <itemInstances>
@@ -1059,7 +1093,8 @@
                     <name>showLegacyActivityComposer</name>
                     <value>false</value>
                 </componentInstanceProperties>
-                <componentName>runtime_sales_activities:activityPanel</componentName>
+                <componentName
+        >runtime_sales_activities:activityPanel</componentName>
                 <identifier>runtime_sales_activities_activityPanel</identifier>
             </componentInstance>
         </itemInstances>
@@ -1102,7 +1137,8 @@
         <name>sidebar</name>
         <type>Region</type>
     </flexiPageRegions>
-    <description>Página do Estabelecimento (Passo 1): Perfil LOBA no topo, só de leitura; secções por categoria.</description>
+    <description
+  >Página do Estabelecimento (Passo 1): Perfil LOBA no topo, só de leitura; secções por categoria.</description>
     <masterLabel>Estabelecimento LOBA</masterLabel>
     <sobjectType>Account</sobjectType>
     <template>

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>LOBA_Conta_Mae_Entidade</fullName>
+    <active>true</active>
+    <description
+  >A conta-mãe de um Estabelecimento tem de ser uma Entidade; senão o Perfil e o Potencial leem o grupo errado.</description>
+    <errorConditionFormula
+  ><![CDATA[AND(
+  $RecordType.DeveloperName = "LOBA_Estabelecimento",
+  NOT(ISBLANK(ParentId)),
+  Parent.RecordType.DeveloperName <> "LOBA_Entidade"
+)]]></errorConditionFormula>
+    <errorDisplayField>ParentId</errorDisplayField>
+    <errorMessage
+  >A conta-mãe de um estabelecimento tem de ser uma Entidade.</errorMessage>
+</ValidationRule>

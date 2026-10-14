@@ -12,7 +12,7 @@
     </values>
     <values>
         <field>LOBA_Taxa_Sazonalidade__c</field>
-        <value xsi:nil="true" />
+        <value xsi:type="xsd:double">40.9</value>
     </values>
     <values>
         <field>LOBA_RevPAR__c</field>
@@ -22,7 +22,7 @@
         <field>LOBA_Fonte__c</field>
         <value
       xsi:type="xsd:string"
-    >ECO, a partir do INE; taxa total a carregar do TravelBI (residentes: 55,9 %)</value>
+    >INE 2025, estabelecimentos de alojamento turístico (hotelaria, AL com 10+ camas, TER; sem campismo). RevPAR: série 0013207. Taxa de sazonalidade: dormidas jul-set / ano, série 0012092.</value>
     </values>
     <values>
         <field>LOBA_Ano__c</field>

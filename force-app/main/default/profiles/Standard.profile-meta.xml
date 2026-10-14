@@ -4539,6 +4539,14 @@
         <layout>Account-Account Layout</layout>
     </layoutAssignments>
     <layoutAssignments>
+        <layout>Account-LOBA Entidade</layout>
+        <recordType>Account.LOBA_Entidade</recordType>
+    </layoutAssignments>
+    <layoutAssignments>
+        <layout>Account-LOBA Estabelecimento</layout>
+        <recordType>Account.LOBA_Estabelecimento</recordType>
+    </layoutAssignments>
+    <layoutAssignments>
         <layout>AlternativePaymentMethod-Alternative Payment Method Layout</layout>
     </layoutAssignments>
     <layoutAssignments>
