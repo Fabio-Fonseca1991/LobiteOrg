@@ -20,6 +20,7 @@ Gerado por `scripts/passo1/build_contas_exemplo.py`. Nome, tipologia, classifica
 | Telepizza Portugal | Cadeia internacional | 160 | imprensa (Grande Consumo: 160 lojas) |
 | Fábrica Coffee Roasters | Cadeia nacional | 3 | OpenStreetMap / Perfect Daily Grind: 3 cafés |
 | TOPO (bares rooftop) | Cadeia nacional | 2 | guias publicados: TOPO Chiado e TOPO Martim Moniz |
+| Grupo José Avillez | Cadeia nacional | 15 | imprensa (travelguys.fr, dez/2024: ~15 restaurantes) |
 
 ## Estabelecimentos
 
@@ -75,3 +76,8 @@ Gerado por `scripts/passo1/build_contas_exemplo.py`. Nome, tipologia, classifica
 | K3 | SuperPinto Take Away | Take-away | — | 80 refeições/dia | Algarve | C | OpenStreetMap | Take-away micro no Algarve (C) |
 | K4 | Delícia das Sopas | Take-away | — | 120 refeições/dia | RA Madeira | C | OpenStreetMap | Ilhas: risco de prazo por transporte marítimo |
 | K5 | Mr. Pizza - Praça da República | Take-away | — | 90 refeições/dia | Centro | C | OpenStreetMap | Take-away micro em cidade universitária (C) |
+| X1 | Cervejaria Ramiro | Restaurante | — | 250 lugares | Grande Lisboa | A | World's 50 Best / Time Out | Restaurante com 50+ colaboradores (A): projeto de cozinha |
+| X2 | Cantinho do Avillez Porto | Restaurante | Grupo José Avillez | 80 lugares | Norte | A | Time Out / Guia Michelin | Grupo de restaurantes (~15): decisor na entidade |
+| X3 | Restaurante Ramires | Restaurante | — | 300 lugares | Algarve | B | Postal / Lifecooler | Sazonal no Algarve; ex-cliente |
+| X4 | Restaurante Fialho | Restaurante | — | 70 lugares | Alentejo | B | Lifecooler / Fodor's | Cozinha com mais de 20 anos: substituição (B) |
+| X5 | Zé Manel dos Ossos | Restaurante | — | 24 lugares | Centro | C | Kupi / Lifecooler | Restaurante micro: o caso mais comum (C) |

@@ -298,6 +298,10 @@
             <fullName>Bar</fullName>
             <default>false</default>
         </values>
+        <values>
+            <fullName>Restaurante</fullName>
+            <default>false</default>
+        </values>
     </picklistValues>
     <picklistValues>
         <picklist>LOBA_Zona__c</picklist>

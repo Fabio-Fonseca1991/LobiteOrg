@@ -67,6 +67,9 @@ ENTIDADES = {
     "TOPO":   ("TOPO (bares rooftop)", "Cadeia nacional", 2,
                "guias publicados: TOPO Chiado e TOPO Martim Moniz", False, "56302", 40, False,
                "Nenhum", None, "Prospect", None),
+    "AVILLEZ": ("Grupo José Avillez", "Cadeia nacional", 15,
+                "imprensa (travelguys.fr, dez/2024: ~15 restaurantes)", True, "56111", 500, False,
+                "Nenhum", None, "Cliente", "https://www.joseavillez.pt"),
 }
 
 # ------------------------------------------------------------ estabelecimentos
@@ -140,11 +143,17 @@ RB_ROWS = [
     ("K3", "Take-away", "SuperPinto Take Away", "Rua Filipe Alistão 11", "8000-343", "Faro", "Algarve", 37.01740, -7.93422, "OpenStreetMap", None, "Epoca alta marcada", VER, None, "Litoral turistico", "Prospect", 2015, None, None, None, 5, None, 80, "Take-away micro no Algarve (C)"),
     ("K4", "Take-away", "Delícia das Sopas", "Rua da Queimada de Cima 17", None, "Funchal", "RA Madeira", 32.64887, -16.90865, "OpenStreetMap", None, "Todo o ano", None, None, "Ilhas", "Prospect", 2017, None, None, None, 4, None, 120, "Ilhas: risco de prazo por transporte marítimo"),
     ("K5", "Take-away", "Mr. Pizza - Praça da República", "Praça da República 38", "3000-343", "Coimbra", "Centro", 40.20907, -8.42019, "OpenStreetMap", None, "Todo o ano", None, None, "Centro urbano", "Prospect", 2014, None, None, None, 6, None, 90, "Take-away micro em cidade universitária (C)"),
+    # Restaurante (added 2026-10-14). No coordinates: the geocode rule fills them on insert.
+    ("X1", "Restaurante", "Cervejaria Ramiro", "Avenida Almirante Reis 1H", "1150-007", "Lisboa", "Grande Lisboa", None, None, "World's 50 Best / Time Out", None, "Todo o ano", None, None, "Centro urbano", "Prospect", 2010, F1, None, None, 70, 250, 600, "Restaurante com 50+ colaboradores (A): projeto de cozinha"),
+    ("X2", "Restaurante", "Cantinho do Avillez Porto", "Rua Mouzinho da Silveira 166", None, "Porto", "Norte", None, None, "Time Out / Guia Michelin", "AVILLEZ", "Todo o ano", None, None, "Centro urbano", "Cliente", 2014, None, "2027-02-28", "2026-09-30", 25, 80, 200, "Grupo de restaurantes (~15): decisor na entidade"),
+    ("X3", "Restaurante", "Restaurante Ramires", "Rua 25 de Abril 14", "8200-417", "Guia", "Algarve", None, None, "Postal / Lifecooler", None, "Epoca alta marcada", VER, None, "Litoral turistico", "Ex-cliente", 2006, F2, None, "2025-09-15", 35, 300, 700, "Sazonal no Algarve; ex-cliente"),
+    ("X4", "Restaurante", "Restaurante Fialho", "Travessa das Mascarenhas 16", "7000-557", "Évora", "Alentejo", None, None, "Lifecooler / Fodor's", None, "Todo o ano", None, None, "Centro urbano", "Prospect", 2002, F3, None, None, 15, 70, 140, "Cozinha com mais de 20 anos: substituição (B)"),
+    ("X5", "Restaurante", "Zé Manel dos Ossos", "Beco do Forno 10", "3000-192", "Coimbra", "Centro", None, None, "Kupi / Lifecooler", None, "Todo o ano", None, None, "Centro urbano", "Prospect", 2008, None, None, None, 5, 24, 90, "Restaurante micro: o caso mais comum (C)"),
 ]
 
 CAE = {"Hotel": "55101", "Pousada": "55103", "Hotel rural": "55106", "Turismo no espaco rural": "55202",
        "AL Moradia": "55201", "AL Apartamento": "55201", "Take-away": "56116", "Cafe": "56301",
-       "Pastelaria": "56303", "Bar": "56302"}
+       "Pastelaria": "56303", "Bar": "56302", "Restaurante": "56111"}
 CATEGORIA = {"Hotel": "Empreendimento turistico", "Pousada": "Empreendimento turistico",
              "Hotel rural": "Empreendimento turistico", "Turismo no espaco rural": "Empreendimento turistico",
              "AL Moradia": "Alojamento local", "AL Apartamento": "Alojamento local"}
