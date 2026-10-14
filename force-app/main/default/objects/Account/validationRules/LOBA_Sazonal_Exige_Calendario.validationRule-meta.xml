@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>LOBA_Sazonal_Exige_Calendario</fullName>
+    <active>true</active>
+    <description
+  >Se o padrão não for “Todo o ano”, os meses de época alta são obrigatórios.</description>
+    <errorConditionFormula>AND(
+  NOT(ISBLANK(TEXT(LOBA_Sazonalidade__c))),
+  NOT(ISPICKVAL(LOBA_Sazonalidade__c, "Todo o ano")),
+  ISBLANK(LOBA_Meses_Epoca_Alta__c)
+)</errorConditionFormula>
+    <errorDisplayField>LOBA_Meses_Epoca_Alta__c</errorDisplayField>
+    <errorMessage
+  >Se não funciona todo o ano, indica os meses de época alta.</errorMessage>
+</ValidationRule>

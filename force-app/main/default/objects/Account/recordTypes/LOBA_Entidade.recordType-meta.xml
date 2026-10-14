@@ -1,0 +1,119 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<RecordType xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>LOBA_Entidade</fullName>
+    <active>true</active>
+    <description
+  >Conta-mãe: a empresa, cadeia, gestor de AL ou grupo de restauração que decide e paga.</description>
+    <label>Entidade</label>
+    <picklistValues>
+        <picklist>LOBA_Apoio_Financeiro__c</picklist>
+        <values>
+            <fullName>Nenhum</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Qualificacao da oferta</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Portugal 2030 eficiencia energetica</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Outro</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+    <picklistValues>
+        <picklist>LOBA_Gestao__c</picklist>
+        <values>
+            <fullName>Independente</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Cadeia nacional</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Cadeia internacional</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Gestor de AL</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+    <picklistValues>
+        <picklist>LOBA_Regiao__c</picklist>
+        <values>
+            <fullName>Norte</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Centro</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Oeste e Vale do Tejo</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Grande Lisboa</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Peninsula de Setubal</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Alentejo</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Algarve</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>RA Acores</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>RA Madeira</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+    <picklistValues>
+        <picklist>LOBA_Zona__c</picklist>
+        <values>
+            <fullName>Litoral turistico</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Centro urbano</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Interior rural</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Ilhas</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+    <picklistValues>
+        <picklist>Type</picklist>
+        <values>
+            <fullName>Prospect</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Cliente</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Ex-cliente</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+</RecordType>

@@ -1,0 +1,336 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<RecordType xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>LOBA_Estabelecimento</fullName>
+    <active>true</active>
+    <description
+  >Conta-filha: o sítio onde está a cozinha ou o balcão (hotel, pousada, AL, café, take-away). Perfil e Potencial são calculados aqui.</description>
+    <label>Estabelecimento</label>
+    <picklistValues>
+        <picklist>LOBA_Apoio_Financeiro__c</picklist>
+        <values>
+            <fullName>Nenhum</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Qualificacao da oferta</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Portugal 2030 eficiencia energetica</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Outro</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+    <picklistValues>
+        <picklist>LOBA_Categoria__c</picklist>
+        <values>
+            <fullName>Empreendimento turistico</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Alojamento local</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Restauracao e bebidas</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+    <picklistValues>
+        <picklist>LOBA_Classificacao__c</picklist>
+        <values>
+            <fullName>1 estrela</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>2 estrelas</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>3 estrelas</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>4 estrelas</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>5 estrelas</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Sem classificacao</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+    <picklistValues>
+        <picklist>LOBA_Estado_Registo__c</picklist>
+        <values>
+            <fullName>Ativo</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Cancelado</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Por verificar</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+    <picklistValues>
+        <picklist>LOBA_Gestao__c</picklist>
+        <values>
+            <fullName>Independente</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Cadeia nacional</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Cadeia internacional</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Gestor de AL</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+    <picklistValues>
+        <picklist>LOBA_Meses_Epoca_Alta__c</picklist>
+        <values>
+            <fullName>Janeiro</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Fevereiro</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Marco</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Abril</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Maio</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Junho</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Julho</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Agosto</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Setembro</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Outubro</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Novembro</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Dezembro</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+    <picklistValues>
+        <picklist>LOBA_Meses_Fechado__c</picklist>
+        <values>
+            <fullName>Janeiro</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Fevereiro</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Marco</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Abril</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Maio</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Junho</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Julho</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Agosto</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Setembro</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Outubro</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Novembro</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Dezembro</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+    <picklistValues>
+        <picklist>LOBA_Regiao__c</picklist>
+        <values>
+            <fullName>Norte</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Centro</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Oeste e Vale do Tejo</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Grande Lisboa</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Peninsula de Setubal</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Alentejo</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Algarve</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>RA Acores</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>RA Madeira</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+    <picklistValues>
+        <picklist>LOBA_Sazonalidade__c</picklist>
+        <values>
+            <fullName>Todo o ano</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Epoca alta marcada</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Fecha parte do ano</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+    <picklistValues>
+        <picklist>LOBA_Tipo_Estabelecimento__c</picklist>
+        <values>
+            <fullName>Hotel</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Pousada</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Hotel rural</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Turismo no espaco rural</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>AL Moradia</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>AL Apartamento</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Take-away</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Cafe</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Pastelaria</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Bar</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+    <picklistValues>
+        <picklist>LOBA_Zona__c</picklist>
+        <values>
+            <fullName>Litoral turistico</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Centro urbano</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Interior rural</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Ilhas</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+    <picklistValues>
+        <picklist>Type</picklist>
+        <values>
+            <fullName>Prospect</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Cliente</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Ex-cliente</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+</RecordType>

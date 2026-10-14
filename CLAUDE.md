@@ -22,10 +22,10 @@ Work is shared between this VS Code setup and a **Claude project ("Lobite")** wh
 ## Current state (2026-10-14)
 
 - The repo is a **raw `sf project retrieve`** of a Developer Edition org (API 67.0, ~4.9k files under `force-app/main/default`): standard objects, layouts, profiles, settings.
-- **Nothing from Passo 1 is built yet.** No Apex, LWC, custom objects, CMDTs or LOBA fields exist.
+- **Passo 1 data model is in source** (record types, value sets, 31 Account fields, formulas, CMDTs, validation rules, permission set `LOBA_Agentes_Vendas`), not yet deployed. See `docs/passo1/build-notes.md`. No Apex or LWC yet.
 - No agent metadata yet (no `GenAiPlanner`, `GenAiPlugin`, `GenAiFunction`, `Bot`, prompt templates). `manifest/package.xml` does not include GenAi* types, so agent metadata must be retrieved explicitly.
 - Org has AgentPlatform and EinsteinGpt enabled; EinsteinCopilot and Bot settings disabled. Permission set `AgentforceComercial` and PSG `Agentforce_Permissions` exist.
-- **Next step:** build the Passo 1 data model (v3, cut scope), waiting for Fábio's go-ahead.
+- **Next step:** Fábio validates and deploys the Passo 1 model (`manifest/passo1.xml`), then layouts/Dynamic Forms and the ten sample accounts.
 
 ## Passo 1 · Account data model for F&B (v3, cut scope)
 

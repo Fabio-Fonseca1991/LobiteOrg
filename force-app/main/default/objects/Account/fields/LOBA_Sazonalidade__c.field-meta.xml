@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>LOBA_Sazonalidade__c</fullName>
+    <description>Estabelecimento · Sazonalidade</description>
+    <externalId>false</externalId>
+    <inlineHelpText>Se a urgência depende do calendário.</inlineHelpText>
+    <label>Padrão de funcionamento</label>
+    <required>false</required>
+    <trackFeedHistory>false</trackFeedHistory>
+    <trackHistory>false</trackHistory>
+    <type>Picklist</type>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>Todo o ano</fullName>
+                <default>false</default>
+                <label>Todo o ano</label>
+            </value>
+            <value>
+                <fullName>Epoca alta marcada</fullName>
+                <default>false</default>
+                <label>Época alta marcada</label>
+            </value>
+            <value>
+                <fullName>Fecha parte do ano</fullName>
+                <default>false</default>
+                <label>Fecha parte do ano</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+</CustomField>

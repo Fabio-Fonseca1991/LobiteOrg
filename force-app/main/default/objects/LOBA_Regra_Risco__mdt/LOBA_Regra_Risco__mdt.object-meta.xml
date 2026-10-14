@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<CustomObject xmlns="http://soap.sforce.com/2006/04/metadata">
+    <description
+  >Sinais de risco por record type, lidos pelo batch de risco (Fase 2). Um registo por sinal e record type.</description>
+    <label>LOBA Regra de Risco</label>
+    <pluralLabel>LOBA Regras de Risco</pluralLabel>
+    <visibility>Public</visibility>
+</CustomObject>

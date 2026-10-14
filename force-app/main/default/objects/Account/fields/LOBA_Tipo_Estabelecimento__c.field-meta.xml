@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>LOBA_Tipo_Estabelecimento__c</fullName>
+    <description>Estabelecimento · Tipologia</description>
+    <externalId>false</externalId>
+    <inlineHelpText
+  >Tipo legal do estabelecimento. A descrição de cada valor tem o CAE-Rev.4 habitual.</inlineHelpText>
+    <label>Tipo de estabelecimento</label>
+    <required>false</required>
+    <trackFeedHistory>false</trackFeedHistory>
+    <trackHistory>false</trackHistory>
+    <type>Picklist</type>
+    <valueSet>
+        <controllingField>LOBA_Categoria__c</controllingField>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>Hotel</fullName>
+                <default>false</default>
+                <description>CAE 55101 · 1 a 5 estrelas</description>
+                <label>Hotel</label>
+            </value>
+            <value>
+                <fullName>Pousada</fullName>
+                <default>false</default>
+                <description
+        >CAE 55103 · 3 ou 4 estrelas, consoante o edifício</description>
+                <label>Pousada</label>
+            </value>
+            <value>
+                <fullName>Hotel rural</fullName>
+                <default>false</default>
+                <description>CAE 55106 · 3 a 5 estrelas</description>
+                <label>Hotel rural</label>
+            </value>
+            <value>
+                <fullName>Turismo no espaco rural</fullName>
+                <default>false</default>
+                <description
+        >CAE 55202 · casa de campo, agroturismo, turismo de aldeia · sem estrelas</description>
+                <label>Turismo no espaço rural</label>
+            </value>
+            <value>
+                <fullName>AL Moradia</fullName>
+                <default>false</default>
+                <description>CAE 55201 · sem estrelas</description>
+                <label>AL — Moradia</label>
+            </value>
+            <value>
+                <fullName>AL Apartamento</fullName>
+                <default>false</default>
+                <description>CAE 55201 · sem estrelas</description>
+                <label>AL — Apartamento</label>
+            </value>
+            <value>
+                <fullName>Take-away</fullName>
+                <default>false</default>
+                <description>CAE 56116</description>
+                <label>Take-away / refeições prontas</label>
+            </value>
+            <value>
+                <fullName>Cafe</fullName>
+                <default>false</default>
+                <description>CAE 56301</description>
+                <label>Café</label>
+            </value>
+            <value>
+                <fullName>Pastelaria</fullName>
+                <default>false</default>
+                <description>CAE 56303</description>
+                <label>Pastelaria / casa de chá</label>
+            </value>
+            <value>
+                <fullName>Bar</fullName>
+                <default>false</default>
+                <description>CAE 56302</description>
+                <label>Bar</label>
+            </value>
+        </valueSetDefinition>
+        <valueSettings>
+            <controllingFieldValue
+      >Empreendimento turistico</controllingFieldValue>
+            <valueName>Hotel</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue
+      >Empreendimento turistico</controllingFieldValue>
+            <valueName>Pousada</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue
+      >Empreendimento turistico</controllingFieldValue>
+            <valueName>Hotel rural</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue
+      >Empreendimento turistico</controllingFieldValue>
+            <valueName>Turismo no espaco rural</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Alojamento local</controllingFieldValue>
+            <valueName>AL Moradia</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Alojamento local</controllingFieldValue>
+            <valueName>AL Apartamento</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Restauracao e bebidas</controllingFieldValue>
+            <valueName>Take-away</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Restauracao e bebidas</controllingFieldValue>
+            <valueName>Cafe</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Restauracao e bebidas</controllingFieldValue>
+            <valueName>Pastelaria</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Restauracao e bebidas</controllingFieldValue>
+            <valueName>Bar</valueName>
+        </valueSettings>
+    </valueSet>
+</CustomField>
