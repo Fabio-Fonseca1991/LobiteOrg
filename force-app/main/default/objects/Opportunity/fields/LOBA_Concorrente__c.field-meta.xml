@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>LOBA_Concorrente__c</fullName>
+    <description
+  >Todos · Quem mais está a propor neste negócio. Diferente do Concorrente atual da Account (quem já fornece).</description>
+    <externalId>false</externalId>
+    <inlineHelpText
+  >Que concorrente está a propor neste negócio.</inlineHelpText>
+    <label>Concorrente</label>
+    <length>80</length>
+    <unique>false</unique>
+    <required>false</required>
+    <trackFeedHistory>false</trackFeedHistory>
+    <trackHistory>false</trackHistory>
+    <type>Text</type>
+</CustomField>

@@ -4784,6 +4784,18 @@
         <layout>Opportunity-Opportunity Layout</layout>
     </layoutAssignments>
     <layoutAssignments>
+        <layout>Opportunity-LOBA Contrato</layout>
+        <recordType>Opportunity.LOBA_Contrato</recordType>
+    </layoutAssignments>
+    <layoutAssignments>
+        <layout>Opportunity-LOBA Projeto de cozinha</layout>
+        <recordType>Opportunity.LOBA_Projeto_Cozinha</recordType>
+    </layoutAssignments>
+    <layoutAssignments>
+        <layout>Opportunity-LOBA Substituicao de equipamento</layout>
+        <recordType>Opportunity.LOBA_Substituicao_Equipamento</recordType>
+    </layoutAssignments>
+    <layoutAssignments>
         <layout>OpportunityLineItem-Opportunity Product Layout</layout>
     </layoutAssignments>
     <layoutAssignments>

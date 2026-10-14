@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>LOBA_Orcamento_Em_Proposta</fullName>
+    <active>true</active>
+    <description
+  >Projeto ou Substituição em Proposta ou depois precisa do orçamento, para o risco de total acima do orçamento.</description>
+    <errorConditionFormula>AND(
+  OR(
+    RecordType.DeveloperName = "LOBA_Projeto_Cozinha",
+    RecordType.DeveloperName = "LOBA_Substituicao_Equipamento"
+  ),
+  OR(
+    ISPICKVAL(StageName, "Proposta"),
+    ISPICKVAL(StageName, "Negociacao"),
+    ISPICKVAL(StageName, "Ganha")
+  ),
+  ISBLANK(LOBA_Orcamento_Indicado__c)
+)</errorConditionFormula>
+    <errorDisplayField>LOBA_Orcamento_Indicado__c</errorDisplayField>
+    <errorMessage
+  >Indique o orçamento do cliente antes da proposta.</errorMessage>
+</ValidationRule>

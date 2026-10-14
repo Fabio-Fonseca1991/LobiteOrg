@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<GlobalValueSet xmlns="http://soap.sforce.com/2006/04/metadata">
+    <customValue>
+        <fullName>Preco</fullName>
+        <default>false</default>
+        <label>Preço</label>
+    </customValue>
+    <customValue>
+        <fullName>Prazo de entrega</fullName>
+        <default>false</default>
+        <label>Prazo de entrega</label>
+    </customValue>
+    <customValue>
+        <fullName>Concorrencia</fullName>
+        <default>false</default>
+        <label>Concorrência</label>
+    </customValue>
+    <customValue>
+        <fullName>Eficiencia energetica</fullName>
+        <default>false</default>
+        <label>Eficiência energética</label>
+    </customValue>
+    <customValue>
+        <fullName>Projeto adiado</fullName>
+        <default>false</default>
+        <label>Projeto adiado</label>
+    </customValue>
+    <customValue>
+        <fullName>Sem orcamento</fullName>
+        <default>false</default>
+        <label>Sem orçamento</label>
+    </customValue>
+    <description
+  >Porque se perdeu a oportunidade. Alimenta as objeções do role-play e a análise de oportunidades semelhantes.</description>
+    <masterLabel>LOBA Motivo de perda</masterLabel>
+    <sorted>false</sorted>
+</GlobalValueSet>

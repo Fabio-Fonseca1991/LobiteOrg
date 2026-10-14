@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>LOBA_Fim_Contrato_Atual__c</fullName>
+    <description
+  >Contrato · Fim do contrato em vigor, da LOBA ou de um concorrente. Base da regra de risco do Contrato.</description>
+    <externalId>false</externalId>
+    <inlineHelpText
+  >Quando acaba o contrato em vigor (nosso ou do concorrente). Vazio se o cliente não tem contrato.</inlineHelpText>
+    <label>Fim do contrato atual</label>
+    <required>false</required>
+    <trackFeedHistory>false</trackFeedHistory>
+    <trackHistory>false</trackHistory>
+    <type>Date</type>
+</CustomField>

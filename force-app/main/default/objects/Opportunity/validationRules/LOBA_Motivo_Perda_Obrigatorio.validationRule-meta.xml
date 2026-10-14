@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>LOBA_Motivo_Perda_Obrigatorio</fullName>
+    <active>true</active>
+    <description
+  >Oportunidade perdida precisa de motivo: objeções reais para o role-play e semelhantes para a análise.</description>
+    <errorConditionFormula>AND(
+  ISPICKVAL(StageName, "Perdida"),
+  ISBLANK(TEXT(LOBA_Motivo_Perda__c))
+)</errorConditionFormula>
+    <errorDisplayField>LOBA_Motivo_Perda__c</errorDisplayField>
+    <errorMessage>Indique o motivo de perda.</errorMessage>
+</ValidationRule>

@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>LOBA_Gama__c</fullName>
+    <description
+  >Liga ao Potencial: A aceita Premium e Profissional, B Profissional e Essencial, C Essencial. Vazio = qualquer.</description>
+    <externalId>false</externalId>
+    <inlineHelpText
+  >Gama do produto. Vazio quando serve qualquer cliente (consumíveis, serviços).</inlineHelpText>
+    <label>Gama</label>
+    <required>false</required>
+    <trackHistory>false</trackHistory>
+    <type>Picklist</type>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>Essencial</fullName>
+                <default>false</default>
+                <label>Essencial</label>
+            </value>
+            <value>
+                <fullName>Profissional</fullName>
+                <default>false</default>
+                <label>Profissional</label>
+            </value>
+            <value>
+                <fullName>Premium</fullName>
+                <default>false</default>
+                <label>Premium</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+</CustomField>

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>LOBA_Duvidas__c</fullName>
+    <description
+  >Saída da análise de riscos do Quotation Manager (Fase 4).</description>
+    <externalId>false</externalId>
+    <inlineHelpText>Dúvidas a esclarecer com o cliente.</inlineHelpText>
+    <label>Dúvidas</label>
+    <length>32768</length>
+    <visibleLines>6</visibleLines>
+    <required>false</required>
+    <type>LongTextArea</type>
+</CustomField>

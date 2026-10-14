@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>LOBA_Familia_Substituir__c</fullName>
+    <description
+  >Substituição · Mesmas famílias do catálogo (Product2.Family). Filtra o catálogo antes do LLM.</description>
+    <externalId>false</externalId>
+    <inlineHelpText
+  >A família do catálogo a que pertence o equipamento a substituir.</inlineHelpText>
+    <label>Família do equipamento</label>
+    <required>false</required>
+    <trackFeedHistory>false</trackFeedHistory>
+    <trackHistory>false</trackHistory>
+    <type>Picklist</type>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>Confecao</fullName>
+                <default>false</default>
+                <label>Confeção</label>
+            </value>
+            <value>
+                <fullName>Frio e conservacao</fullName>
+                <default>false</default>
+                <label>Frio e conservação</label>
+            </value>
+            <value>
+                <fullName>Lavagem</fullName>
+                <default>false</default>
+                <label>Lavagem</label>
+            </value>
+            <value>
+                <fullName>Cafetaria e bar</fullName>
+                <default>false</default>
+                <label>Cafetaria e bar</label>
+            </value>
+            <value>
+                <fullName>Consumiveis</fullName>
+                <default>false</default>
+                <label>Consumíveis</label>
+            </value>
+            <value>
+                <fullName>Assistencia tecnica</fullName>
+                <default>false</default>
+                <label>Assistência técnica</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+</CustomField>

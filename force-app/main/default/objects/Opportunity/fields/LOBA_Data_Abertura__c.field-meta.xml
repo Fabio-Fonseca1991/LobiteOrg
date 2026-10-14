@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>LOBA_Data_Abertura__c</fullName>
+    <description
+  >Projeto, Substituição · Quando a cozinha tem de estar a funcionar.</description>
+    <externalId>false</externalId>
+    <inlineHelpText
+  >Data em que a cozinha tem de estar a funcionar. Risco de prazo e de entrega.</inlineHelpText>
+    <label>Data de abertura</label>
+    <required>false</required>
+    <trackFeedHistory>false</trackFeedHistory>
+    <trackHistory>false</trackHistory>
+    <type>Date</type>
+</CustomField>

@@ -1,0 +1,154 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<RecordType xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>LOBA_Substituicao_Equipamento</fullName>
+    <active>true</active>
+    <businessProcess>LOBA_Processo_Substituicao</businessProcess>
+    <description
+  >Equipamento avariado ou velho. Ciclo curto; Quotation Manager em versão curta, sem RFP.</description>
+    <label>Substituição de equipamento</label>
+    <picklistValues>
+        <picklist>LOBA_Energia__c</picklist>
+        <values>
+            <fullName>Gas</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Eletrica</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Mista</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+    <picklistValues>
+        <picklist>LOBA_Familia_Substituir__c</picklist>
+        <values>
+            <fullName>Confecao</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Frio e conservacao</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Lavagem</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Cafetaria e bar</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Consumiveis</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Assistencia tecnica</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+    <picklistValues>
+        <picklist>LOBA_Motivo_Perda__c</picklist>
+        <values>
+            <fullName>Preco</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Prazo de entrega</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Concorrencia</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Eficiencia energetica</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Projeto adiado</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Sem orcamento</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+    <picklistValues>
+        <picklist>LOBA_Risco_Nivel__c</picklist>
+        <values>
+            <fullName>Baixo</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Medio</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Alto</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+    <picklistValues>
+        <picklist>LOBA_Tipo_Contrato__c</picklist>
+        <values>
+            <fullName>Assistencia tecnica</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Fornecimento de consumiveis</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+    <picklistValues>
+        <picklist>LOBA_Tipo_Servico__c</picklist>
+        <values>
+            <fullName>Pequeno-almoco buffet</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>A la carte</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Banquetes e eventos</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Room service</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Take-away</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Cafetaria e pastelaria</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+    <picklistValues>
+        <picklist>LeadSource</picklist>
+        <values>
+            <fullName>Web</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Phone Inquiry</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Partner Referral</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Purchased List</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Other</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+</RecordType>

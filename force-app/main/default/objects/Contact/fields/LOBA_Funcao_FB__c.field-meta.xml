@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>LOBA_Funcao_FB__c</fullName>
+    <description
+  >Persona do role-play e próximo passo (ficha técnica com o chef, preço com compras).</description>
+    <externalId>false</externalId>
+    <inlineHelpText
+  >O papel desta pessoa na cozinha ou na compra.</inlineHelpText>
+    <label>Função</label>
+    <required>false</required>
+    <trackFeedHistory>false</trackFeedHistory>
+    <trackHistory>false</trackHistory>
+    <type>Picklist</type>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>Proprietario</fullName>
+                <default>false</default>
+                <label>Proprietário</label>
+            </value>
+            <value>
+                <fullName>Diretor geral</fullName>
+                <default>false</default>
+                <label>Diretor geral ou gerente</label>
+            </value>
+            <value>
+                <fullName>Diretor FB</fullName>
+                <default>false</default>
+                <label>Diretor F&amp;B</label>
+            </value>
+            <value>
+                <fullName>Chef</fullName>
+                <default>false</default>
+                <label>Chef</label>
+            </value>
+            <value>
+                <fullName>Compras</fullName>
+                <default>false</default>
+                <label>Compras</label>
+            </value>
+            <value>
+                <fullName>Manutencao</fullName>
+                <default>false</default>
+                <label>Manutenção</label>
+            </value>
+            <value>
+                <fullName>Gestor de AL</fullName>
+                <default>false</default>
+                <label>Gestor de AL</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+</CustomField>

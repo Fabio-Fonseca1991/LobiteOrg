@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>LOBA_Equipamento_Substituir__c</fullName>
+    <description
+  >Substituição · Descrição livre do equipamento atual (marca, modelo, idade, avaria).</description>
+    <externalId>false</externalId>
+    <inlineHelpText
+  >Que equipamento é, que idade tem e o que avariou. Match direto com o catálogo.</inlineHelpText>
+    <label>Equipamento a substituir</label>
+    <length>255</length>
+    <unique>false</unique>
+    <required>false</required>
+    <trackFeedHistory>false</trackFeedHistory>
+    <trackHistory>false</trackHistory>
+    <type>Text</type>
+</CustomField>

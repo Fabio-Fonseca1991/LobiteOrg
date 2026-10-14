@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<BusinessProcess xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>LOBA_Processo_Substituicao</fullName>
+    <description>Fases de Substituição de equipamento.</description>
+    <isActive>true</isActive>
+    <values>
+        <fullName>Qualificacao</fullName>
+        <default>true</default>
+    </values>
+    <values>
+        <fullName>Proposta</fullName>
+        <default>false</default>
+    </values>
+    <values>
+        <fullName>Ganha</fullName>
+        <default>false</default>
+    </values>
+    <values>
+        <fullName>Perdida</fullName>
+        <default>false</default>
+    </values>
+</BusinessProcess>

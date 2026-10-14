@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>LOBA_Area_Cozinha_m2__c</fullName>
+    <description>Projeto · Área útil da cozinha.</description>
+    <externalId>false</externalId>
+    <inlineHelpText
+  >Área útil da cozinha em m². Risco de espaço.</inlineHelpText>
+    <label>Área da cozinha (m²)</label>
+    <precision>5</precision>
+    <scale>0</scale>
+    <trackTrending>false</trackTrending>
+    <required>false</required>
+    <trackFeedHistory>false</trackFeedHistory>
+    <trackHistory>false</trackHistory>
+    <type>Number</type>
+</CustomField>

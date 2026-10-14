@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>LOBA_Registo_Cancelado</fullName>
+    <active>true</active>
+    <description
+  >Sem novas oportunidades nem avanços de fase em estabelecimentos com registo cancelado (PDF Passo 1, p. 15). Perder é permitido.</description>
+    <errorConditionFormula>AND(
+  ISPICKVAL(Account.LOBA_Estado_Registo__c, "Cancelado"),
+  NOT(ISPICKVAL(StageName, "Perdida")),
+  OR(ISNEW(), ISCHANGED(StageName))
+)</errorConditionFormula>
+    <errorMessage>Este estabelecimento tem o registo cancelado.</errorMessage>
+</ValidationRule>

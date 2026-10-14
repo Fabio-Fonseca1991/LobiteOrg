@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>LOBA_Etapa_Proposta__c</fullName>
+    <description
+  >Assistente LOBA · Onde está o processo do Quotation Manager. Vazia nos Contratos.</description>
+    <inlineHelpText
+  >Calculada: necessidades, produtos, proposta.</inlineHelpText>
+    <label>Etapa da proposta</label>
+    <formula>IF(RecordType.DeveloperName = "LOBA_Contrato", "",
+IF(NOT(ISBLANK(SyncedQuoteId)), "4 · Proposta criada",
+IF(HasOpportunityLineItem, "3 · Produtos adicionados",
+IF(NOT(ISBLANK(LOBA_Necessidades_Validadas_Em__c)), "2 · Necessidades validadas",
+"1 · Necessidades por validar"))))</formula>
+    <formulaTreatBlanksAs>BlankAsZero</formulaTreatBlanksAs>
+    <trackFeedHistory>false</trackFeedHistory>
+    <trackHistory>false</trackHistory>
+    <type>Text</type>
+</CustomField>
