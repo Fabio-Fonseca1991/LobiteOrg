@@ -15,7 +15,10 @@ CASE(TEXT(LOBA_Tipo_Estabelecimento__c),
        "4 estrelas", " · 4 estrelas",
        "5 estrelas", " · 5 estrelas", "")
 &amp; IF(ISBLANK(ParentId), " · independente", " · grupo")
-&amp; IF(ISPICKVAL(LOBA_Sazonalidade__c, "Todo o ano"), " · todo o ano", " · sazonal")
+&amp; CASE(TEXT(LOBA_Sazonalidade__c),
+       "Todo o ano", " · todo o ano",
+       "Epoca alta marcada", " · sazonal",
+       "Fecha parte do ano", " · sazonal", "")
 &amp; IF(ISBLANK(TEXT(LOBA_Regiao__c)), "",
      CASE(TEXT(LOBA_Regiao__c),
           "Peninsula de Setubal", " · Península de Setúbal",
