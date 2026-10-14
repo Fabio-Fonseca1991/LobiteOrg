@@ -1,0 +1,52 @@
+{
+  "Portugal": {
+    "revpar": 72.4,
+    "taxa": 34.9,
+    "dormidas": 82011658
+  },
+  "Norte": {
+    "revpar": 58.4,
+    "taxa": 34.0,
+    "dormidas": 14724367
+  },
+  "Centro": {
+    "revpar": 35.3,
+    "taxa": 34.9,
+    "dormidas": 5255552
+  },
+  "Oeste_Vale_Tejo": {
+    "revpar": 35.9,
+    "taxa": 36.2,
+    "dormidas": 3505232
+  },
+  "Grande_Lisboa": {
+    "revpar": 106.0,
+    "taxa": 30.0,
+    "dormidas": 19614530
+  },
+  "Peninsula_Setubal": {
+    "revpar": 55.5,
+    "taxa": 35.3,
+    "dormidas": 1628099
+  },
+  "Alentejo": {
+    "revpar": 52.5,
+    "taxa": 39.9,
+    "dormidas": 3465461
+  },
+  "Algarve": {
+    "revpar": 78.4,
+    "taxa": 40.9,
+    "dormidas": 20782405
+  },
+  "Acores": {
+    "revpar": 66.0,
+    "taxa": 40.0,
+    "dormidas": 3109259
+  },
+  "Madeira": {
+    "revpar": 97.0,
+    "taxa": 29.7,
+    "dormidas": 9926753
+  }
+}

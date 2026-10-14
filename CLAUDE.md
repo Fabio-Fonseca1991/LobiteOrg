@@ -21,7 +21,7 @@ Work is shared between this VS Code setup and a **Claude project ("Lobite")** wh
 
 ## Current state (2026-10-14)
 
-- The repo is a **raw `sf project retrieve`** of a Developer Edition org (API 67.0, ~4.9k files under `force-app/main/default`): standard objects, layouts, profiles, settings.
+- The repo is a **raw `sf project retrieve`** of a Developer Edition org (API 67.0, ~4.9k files under `force-app/main/default`): standard objects, layouts, profiles, settings. Only ~100 files are ours. **Never deploy `force-app` wholesale**; use `npm run validate:passo1` / `npm run deploy:passo1` (manifest + layout assignments).
 - **The Lobite Lightning app is where all work happens** (`applications/Lobite.app-meta.xml`, utility bar `Lobite_UtilityBar`, created by Fábio 2026-10-14). New tabs, record pages and agent surfaces go into this app; `LOBA_Agentes_Vendas` grants its visibility.
 - **Passo 1 data model is deployed to LobiteOrg** (record types, value sets, 31 Account fields, formulas, CMDTs, validation rules, permission set `LOBA_Agentes_Vendas`). See `docs/passo1/build-notes.md`. No Apex yet; one LWC (`lobaEstabelecimentos`).
 - **Org My Domain is `lobite-dev-ed.develop.my.salesforce.com`** (renamed 2026-10-14; the old `orgfarm-a425c923a4` URL redirects and breaks CLI writes). Log in with `--instance-url https://lobite-dev-ed.develop.my.salesforce.com`.
@@ -30,7 +30,8 @@ Work is shared between this VS Code setup and a **Claude project ("Lobite")** wh
 - Org has AgentPlatform and EinsteinGpt enabled; EinsteinCopilot and Bot settings disabled. Permission set `AgentforceComercial` and PSG `Agentforce_Permissions` exist.
 - **Record pages deployed** (Dynamic Forms): `LOBA_Estabelecimento_Record_Page` and `LOBA_Entidade_Record_Page`, assigned in the Lobite app per record type for profiles Admin and Standard (desktop and phone). Visibility: registo/quartos only for alojamento, lugares/refeições only for restauração, meses only when sazonal, Empresa section only when `Parent.Name` is blank (lookups can't use EQUAL in visibility rules). Lobite uses the org theme `LobiteBranding` (app override off).
 - The Entidade page lists its Estabelecimentos with the LWC `lobaEstabelecimentos` (Lightning has no child-Account related list).
-- **Next step:** Passo 1 is complete. Next phase to be agreed with Fábio (Fase 2 risk batch or the agents).
+- **Review fixes (2026-10-14):** LOBA page layouts for the New/Edit forms (assigned per record type), Dimensão UE reads the Conta-mãe, three extra data-quality rules (closed months, Conta-mãe must be Entidade, NIF check digit), 4 Account list views, Lobite tabs tidied, regional reference filled from INE 2025, sample-data sources in `data/passo1/fontes/`. Details in `docs/passo1/build-notes.md`.
+- **Next step:** Passo 1 is complete. Before the agents we need the Opportunity model (record types Projeto de cozinha, Substituição de equipamento, Contrato and their fields), which the PDF (p. 3) says is in the roadmap's "Modelo de dados F&B" tab: not in this repo yet; ask Fábio for it. Also needed later: product catalogue (Quotation Manager) and decision-maker contacts. Fase 2 risk batch vs agents still to be agreed.
 
 ## Passo 1 · Account data model for F&B (v3, cut scope)
 
@@ -89,4 +90,5 @@ Avoid: voice channels, Data Cloud, extra agents beyond the two. Testing Center a
 - Don't deploy to or change the org without Fábio's say-so; build metadata in source, validate, open a PR.
 - Keep scope tight: anything not in the kept lists above needs Fábio's approval.
 - Validation error messages short and clear, in Portuguese.
-- Commands: `sf project deploy start --dry-run` (validate), `sf project retrieve start`, `npm run lint`, `npm run prettier`.
+- Commands: `npm run validate:passo1` / `npm run deploy:passo1` (never `-d force-app`), `npm run data:passo1` (rebuild sample data), `npm test` (LWC Jest), `npm run lint`, `npm run prettier`, `sf project retrieve start --metadata …` for single components.
+- On Windows PowerShell 5.1, pass multi-line commit messages with `git commit -F <file>`: embedded double quotes get mangled.

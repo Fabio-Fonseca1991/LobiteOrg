@@ -3,6 +3,8 @@
 #
 
 **/staticresources/**
+# Retrieved profiles: edited only by small targeted insertions; reformatting them would bury the change
+force-app/main/default/profiles/**
 .localdevserver
 .sfdx
 .sf
