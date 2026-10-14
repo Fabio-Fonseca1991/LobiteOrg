@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>LOBA_Risco_Nivel__c</fullName>
+    <description
+  >Assistente LOBA · Escrito pelo batch de risco (Fase 2). Alto &gt;= 60, Médio 30-59, Baixo &lt; 30.</description>
+    <externalId>false</externalId>
+    <inlineHelpText
+  >Calculado todos os dias pelas regras de risco.</inlineHelpText>
+    <label>Nível de risco</label>
+    <required>false</required>
+    <trackFeedHistory>false</trackFeedHistory>
+    <trackHistory>false</trackHistory>
+    <type>Picklist</type>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>Baixo</fullName>
+                <default>false</default>
+                <label>Baixo</label>
+            </value>
+            <value>
+                <fullName>Medio</fullName>
+                <default>false</default>
+                <label>Médio</label>
+            </value>
+            <value>
+                <fullName>Alto</fullName>
+                <default>false</default>
+                <label>Alto</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+</CustomField>

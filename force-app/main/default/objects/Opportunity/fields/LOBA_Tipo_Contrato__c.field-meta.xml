@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>LOBA_Tipo_Contrato__c</fullName>
+    <description>Contrato · Escolhe o playbook de renovação.</description>
+    <externalId>false</externalId>
+    <inlineHelpText
+  >Assistência técnica ou fornecimento de consumíveis.</inlineHelpText>
+    <label>Tipo de contrato</label>
+    <required>false</required>
+    <trackFeedHistory>false</trackFeedHistory>
+    <trackHistory>false</trackHistory>
+    <type>Picklist</type>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>Assistencia tecnica</fullName>
+                <default>false</default>
+                <label>Assistência técnica</label>
+            </value>
+            <value>
+                <fullName>Fornecimento de consumiveis</fullName>
+                <default>false</default>
+                <label>Fornecimento de consumíveis</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+</CustomField>

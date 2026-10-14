@@ -16,7 +16,10 @@
     "precommit": "lint-staged",
     "validate:passo1": "sf project deploy start --manifest manifest/passo1.xml --dry-run --wait 30",
     "deploy:passo1": "sf project deploy start --manifest manifest/passo1.xml --wait 30 && sf project deploy start --metadata-dir deploy/passo1-layout-assignments --wait 20",
-    "data:passo1": "python -I scripts/passo1/build_contas_exemplo.py data/passo1/fontes/rnet_selecionados.csv data/passo1/fontes/rnal_selecionados.json data/passo1"
+    "data:passo1": "python -I scripts/passo1/build_contas_exemplo.py data/passo1/fontes/rnet_selecionados.csv data/passo1/fontes/rnal_selecionados.json data/passo1",
+    "validate:passo2": "sf project deploy start --manifest manifest/passo2.xml --dry-run --wait 30",
+    "deploy:passo2": "sf project deploy start --manifest manifest/passo2.xml --wait 30 && sf project deploy start --metadata-dir deploy/passo2-layout-assignments --wait 20",
+    "data:passo2": "python -I scripts/passo2/build_catalogo.py data/passo2"
   },
   "devDependencies": {
     "@lwc/eslint-plugin-lwc": "^3.1.0",

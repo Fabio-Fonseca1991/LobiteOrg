@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>LOBA_Prazo_Entrega_Dias__c</fullName>
+    <description
+  >Risco de prazo: hoje + maior prazo + instalação depois da data de abertura ou da época.</description>
+    <externalId>false</externalId>
+    <inlineHelpText>Dias entre a encomenda e a entrega.</inlineHelpText>
+    <label>Prazo de entrega (dias)</label>
+    <precision>3</precision>
+    <scale>0</scale>
+    <trackTrending>false</trackTrending>
+    <required>false</required>
+    <trackHistory>false</trackHistory>
+    <type>Number</type>
+</CustomField>

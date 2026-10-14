@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>LOBA_Tipo_Servico__c</fullName>
+    <description
+  >Projeto · Que serviços a cozinha suporta. Só os prompts o leem.</description>
+    <externalId>false</externalId>
+    <inlineHelpText
+  >Que serviços a cozinha vai fazer. Define que equipamento faz sentido.</inlineHelpText>
+    <label>Tipo de serviço</label>
+    <required>false</required>
+    <trackFeedHistory>false</trackFeedHistory>
+    <trackHistory>false</trackHistory>
+    <type>MultiselectPicklist</type>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>Pequeno-almoco buffet</fullName>
+                <default>false</default>
+                <label>Pequeno-almoço buffet</label>
+            </value>
+            <value>
+                <fullName>A la carte</fullName>
+                <default>false</default>
+                <label>À la carte</label>
+            </value>
+            <value>
+                <fullName>Banquetes e eventos</fullName>
+                <default>false</default>
+                <label>Banquetes e eventos</label>
+            </value>
+            <value>
+                <fullName>Room service</fullName>
+                <default>false</default>
+                <label>Room service</label>
+            </value>
+            <value>
+                <fullName>Take-away</fullName>
+                <default>false</default>
+                <label>Take-away</label>
+            </value>
+            <value>
+                <fullName>Cafetaria e pastelaria</fullName>
+                <default>false</default>
+                <label>Cafetaria e pastelaria</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+    <visibleLines>6</visibleLines>
+</CustomField>

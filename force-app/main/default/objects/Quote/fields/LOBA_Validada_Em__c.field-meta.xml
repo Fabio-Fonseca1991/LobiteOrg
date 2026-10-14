@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>LOBA_Validada_Em__c</fullName>
+    <description>Gravado pela ação Validar proposta (Fase 4).</description>
+    <externalId>false</externalId>
+    <inlineHelpText>Quando a proposta foi validada.</inlineHelpText>
+    <label>Validada em</label>
+    <required>false</required>
+    <type>DateTime</type>
+</CustomField>

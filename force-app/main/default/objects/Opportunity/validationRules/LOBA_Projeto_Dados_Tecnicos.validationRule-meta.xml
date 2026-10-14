@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>LOBA_Projeto_Dados_Tecnicos</fullName>
+    <active>true</active>
+    <description
+  >Projeto em Levantamento técnico ou depois precisa dos dados que o Quotation Manager usa para dimensionar. Perdida fica de fora.</description>
+    <errorConditionFormula>AND(
+  RecordType.DeveloperName = "LOBA_Projeto_Cozinha",
+  OR(
+    ISPICKVAL(StageName, "Levantamento tecnico"),
+    ISPICKVAL(StageName, "Proposta"),
+    ISPICKVAL(StageName, "Negociacao"),
+    ISPICKVAL(StageName, "Ganha")
+  ),
+  OR(
+    ISBLANK(LOBA_Data_Abertura__c),
+    ISBLANK(TEXT(LOBA_Energia__c)),
+    ISBLANK(LOBA_Refeicoes_Dia_Previstas__c)
+  )
+)</errorConditionFormula>
+    <errorMessage
+  >Preencha a data de abertura, a energia e as refeições por dia previstas.</errorMessage>
+</ValidationRule>

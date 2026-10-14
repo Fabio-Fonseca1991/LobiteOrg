@@ -1,9 +1,40 @@
-<?xml version="1.0" encoding="UTF-8"?>
+<?xml version="1.0" encoding="UTF-8" ?>
 <StandardValueSet xmlns="http://soap.sforce.com/2006/04/metadata">
     <sorted>false</sorted>
+    <standardValue>
+        <fullName>Confecao</fullName>
+        <default>false</default>
+        <label>Confeção</label>
+    </standardValue>
+    <standardValue>
+        <fullName>Frio e conservacao</fullName>
+        <default>false</default>
+        <label>Frio e conservação</label>
+    </standardValue>
+    <standardValue>
+        <fullName>Lavagem</fullName>
+        <default>false</default>
+        <label>Lavagem</label>
+    </standardValue>
+    <standardValue>
+        <fullName>Cafetaria e bar</fullName>
+        <default>false</default>
+        <label>Cafetaria e bar</label>
+    </standardValue>
+    <standardValue>
+        <fullName>Consumiveis</fullName>
+        <default>false</default>
+        <label>Consumíveis</label>
+    </standardValue>
+    <standardValue>
+        <fullName>Assistencia tecnica</fullName>
+        <default>false</default>
+        <label>Assistência técnica</label>
+    </standardValue>
     <standardValue>
         <fullName>None</fullName>
         <default>false</default>
         <label>None</label>
+        <isActive>false</isActive>
     </standardValue>
 </StandardValueSet>

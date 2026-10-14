@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>LOBA_Canal_Preferido__c</fullName>
+    <description>Próximo passo e alerta: por onde contactar.</description>
+    <externalId>false</externalId>
+    <inlineHelpText
+  >Por onde esta pessoa prefere ser contactada.</inlineHelpText>
+    <label>Canal preferido</label>
+    <required>false</required>
+    <trackFeedHistory>false</trackFeedHistory>
+    <trackHistory>false</trackHistory>
+    <type>Picklist</type>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>Telefone</fullName>
+                <default>false</default>
+                <label>Telefone</label>
+            </value>
+            <value>
+                <fullName>Email</fullName>
+                <default>false</default>
+                <label>Email</label>
+            </value>
+            <value>
+                <fullName>WhatsApp</fullName>
+                <default>false</default>
+                <label>WhatsApp</label>
+            </value>
+            <value>
+                <fullName>Presencial</fullName>
+                <default>false</default>
+                <label>Presencial</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+</CustomField>
