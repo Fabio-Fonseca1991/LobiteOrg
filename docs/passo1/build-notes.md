@@ -15,6 +15,12 @@ What is in source for the Passo 1 Account data model, how to deploy it and what 
 | Validation rules       | Account: `LOBA_Registo_Obrigatorio`, `LOBA_Estrelas_Por_Tipo`, `LOBA_Capacidade_Por_Categoria`, `LOBA_Sazonal_Exige_Calendario`, `LOBA_NIF_Valido`. Opportunity: `LOBA_Conta_Com_Tipologia`                                                                                           |
 | Permission set         | `LOBA_Agentes_Vendas`: Account read/create/edit, both record types, all 31 fields (formulas and batch fields read-only), both CMDTs                                                                                                                                                   |
 
+## Deviations from the PDF (decided 2026-10-14)
+
+- **Single-site businesses** are one `LOBA_Estabelecimento` with no Conta-mãe; the entity fields (NIF, CAE, Gestão, NumberOfEmployees…) are filled on it. An Entidade is created only for groups (2+ sites or central purchasing).
+- **`LOBA_Conta_Com_Tipologia`** only applies to Estabelecimento accounts, so group deals (e.g. a contrato-quadro) can be opened on the Entidade.
+- **`LOBA_Perfil__c`** leaves the seasonality part out while `LOBA_Sazonalidade__c` is blank, instead of showing "sazonal".
+
 ## Convention: picklist API names are ASCII
 
 Picklist values use an ASCII API name and a Portuguese label, e.g. `Turismo no espaco rural` / “Turismo no espaço rural”, `Restauracao e bebidas` / “Restauração e bebidas”, `RA Acores` / “R. A. Açores”. This keeps record type XML, formulas and validation rules free of encoding problems. Formulas and Apex must compare against the **API name**; `LOBA_Perfil__c` maps the few accented ones back to Portuguese.

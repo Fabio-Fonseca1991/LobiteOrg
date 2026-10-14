@@ -3,9 +3,12 @@
     <fullName>LOBA_Conta_Com_Tipologia</fullName>
     <active>true</active>
     <description
-  >Estabelecimento sem tipologia não tem oportunidades.</description>
+  >Estabelecimento sem tipologia não tem oportunidades. Oportunidades na Entidade (ex.: contrato-quadro de grupo) são permitidas.</description>
     <errorConditionFormula
-  >ISBLANK(TEXT(Account.LOBA_Tipo_Estabelecimento__c))</errorConditionFormula>
+  >AND(
+  Account.RecordType.DeveloperName = "LOBA_Estabelecimento",
+  ISBLANK(TEXT(Account.LOBA_Tipo_Estabelecimento__c))
+)</errorConditionFormula>
     <errorMessage
-  >A conta tem de ser um Estabelecimento com o tipo de estabelecimento preenchido.</errorMessage>
+  >Preencha o tipo de estabelecimento da conta antes de criar a oportunidade.</errorMessage>
 </ValidationRule>
