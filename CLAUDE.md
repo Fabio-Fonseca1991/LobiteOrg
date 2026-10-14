@@ -1,0 +1,86 @@
+# CLAUDE.md · Lobite / LOBA Agentes Salesforce
+
+Context for Claude Code working in this repo. Read this first, then `docs/README.md`.
+
+## What this project is
+
+- **Goal:** build two Agentforce agents on Salesforce for LOBA, which sells professional kitchen equipment and assistance contracts to Portuguese food & beverage clients (hotels, alojamento local, cafés, bars, take-away).
+  - **Agente Comercial:** helps sales reps qualify accounts, prioritise the pipeline and prepare visits/objections.
+  - **Quotation Manager:** builds quotes, filtering plausible products by establishment type and potential.
+- **Owner:** Fábio (GitHub `Fabio-Fonseca1991`).
+- **Academic project, taken very seriously.** Deadline for delivery: **27 November 2026**. Prefer the most important, practical scope over completeness; a working, demoable flow beats breadth.
+- **Language:** the domain docs, field labels, picklist values and validation error messages are in **Portuguese (pt-PT)**. Code, API names and commits can stay in English. All custom metadata uses the `LOBA_` prefix.
+
+## Where the work happens
+
+Work is shared between this VS Code setup and a **Claude project ("Lobite")** where other Claude sessions plan, write documents and open PRs against this repo. To stay in sync:
+
+- Always `git pull` before starting; the cloud sessions push to `claude/*` branches and open PRs.
+- Decisions made in either place should land in `docs/` (or this file) so the other side sees them.
+- Don't rewrite history on `main`; open PRs.
+
+## Current state (2026-10-14)
+
+- The repo is a **raw `sf project retrieve`** of a Developer Edition org (API 67.0, ~4.9k files under `force-app/main/default`): standard objects, layouts, profiles, settings.
+- **Nothing from Passo 1 is built yet.** No Apex, LWC, custom objects, CMDTs or LOBA fields exist.
+- No agent metadata yet (no `GenAiPlanner`, `GenAiPlugin`, `GenAiFunction`, `Bot`, prompt templates). `manifest/package.xml` does not include GenAi* types, so agent metadata must be retrieved explicitly.
+- Org has AgentPlatform and EinsteinGpt enabled; EinsteinCopilot and Bot settings disabled. Permission set `AgentforceComercial` and PSG `Agentforce_Permissions` exist.
+- **Next step:** build the Passo 1 data model (v3, cut scope), waiting for Fábio's go-ahead.
+
+## Passo 1 · Account data model for F&B (v3, cut scope)
+
+Full spec: `docs/passo1/Passo1_Modelo_Dados_FB_v3.pdf` (Portuguese, 22 pages). Rationale for the cut: `docs/passo1/scope-cut-proposal.md`.
+
+Core idea: **facts in, profile calculated, agent acts on the profile.** Reps fill factual indicators; formulas and a daily batch compute the profile (`LOBA_Perfil__c`, `LOBA_Potencial__c` A/B/C, dimension class, days to high season, works window). Agents always start from Perfil and Potencial; if they're empty, the agent says the account is incomplete before recommending.
+
+Account has two record types: **Entidade** (legal entity / group) and **Estabelecimento** (the physical site).
+
+### Kept tipologia (decided by Fábio, 2026-10-14)
+
+| Categoria | Tipo | CAE-Rev.4 | Stars |
+|---|---|---|---|
+| Empreendimento turístico (RNET) | Hotel | 55101 | 1–5 |
+| Empreendimento turístico (RNET) | Pousada | 55103 | 3 or 4 |
+| Empreendimento turístico (RNET) | Hotel rural | 55106 | 3–5 |
+| Empreendimento turístico (RNET) | Turismo no espaço rural (casa de campo, agroturismo, turismo de aldeia) | 55202 | none |
+| Alojamento local (RNAL) | AL Moradia, AL Apartamento | 55201 | none |
+| Restauração e bebidas | Take-away / refeições prontas | 56116 | — |
+| Restauração e bebidas | Café 56301, Bar 56302, Pastelaria / casa de chá 56303 | 563xx | — |
+
+So `LOBA_Categoria__c` has 3 values and `LOBA_Tipo_Estabelecimento__c` 10. Everything else (hotel-apartamento, aldeamento, AL hostel, restauração coletiva, catering, cantinas) is **out**.
+
+**Open question:** **Restaurante** (CAE 56111–56115, 56117) is left out because Fábio's list omits it. It's the largest F&B segment; Claude recommended keeping it, Fábio hasn't answered yet. Don't add it back without confirmation.
+
+### Indicadores fortes da conta: 29 of 39 fields kept
+
+Rule: a field stays if a formula, a validation rule or one of the two agents reads it.
+
+| Group | Fields |
+|---|---|
+| Identidade e registo (8) | Registo_Turismo, Estado_Registo, Classificacao, NIF, CAE, Gestao, Compras_Centralizadas, Num_Unidades |
+| Dimensão (7) | NumberOfEmployees, Dimensao_UE (formula), AnnualRevenue, Colaboradores, Num_Quartos, Lugares, Refeicoes_Dia |
+| Sazonalidade (3) | Sazonalidade, Meses_Epoca_Alta, Meses_Fechado |
+| Geolocalização (4) | Billing address + geocode, Regiao, Zona, Distancia_Armazem_km |
+| Cozinha e sinais (7) | Ano_Ultima_Remodelacao, Fornecedor_Atual, Fim_Contrato_Assistencia, Apoio_Financeiro, Prazo_Apoio, Type, Ultima_Encomenda |
+
+Cut (do not build): Operador_Concessionario, Fim_Concessao, Compra_Publica, Registo_Verificado_Em, Publico_Principal, Colaboradores_Epoca_Alta, Ocupacao_Media, Pontos_FB, Certificacao_Sustentavel, Intervalo_Encomendas_Dias.
+
+Also in scope: batch fields `LOBA_Dias_Ate_Epoca__c`, `LOBA_Em_Janela_Obras__c`; CMDTs `LOBA_Regra_Risco__mdt`, `LOBA_Referencia_Regional__mdt` (optional `LOBA_Limiar_Potencial__mdt`); permission set `LOBA_Agentes_Vendas`; ten sample accounts. Implementation order is on page 21 of the PDF.
+
+## Ideas to make it stand out (ranked, effort in brackets)
+
+1. **One end-to-end demo story** (medium): e.g. a 4-star RNET pousada; Agente Comercial qualifies it, Quotation Manager builds the quote, quote ends as a PDF on the Opportunity.
+2. **Portuguese legal data drives the agent** (low–medium): agent reasons with CAE and tipologia ("Hotel rural, CAE 55106, 4 stars, so offer this range").
+3. **Agentforce Testing Center results** (low): 20–30 test utterances with expected topic/action, show the pass rate.
+4. **Human in the loop** (low–medium): discounts above a threshold go to an approval process; agent escalates when unsure.
+5. **Before/after metrics** (low): dashboard with quotes by agent, time to quote, conversion.
+6. **Clean repo + automated deploy checks** (medium): tidy SFDX project, GitHub Action validating deploys, README with architecture diagram. Drop first if time is short.
+
+Avoid: voice channels, Data Cloud, extra agents beyond the two. Testing Center and approval-process availability in the org are not yet confirmed.
+
+## Working rules
+
+- Don't deploy to or change the org without Fábio's say-so; build metadata in source, validate, open a PR.
+- Keep scope tight: anything not in the kept lists above needs Fábio's approval.
+- Validation error messages short and clear, in Portuguese.
+- Commands: `sf project deploy start --dry-run` (validate), `sf project retrieve start`, `npm run lint`, `npm run prettier`.
