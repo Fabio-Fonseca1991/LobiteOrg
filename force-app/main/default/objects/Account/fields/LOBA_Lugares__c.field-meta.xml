@@ -4,7 +4,7 @@
     <description>Estabelecimento · Dimensão</description>
     <externalId>false</externalId>
     <inlineHelpText
-  >Dimensionamento em cafés, pastelarias e bares.</inlineHelpText>
+  >Dimensionamento em restaurantes, cafés, pastelarias e bares.</inlineHelpText>
     <label>Lugares sentados</label>
     <precision>5</precision>
     <required>false</required>

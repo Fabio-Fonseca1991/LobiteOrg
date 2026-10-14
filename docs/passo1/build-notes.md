@@ -20,6 +20,7 @@ What is in source for the Passo 1 Account data model, how to deploy it and what 
 - **Single-site businesses** are one `LOBA_Estabelecimento` with no Conta-mãe; the entity fields (NIF, CAE, Gestão, NumberOfEmployees…) are filled on it. An Entidade is created only for groups (2+ sites or central purchasing).
 - **`LOBA_Conta_Com_Tipologia`** only applies to Estabelecimento accounts, so group deals (e.g. a contrato-quadro) can be opened on the Entidade.
 - **`LOBA_Perfil__c`** leaves the seasonality part out while `LOBA_Sazonalidade__c` is blank, instead of showing "sazonal".
+- **Restaurante** added as an 11th Tipo under "Restauração e bebidas" (CAE 56111–56115, 56117). Potencial, Perfil, the capacity rule and the stars rule already cover it; no formula changed.
 
 ## Convention: picklist API names are ASCII
 
@@ -42,18 +43,18 @@ sf org assign permset --name LOBA_Agentes_Vendas
 
 ## Sample accounts (replaces the ten fictitious ones on PDF p. 18)
 
-Decided 2026-10-14: real businesses, 5 per tipo (50 Estabelecimentos + 14 Entidades), see [data/passo1/contas-exemplo.md](../../data/passo1/contas-exemplo.md).
+Decided 2026-10-14: real businesses, 5 per tipo (55 Estabelecimentos + 15 Entidades), see [data/passo1/contas-exemplo.md](../../data/passo1/contas-exemplo.md).
 
 - **Real, from public sources:** name, tipo, stars, rooms, address, coordinates and registration nº, from Turismo de Portugal open data (RNET CSV, RNAL ArcGIS layer), Visit Portugal (Madeira hotel), OpenStreetMap and press for restauração e bebidas and group sizes. INE was checked first but only publishes aggregates.
 - **Simulated and flagged** in each account's Description: cliente/prospect, fornecedor atual (fictitious names), assistance contract, last order, remodelação, colaboradores, sazonalidade, lugares, refeições, compras centralizadas, apoio financeiro.
 - **Privacy:** no names or NIF of private individuals; AL and small businesses are stored by their commercial name only. NIF is left blank everywhere (not verified).
 - **AL rooms** are estimated as half the guest capacity (the register only has guests).
 - **Not covered:** the "registo cancelado" case, since the open AL layer only lists active registrations; pousadas have no stars in the register, so Classificação is blank for them.
-- Build: `python -I scripts/passo1/build_contas_exemplo.py <et.csv> <al_picks.json> data/passo1`. Load: run `data/passo1/apex/1-…` to `6-…` in order with `sf apex run`; `0-limpar.apex` deletes the whole set. Anonymous Apex rejects one big script, hence the chunks.
-- Checked after load: Potencial matched the expected value for all 50. Five accounts without source coordinates get their distance once the geocode rule is active and the record is saved again.
+- Build: `python -I scripts/passo1/build_contas_exemplo.py <et.csv> <al_picks.json> data/passo1`. Load: run `data/passo1/apex/1-…` to `7-…` in order with `sf apex run`; `0-limpar.apex` deletes the whole set. Anonymous Apex rejects one big script, hence the chunks.
+- Checked after load: Potencial matched the expected value for all 50 (first load, before Restaurante). Five accounts without source coordinates get their distance once the geocode rule is active and the record is saved again.
 
 ## Not built on purpose
 
 - `LOBA_Limiar_Potencial__mdt` (optional in the spec; thresholds stay in the Potencial formula).
 - The daily batch that fills `LOBA_Dias_Ate_Epoca__c` and `LOBA_Em_Janela_Obras__c` (Fase 2).
-- Restaurante and the other cut tipologias and fields (see [scope-cut-proposal.md](scope-cut-proposal.md)).
+- The cut tipologias and fields (see [scope-cut-proposal.md](scope-cut-proposal.md)).

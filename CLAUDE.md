@@ -24,7 +24,8 @@ Work is shared between this VS Code setup and a **Claude project ("Lobite")** wh
 - The repo is a **raw `sf project retrieve`** of a Developer Edition org (API 67.0, ~4.9k files under `force-app/main/default`): standard objects, layouts, profiles, settings.
 - **The Lobite Lightning app is where all work happens** (`applications/Lobite.app-meta.xml`, utility bar `Lobite_UtilityBar`, created by Fábio 2026-10-14). New tabs, record pages and agent surfaces go into this app; `LOBA_Agentes_Vendas` grants its visibility.
 - **Passo 1 data model is deployed to LobiteOrg** (record types, value sets, 31 Account fields, formulas, CMDTs, validation rules, permission set `LOBA_Agentes_Vendas`). See `docs/passo1/build-notes.md`. No Apex or LWC yet.
-- **Sample data: 14 Entidades + 50 Estabelecimentos** (5 per tipo) built from real public registers with simulated commercial fields; see `data/passo1/contas-exemplo.md`. Reload with the scripts in `data/passo1/apex/` (`0-limpar` removes them).
+- **Org My Domain is `lobite-dev-ed.develop.my.salesforce.com`** (renamed 2026-10-14; the old `orgfarm-a425c923a4` URL redirects and breaks CLI writes). Log in with `--instance-url https://lobite-dev-ed.develop.my.salesforce.com`.
+- **Sample data: 15 Entidades + 55 Estabelecimentos** (5 per tipo) built from real public registers with simulated commercial fields; see `data/passo1/contas-exemplo.md`. Reload with the scripts in `data/passo1/apex/` (`0-limpar` removes them).
 - No agent metadata yet (no `GenAiPlanner`, `GenAiPlugin`, `GenAiFunction`, `Bot`, prompt templates). `manifest/package.xml` does not include GenAi* types, so agent metadata must be retrieved explicitly.
 - Org has AgentPlatform and EinsteinGpt enabled; EinsteinCopilot and Bot settings disabled. Permission set `AgentforceComercial` and PSG `Agentforce_Permissions` exist.
 - **Next step:** Lightning record pages (Dynamic Forms) for Entidade and Estabelecimento, assigned in the Lobite app: *Perfil LOBA* section on top, read-only; entity section on an Estabelecimento only when it has no Conta-mãe.
@@ -48,10 +49,11 @@ Account has two record types: **Entidade** (legal entity / group) and **Estabele
 | Alojamento local (RNAL) | AL Moradia, AL Apartamento | 55201 | none |
 | Restauração e bebidas | Take-away / refeições prontas | 56116 | — |
 | Restauração e bebidas | Café 56301, Bar 56302, Pastelaria / casa de chá 56303 | 563xx | — |
+| Restauração e bebidas | Restaurante (added by Fábio, 2026-10-14) | 56111–56115, 56117 | — |
 
-So `LOBA_Categoria__c` has 3 values and `LOBA_Tipo_Estabelecimento__c` 10. Everything else (hotel-apartamento, aldeamento, AL hostel, restauração coletiva, catering, cantinas) is **out**.
+So `LOBA_Categoria__c` has 3 values and `LOBA_Tipo_Estabelecimento__c` 11. Everything else (hotel-apartamento, aldeamento, AL hostel, restauração coletiva, catering, cantinas) is **out**.
 
-**Open question:** **Restaurante** (CAE 56111–56115, 56117) is left out because Fábio's list omits it. It's the largest F&B segment; Claude recommended keeping it, Fábio hasn't answered yet. Don't add it back without confirmation.
+Restaurante playbook (adds a row to PDF p. 9): buys full kitchens (fogões, fornos combinados, frio, lavagem) and assistance; decided by the owner or chef, or by the group's operations when there's a Conta-mãe; cycle is short for breakdowns and long for remodelações; main playbook Substituição + Projeto de cozinha.
 
 ### Indicadores fortes da conta: 29 of 39 fields kept
 

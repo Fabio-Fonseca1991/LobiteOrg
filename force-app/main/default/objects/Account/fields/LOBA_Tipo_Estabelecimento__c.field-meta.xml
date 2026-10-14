@@ -77,6 +77,12 @@
                 <description>CAE 56302</description>
                 <label>Bar</label>
             </value>
+            <value>
+                <fullName>Restaurante</fullName>
+                <default>false</default>
+                <description>CAE 56111 a 56115 e 56117</description>
+                <label>Restaurante</label>
+            </value>
         </valueSetDefinition>
         <valueSettings>
             <controllingFieldValue
@@ -121,6 +127,10 @@
         <valueSettings>
             <controllingFieldValue>Restauracao e bebidas</controllingFieldValue>
             <valueName>Bar</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Restauracao e bebidas</controllingFieldValue>
+            <valueName>Restaurante</valueName>
         </valueSettings>
     </valueSet>
 </CustomField>
