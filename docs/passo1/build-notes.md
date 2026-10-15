@@ -62,7 +62,7 @@ Decided 2026-10-14: real businesses, 5 per tipo (55 Estabelecimentos + 15 Entida
 - **AL rooms** are estimated as half the guest capacity (the register only has guests).
 - **Not covered:** the "registo cancelado" case, since the open AL layer only lists active registrations; pousadas have no stars in the register, so Classificação is blank for them.
 - **Sources in the repo** (`data/passo1/fontes/`): `rnet_selecionados.csv` (the 19 chosen RNET rows plus every row of the four operators whose unit counts are used) and `rnal_selecionados.json` (the 10 chosen RNAL records). To refresh them, download the RNET CSV (`https://dadosabertos.turismodeportugal.pt/api/download/v1/items/84912bbcfc7041eba5722a6f52b6bddf/csv?layers=0`) and query the RNAL layer (`https://geo.turismodeportugal.pt/server/rest/services/TDP/OpenData_AL/MapServer/6/query`).
-- **Build:** `npm run data:passo1` (rebuilds the JSON, the review table and the loaders; the pre-commit hook formats the JSON and Markdown). **Load:** run `data/passo1/apex/1-…` to `7-…` in order with `sf apex run`; `0-limpar.apex` deletes the whole set. Anonymous Apex rejects one big script, hence the chunks.
+- **Build:** `npm run data:passo1` (rebuilds the JSON, the review table and the loaders; the pre-commit hook formats the JSON and Markdown). **Load:** run `data/passo1/apex/1-…` to `8-…` in order with `sf apex run` (`8-prospects-passo6` adds the 6 hotels the Agente Comercial suggests as similar and close, Passo 6; it skips any already loaded); `0-limpar.apex` deletes the whole set. Anonymous Apex rejects one big script, hence the chunks.
 - **Checked after load:** Potencial matched the expected value for all 55; distance is filled for all 55.
 
 ## Regional reference (`LOBA_Referencia_Regional__mdt`)
