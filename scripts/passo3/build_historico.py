@@ -777,6 +777,60 @@ for o in opps:
         dias = r["ultima"] + rng.randint(3, 12)
         o["eventos"] = [reu(o["conta"], o, dias, "Reunião: visita e levantamento", rng.choice(RESUMOS))]
 
+# ---- proposals: the Salesforce way, a Quote with the deal's lines, synced to the deal ------------------------------
+# Every deal that reached the proposal has one, dated at its "Email: envio da proposta": Presented while open,
+# Accepted when won, Denied when lost. The Quotation hero (Levantamento técnico, no lines) has none on purpose: the
+# Quotation Manager creates it in the demo.
+FASES_PROPOSTA = ("Proposta", "Negociação", "Renovação", "Ganha", "Perdida")
+ESTADO_PROPOSTA = {"Ganha": "Accepted", "Perdida": "Denied"}
+VALIDADE_PROPOSTA = 30
+ENVIO = "Email: envio da proposta"
+PROPOSTA_FIXA = {RAMIRO: ha(35)}  # before the negotiation meeting 15 days ago
+
+
+def envio_da_proposta(o):
+    """The deal's proposal email; open deals that lack it get one, opened, before their later activity."""
+    for t in o["tarefas"]:
+        if t["campos"]["Subject"] == ENVIO:
+            return t
+    c = o["_criada"]
+    seguintes = sorted(date.fromisoformat(t["campos"]["ActivityDate"]) for t in o["tarefas"]
+                       if date.fromisoformat(t["campos"]["ActivityDate"]) > c + timedelta(days=1))
+    limite = (seguintes[0] if seguintes else HOJE) - timedelta(days=1)
+    dia = PROPOSTA_FIXA.get(o["conta"]) or entre(c + timedelta(days=2), limite)
+    t = tarefa(DEC[o["conta"]], dia, "Email", ENVIO, aberto=True)
+    t["campos"]["CreatedDate"] = dt(dia, 9, 0)
+    o["tarefas"].append(t)
+    return t
+
+
+for o in opps:
+    fase = o["campos"]["StageName"]
+    if fase not in FASES_PROPOSTA or not o["linhas"] or o["conta"] not in DEC:
+        continue
+    envio = envio_da_proposta(o)
+    enviada = datetime.strptime(envio["campos"]["CreatedDate"], "%Y-%m-%d %H:%M:%S")
+    acc = conta(o["conta"])
+    o["proposta"] = {
+        "contacto": DEC[o["conta"]],
+        "campos": {
+            "Name": f"Proposta · {o['campos']['Name']}"[:255],
+            "Status": ESTADO_PROPOSTA.get(fase, "Presented"),
+            "ExpirationDate": str(enviada.date() + timedelta(days=VALIDADE_PROPOSTA)),
+            "CreatedDate": (enviada - timedelta(hours=1)).strftime("%Y-%m-%d %H:%M:%S"),
+            "LOBA_Validada__c": True,
+            "LOBA_Validada_Em__c": (enviada - timedelta(minutes=30)).strftime("%Y-%m-%d %H:%M:%S"),
+            "BillingName": o["conta"],
+            "BillingStreet": acc.get("BillingStreet"),
+            "BillingPostalCode": acc.get("BillingPostalCode"),
+            "BillingCity": acc.get("BillingCity"),
+            "BillingCountry": acc.get("BillingCountry"),
+            "Description": f"{MARCA}. Proposta simulada com os produtos e preços da oportunidade, valores sem IVA, "
+                           f"validade de {VALIDADE_PROPOSTA} dias; validada pelo comercial antes do envio.",
+        },
+    }
+    o["proposta"]["campos"] = {k: v for k, v in o["proposta"]["campos"].items() if v is not None}
+
 # ---------------------------------------------------------------- outputs
 
 fechadas = [o for o in opps if o["risco"] is None]
@@ -795,6 +849,9 @@ for o in opps:
         assert o["campos"].get("LOBA_Tipo_Contrato__c")
     if st in ("Proposta", "Negociação", "Ganha") and o["rt"] in (RT_SUB, RT_PROJ):
         assert o["campos"].get("LOBA_Orcamento_Indicado__c"), o["campos"]["Name"]
+    if st in FASES_PROPOSTA and o["linhas"] and o["conta"] in DEC:
+        assert o.get("proposta"), ("sem proposta", o["campos"]["Name"])
+        assert sum(t["campos"]["Subject"] == ENVIO for t in o["tarefas"]) == 1, o["campos"]["Name"]
 
 
 def publico(o):
@@ -843,7 +900,7 @@ Map<String, Id> rt = new Map<String, Id>();
 for (RecordType r : [SELECT Id, DeveloperName FROM RecordType WHERE SobjectType = 'Opportunity' AND DeveloperName LIKE 'LOBA%']) { rt.put(r.DeveloperName, r.Id); }
 Id pb = [SELECT Id FROM Pricebook2 WHERE Name = 'LOBA Tabela 2026' LIMIT 1].Id;
 Map<String, PricebookEntry> pbe = new Map<String, PricebookEntry>();
-for (PricebookEntry e : [SELECT Id, UnitPrice, Product2.ProductCode FROM PricebookEntry WHERE Pricebook2Id = :pb]) { pbe.put(e.Product2.ProductCode, e); }
+for (PricebookEntry e : [SELECT Id, UnitPrice, Product2Id, Product2.ProductCode FROM PricebookEntry WHERE Pricebook2Id = :pb]) { pbe.put(e.Product2.ProductCode, e); }
 Set<String> nomes = new Set<String>();
 for (Object x : rows) { nomes.add((String) ((Map<String, Object>) x).get('conta')); }
 Map<String, Id> contas = new Map<String, Id>();
@@ -869,7 +926,7 @@ for (Integer i = 0; i < rows.size(); i++) {
     for (Object y : (List<Object>) m.get('linhas')) {
         List<Object> l = (List<Object>) y;
         PricebookEntry e = pbe.get((String) l[0]);
-        li.add(new OpportunityLineItem(OpportunityId = oid, PricebookEntryId = e.Id, Quantity = Decimal.valueOf(String.valueOf(l[1])), UnitPrice = e.UnitPrice));
+        li.add(new OpportunityLineItem(OpportunityId = oid, PricebookEntryId = e.Id, Product2Id = e.Product2Id, Quantity = Decimal.valueOf(String.valueOf(l[1])), UnitPrice = e.UnitPrice));
     }
     for (Object y : (List<Object>) m.get('papeis')) {
         List<Object> p = (List<Object>) y;
@@ -892,7 +949,29 @@ insert li;
 insert pa;
 insert ts;
 insert ev;
-System.debug(LoggingLevel.ERROR, 'RESULT inserted ' + os.size() + ' oportunidades, ' + li.size() + ' linhas, ' + pa.size() + ' papeis, ' + ts.size() + ' tarefas, ' + ev.size() + ' reunioes');
+// Proposals: a Quote with the deal's own lines, synced to the deal (Salesforce quote sync).
+List<Quote> qs = new List<Quote>();
+for (Integer i = 0; i < rows.size(); i++) {
+    Map<String, Object> p = (Map<String, Object>) ((Map<String, Object>) rows[i]).get('proposta');
+    if (p == null) { continue; }
+    Quote q = new Quote(OpportunityId = os[i].Id, Pricebook2Id = pb, ContactId = pessoas.get((String) p.get('contacto')), Email = (String) p.get('contacto'), LOBA_Validada_Por__c = UserInfo.getUserId());
+    setAll(q, (Map<String, Object>) p.get('campos'));
+    qs.add(q);
+}
+insert qs;
+Map<Id, Id> quoteByOpp = new Map<Id, Id>();
+for (Quote q : qs) { quoteByOpp.put(q.OpportunityId, q.Id); }
+List<QuoteLineItem> ql = new List<QuoteLineItem>();
+for (OpportunityLineItem l : li) {
+    if (quoteByOpp.containsKey(l.OpportunityId)) {
+        ql.add(new QuoteLineItem(QuoteId = quoteByOpp.get(l.OpportunityId), PricebookEntryId = l.PricebookEntryId, Product2Id = l.Product2Id, Quantity = l.Quantity, UnitPrice = l.UnitPrice));
+    }
+}
+insert ql;
+List<Opportunity> sync = new List<Opportunity>();
+for (Id oid : quoteByOpp.keySet()) { sync.add(new Opportunity(Id = oid, SyncedQuoteId = quoteByOpp.get(oid))); }
+update sync;
+System.debug(LoggingLevel.ERROR, 'RESULT inserted ' + os.size() + ' oportunidades, ' + li.size() + ' linhas, ' + pa.size() + ' papeis, ' + ts.size() + ' tarefas, ' + ev.size() + ' reunioes, ' + qs.size() + ' propostas');
 """
 LIMPAR = CABECALHO + f"""// Deletes the Passo 3 history: opportunities flagged '{MARCA}' (their lines, roles, tasks and meetings go
 // with them) and the fictional contacts (@{EMAIL_DOMINIO}). Accounts, products and price books stay.
@@ -960,6 +1039,9 @@ n_linhas = sum(len(o["linhas"]) for o in opps)
 n_tarefas = sum(len(o["tarefas"]) for o in opps)
 n_eventos = sum(len(o["eventos"]) for o in opps)
 n_papeis = sum(len(o["papeis"]) for o in opps)
+propostas = [o for o in opps if o.get("proposta")]
+n_propostas = {e: sum(1 for o in propostas if o["proposta"]["campos"]["Status"] == e)
+               for e in ("Presented", "Accepted", "Denied")}
 ganhas = [o for o in fechadas if o["campos"]["StageName"] == "Ganha"]
 md = [
     "# Passo 3 · histórico e registos de demonstração",
@@ -979,6 +1061,8 @@ md = [
     f"| Tarefas (chamadas e emails) | {n_tarefas} |",
     f"| Reuniões com resumo | {n_eventos} |",
     f"| Papéis de contacto | {n_papeis} |",
+    f"| Propostas (Quotes sincronizadas com a oportunidade) | {len(propostas)}: {n_propostas['Presented']} "
+    f"apresentadas, {n_propostas['Accepted']} aceites, {n_propostas['Denied']} recusadas |",
     "",
     "## Registos de demonstração",
     "",
@@ -1035,4 +1119,5 @@ md += ["", f"Carregar: os scripts `data/passo3/apex/1-` a `{n_scripts}-` por ord
        "com `sf apex run --file`. Limpar: `0-limpar.apex`.", ""]
 (OUT / "historico.md").write_text("\n".join(md), encoding="utf-8")
 print(f"{len(contactos)} contactos, {len(fechadas)} fechadas ({len(ganhas)} ganhas), {len(abertas)} abertas, "
-      f"{n_linhas} linhas, {n_tarefas} tarefas, {n_eventos} reuniões, {n_papeis} papéis; scripts 0..{n_scripts}")
+      f"{n_linhas} linhas, {n_tarefas} tarefas, {n_eventos} reuniões, {n_papeis} papéis, {len(propostas)} propostas "
+      f"{n_propostas}; scripts 0..{n_scripts}")

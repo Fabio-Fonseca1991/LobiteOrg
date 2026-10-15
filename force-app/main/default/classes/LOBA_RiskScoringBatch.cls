@@ -25,7 +25,17 @@ public with sharing class LOBA_RiskScoringBatch implements Database.Batchable<SO
    * @return Id of the scheduled job
    */
   public static String schedule() {
-    return System.schedule(JOB_NAME, CRON_DAILY, new LOBA_RiskScoringBatch());
+    return schedule(JOB_NAME);
+  }
+
+  /**
+   * Schedules the daily run under a given name (tests use their own, since the real job may already exist).
+   * @param jobName Name of the scheduled job
+   * @return Id of the scheduled job
+   */
+  @TestVisible
+  private static String schedule(String jobName) {
+    return System.schedule(jobName, CRON_DAILY, new LOBA_RiskScoringBatch());
   }
 
   /**

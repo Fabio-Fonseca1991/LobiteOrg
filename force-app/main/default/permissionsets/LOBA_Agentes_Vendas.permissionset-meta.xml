@@ -12,6 +12,10 @@
         <apexClass>LOBA_MarcarAlertaTratado</apexClass>
         <enabled>true</enabled>
     </classAccesses>
+    <classAccesses>
+        <apexClass>LOBA_ContextoOportunidade</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
     <customMetadataTypeAccesses>
         <enabled>true</enabled>
         <name>LOBA_Referencia_Regional__mdt</name>

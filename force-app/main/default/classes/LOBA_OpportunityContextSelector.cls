@@ -135,6 +135,32 @@ public inherited sharing class LOBA_OpportunityContextSelector {
   }
 
   /**
+   * Proposals (Quotes) of the opportunities: per opportunity the synced one first, then newest first.
+   * @param opportunityIds Opportunity Ids
+   * @return Quotes with number, status, dates, total and sync flag
+   */
+  public static List<Quote> selectQuotes(Set<Id> opportunityIds) {
+    if (opportunityIds == null || opportunityIds.isEmpty()) {
+      return new List<Quote>();
+    }
+    return [
+      SELECT
+        Id,
+        OpportunityId,
+        QuoteNumber,
+        Status,
+        CreatedDate,
+        ExpirationDate,
+        GrandTotal,
+        IsSyncing
+      FROM Quote
+      WHERE OpportunityId IN :opportunityIds
+      WITH USER_MODE
+      ORDER BY OpportunityId, IsSyncing DESC, CreatedDate DESC
+    ];
+  }
+
+  /**
    * Won opportunities on the accounts within a period, newest first, with their product families.
    * @param accountIds Account Ids
    * @param excludedIds Opportunities to leave out (the ones the context is built for)

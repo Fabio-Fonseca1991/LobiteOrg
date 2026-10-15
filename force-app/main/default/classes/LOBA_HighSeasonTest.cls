@@ -49,6 +49,24 @@ private class LOBA_HighSeasonTest {
   }
 
   @IsTest
+  static void shouldBeInSeason_WhenMonthIsListed() {
+    Assert.isTrue(
+      LOBA_HighSeason.isInSeason('Junho;Julho', Date.newInstance(2027, 7, 10)),
+      'July is high season'
+    );
+  }
+
+  @IsTest
+  static void shouldBeOutOfSeason_WhenMonthIsNotListed() {
+    Assert.isFalse(
+      LOBA_HighSeason.isInSeason('Junho;Julho', Date.newInstance(2027, 3, 1)),
+      'March is low season'
+    );
+    Assert.isFalse(LOBA_HighSeason.isInSeason(null, TODAY), 'No months');
+    Assert.isFalse(LOBA_HighSeason.isInSeason('Junho', null), 'No day');
+  }
+
+  @IsTest
   static void shouldReturnNull_WhenMonthsAreUnknown() {
     Assert.isNull(
       LOBA_HighSeason.daysUntil('Verão', TODAY),

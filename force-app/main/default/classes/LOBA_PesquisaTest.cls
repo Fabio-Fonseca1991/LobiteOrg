@@ -1,0 +1,131 @@
+/**
+ * Tests for the deal and account search (LOBA_Pesquisa) on the showcase records.
+ */
+@IsTest
+private class LOBA_PesquisaTest {
+  @TestSetup
+  static void setup() {
+    LOBA_TestDataFactory.createShowcases();
+  }
+
+  @IsTest
+  static void shouldFindOneDeal_WhenNameMatches() {
+    LOBA_Pesquisa.Matches matches = opportunities(
+      LOBA_TestDataFactory.OPP_COMERCIAL
+    );
+
+    Assert.areEqual(1, matches.ids.size(), 'One deal');
+    Assert.areEqual(
+      opportunityId(LOBA_TestDataFactory.OPP_COMERCIAL),
+      matches.ids[0],
+      'Comercial'
+    );
+  }
+
+  @IsTest
+  static void shouldFindDeal_WhenGivenItsId() {
+    Id comercialId = opportunityId(LOBA_TestDataFactory.OPP_COMERCIAL);
+
+    Assert.areEqual(comercialId, opportunities(comercialId).ids[0], 'By Id');
+  }
+
+  @IsTest
+  static void shouldFindDeal_ByAccountNameWithoutAccents() {
+    LOBA_Pesquisa.Matches matches = opportunities('cafe teste');
+
+    Assert.areEqual(1, matches.ids.size(), 'One open deal on Café Teste');
+    Assert.areEqual(
+      opportunityId(LOBA_TestDataFactory.OPP_CONTROLO),
+      matches.ids[0],
+      'Controlo'
+    );
+  }
+
+  @IsTest
+  static void shouldFindEveryDealWithoutAccents_WhenSeveralTermsAreSearched() {
+    Account cafe = [
+      SELECT Id
+      FROM Account
+      WHERE Name = :LOBA_TestDataFactory.ACCOUNT_CAFE
+    ];
+    insert LOBA_TestDataFactory.newOpportunity(
+      'Segunda oportunidade',
+      cafe.Id,
+      LOBA_TestDataFactory.RT_REPLACEMENT,
+      'Qualificação',
+      Date.today().addDays(30)
+    );
+
+    Map<String, LOBA_Pesquisa.Matches> matches = LOBA_Pesquisa.opportunities(
+      new List<String>{ LOBA_TestDataFactory.OPP_CONTROLO, 'cafe teste' }
+    );
+
+    Assert.areEqual(
+      2,
+      matches.get('cafe teste').ids.size(),
+      'Both deals on Café Teste, although another term already found one of them'
+    );
+  }
+
+  @IsTest
+  static void shouldListCandidates_WhenSeveralDealsMatch() {
+    LOBA_Pesquisa.Matches matches = opportunities('Teste');
+
+    Assert.areEqual(LOBA_Pesquisa.MAX_CANDIDATES, matches.ids.size(), 'Capped');
+    Assert.areEqual(
+      matches.ids.size(),
+      matches.labels.size(),
+      'One label each'
+    );
+    Assert.isTrue(matches.labels[0].contains(' · '), matches.labels[0]);
+  }
+
+  @IsTest
+  static void shouldFindNothing_WhenNoDealMatches() {
+    Assert.isTrue(opportunities('Inexistente').ids.isEmpty(), 'No match');
+    Assert.isTrue(opportunities('  ').ids.isEmpty(), 'Blank');
+  }
+
+  @IsTest
+  static void shouldFindNothing_WhenUserCannotReadOpportunities() {
+    User outsider = LOBA_TestDataFactory.createUser(
+      'Minimum Access - Salesforce',
+      null
+    );
+    LOBA_Pesquisa.Matches matches;
+
+    System.runAs(outsider) {
+      matches = opportunities(LOBA_TestDataFactory.OPP_COMERCIAL);
+    }
+
+    Assert.isTrue(matches.ids.isEmpty(), 'No access, no match');
+  }
+
+  @IsTest
+  static void shouldFindOneAccount_WhenNameIsExact() {
+    LOBA_Pesquisa.Matches matches = LOBA_Pesquisa.accounts(
+        new List<String>{ 'Hotel Teste' }
+      )
+      .get('Hotel Teste');
+
+    Assert.areEqual(1, matches.ids.size(), 'Exact name wins');
+  }
+
+  @IsTest
+  static void shouldListAccounts_WhenSeveralMatch() {
+    LOBA_Pesquisa.Matches matches = LOBA_Pesquisa.accounts(
+        new List<String>{ 'restaurante' }
+      )
+      .get('restaurante');
+
+    Assert.areEqual(2, matches.ids.size(), 'Two restaurants');
+  }
+
+  private static LOBA_Pesquisa.Matches opportunities(String term) {
+    return LOBA_Pesquisa.opportunities(new List<String>{ term }).get(term);
+  }
+
+  private static Id opportunityId(String name) {
+    return [SELECT Id FROM Opportunity WHERE Name = :name LIMIT 1].Id;
+  }
+}

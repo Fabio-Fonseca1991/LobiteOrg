@@ -48,6 +48,16 @@ All 15 loaders ran first time: 47 contacts, 150 opportunities, 297 lines, 168 co
 - **Consistency with Passo 1:** for all 18 Clientes and Ex-clientes the latest won deal closes on `LOBA_Ultima_Encomenda__c`.
 - **Storage:** about 1 250 business records in the org (~2.5 MB at 2 KB each, half of the 5 MB). Salesforce recalculates Storage Usage with a delay; confirm it under 80 % in Setup before Gate F1.
 
+## Proposals as Quotes (2026-10-16)
+
+Fábio found 0 Quotes in the org although the history had deals at Proposta, Negociação and Ganha and an "Email: envio da proposta" on every closed deal: the proposal existed only as a story. Following Salesforce practice, every deal that reached the proposal now has a **Quote** with the deal's own lines, **synced** to the deal:
+
+- 139 Quotes: 19 **Presented** (the open deals at Proposta, Negociação, Renovação), 45 **Accepted** (won, 301 862 €, exactly the won deals) and 75 **Denied** (lost, 611 078 €); 297 quote lines, the same as the deals' product lines.
+- Dated at the deal's "envio da proposta" email (created 1 hour before it, Set Audit Fields), valid for 30 days, validated by the rep 30 minutes before sending (the Passo 2 rule `LOBA_Proposta_Validada`), Bill To from the account, contact the Decisor; Description flagged as simulated.
+- The 13 open deals past the proposal stage that had no such email got one, opened, before their later activity, so their risk is unchanged (still 6 Alto, 10 Médio, 14 Baixo). Ramiro's proposal is pinned 35 days back, before its negotiation meeting.
+- The Quotation showcase (Vila Galé Ponte de Lima, Levantamento técnico, no lines) has none on purpose: the Quotation Manager creates it in the demo.
+- Checked in the org: every synced quote total equals its deal's amount; "Etapa da proposta" reads "4 · Proposta criada" on the 88 replacement and project deals (blank on contracts by design); no stage change recorded. The context now has a PROPOSTA line (Passo 4).
+
 ## Build, load, reset
 
 ```bash

@@ -659,7 +659,24 @@
       ],
       "eventos": [],
       "heroi": null,
-      "risco": null
+      "risco": null,
+      "proposta": {
+        "contacto": "rui.matos@exemplo.invalid",
+        "campos": {
+          "Name": "Proposta · Grande Real Santa Eulália Resort Hotel Spa · Substituição de confeção · 2025-12",
+          "Status": "Accepted",
+          "ExpirationDate": "2026-03-03",
+          "CreatedDate": "2026-02-01 08:15:00",
+          "LOBA_Validada__c": true,
+          "LOBA_Validada_Em__c": "2026-02-01 08:45:00",
+          "BillingName": "Grande Real Santa Eulália Resort Hotel Spa",
+          "BillingStreet": "Praia de Santa Eulália Albufeira",
+          "BillingPostalCode": "8200-269",
+          "BillingCity": "Albufeira",
+          "BillingCountry": "Portugal",
+          "Description": "Histórico simulado (Passo 3). Proposta simulada com os produtos e preços da oportunidade, valores sem IVA, validade de 30 dias; validada pelo comercial antes do envio."
+        }
+      }
     },
     {
       "conta": "Grande Real Santa Eulália Resort Hotel Spa",
@@ -719,7 +736,24 @@
       ],
       "eventos": [],
       "heroi": null,
-      "risco": null
+      "risco": null,
+      "proposta": {
+        "contacto": "rui.matos@exemplo.invalid",
+        "campos": {
+          "Name": "Proposta · Grande Real Santa Eulália Resort Hotel Spa · Substituição de frio · 2026-03",
+          "Status": "Denied",
+          "ExpirationDate": "2026-05-17",
+          "CreatedDate": "2026-04-17 12:15:00",
+          "LOBA_Validada__c": true,
+          "LOBA_Validada_Em__c": "2026-04-17 12:45:00",
+          "BillingName": "Grande Real Santa Eulália Resort Hotel Spa",
+          "BillingStreet": "Praia de Santa Eulália Albufeira",
+          "BillingPostalCode": "8200-269",
+          "BillingCity": "Albufeira",
+          "BillingCountry": "Portugal",
+          "Description": "Histórico simulado (Passo 3). Proposta simulada com os produtos e preços da oportunidade, valores sem IVA, validade de 30 dias; validada pelo comercial antes do envio."
+        }
+      }
     },
     {
       "conta": "Grande Real Santa Eulália Resort Hotel Spa",
@@ -776,7 +810,24 @@
       ],
       "eventos": [],
       "heroi": null,
-      "risco": null
+      "risco": null,
+      "proposta": {
+        "contacto": "rui.matos@exemplo.invalid",
+        "campos": {
+          "Name": "Proposta · Grande Real Santa Eulália Resort Hotel Spa · Contrato de consumíveis · 2026-08",
+          "Status": "Accepted",
+          "ExpirationDate": "2026-10-13",
+          "CreatedDate": "2026-09-13 12:30:00",
+          "LOBA_Validada__c": true,
+          "LOBA_Validada_Em__c": "2026-09-13 13:00:00",
+          "BillingName": "Grande Real Santa Eulália Resort Hotel Spa",
+          "BillingStreet": "Praia de Santa Eulália Albufeira",
+          "BillingPostalCode": "8200-269",
+          "BillingCity": "Albufeira",
+          "BillingCountry": "Portugal",
+          "Description": "Histórico simulado (Passo 3). Proposta simulada com os produtos e preços da oportunidade, valores sem IVA, validade de 30 dias; validada pelo comercial antes do envio."
+        }
+      }
     },
     {
       "conta": "Restaurante Ramires",
@@ -844,7 +895,24 @@
       ],
       "eventos": [],
       "heroi": null,
-      "risco": null
+      "risco": null,
+      "proposta": {
+        "contacto": "carla.machado@exemplo.invalid",
+        "campos": {
+          "Name": "Proposta · Restaurante Ramires · Projeto de cozinha · 2025-11",
+          "Status": "Denied",
+          "ExpirationDate": "2026-04-05",
+          "CreatedDate": "2026-03-06 10:30:00",
+          "LOBA_Validada__c": true,
+          "LOBA_Validada_Em__c": "2026-03-06 11:00:00",
+          "BillingName": "Restaurante Ramires",
+          "BillingStreet": "Rua 25 de Abril 14",
+          "BillingPostalCode": "8200-417",
+          "BillingCity": "Guia",
+          "BillingCountry": "Portugal",
+          "Description": "Histórico simulado (Passo 3). Proposta simulada com os produtos e preços da oportunidade, valores sem IVA, validade de 30 dias; validada pelo comercial antes do envio."
+        }
+      }
     },
     {
       "conta": "Restaurante Fialho",
@@ -914,7 +982,24 @@
       ],
       "eventos": [],
       "heroi": null,
-      "risco": null
+      "risco": null,
+      "proposta": {
+        "contacto": "raquel.brito@exemplo.invalid",
+        "campos": {
+          "Name": "Proposta · Restaurante Fialho · Projeto de cozinha · 2026-02",
+          "Status": "Denied",
+          "ExpirationDate": "2026-05-08",
+          "CreatedDate": "2026-04-08 16:00:00",
+          "LOBA_Validada__c": true,
+          "LOBA_Validada_Em__c": "2026-04-08 16:30:00",
+          "BillingName": "Restaurante Fialho",
+          "BillingStreet": "Travessa das Mascarenhas 16",
+          "BillingPostalCode": "7000-557",
+          "BillingCity": "Évora",
+          "BillingCountry": "Portugal",
+          "Description": "Histórico simulado (Passo 3). Proposta simulada com os produtos e preços da oportunidade, valores sem IVA, validade de 30 dias; validada pelo comercial antes do envio."
+        }
+      }
     },
     {
       "conta": "Zé Manel dos Ossos",
@@ -979,7 +1064,24 @@
       ],
       "eventos": [],
       "heroi": null,
-      "risco": null
+      "risco": null,
+      "proposta": {
+        "contacto": "catarina.antunes@exemplo.invalid",
+        "campos": {
+          "Name": "Proposta · Zé Manel dos Ossos · Projeto de cozinha · 2025-10",
+          "Status": "Denied",
+          "ExpirationDate": "2026-01-14",
+          "CreatedDate": "2025-12-15 10:00:00",
+          "LOBA_Validada__c": true,
+          "LOBA_Validada_Em__c": "2025-12-15 10:30:00",
+          "BillingName": "Zé Manel dos Ossos",
+          "BillingStreet": "Beco do Forno 10",
+          "BillingPostalCode": "3000-192",
+          "BillingCity": "Coimbra",
+          "BillingCountry": "Portugal",
+          "Description": "Histórico simulado (Passo 3). Proposta simulada com os produtos e preços da oportunidade, valores sem IVA, validade de 30 dias; validada pelo comercial antes do envio."
+        }
+      }
     },
     {
       "conta": "Cantinho do Avillez Porto",
@@ -1038,7 +1140,23 @@
       ],
       "eventos": [],
       "heroi": null,
-      "risco": null
+      "risco": null,
+      "proposta": {
+        "contacto": "sofia.machado@exemplo.invalid",
+        "campos": {
+          "Name": "Proposta · Cantinho do Avillez Porto · Projeto de cozinha · 2025-07",
+          "Status": "Denied",
+          "ExpirationDate": "2025-09-29",
+          "CreatedDate": "2025-08-30 14:15:00",
+          "LOBA_Validada__c": true,
+          "LOBA_Validada_Em__c": "2025-08-30 14:45:00",
+          "BillingName": "Cantinho do Avillez Porto",
+          "BillingStreet": "Rua Mouzinho da Silveira 166",
+          "BillingCity": "Porto",
+          "BillingCountry": "Portugal",
+          "Description": "Histórico simulado (Passo 3). Proposta simulada com os produtos e preços da oportunidade, valores sem IVA, validade de 30 dias; validada pelo comercial antes do envio."
+        }
+      }
     },
     {
       "conta": "Frangasqueira Nacional",
@@ -1108,7 +1226,24 @@
       ],
       "eventos": [],
       "heroi": null,
-      "risco": null
+      "risco": null,
+      "proposta": {
+        "contacto": "joana.quintela@exemplo.invalid",
+        "campos": {
+          "Name": "Proposta · Frangasqueira Nacional · Projeto de cozinha · 2026-03",
+          "Status": "Denied",
+          "ExpirationDate": "2026-06-30",
+          "CreatedDate": "2026-05-31 14:15:00",
+          "LOBA_Validada__c": true,
+          "LOBA_Validada_Em__c": "2026-05-31 14:45:00",
+          "BillingName": "Frangasqueira Nacional",
+          "BillingStreet": "Travessa do Monte do Carmo 19",
+          "BillingPostalCode": "1250-127",
+          "BillingCity": "Lisboa",
+          "BillingCountry": "Portugal",
+          "Description": "Histórico simulado (Passo 3). Proposta simulada com os produtos e preços da oportunidade, valores sem IVA, validade de 30 dias; validada pelo comercial antes do envio."
+        }
+      }
     },
     {
       "conta": "Telepizza Braga",
@@ -1166,7 +1301,24 @@
       ],
       "eventos": [],
       "heroi": null,
-      "risco": null
+      "risco": null,
+      "proposta": {
+        "contacto": "beatriz.carvalho@exemplo.invalid",
+        "campos": {
+          "Name": "Proposta · Telepizza Braga · Projeto de cozinha · 2025-12",
+          "Status": "Denied",
+          "ExpirationDate": "2026-04-15",
+          "CreatedDate": "2026-03-16 14:15:00",
+          "LOBA_Validada__c": true,
+          "LOBA_Validada_Em__c": "2026-03-16 14:45:00",
+          "BillingName": "Telepizza Braga",
+          "BillingStreet": "Rua Araújo Carandá 14",
+          "BillingPostalCode": "4715-005",
+          "BillingCity": "Braga",
+          "BillingCountry": "Portugal",
+          "Description": "Histórico simulado (Passo 3). Proposta simulada com os produtos e preços da oportunidade, valores sem IVA, validade de 30 dias; validada pelo comercial antes do envio."
+        }
+      }
     },
     {
       "conta": "Restaurante Ramires",
@@ -1221,7 +1373,24 @@
       ],
       "eventos": [],
       "heroi": null,
-      "risco": null
+      "risco": null,
+      "proposta": {
+        "contacto": "carla.machado@exemplo.invalid",
+        "campos": {
+          "Name": "Proposta · Restaurante Ramires · Projeto de cozinha · 2025-06",
+          "Status": "Accepted",
+          "ExpirationDate": "2025-09-12",
+          "CreatedDate": "2025-08-13 08:00:00",
+          "LOBA_Validada__c": true,
+          "LOBA_Validada_Em__c": "2025-08-13 08:30:00",
+          "BillingName": "Restaurante Ramires",
+          "BillingStreet": "Rua 25 de Abril 14",
+          "BillingPostalCode": "8200-417",
+          "BillingCity": "Guia",
+          "BillingCountry": "Portugal",
+          "Description": "Histórico simulado (Passo 3). Proposta simulada com os produtos e preços da oportunidade, valores sem IVA, validade de 30 dias; validada pelo comercial antes do envio."
+        }
+      }
     },
     {
       "conta": "Cantinho do Avillez Porto",
@@ -1276,7 +1445,23 @@
       ],
       "eventos": [],
       "heroi": null,
-      "risco": null
+      "risco": null,
+      "proposta": {
+        "contacto": "sofia.machado@exemplo.invalid",
+        "campos": {
+          "Name": "Proposta · Cantinho do Avillez Porto · Projeto de cozinha · 2026-03",
+          "Status": "Accepted",
+          "ExpirationDate": "2026-06-15",
+          "CreatedDate": "2026-05-16 11:00:00",
+          "LOBA_Validada__c": true,
+          "LOBA_Validada_Em__c": "2026-05-16 11:30:00",
+          "BillingName": "Cantinho do Avillez Porto",
+          "BillingStreet": "Rua Mouzinho da Silveira 166",
+          "BillingCity": "Porto",
+          "BillingCountry": "Portugal",
+          "Description": "Histórico simulado (Passo 3). Proposta simulada com os produtos e preços da oportunidade, valores sem IVA, validade de 30 dias; validada pelo comercial antes do envio."
+        }
+      }
     },
     {
       "conta": "Hotel Vila Galé Collection Ponte de Lima Vineyards",
@@ -1331,7 +1516,24 @@
       ],
       "eventos": [],
       "heroi": null,
-      "risco": null
+      "risco": null,
+      "proposta": {
+        "contacto": "helena.cardoso@exemplo.invalid",
+        "campos": {
+          "Name": "Proposta · Hotel Vila Galé Collection Ponte de Lima Vineyards · Projeto de cozinha · 2026-01",
+          "Status": "Denied",
+          "ExpirationDate": "2026-03-03",
+          "CreatedDate": "2026-02-01 10:30:00",
+          "LOBA_Validada__c": true,
+          "LOBA_Validada_Em__c": "2026-02-01 11:00:00",
+          "BillingName": "Hotel Vila Galé Collection Ponte de Lima Vineyards",
+          "BillingStreet": "Rua do Curutelo, n.º 876",
+          "BillingPostalCode": "4990-442",
+          "BillingCity": "FREIXO PTL",
+          "BillingCountry": "Portugal",
+          "Description": "Histórico simulado (Passo 3). Proposta simulada com os produtos e preços da oportunidade, valores sem IVA, validade de 30 dias; validada pelo comercial antes do envio."
+        }
+      }
     },
     {
       "conta": "Hotel Mercure Porto Gaia",
@@ -1398,7 +1600,24 @@
       ],
       "eventos": [],
       "heroi": null,
-      "risco": null
+      "risco": null,
+      "proposta": {
+        "contacto": "raquel.mendes@exemplo.invalid",
+        "campos": {
+          "Name": "Proposta · Hotel Mercure Porto Gaia · Projeto de cozinha · 2026-03",
+          "Status": "Denied",
+          "ExpirationDate": "2026-05-27",
+          "CreatedDate": "2026-04-27 13:15:00",
+          "LOBA_Validada__c": true,
+          "LOBA_Validada_Em__c": "2026-04-27 13:45:00",
+          "BillingName": "Hotel Mercure Porto Gaia",
+          "BillingStreet": "Rua Manuel Moreira Barros, 618-D",
+          "BillingPostalCode": "4400-346",
+          "BillingCity": "Vila Nova de Gaia",
+          "BillingCountry": "Portugal",
+          "Description": "Histórico simulado (Passo 3). Proposta simulada com os produtos e preços da oportunidade, valores sem IVA, validade de 30 dias; validada pelo comercial antes do envio."
+        }
+      }
     },
     {
       "conta": "Hotel Mercure Porto Gaia",
@@ -1446,7 +1665,24 @@
       ],
       "eventos": [],
       "heroi": null,
-      "risco": null
+      "risco": null,
+      "proposta": {
+        "contacto": "raquel.mendes@exemplo.invalid",
+        "campos": {
+          "Name": "Proposta · Hotel Mercure Porto Gaia · Substituição de confeção · 2026-07",
+          "Status": "Denied",
+          "ExpirationDate": "2026-08-24",
+          "CreatedDate": "2026-07-25 13:30:00",
+          "LOBA_Validada__c": true,
+          "LOBA_Validada_Em__c": "2026-07-25 14:00:00",
+          "BillingName": "Hotel Mercure Porto Gaia",
+          "BillingStreet": "Rua Manuel Moreira Barros, 618-D",
+          "BillingPostalCode": "4400-346",
+          "BillingCity": "Vila Nova de Gaia",
+          "BillingCountry": "Portugal",
+          "Description": "Histórico simulado (Passo 3). Proposta simulada com os produtos e preços da oportunidade, valores sem IVA, validade de 30 dias; validada pelo comercial antes do envio."
+        }
+      }
     },
     {
       "conta": "Pousada Convento de Tavira",
@@ -1503,7 +1739,24 @@
       ],
       "eventos": [],
       "heroi": null,
-      "risco": null
+      "risco": null,
+      "proposta": {
+        "contacto": "pedro.vieira@exemplo.invalid",
+        "campos": {
+          "Name": "Proposta · Pousada Convento de Tavira · Projeto de cozinha · 2026-04",
+          "Status": "Accepted",
+          "ExpirationDate": "2026-08-06",
+          "CreatedDate": "2026-07-07 12:15:00",
+          "LOBA_Validada__c": true,
+          "LOBA_Validada_Em__c": "2026-07-07 12:45:00",
+          "BillingName": "Pousada Convento de Tavira",
+          "BillingStreet": "Rua D. Paio Peres Correia",
+          "BillingPostalCode": "8800-407",
+          "BillingCity": "Tavira",
+          "BillingCountry": "Portugal",
+          "Description": "Histórico simulado (Passo 3). Proposta simulada com os produtos e preços da oportunidade, valores sem IVA, validade de 30 dias; validada pelo comercial antes do envio."
+        }
+      }
     },
     {
       "conta": "Pousada Convento de Tavira",
@@ -1545,7 +1798,24 @@
       ],
       "eventos": [],
       "heroi": null,
-      "risco": null
+      "risco": null,
+      "proposta": {
+        "contacto": "pedro.vieira@exemplo.invalid",
+        "campos": {
+          "Name": "Proposta · Pousada Convento de Tavira · Contrato de assistência · 2025-09",
+          "Status": "Accepted",
+          "ExpirationDate": "2025-11-08",
+          "CreatedDate": "2025-10-09 10:00:00",
+          "LOBA_Validada__c": true,
+          "LOBA_Validada_Em__c": "2025-10-09 10:30:00",
+          "BillingName": "Pousada Convento de Tavira",
+          "BillingStreet": "Rua D. Paio Peres Correia",
+          "BillingPostalCode": "8800-407",
+          "BillingCity": "Tavira",
+          "BillingCountry": "Portugal",
+          "Description": "Histórico simulado (Passo 3). Proposta simulada com os produtos e preços da oportunidade, valores sem IVA, validade de 30 dias; validada pelo comercial antes do envio."
+        }
+      }
     },
     {
       "conta": "Pousada Convento de Tavira",
@@ -1604,7 +1874,24 @@
       ],
       "eventos": [],
       "heroi": null,
-      "risco": null
+      "risco": null,
+      "proposta": {
+        "contacto": "pedro.vieira@exemplo.invalid",
+        "campos": {
+          "Name": "Proposta · Pousada Convento de Tavira · Substituição de cafetaria · 2025-10",
+          "Status": "Denied",
+          "ExpirationDate": "2025-11-27",
+          "CreatedDate": "2025-10-28 10:30:00",
+          "LOBA_Validada__c": true,
+          "LOBA_Validada_Em__c": "2025-10-28 11:00:00",
+          "BillingName": "Pousada Convento de Tavira",
+          "BillingStreet": "Rua D. Paio Peres Correia",
+          "BillingPostalCode": "8800-407",
+          "BillingCity": "Tavira",
+          "BillingCountry": "Portugal",
+          "Description": "Histórico simulado (Passo 3). Proposta simulada com os produtos e preços da oportunidade, valores sem IVA, validade de 30 dias; validada pelo comercial antes do envio."
+        }
+      }
     },
     {
       "conta": "Pousada Convento de Tavira",
@@ -1673,7 +1960,24 @@
       ],
       "eventos": [],
       "heroi": null,
-      "risco": null
+      "risco": null,
+      "proposta": {
+        "contacto": "pedro.vieira@exemplo.invalid",
+        "campos": {
+          "Name": "Proposta · Pousada Convento de Tavira · Projeto de cozinha · 2025-12",
+          "Status": "Denied",
+          "ExpirationDate": "2026-03-18",
+          "CreatedDate": "2026-02-16 16:45:00",
+          "LOBA_Validada__c": true,
+          "LOBA_Validada_Em__c": "2026-02-16 17:15:00",
+          "BillingName": "Pousada Convento de Tavira",
+          "BillingStreet": "Rua D. Paio Peres Correia",
+          "BillingPostalCode": "8800-407",
+          "BillingCity": "Tavira",
+          "BillingCountry": "Portugal",
+          "Description": "Histórico simulado (Passo 3). Proposta simulada com os produtos e preços da oportunidade, valores sem IVA, validade de 30 dias; validada pelo comercial antes do envio."
+        }
+      }
     },
     {
       "conta": "Pousada Convento de Tavira",
@@ -1742,7 +2046,24 @@
       ],
       "eventos": [],
       "heroi": null,
-      "risco": null
+      "risco": null,
+      "proposta": {
+        "contacto": "pedro.vieira@exemplo.invalid",
+        "campos": {
+          "Name": "Proposta · Pousada Convento de Tavira · Projeto de cozinha · 2026-04 (2)",
+          "Status": "Denied",
+          "ExpirationDate": "2026-08-09",
+          "CreatedDate": "2026-07-10 14:30:00",
+          "LOBA_Validada__c": true,
+          "LOBA_Validada_Em__c": "2026-07-10 15:00:00",
+          "BillingName": "Pousada Convento de Tavira",
+          "BillingStreet": "Rua D. Paio Peres Correia",
+          "BillingPostalCode": "8800-407",
+          "BillingCity": "Tavira",
+          "BillingCountry": "Portugal",
+          "Description": "Histórico simulado (Passo 3). Proposta simulada com os produtos e preços da oportunidade, valores sem IVA, validade de 30 dias; validada pelo comercial antes do envio."
+        }
+      }
     },
     {
       "conta": "Pousada de Viseu",
@@ -1784,7 +2105,24 @@
       ],
       "eventos": [],
       "heroi": null,
-      "risco": null
+      "risco": null,
+      "proposta": {
+        "contacto": "goncalo.vieira@exemplo.invalid",
+        "campos": {
+          "Name": "Proposta · Pousada de Viseu · Contrato de assistência · 2026-06",
+          "Status": "Accepted",
+          "ExpirationDate": "2026-08-10",
+          "CreatedDate": "2026-07-11 08:30:00",
+          "LOBA_Validada__c": true,
+          "LOBA_Validada_Em__c": "2026-07-11 09:00:00",
+          "BillingName": "Pousada de Viseu",
+          "BillingStreet": "Rua do Hospital",
+          "BillingPostalCode": "3500-161",
+          "BillingCity": "Viseu",
+          "BillingCountry": "Portugal",
+          "Description": "Histórico simulado (Passo 3). Proposta simulada com os produtos e preços da oportunidade, valores sem IVA, validade de 30 dias; validada pelo comercial antes do envio."
+        }
+      }
     },
     {
       "conta": "Pousada de Viseu",
@@ -1851,7 +2189,24 @@
       ],
       "eventos": [],
       "heroi": null,
-      "risco": null
+      "risco": null,
+      "proposta": {
+        "contacto": "goncalo.vieira@exemplo.invalid",
+        "campos": {
+          "Name": "Proposta · Pousada de Viseu · Projeto de cozinha · 2025-08",
+          "Status": "Accepted",
+          "ExpirationDate": "2025-11-12",
+          "CreatedDate": "2025-10-13 09:45:00",
+          "LOBA_Validada__c": true,
+          "LOBA_Validada_Em__c": "2025-10-13 10:15:00",
+          "BillingName": "Pousada de Viseu",
+          "BillingStreet": "Rua do Hospital",
+          "BillingPostalCode": "3500-161",
+          "BillingCity": "Viseu",
+          "BillingCountry": "Portugal",
+          "Description": "Histórico simulado (Passo 3). Proposta simulada com os produtos e preços da oportunidade, valores sem IVA, validade de 30 dias; validada pelo comercial antes do envio."
+        }
+      }
     },
     {
       "conta": "Pousada de Viseu",
@@ -1906,7 +2261,24 @@
       ],
       "eventos": [],
       "heroi": null,
-      "risco": null
+      "risco": null,
+      "proposta": {
+        "contacto": "goncalo.vieira@exemplo.invalid",
+        "campos": {
+          "Name": "Proposta · Pousada de Viseu · Substituição de confeção · 2026-03",
+          "Status": "Accepted",
+          "ExpirationDate": "2026-06-04",
+          "CreatedDate": "2026-05-05 09:15:00",
+          "LOBA_Validada__c": true,
+          "LOBA_Validada_Em__c": "2026-05-05 09:45:00",
+          "BillingName": "Pousada de Viseu",
+          "BillingStreet": "Rua do Hospital",
+          "BillingPostalCode": "3500-161",
+          "BillingCity": "Viseu",
+          "BillingCountry": "Portugal",
+          "Description": "Histórico simulado (Passo 3). Proposta simulada com os produtos e preços da oportunidade, valores sem IVA, validade de 30 dias; validada pelo comercial antes do envio."
+        }
+      }
     },
     {
       "conta": "Pousada de Viseu",
@@ -1965,7 +2337,24 @@
       ],
       "eventos": [],
       "heroi": null,
-      "risco": null
+      "risco": null,
+      "proposta": {
+        "contacto": "goncalo.vieira@exemplo.invalid",
+        "campos": {
+          "Name": "Proposta · Pousada de Viseu · Substituição de confeção · 2026-05",
+          "Status": "Accepted",
+          "ExpirationDate": "2026-06-24",
+          "CreatedDate": "2026-05-25 12:15:00",
+          "LOBA_Validada__c": true,
+          "LOBA_Validada_Em__c": "2026-05-25 12:45:00",
+          "BillingName": "Pousada de Viseu",
+          "BillingStreet": "Rua do Hospital",
+          "BillingPostalCode": "3500-161",
+          "BillingCity": "Viseu",
+          "BillingCountry": "Portugal",
+          "Description": "Histórico simulado (Passo 3). Proposta simulada com os produtos e preços da oportunidade, valores sem IVA, validade de 30 dias; validada pelo comercial antes do envio."
+        }
+      }
     },
     {
       "conta": "Pousada de Viseu",
@@ -2019,7 +2408,24 @@
       ],
       "eventos": [],
       "heroi": null,
-      "risco": null
+      "risco": null,
+      "proposta": {
+        "contacto": "goncalo.vieira@exemplo.invalid",
+        "campos": {
+          "Name": "Proposta · Pousada de Viseu · Contrato de assistência · 2026-01",
+          "Status": "Denied",
+          "ExpirationDate": "2026-03-05",
+          "CreatedDate": "2026-02-03 12:45:00",
+          "LOBA_Validada__c": true,
+          "LOBA_Validada_Em__c": "2026-02-03 13:15:00",
+          "BillingName": "Pousada de Viseu",
+          "BillingStreet": "Rua do Hospital",
+          "BillingPostalCode": "3500-161",
+          "BillingCity": "Viseu",
+          "BillingCountry": "Portugal",
+          "Description": "Histórico simulado (Passo 3). Proposta simulada com os produtos e preços da oportunidade, valores sem IVA, validade de 30 dias; validada pelo comercial antes do envio."
+        }
+      }
     },
     {
       "conta": "Pousada Mosteiro de Guimarães",
@@ -2078,7 +2484,24 @@
       ],
       "eventos": [],
       "heroi": null,
-      "risco": null
+      "risco": null,
+      "proposta": {
+        "contacto": "catarina.cunha@exemplo.invalid",
+        "campos": {
+          "Name": "Proposta · Pousada Mosteiro de Guimarães · Substituição de cafetaria · 2026-08",
+          "Status": "Accepted",
+          "ExpirationDate": "2026-09-28",
+          "CreatedDate": "2026-08-29 09:00:00",
+          "LOBA_Validada__c": true,
+          "LOBA_Validada_Em__c": "2026-08-29 09:30:00",
+          "BillingName": "Pousada Mosteiro de Guimarães",
+          "BillingStreet": "Largo Domingos Leite de Castro",
+          "BillingPostalCode": "4810-011",
+          "BillingCity": "Guimarães",
+          "BillingCountry": "Portugal",
+          "Description": "Histórico simulado (Passo 3). Proposta simulada com os produtos e preços da oportunidade, valores sem IVA, validade de 30 dias; validada pelo comercial antes do envio."
+        }
+      }
     },
     {
       "conta": "Pousada Mosteiro de Guimarães",
@@ -2146,7 +2569,24 @@
       ],
       "eventos": [],
       "heroi": null,
-      "risco": null
+      "risco": null,
+      "proposta": {
+        "contacto": "catarina.cunha@exemplo.invalid",
+        "campos": {
+          "Name": "Proposta · Pousada Mosteiro de Guimarães · Projeto de cozinha · 2025-07",
+          "Status": "Accepted",
+          "ExpirationDate": "2025-09-11",
+          "CreatedDate": "2025-08-12 09:00:00",
+          "LOBA_Validada__c": true,
+          "LOBA_Validada_Em__c": "2025-08-12 09:30:00",
+          "BillingName": "Pousada Mosteiro de Guimarães",
+          "BillingStreet": "Largo Domingos Leite de Castro",
+          "BillingPostalCode": "4810-011",
+          "BillingCity": "Guimarães",
+          "BillingCountry": "Portugal",
+          "Description": "Histórico simulado (Passo 3). Proposta simulada com os produtos e preços da oportunidade, valores sem IVA, validade de 30 dias; validada pelo comercial antes do envio."
+        }
+      }
     },
     {
       "conta": "Pousada Mosteiro de Guimarães",
@@ -2188,7 +2628,24 @@
       ],
       "eventos": [],
       "heroi": null,
-      "risco": null
+      "risco": null,
+      "proposta": {
+        "contacto": "catarina.cunha@exemplo.invalid",
+        "campos": {
+          "Name": "Proposta · Pousada Mosteiro de Guimarães · Contrato de assistência · 2026-04",
+          "Status": "Accepted",
+          "ExpirationDate": "2026-05-17",
+          "CreatedDate": "2026-04-17 08:15:00",
+          "LOBA_Validada__c": true,
+          "LOBA_Validada_Em__c": "2026-04-17 08:45:00",
+          "BillingName": "Pousada Mosteiro de Guimarães",
+          "BillingStreet": "Largo Domingos Leite de Castro",
+          "BillingPostalCode": "4810-011",
+          "BillingCity": "Guimarães",
+          "BillingCountry": "Portugal",
+          "Description": "Histórico simulado (Passo 3). Proposta simulada com os produtos e preços da oportunidade, valores sem IVA, validade de 30 dias; validada pelo comercial antes do envio."
+        }
+      }
     },
     {
       "conta": "Pousada Mosteiro de Guimarães",
@@ -2245,7 +2702,24 @@
       ],
       "eventos": [],
       "heroi": null,
-      "risco": null
+      "risco": null,
+      "proposta": {
+        "contacto": "catarina.cunha@exemplo.invalid",
+        "campos": {
+          "Name": "Proposta · Pousada Mosteiro de Guimarães · Substituição de confeção · 2026-08",
+          "Status": "Denied",
+          "ExpirationDate": "2026-09-27",
+          "CreatedDate": "2026-08-28 16:15:00",
+          "LOBA_Validada__c": true,
+          "LOBA_Validada_Em__c": "2026-08-28 16:45:00",
+          "BillingName": "Pousada Mosteiro de Guimarães",
+          "BillingStreet": "Largo Domingos Leite de Castro",
+          "BillingPostalCode": "4810-011",
+          "BillingCity": "Guimarães",
+          "BillingCountry": "Portugal",
+          "Description": "Histórico simulado (Passo 3). Proposta simulada com os produtos e preços da oportunidade, valores sem IVA, validade de 30 dias; validada pelo comercial antes do envio."
+        }
+      }
     },
     {
       "conta": "Pousada Mosteiro de Guimarães",
@@ -2304,7 +2778,24 @@
       ],
       "eventos": [],
       "heroi": null,
-      "risco": null
+      "risco": null,
+      "proposta": {
+        "contacto": "catarina.cunha@exemplo.invalid",
+        "campos": {
+          "Name": "Proposta · Pousada Mosteiro de Guimarães · Projeto de cozinha · 2025-07 (2)",
+          "Status": "Denied",
+          "ExpirationDate": "2025-09-08",
+          "CreatedDate": "2025-08-09 10:45:00",
+          "LOBA_Validada__c": true,
+          "LOBA_Validada_Em__c": "2025-08-09 11:15:00",
+          "BillingName": "Pousada Mosteiro de Guimarães",
+          "BillingStreet": "Largo Domingos Leite de Castro",
+          "BillingPostalCode": "4810-011",
+          "BillingCity": "Guimarães",
+          "BillingCountry": "Portugal",
+          "Description": "Histórico simulado (Passo 3). Proposta simulada com os produtos e preços da oportunidade, valores sem IVA, validade de 30 dias; validada pelo comercial antes do envio."
+        }
+      }
     },
     {
       "conta": "Casas da Lapa",
@@ -2362,7 +2853,24 @@
       ],
       "eventos": [],
       "heroi": null,
-      "risco": null
+      "risco": null,
+      "proposta": {
+        "contacto": "sofia.faria@exemplo.invalid",
+        "campos": {
+          "Name": "Proposta · Casas da Lapa · Substituição de frio · 2026-05",
+          "Status": "Accepted",
+          "ExpirationDate": "2026-06-30",
+          "CreatedDate": "2026-05-31 12:00:00",
+          "LOBA_Validada__c": true,
+          "LOBA_Validada_Em__c": "2026-05-31 12:30:00",
+          "BillingName": "Casas da Lapa",
+          "BillingStreet": "Rura Eira de Costa, 10",
+          "BillingPostalCode": "6270-651",
+          "BillingCity": "Lapa dos Dinheiros",
+          "BillingCountry": "Portugal",
+          "Description": "Histórico simulado (Passo 3). Proposta simulada com os produtos e preços da oportunidade, valores sem IVA, validade de 30 dias; validada pelo comercial antes do envio."
+        }
+      }
     },
     {
       "conta": "Casas da Lapa",
@@ -2410,7 +2918,24 @@
       ],
       "eventos": [],
       "heroi": null,
-      "risco": null
+      "risco": null,
+      "proposta": {
+        "contacto": "sofia.faria@exemplo.invalid",
+        "campos": {
+          "Name": "Proposta · Casas da Lapa · Substituição de cafetaria · 2025-09",
+          "Status": "Accepted",
+          "ExpirationDate": "2025-12-18",
+          "CreatedDate": "2025-11-18 15:45:00",
+          "LOBA_Validada__c": true,
+          "LOBA_Validada_Em__c": "2025-11-18 16:15:00",
+          "BillingName": "Casas da Lapa",
+          "BillingStreet": "Rura Eira de Costa, 10",
+          "BillingPostalCode": "6270-651",
+          "BillingCity": "Lapa dos Dinheiros",
+          "BillingCountry": "Portugal",
+          "Description": "Histórico simulado (Passo 3). Proposta simulada com os produtos e preços da oportunidade, valores sem IVA, validade de 30 dias; validada pelo comercial antes do envio."
+        }
+      }
     },
     {
       "conta": "Casas da Lapa",
@@ -2475,7 +3000,24 @@
       ],
       "eventos": [],
       "heroi": null,
-      "risco": null
+      "risco": null,
+      "proposta": {
+        "contacto": "sofia.faria@exemplo.invalid",
+        "campos": {
+          "Name": "Proposta · Casas da Lapa · Projeto de cozinha · 2026-05",
+          "Status": "Denied",
+          "ExpirationDate": "2026-07-10",
+          "CreatedDate": "2026-06-10 11:15:00",
+          "LOBA_Validada__c": true,
+          "LOBA_Validada_Em__c": "2026-06-10 11:45:00",
+          "BillingName": "Casas da Lapa",
+          "BillingStreet": "Rura Eira de Costa, 10",
+          "BillingPostalCode": "6270-651",
+          "BillingCity": "Lapa dos Dinheiros",
+          "BillingCountry": "Portugal",
+          "Description": "Histórico simulado (Passo 3). Proposta simulada com os produtos e preços da oportunidade, valores sem IVA, validade de 30 dias; validada pelo comercial antes do envio."
+        }
+      }
     },
     {
       "conta": "Aldeia da Pedralva",
@@ -2528,7 +3070,24 @@
       ],
       "eventos": [],
       "heroi": null,
-      "risco": null
+      "risco": null,
+      "proposta": {
+        "contacto": "patricia.valente@exemplo.invalid",
+        "campos": {
+          "Name": "Proposta · Aldeia da Pedralva · Contrato de consumíveis · 2026-08",
+          "Status": "Accepted",
+          "ExpirationDate": "2026-09-14",
+          "CreatedDate": "2026-08-15 14:45:00",
+          "LOBA_Validada__c": true,
+          "LOBA_Validada_Em__c": "2026-08-15 15:15:00",
+          "BillingName": "Aldeia da Pedralva",
+          "BillingStreet": "Rua de Baixo - Aldeia da Pedralva",
+          "BillingPostalCode": "8650-401",
+          "BillingCity": "Vila do Bispo",
+          "BillingCountry": "Portugal",
+          "Description": "Histórico simulado (Passo 3). Proposta simulada com os produtos e preços da oportunidade, valores sem IVA, validade de 30 dias; validada pelo comercial antes do envio."
+        }
+      }
     },
     {
       "conta": "Aldeia da Pedralva",
@@ -2581,7 +3140,24 @@
       ],
       "eventos": [],
       "heroi": null,
-      "risco": null
+      "risco": null,
+      "proposta": {
+        "contacto": "patricia.valente@exemplo.invalid",
+        "campos": {
+          "Name": "Proposta · Aldeia da Pedralva · Contrato de consumíveis · 2025-10",
+          "Status": "Accepted",
+          "ExpirationDate": "2025-11-18",
+          "CreatedDate": "2025-10-19 10:15:00",
+          "LOBA_Validada__c": true,
+          "LOBA_Validada_Em__c": "2025-10-19 10:45:00",
+          "BillingName": "Aldeia da Pedralva",
+          "BillingStreet": "Rua de Baixo - Aldeia da Pedralva",
+          "BillingPostalCode": "8650-401",
+          "BillingCity": "Vila do Bispo",
+          "BillingCountry": "Portugal",
+          "Description": "Histórico simulado (Passo 3). Proposta simulada com os produtos e preços da oportunidade, valores sem IVA, validade de 30 dias; validada pelo comercial antes do envio."
+        }
+      }
     },
     {
       "conta": "Aldeia da Pedralva",
@@ -2623,7 +3199,24 @@
       ],
       "eventos": [],
       "heroi": null,
-      "risco": null
+      "risco": null,
+      "proposta": {
+        "contacto": "patricia.valente@exemplo.invalid",
+        "campos": {
+          "Name": "Proposta · Aldeia da Pedralva · Contrato de assistência · 2026-04",
+          "Status": "Accepted",
+          "ExpirationDate": "2026-06-28",
+          "CreatedDate": "2026-05-29 12:00:00",
+          "LOBA_Validada__c": true,
+          "LOBA_Validada_Em__c": "2026-05-29 12:30:00",
+          "BillingName": "Aldeia da Pedralva",
+          "BillingStreet": "Rua de Baixo - Aldeia da Pedralva",
+          "BillingPostalCode": "8650-401",
+          "BillingCity": "Vila do Bispo",
+          "BillingCountry": "Portugal",
+          "Description": "Histórico simulado (Passo 3). Proposta simulada com os produtos e preços da oportunidade, valores sem IVA, validade de 30 dias; validada pelo comercial antes do envio."
+        }
+      }
     },
     {
       "conta": "Aldeia da Pedralva",
@@ -2677,7 +3270,24 @@
       ],
       "eventos": [],
       "heroi": null,
-      "risco": null
+      "risco": null,
+      "proposta": {
+        "contacto": "patricia.valente@exemplo.invalid",
+        "campos": {
+          "Name": "Proposta · Aldeia da Pedralva · Contrato de consumíveis · 2026-04",
+          "Status": "Denied",
+          "ExpirationDate": "2026-05-29",
+          "CreatedDate": "2026-04-29 08:30:00",
+          "LOBA_Validada__c": true,
+          "LOBA_Validada_Em__c": "2026-04-29 09:00:00",
+          "BillingName": "Aldeia da Pedralva",
+          "BillingStreet": "Rua de Baixo - Aldeia da Pedralva",
+          "BillingPostalCode": "8650-401",
+          "BillingCity": "Vila do Bispo",
+          "BillingCountry": "Portugal",
+          "Description": "Histórico simulado (Passo 3). Proposta simulada com os produtos e preços da oportunidade, valores sem IVA, validade de 30 dias; validada pelo comercial antes do envio."
+        }
+      }
     },
     {
       "conta": "Aldeia da Pedralva",
@@ -2737,7 +3347,24 @@
       ],
       "eventos": [],
       "heroi": null,
-      "risco": null
+      "risco": null,
+      "proposta": {
+        "contacto": "patricia.valente@exemplo.invalid",
+        "campos": {
+          "Name": "Proposta · Aldeia da Pedralva · Substituição de frio · 2026-08",
+          "Status": "Denied",
+          "ExpirationDate": "2026-10-05",
+          "CreatedDate": "2026-09-05 11:00:00",
+          "LOBA_Validada__c": true,
+          "LOBA_Validada_Em__c": "2026-09-05 11:30:00",
+          "BillingName": "Aldeia da Pedralva",
+          "BillingStreet": "Rua de Baixo - Aldeia da Pedralva",
+          "BillingPostalCode": "8650-401",
+          "BillingCity": "Vila do Bispo",
+          "BillingCountry": "Portugal",
+          "Description": "Histórico simulado (Passo 3). Proposta simulada com os produtos e preços da oportunidade, valores sem IVA, validade de 30 dias; validada pelo comercial antes do envio."
+        }
+      }
     },
     {
       "conta": "Aldeia da Pedralva",
@@ -2791,7 +3418,24 @@
       ],
       "eventos": [],
       "heroi": null,
-      "risco": null
+      "risco": null,
+      "proposta": {
+        "contacto": "patricia.valente@exemplo.invalid",
+        "campos": {
+          "Name": "Proposta · Aldeia da Pedralva · Contrato de consumíveis · 2025-09",
+          "Status": "Denied",
+          "ExpirationDate": "2025-10-14",
+          "CreatedDate": "2025-09-14 12:00:00",
+          "LOBA_Validada__c": true,
+          "LOBA_Validada_Em__c": "2025-09-14 12:30:00",
+          "BillingName": "Aldeia da Pedralva",
+          "BillingStreet": "Rua de Baixo - Aldeia da Pedralva",
+          "BillingPostalCode": "8650-401",
+          "BillingCity": "Vila do Bispo",
+          "BillingCountry": "Portugal",
+          "Description": "Histórico simulado (Passo 3). Proposta simulada com os produtos e preços da oportunidade, valores sem IVA, validade de 30 dias; validada pelo comercial antes do envio."
+        }
+      }
     },
     {
       "conta": "Casas do Pastor",
@@ -2844,7 +3488,24 @@
       ],
       "eventos": [],
       "heroi": null,
-      "risco": null
+      "risco": null,
+      "proposta": {
+        "contacto": "ana.neves@exemplo.invalid",
+        "campos": {
+          "Name": "Proposta · Casas do Pastor · Contrato de consumíveis · 2025-10",
+          "Status": "Accepted",
+          "ExpirationDate": "2025-11-29",
+          "CreatedDate": "2025-10-30 12:15:00",
+          "LOBA_Validada__c": true,
+          "LOBA_Validada_Em__c": "2025-10-30 12:45:00",
+          "BillingName": "Casas do Pastor",
+          "BillingStreet": "Rua da Laginha nº1, Povoa Velha, Seia",
+          "BillingPostalCode": "6270-373",
+          "BillingCity": "Seia",
+          "BillingCountry": "Portugal",
+          "Description": "Histórico simulado (Passo 3). Proposta simulada com os produtos e preços da oportunidade, valores sem IVA, validade de 30 dias; validada pelo comercial antes do envio."
+        }
+      }
     },
     {
       "conta": "Casas do Pastor",
@@ -2904,7 +3565,24 @@
       ],
       "eventos": [],
       "heroi": null,
-      "risco": null
+      "risco": null,
+      "proposta": {
+        "contacto": "ana.neves@exemplo.invalid",
+        "campos": {
+          "Name": "Proposta · Casas do Pastor · Substituição de confeção · 2026-01",
+          "Status": "Denied",
+          "ExpirationDate": "2026-03-06",
+          "CreatedDate": "2026-02-04 14:15:00",
+          "LOBA_Validada__c": true,
+          "LOBA_Validada_Em__c": "2026-02-04 14:45:00",
+          "BillingName": "Casas do Pastor",
+          "BillingStreet": "Rua da Laginha nº1, Povoa Velha, Seia",
+          "BillingPostalCode": "6270-373",
+          "BillingCity": "Seia",
+          "BillingCountry": "Portugal",
+          "Description": "Histórico simulado (Passo 3). Proposta simulada com os produtos e preços da oportunidade, valores sem IVA, validade de 30 dias; validada pelo comercial antes do envio."
+        }
+      }
     },
     {
       "conta": "Casas do Pastor",
@@ -2958,7 +3636,24 @@
       ],
       "eventos": [],
       "heroi": null,
-      "risco": null
+      "risco": null,
+      "proposta": {
+        "contacto": "ana.neves@exemplo.invalid",
+        "campos": {
+          "Name": "Proposta · Casas do Pastor · Contrato de consumíveis · 2026-05",
+          "Status": "Denied",
+          "ExpirationDate": "2026-06-25",
+          "CreatedDate": "2026-05-26 11:15:00",
+          "LOBA_Validada__c": true,
+          "LOBA_Validada_Em__c": "2026-05-26 11:45:00",
+          "BillingName": "Casas do Pastor",
+          "BillingStreet": "Rua da Laginha nº1, Povoa Velha, Seia",
+          "BillingPostalCode": "6270-373",
+          "BillingCity": "Seia",
+          "BillingCountry": "Portugal",
+          "Description": "Histórico simulado (Passo 3). Proposta simulada com os produtos e preços da oportunidade, valores sem IVA, validade de 30 dias; validada pelo comercial antes do envio."
+        }
+      }
     },
     {
       "conta": "Casas do Pastor",
@@ -3012,7 +3707,24 @@
       ],
       "eventos": [],
       "heroi": null,
-      "risco": null
+      "risco": null,
+      "proposta": {
+        "contacto": "ana.neves@exemplo.invalid",
+        "campos": {
+          "Name": "Proposta · Casas do Pastor · Contrato de consumíveis · 2026-07",
+          "Status": "Denied",
+          "ExpirationDate": "2026-08-15",
+          "CreatedDate": "2026-07-16 14:45:00",
+          "LOBA_Validada__c": true,
+          "LOBA_Validada_Em__c": "2026-07-16 15:15:00",
+          "BillingName": "Casas do Pastor",
+          "BillingStreet": "Rua da Laginha nº1, Povoa Velha, Seia",
+          "BillingPostalCode": "6270-373",
+          "BillingCity": "Seia",
+          "BillingCountry": "Portugal",
+          "Description": "Histórico simulado (Passo 3). Proposta simulada com os produtos e preços da oportunidade, valores sem IVA, validade de 30 dias; validada pelo comercial antes do envio."
+        }
+      }
     },
     {
       "conta": "Liiiving in Porto | Bonjardim1079 SB",
@@ -3059,7 +3771,24 @@
       ],
       "eventos": [],
       "heroi": null,
-      "risco": null
+      "risco": null,
+      "proposta": {
+        "contacto": "marta.quintela@exemplo.invalid",
+        "campos": {
+          "Name": "Proposta · Liiiving in Porto | Bonjardim1079 SB · Substituição de confeção · 2026-08",
+          "Status": "Accepted",
+          "ExpirationDate": "2026-10-13",
+          "CreatedDate": "2026-09-13 12:15:00",
+          "LOBA_Validada__c": true,
+          "LOBA_Validada_Em__c": "2026-09-13 12:45:00",
+          "BillingName": "Liiiving in Porto | Bonjardim1079 SB",
+          "BillingStreet": "Rua do Bonjardim 1079 4º F",
+          "BillingPostalCode": "4000-133",
+          "BillingCity": "Porto",
+          "BillingCountry": "Portugal",
+          "Description": "Histórico simulado (Passo 3). Proposta simulada com os produtos e preços da oportunidade, valores sem IVA, validade de 30 dias; validada pelo comercial antes do envio."
+        }
+      }
     },
     {
       "conta": "Liiiving in Porto | Bonjardim1079 SB",
@@ -3112,7 +3841,24 @@
       ],
       "eventos": [],
       "heroi": null,
-      "risco": null
+      "risco": null,
+      "proposta": {
+        "contacto": "marta.quintela@exemplo.invalid",
+        "campos": {
+          "Name": "Proposta · Liiiving in Porto | Bonjardim1079 SB · Contrato de consumíveis · 2026-05",
+          "Status": "Accepted",
+          "ExpirationDate": "2026-06-17",
+          "CreatedDate": "2026-05-18 09:45:00",
+          "LOBA_Validada__c": true,
+          "LOBA_Validada_Em__c": "2026-05-18 10:15:00",
+          "BillingName": "Liiiving in Porto | Bonjardim1079 SB",
+          "BillingStreet": "Rua do Bonjardim 1079 4º F",
+          "BillingPostalCode": "4000-133",
+          "BillingCity": "Porto",
+          "BillingCountry": "Portugal",
+          "Description": "Histórico simulado (Passo 3). Proposta simulada com os produtos e preços da oportunidade, valores sem IVA, validade de 30 dias; validada pelo comercial antes do envio."
+        }
+      }
     },
     {
       "conta": "Liiiving in Porto | Bonjardim1079 SB",
@@ -3166,7 +3912,24 @@
       ],
       "eventos": [],
       "heroi": null,
-      "risco": null
+      "risco": null,
+      "proposta": {
+        "contacto": "marta.quintela@exemplo.invalid",
+        "campos": {
+          "Name": "Proposta · Liiiving in Porto | Bonjardim1079 SB · Contrato de consumíveis · 2025-11",
+          "Status": "Denied",
+          "ExpirationDate": "2025-12-28",
+          "CreatedDate": "2025-11-28 10:00:00",
+          "LOBA_Validada__c": true,
+          "LOBA_Validada_Em__c": "2025-11-28 10:30:00",
+          "BillingName": "Liiiving in Porto | Bonjardim1079 SB",
+          "BillingStreet": "Rua do Bonjardim 1079 4º F",
+          "BillingPostalCode": "4000-133",
+          "BillingCity": "Porto",
+          "BillingCountry": "Portugal",
+          "Description": "Histórico simulado (Passo 3). Proposta simulada com os produtos e preços da oportunidade, valores sem IVA, validade de 30 dias; validada pelo comercial antes do envio."
+        }
+      }
     },
     {
       "conta": "Quinta da Barra By Algartur",
@@ -3210,7 +3973,24 @@
       ],
       "eventos": [],
       "heroi": null,
-      "risco": null
+      "risco": null,
+      "proposta": {
+        "contacto": "helena.reis@exemplo.invalid",
+        "campos": {
+          "Name": "Proposta · Quinta da Barra By Algartur · Substituição de confeção · 2026-04",
+          "Status": "Accepted",
+          "ExpirationDate": "2026-05-29",
+          "CreatedDate": "2026-04-29 09:00:00",
+          "LOBA_Validada__c": true,
+          "LOBA_Validada_Em__c": "2026-04-29 09:30:00",
+          "BillingName": "Quinta da Barra By Algartur",
+          "BillingStreet": "Urbanização Quinta da Barra 90",
+          "BillingPostalCode": "8800-215",
+          "BillingCity": "Tavira",
+          "BillingCountry": "Portugal",
+          "Description": "Histórico simulado (Passo 3). Proposta simulada com os produtos e preços da oportunidade, valores sem IVA, validade de 30 dias; validada pelo comercial antes do envio."
+        }
+      }
     },
     {
       "conta": "Quinta da Barra By Algartur",
@@ -3268,7 +4048,24 @@
       ],
       "eventos": [],
       "heroi": null,
-      "risco": null
+      "risco": null,
+      "proposta": {
+        "contacto": "helena.reis@exemplo.invalid",
+        "campos": {
+          "Name": "Proposta · Quinta da Barra By Algartur · Substituição de confeção · 2026-02",
+          "Status": "Accepted",
+          "ExpirationDate": "2026-03-26",
+          "CreatedDate": "2026-02-24 12:15:00",
+          "LOBA_Validada__c": true,
+          "LOBA_Validada_Em__c": "2026-02-24 12:45:00",
+          "BillingName": "Quinta da Barra By Algartur",
+          "BillingStreet": "Urbanização Quinta da Barra 90",
+          "BillingPostalCode": "8800-215",
+          "BillingCity": "Tavira",
+          "BillingCountry": "Portugal",
+          "Description": "Histórico simulado (Passo 3). Proposta simulada com os produtos e preços da oportunidade, valores sem IVA, validade de 30 dias; validada pelo comercial antes do envio."
+        }
+      }
     },
     {
       "conta": "Quinta da Barra By Algartur",
@@ -3312,7 +4109,24 @@
       ],
       "eventos": [],
       "heroi": null,
-      "risco": null
+      "risco": null,
+      "proposta": {
+        "contacto": "helena.reis@exemplo.invalid",
+        "campos": {
+          "Name": "Proposta · Quinta da Barra By Algartur · Substituição de confeção · 2026-03",
+          "Status": "Accepted",
+          "ExpirationDate": "2026-04-16",
+          "CreatedDate": "2026-03-17 11:45:00",
+          "LOBA_Validada__c": true,
+          "LOBA_Validada_Em__c": "2026-03-17 12:15:00",
+          "BillingName": "Quinta da Barra By Algartur",
+          "BillingStreet": "Urbanização Quinta da Barra 90",
+          "BillingPostalCode": "8800-215",
+          "BillingCity": "Tavira",
+          "BillingCountry": "Portugal",
+          "Description": "Histórico simulado (Passo 3). Proposta simulada com os produtos e preços da oportunidade, valores sem IVA, validade de 30 dias; validada pelo comercial antes do envio."
+        }
+      }
     },
     {
       "conta": "Quinta da Barra By Algartur",
@@ -3355,7 +4169,24 @@
       ],
       "eventos": [],
       "heroi": null,
-      "risco": null
+      "risco": null,
+      "proposta": {
+        "contacto": "helena.reis@exemplo.invalid",
+        "campos": {
+          "Name": "Proposta · Quinta da Barra By Algartur · Contrato de consumíveis · 2026-09",
+          "Status": "Denied",
+          "ExpirationDate": "2026-10-16",
+          "CreatedDate": "2026-09-16 15:30:00",
+          "LOBA_Validada__c": true,
+          "LOBA_Validada_Em__c": "2026-09-16 16:00:00",
+          "BillingName": "Quinta da Barra By Algartur",
+          "BillingStreet": "Urbanização Quinta da Barra 90",
+          "BillingPostalCode": "8800-215",
+          "BillingCity": "Tavira",
+          "BillingCountry": "Portugal",
+          "Description": "Histórico simulado (Passo 3). Proposta simulada com os produtos e preços da oportunidade, valores sem IVA, validade de 30 dias; validada pelo comercial antes do envio."
+        }
+      }
     },
     {
       "conta": "A Brasileira",
@@ -3413,7 +4244,24 @@
       ],
       "eventos": [],
       "heroi": null,
-      "risco": null
+      "risco": null,
+      "proposta": {
+        "contacto": "duarte.reis@exemplo.invalid",
+        "campos": {
+          "Name": "Proposta · A Brasileira · Substituição de lavagem · 2026-08",
+          "Status": "Accepted",
+          "ExpirationDate": "2026-09-25",
+          "CreatedDate": "2026-08-26 08:30:00",
+          "LOBA_Validada__c": true,
+          "LOBA_Validada_Em__c": "2026-08-26 09:00:00",
+          "BillingName": "A Brasileira",
+          "BillingStreet": "Rua Garrett 120-122",
+          "BillingPostalCode": "1200-273",
+          "BillingCity": "Lisboa",
+          "BillingCountry": "Portugal",
+          "Description": "Histórico simulado (Passo 3). Proposta simulada com os produtos e preços da oportunidade, valores sem IVA, validade de 30 dias; validada pelo comercial antes do envio."
+        }
+      }
     },
     {
       "conta": "A Brasileira",
@@ -3455,7 +4303,24 @@
       ],
       "eventos": [],
       "heroi": null,
-      "risco": null
+      "risco": null,
+      "proposta": {
+        "contacto": "duarte.reis@exemplo.invalid",
+        "campos": {
+          "Name": "Proposta · A Brasileira · Contrato de assistência · 2025-11",
+          "Status": "Accepted",
+          "ExpirationDate": "2026-01-22",
+          "CreatedDate": "2025-12-23 09:00:00",
+          "LOBA_Validada__c": true,
+          "LOBA_Validada_Em__c": "2025-12-23 09:30:00",
+          "BillingName": "A Brasileira",
+          "BillingStreet": "Rua Garrett 120-122",
+          "BillingPostalCode": "1200-273",
+          "BillingCity": "Lisboa",
+          "BillingCountry": "Portugal",
+          "Description": "Histórico simulado (Passo 3). Proposta simulada com os produtos e preços da oportunidade, valores sem IVA, validade de 30 dias; validada pelo comercial antes do envio."
+        }
+      }
     },
     {
       "conta": "A Brasileira",
@@ -3508,7 +4373,24 @@
       ],
       "eventos": [],
       "heroi": null,
-      "risco": null
+      "risco": null,
+      "proposta": {
+        "contacto": "duarte.reis@exemplo.invalid",
+        "campos": {
+          "Name": "Proposta · A Brasileira · Contrato de assistência · 2026-03",
+          "Status": "Accepted",
+          "ExpirationDate": "2026-04-23",
+          "CreatedDate": "2026-03-24 16:45:00",
+          "LOBA_Validada__c": true,
+          "LOBA_Validada_Em__c": "2026-03-24 17:15:00",
+          "BillingName": "A Brasileira",
+          "BillingStreet": "Rua Garrett 120-122",
+          "BillingPostalCode": "1200-273",
+          "BillingCity": "Lisboa",
+          "BillingCountry": "Portugal",
+          "Description": "Histórico simulado (Passo 3). Proposta simulada com os produtos e preços da oportunidade, valores sem IVA, validade de 30 dias; validada pelo comercial antes do envio."
+        }
+      }
     },
     {
       "conta": "A Brasileira",
@@ -3561,7 +4443,24 @@
       ],
       "eventos": [],
       "heroi": null,
-      "risco": null
+      "risco": null,
+      "proposta": {
+        "contacto": "duarte.reis@exemplo.invalid",
+        "campos": {
+          "Name": "Proposta · A Brasileira · Contrato de assistência · 2026-05",
+          "Status": "Accepted",
+          "ExpirationDate": "2026-07-19",
+          "CreatedDate": "2026-06-19 08:00:00",
+          "LOBA_Validada__c": true,
+          "LOBA_Validada_Em__c": "2026-06-19 08:30:00",
+          "BillingName": "A Brasileira",
+          "BillingStreet": "Rua Garrett 120-122",
+          "BillingPostalCode": "1200-273",
+          "BillingCity": "Lisboa",
+          "BillingCountry": "Portugal",
+          "Description": "Histórico simulado (Passo 3). Proposta simulada com os produtos e preços da oportunidade, valores sem IVA, validade de 30 dias; validada pelo comercial antes do envio."
+        }
+      }
     },
     {
       "conta": "A Brasileira",
@@ -3622,7 +4521,24 @@
       ],
       "eventos": [],
       "heroi": null,
-      "risco": null
+      "risco": null,
+      "proposta": {
+        "contacto": "duarte.reis@exemplo.invalid",
+        "campos": {
+          "Name": "Proposta · A Brasileira · Substituição de frio · 2026-03",
+          "Status": "Denied",
+          "ExpirationDate": "2026-05-25",
+          "CreatedDate": "2026-04-25 15:30:00",
+          "LOBA_Validada__c": true,
+          "LOBA_Validada_Em__c": "2026-04-25 16:00:00",
+          "BillingName": "A Brasileira",
+          "BillingStreet": "Rua Garrett 120-122",
+          "BillingPostalCode": "1200-273",
+          "BillingCity": "Lisboa",
+          "BillingCountry": "Portugal",
+          "Description": "Histórico simulado (Passo 3). Proposta simulada com os produtos e preços da oportunidade, valores sem IVA, validade de 30 dias; validada pelo comercial antes do envio."
+        }
+      }
     },
     {
       "conta": "Café Arcada",
@@ -3664,7 +4580,24 @@
       ],
       "eventos": [],
       "heroi": null,
-      "risco": null
+      "risco": null,
+      "proposta": {
+        "contacto": "catarina.brito@exemplo.invalid",
+        "campos": {
+          "Name": "Proposta · Café Arcada · Contrato de assistência · 2025-11",
+          "Status": "Accepted",
+          "ExpirationDate": "2025-12-18",
+          "CreatedDate": "2025-11-18 12:30:00",
+          "LOBA_Validada__c": true,
+          "LOBA_Validada_Em__c": "2025-11-18 13:00:00",
+          "BillingName": "Café Arcada",
+          "BillingStreet": "Praça do Giraldo 7",
+          "BillingPostalCode": "7000-508",
+          "BillingCity": "Évora",
+          "BillingCountry": "Portugal",
+          "Description": "Histórico simulado (Passo 3). Proposta simulada com os produtos e preços da oportunidade, valores sem IVA, validade de 30 dias; validada pelo comercial antes do envio."
+        }
+      }
     },
     {
       "conta": "Café Arcada",
@@ -3721,7 +4654,24 @@
       ],
       "eventos": [],
       "heroi": null,
-      "risco": null
+      "risco": null,
+      "proposta": {
+        "contacto": "catarina.brito@exemplo.invalid",
+        "campos": {
+          "Name": "Proposta · Café Arcada · Contrato de consumíveis · 2026-01",
+          "Status": "Denied",
+          "ExpirationDate": "2026-02-24",
+          "CreatedDate": "2026-01-25 15:00:00",
+          "LOBA_Validada__c": true,
+          "LOBA_Validada_Em__c": "2026-01-25 15:30:00",
+          "BillingName": "Café Arcada",
+          "BillingStreet": "Praça do Giraldo 7",
+          "BillingPostalCode": "7000-508",
+          "BillingCity": "Évora",
+          "BillingCountry": "Portugal",
+          "Description": "Histórico simulado (Passo 3). Proposta simulada com os produtos e preços da oportunidade, valores sem IVA, validade de 30 dias; validada pelo comercial antes do envio."
+        }
+      }
     },
     {
       "conta": "Café Arcada",
@@ -3781,7 +4731,24 @@
       ],
       "eventos": [],
       "heroi": null,
-      "risco": null
+      "risco": null,
+      "proposta": {
+        "contacto": "catarina.brito@exemplo.invalid",
+        "campos": {
+          "Name": "Proposta · Café Arcada · Substituição de frio · 2026-06",
+          "Status": "Denied",
+          "ExpirationDate": "2026-08-30",
+          "CreatedDate": "2026-07-31 13:45:00",
+          "LOBA_Validada__c": true,
+          "LOBA_Validada_Em__c": "2026-07-31 14:15:00",
+          "BillingName": "Café Arcada",
+          "BillingStreet": "Praça do Giraldo 7",
+          "BillingPostalCode": "7000-508",
+          "BillingCity": "Évora",
+          "BillingCountry": "Portugal",
+          "Description": "Histórico simulado (Passo 3). Proposta simulada com os produtos e preços da oportunidade, valores sem IVA, validade de 30 dias; validada pelo comercial antes do envio."
+        }
+      }
     },
     {
       "conta": "Café Arcada",
@@ -3840,7 +4807,24 @@
       ],
       "eventos": [],
       "heroi": null,
-      "risco": null
+      "risco": null,
+      "proposta": {
+        "contacto": "catarina.brito@exemplo.invalid",
+        "campos": {
+          "Name": "Proposta · Café Arcada · Substituição de cafetaria · 2026-04",
+          "Status": "Denied",
+          "ExpirationDate": "2026-05-27",
+          "CreatedDate": "2026-04-27 13:00:00",
+          "LOBA_Validada__c": true,
+          "LOBA_Validada_Em__c": "2026-04-27 13:30:00",
+          "BillingName": "Café Arcada",
+          "BillingStreet": "Praça do Giraldo 7",
+          "BillingPostalCode": "7000-508",
+          "BillingCity": "Évora",
+          "BillingCountry": "Portugal",
+          "Description": "Histórico simulado (Passo 3). Proposta simulada com os produtos e preços da oportunidade, valores sem IVA, validade de 30 dias; validada pelo comercial antes do envio."
+        }
+      }
     },
     {
       "conta": "Fábrica Coffee Roasters - Rua das Flores",
@@ -3893,7 +4877,23 @@
       ],
       "eventos": [],
       "heroi": null,
-      "risco": null
+      "risco": null,
+      "proposta": {
+        "contacto": "raquel.neves@exemplo.invalid",
+        "campos": {
+          "Name": "Proposta · Fábrica Coffee Roasters - Rua das Flores · Contrato de assistência · 2026-08",
+          "Status": "Accepted",
+          "ExpirationDate": "2026-10-08",
+          "CreatedDate": "2026-09-08 16:30:00",
+          "LOBA_Validada__c": true,
+          "LOBA_Validada_Em__c": "2026-09-08 17:00:00",
+          "BillingName": "Fábrica Coffee Roasters - Rua das Flores",
+          "BillingStreet": "Rua das Flores 63",
+          "BillingCity": "Lisboa",
+          "BillingCountry": "Portugal",
+          "Description": "Histórico simulado (Passo 3). Proposta simulada com os produtos e preços da oportunidade, valores sem IVA, validade de 30 dias; validada pelo comercial antes do envio."
+        }
+      }
     },
     {
       "conta": "Fábrica Coffee Roasters - Rua das Flores",
@@ -3949,7 +4949,23 @@
       ],
       "eventos": [],
       "heroi": null,
-      "risco": null
+      "risco": null,
+      "proposta": {
+        "contacto": "raquel.neves@exemplo.invalid",
+        "campos": {
+          "Name": "Proposta · Fábrica Coffee Roasters - Rua das Flores · Contrato de consumíveis · 2025-11",
+          "Status": "Accepted",
+          "ExpirationDate": "2025-12-18",
+          "CreatedDate": "2025-11-18 16:00:00",
+          "LOBA_Validada__c": true,
+          "LOBA_Validada_Em__c": "2025-11-18 16:30:00",
+          "BillingName": "Fábrica Coffee Roasters - Rua das Flores",
+          "BillingStreet": "Rua das Flores 63",
+          "BillingCity": "Lisboa",
+          "BillingCountry": "Portugal",
+          "Description": "Histórico simulado (Passo 3). Proposta simulada com os produtos e preços da oportunidade, valores sem IVA, validade de 30 dias; validada pelo comercial antes do envio."
+        }
+      }
     },
     {
       "conta": "Fábrica Coffee Roasters - Rua das Flores",
@@ -4009,7 +5025,23 @@
       ],
       "eventos": [],
       "heroi": null,
-      "risco": null
+      "risco": null,
+      "proposta": {
+        "contacto": "raquel.neves@exemplo.invalid",
+        "campos": {
+          "Name": "Proposta · Fábrica Coffee Roasters - Rua das Flores · Substituição de confeção · 2025-11",
+          "Status": "Denied",
+          "ExpirationDate": "2026-01-04",
+          "CreatedDate": "2025-12-05 10:15:00",
+          "LOBA_Validada__c": true,
+          "LOBA_Validada_Em__c": "2025-12-05 10:45:00",
+          "BillingName": "Fábrica Coffee Roasters - Rua das Flores",
+          "BillingStreet": "Rua das Flores 63",
+          "BillingCity": "Lisboa",
+          "BillingCountry": "Portugal",
+          "Description": "Histórico simulado (Passo 3). Proposta simulada com os produtos e preços da oportunidade, valores sem IVA, validade de 30 dias; validada pelo comercial antes do envio."
+        }
+      }
     },
     {
       "conta": "Fábrica Coffee Roasters - Rua das Flores",
@@ -4058,7 +5090,23 @@
       ],
       "eventos": [],
       "heroi": null,
-      "risco": null
+      "risco": null,
+      "proposta": {
+        "contacto": "raquel.neves@exemplo.invalid",
+        "campos": {
+          "Name": "Proposta · Fábrica Coffee Roasters - Rua das Flores · Substituição de confeção · 2026-01",
+          "Status": "Denied",
+          "ExpirationDate": "2026-03-04",
+          "CreatedDate": "2026-02-02 15:30:00",
+          "LOBA_Validada__c": true,
+          "LOBA_Validada_Em__c": "2026-02-02 16:00:00",
+          "BillingName": "Fábrica Coffee Roasters - Rua das Flores",
+          "BillingStreet": "Rua das Flores 63",
+          "BillingCity": "Lisboa",
+          "BillingCountry": "Portugal",
+          "Description": "Histórico simulado (Passo 3). Proposta simulada com os produtos e preços da oportunidade, valores sem IVA, validade de 30 dias; validada pelo comercial antes do envio."
+        }
+      }
     },
     {
       "conta": "Fábrica Coffee Roasters - Rua das Flores",
@@ -4118,7 +5166,23 @@
       ],
       "eventos": [],
       "heroi": null,
-      "risco": null
+      "risco": null,
+      "proposta": {
+        "contacto": "raquel.neves@exemplo.invalid",
+        "campos": {
+          "Name": "Proposta · Fábrica Coffee Roasters - Rua das Flores · Substituição de frio · 2026-02",
+          "Status": "Denied",
+          "ExpirationDate": "2026-04-09",
+          "CreatedDate": "2026-03-10 12:15:00",
+          "LOBA_Validada__c": true,
+          "LOBA_Validada_Em__c": "2026-03-10 12:45:00",
+          "BillingName": "Fábrica Coffee Roasters - Rua das Flores",
+          "BillingStreet": "Rua das Flores 63",
+          "BillingCity": "Lisboa",
+          "BillingCountry": "Portugal",
+          "Description": "Histórico simulado (Passo 3). Proposta simulada com os produtos e preços da oportunidade, valores sem IVA, validade de 30 dias; validada pelo comercial antes do envio."
+        }
+      }
     },
     {
       "conta": "Confeitaria Nacional",
@@ -4176,7 +5240,24 @@
       ],
       "eventos": [],
       "heroi": null,
-      "risco": null
+      "risco": null,
+      "proposta": {
+        "contacto": "jorge.neves@exemplo.invalid",
+        "campos": {
+          "Name": "Proposta · Confeitaria Nacional · Substituição de cafetaria · 2026-02",
+          "Status": "Accepted",
+          "ExpirationDate": "2026-04-14",
+          "CreatedDate": "2026-03-15 15:45:00",
+          "LOBA_Validada__c": true,
+          "LOBA_Validada_Em__c": "2026-03-15 16:15:00",
+          "BillingName": "Confeitaria Nacional",
+          "BillingStreet": "Praça da Figueira 18B",
+          "BillingPostalCode": "1100-241",
+          "BillingCity": "Lisboa",
+          "BillingCountry": "Portugal",
+          "Description": "Histórico simulado (Passo 3). Proposta simulada com os produtos e preços da oportunidade, valores sem IVA, validade de 30 dias; validada pelo comercial antes do envio."
+        }
+      }
     },
     {
       "conta": "Confeitaria Nacional",
@@ -4224,7 +5305,24 @@
       ],
       "eventos": [],
       "heroi": null,
-      "risco": null
+      "risco": null,
+      "proposta": {
+        "contacto": "jorge.neves@exemplo.invalid",
+        "campos": {
+          "Name": "Proposta · Confeitaria Nacional · Substituição de lavagem · 2025-11",
+          "Status": "Accepted",
+          "ExpirationDate": "2025-12-27",
+          "CreatedDate": "2025-11-27 11:30:00",
+          "LOBA_Validada__c": true,
+          "LOBA_Validada_Em__c": "2025-11-27 12:00:00",
+          "BillingName": "Confeitaria Nacional",
+          "BillingStreet": "Praça da Figueira 18B",
+          "BillingPostalCode": "1100-241",
+          "BillingCity": "Lisboa",
+          "BillingCountry": "Portugal",
+          "Description": "Histórico simulado (Passo 3). Proposta simulada com os produtos e preços da oportunidade, valores sem IVA, validade de 30 dias; validada pelo comercial antes do envio."
+        }
+      }
     },
     {
       "conta": "Confeitaria Nacional",
@@ -4266,7 +5364,24 @@
       ],
       "eventos": [],
       "heroi": null,
-      "risco": null
+      "risco": null,
+      "proposta": {
+        "contacto": "jorge.neves@exemplo.invalid",
+        "campos": {
+          "Name": "Proposta · Confeitaria Nacional · Contrato de assistência · 2025-11",
+          "Status": "Accepted",
+          "ExpirationDate": "2026-01-07",
+          "CreatedDate": "2025-12-08 08:15:00",
+          "LOBA_Validada__c": true,
+          "LOBA_Validada_Em__c": "2025-12-08 08:45:00",
+          "BillingName": "Confeitaria Nacional",
+          "BillingStreet": "Praça da Figueira 18B",
+          "BillingPostalCode": "1100-241",
+          "BillingCity": "Lisboa",
+          "BillingCountry": "Portugal",
+          "Description": "Histórico simulado (Passo 3). Proposta simulada com os produtos e preços da oportunidade, valores sem IVA, validade de 30 dias; validada pelo comercial antes do envio."
+        }
+      }
     },
     {
       "conta": "Confeitaria Nacional",
@@ -4314,7 +5429,24 @@
       ],
       "eventos": [],
       "heroi": null,
-      "risco": null
+      "risco": null,
+      "proposta": {
+        "contacto": "jorge.neves@exemplo.invalid",
+        "campos": {
+          "Name": "Proposta · Confeitaria Nacional · Substituição de lavagem · 2026-01",
+          "Status": "Accepted",
+          "ExpirationDate": "2026-02-07",
+          "CreatedDate": "2026-01-08 08:00:00",
+          "LOBA_Validada__c": true,
+          "LOBA_Validada_Em__c": "2026-01-08 08:30:00",
+          "BillingName": "Confeitaria Nacional",
+          "BillingStreet": "Praça da Figueira 18B",
+          "BillingPostalCode": "1100-241",
+          "BillingCity": "Lisboa",
+          "BillingCountry": "Portugal",
+          "Description": "Histórico simulado (Passo 3). Proposta simulada com os produtos e preços da oportunidade, valores sem IVA, validade de 30 dias; validada pelo comercial antes do envio."
+        }
+      }
     },
     {
       "conta": "Confeitaria Nacional",
@@ -4374,7 +5506,24 @@
       ],
       "eventos": [],
       "heroi": null,
-      "risco": null
+      "risco": null,
+      "proposta": {
+        "contacto": "jorge.neves@exemplo.invalid",
+        "campos": {
+          "Name": "Proposta · Confeitaria Nacional · Substituição de lavagem · 2026-02",
+          "Status": "Denied",
+          "ExpirationDate": "2026-03-24",
+          "CreatedDate": "2026-02-22 10:30:00",
+          "LOBA_Validada__c": true,
+          "LOBA_Validada_Em__c": "2026-02-22 11:00:00",
+          "BillingName": "Confeitaria Nacional",
+          "BillingStreet": "Praça da Figueira 18B",
+          "BillingPostalCode": "1100-241",
+          "BillingCity": "Lisboa",
+          "BillingCountry": "Portugal",
+          "Description": "Histórico simulado (Passo 3). Proposta simulada com os produtos e preços da oportunidade, valores sem IVA, validade de 30 dias; validada pelo comercial antes do envio."
+        }
+      }
     },
     {
       "conta": "Confeitaria Nacional",
@@ -4421,7 +5570,24 @@
       ],
       "eventos": [],
       "heroi": null,
-      "risco": null
+      "risco": null,
+      "proposta": {
+        "contacto": "jorge.neves@exemplo.invalid",
+        "campos": {
+          "Name": "Proposta · Confeitaria Nacional · Contrato de consumíveis · 2026-05",
+          "Status": "Denied",
+          "ExpirationDate": "2026-07-02",
+          "CreatedDate": "2026-06-02 09:45:00",
+          "LOBA_Validada__c": true,
+          "LOBA_Validada_Em__c": "2026-06-02 10:15:00",
+          "BillingName": "Confeitaria Nacional",
+          "BillingStreet": "Praça da Figueira 18B",
+          "BillingPostalCode": "1100-241",
+          "BillingCity": "Lisboa",
+          "BillingCountry": "Portugal",
+          "Description": "Histórico simulado (Passo 3). Proposta simulada com os produtos e preços da oportunidade, valores sem IVA, validade de 30 dias; validada pelo comercial antes do envio."
+        }
+      }
     },
     {
       "conta": "Confeitaria Nacional",
@@ -4469,7 +5635,24 @@
       ],
       "eventos": [],
       "heroi": null,
-      "risco": null
+      "risco": null,
+      "proposta": {
+        "contacto": "jorge.neves@exemplo.invalid",
+        "campos": {
+          "Name": "Proposta · Confeitaria Nacional · Substituição de lavagem · 2026-06",
+          "Status": "Denied",
+          "ExpirationDate": "2026-08-04",
+          "CreatedDate": "2026-07-05 14:00:00",
+          "LOBA_Validada__c": true,
+          "LOBA_Validada_Em__c": "2026-07-05 14:30:00",
+          "BillingName": "Confeitaria Nacional",
+          "BillingStreet": "Praça da Figueira 18B",
+          "BillingPostalCode": "1100-241",
+          "BillingCity": "Lisboa",
+          "BillingCountry": "Portugal",
+          "Description": "Histórico simulado (Passo 3). Proposta simulada com os produtos e preços da oportunidade, valores sem IVA, validade de 30 dias; validada pelo comercial antes do envio."
+        }
+      }
     },
     {
       "conta": "A Padaria Portuguesa - Sá da Bandeira",
@@ -4527,7 +5710,23 @@
       ],
       "eventos": [],
       "heroi": null,
-      "risco": null
+      "risco": null,
+      "proposta": {
+        "contacto": "rita.monteiro@exemplo.invalid",
+        "campos": {
+          "Name": "Proposta · A Padaria Portuguesa - Sá da Bandeira · Substituição de lavagem · 2026-08",
+          "Status": "Accepted",
+          "ExpirationDate": "2026-10-10",
+          "CreatedDate": "2026-09-10 11:45:00",
+          "LOBA_Validada__c": true,
+          "LOBA_Validada_Em__c": "2026-09-10 12:15:00",
+          "BillingName": "A Padaria Portuguesa - Sá da Bandeira",
+          "BillingStreet": "Rua de Sá da Bandeira 170",
+          "BillingCity": "Porto",
+          "BillingCountry": "Portugal",
+          "Description": "Histórico simulado (Passo 3). Proposta simulada com os produtos e preços da oportunidade, valores sem IVA, validade de 30 dias; validada pelo comercial antes do envio."
+        }
+      }
     },
     {
       "conta": "A Padaria Portuguesa - Sá da Bandeira",
@@ -4580,7 +5779,23 @@
       ],
       "eventos": [],
       "heroi": null,
-      "risco": null
+      "risco": null,
+      "proposta": {
+        "contacto": "rita.monteiro@exemplo.invalid",
+        "campos": {
+          "Name": "Proposta · A Padaria Portuguesa - Sá da Bandeira · Contrato de assistência · 2026-05",
+          "Status": "Accepted",
+          "ExpirationDate": "2026-06-24",
+          "CreatedDate": "2026-05-25 15:30:00",
+          "LOBA_Validada__c": true,
+          "LOBA_Validada_Em__c": "2026-05-25 16:00:00",
+          "BillingName": "A Padaria Portuguesa - Sá da Bandeira",
+          "BillingStreet": "Rua de Sá da Bandeira 170",
+          "BillingCity": "Porto",
+          "BillingCountry": "Portugal",
+          "Description": "Histórico simulado (Passo 3). Proposta simulada com os produtos e preços da oportunidade, valores sem IVA, validade de 30 dias; validada pelo comercial antes do envio."
+        }
+      }
     },
     {
       "conta": "A Padaria Portuguesa - Sá da Bandeira",
@@ -4639,7 +5854,23 @@
       ],
       "eventos": [],
       "heroi": null,
-      "risco": null
+      "risco": null,
+      "proposta": {
+        "contacto": "rita.monteiro@exemplo.invalid",
+        "campos": {
+          "Name": "Proposta · A Padaria Portuguesa - Sá da Bandeira · Substituição de cafetaria · 2026-05",
+          "Status": "Accepted",
+          "ExpirationDate": "2026-07-23",
+          "CreatedDate": "2026-06-23 09:00:00",
+          "LOBA_Validada__c": true,
+          "LOBA_Validada_Em__c": "2026-06-23 09:30:00",
+          "BillingName": "A Padaria Portuguesa - Sá da Bandeira",
+          "BillingStreet": "Rua de Sá da Bandeira 170",
+          "BillingCity": "Porto",
+          "BillingCountry": "Portugal",
+          "Description": "Histórico simulado (Passo 3). Proposta simulada com os produtos e preços da oportunidade, valores sem IVA, validade de 30 dias; validada pelo comercial antes do envio."
+        }
+      }
     },
     {
       "conta": "A Padaria Portuguesa - Sá da Bandeira",
@@ -4697,7 +5928,23 @@
       ],
       "eventos": [],
       "heroi": null,
-      "risco": null
+      "risco": null,
+      "proposta": {
+        "contacto": "rita.monteiro@exemplo.invalid",
+        "campos": {
+          "Name": "Proposta · A Padaria Portuguesa - Sá da Bandeira · Contrato de consumíveis · 2025-10",
+          "Status": "Denied",
+          "ExpirationDate": "2025-12-13",
+          "CreatedDate": "2025-11-13 08:00:00",
+          "LOBA_Validada__c": true,
+          "LOBA_Validada_Em__c": "2025-11-13 08:30:00",
+          "BillingName": "A Padaria Portuguesa - Sá da Bandeira",
+          "BillingStreet": "Rua de Sá da Bandeira 170",
+          "BillingCity": "Porto",
+          "BillingCountry": "Portugal",
+          "Description": "Histórico simulado (Passo 3). Proposta simulada com os produtos e preços da oportunidade, valores sem IVA, validade de 30 dias; validada pelo comercial antes do envio."
+        }
+      }
     },
     {
       "conta": "TOPO Martim Moniz",
@@ -4752,7 +5999,23 @@
       ],
       "eventos": [],
       "heroi": null,
-      "risco": null
+      "risco": null,
+      "proposta": {
+        "contacto": "sergio.carvalho@exemplo.invalid",
+        "campos": {
+          "Name": "Proposta · TOPO Martim Moniz · Substituição de cafetaria · 2026-07",
+          "Status": "Accepted",
+          "ExpirationDate": "2026-09-15",
+          "CreatedDate": "2026-08-16 08:15:00",
+          "LOBA_Validada__c": true,
+          "LOBA_Validada_Em__c": "2026-08-16 08:45:00",
+          "BillingName": "TOPO Martim Moniz",
+          "BillingStreet": "Praça Martim Moniz, Centro Comercial Martim Moniz, piso 6",
+          "BillingCity": "Lisboa",
+          "BillingCountry": "Portugal",
+          "Description": "Histórico simulado (Passo 3). Proposta simulada com os produtos e preços da oportunidade, valores sem IVA, validade de 30 dias; validada pelo comercial antes do envio."
+        }
+      }
     },
     {
       "conta": "TOPO Martim Moniz",
@@ -4808,7 +6071,23 @@
       ],
       "eventos": [],
       "heroi": null,
-      "risco": null
+      "risco": null,
+      "proposta": {
+        "contacto": "sergio.carvalho@exemplo.invalid",
+        "campos": {
+          "Name": "Proposta · TOPO Martim Moniz · Contrato de consumíveis · 2025-11",
+          "Status": "Accepted",
+          "ExpirationDate": "2026-01-07",
+          "CreatedDate": "2025-12-08 15:00:00",
+          "LOBA_Validada__c": true,
+          "LOBA_Validada_Em__c": "2025-12-08 15:30:00",
+          "BillingName": "TOPO Martim Moniz",
+          "BillingStreet": "Praça Martim Moniz, Centro Comercial Martim Moniz, piso 6",
+          "BillingCity": "Lisboa",
+          "BillingCountry": "Portugal",
+          "Description": "Histórico simulado (Passo 3). Proposta simulada com os produtos e preços da oportunidade, valores sem IVA, validade de 30 dias; validada pelo comercial antes do envio."
+        }
+      }
     },
     {
       "conta": "TOPO Martim Moniz",
@@ -4852,7 +6131,23 @@
       ],
       "eventos": [],
       "heroi": null,
-      "risco": null
+      "risco": null,
+      "proposta": {
+        "contacto": "sergio.carvalho@exemplo.invalid",
+        "campos": {
+          "Name": "Proposta · TOPO Martim Moniz · Substituição de lavagem · 2026-01",
+          "Status": "Accepted",
+          "ExpirationDate": "2026-04-07",
+          "CreatedDate": "2026-03-08 16:30:00",
+          "LOBA_Validada__c": true,
+          "LOBA_Validada_Em__c": "2026-03-08 17:00:00",
+          "BillingName": "TOPO Martim Moniz",
+          "BillingStreet": "Praça Martim Moniz, Centro Comercial Martim Moniz, piso 6",
+          "BillingCity": "Lisboa",
+          "BillingCountry": "Portugal",
+          "Description": "Histórico simulado (Passo 3). Proposta simulada com os produtos e preços da oportunidade, valores sem IVA, validade de 30 dias; validada pelo comercial antes do envio."
+        }
+      }
     },
     {
       "conta": "TOPO Martim Moniz",
@@ -4907,7 +6202,23 @@
       ],
       "eventos": [],
       "heroi": null,
-      "risco": null
+      "risco": null,
+      "proposta": {
+        "contacto": "sergio.carvalho@exemplo.invalid",
+        "campos": {
+          "Name": "Proposta · TOPO Martim Moniz · Contrato de assistência · 2026-03",
+          "Status": "Denied",
+          "ExpirationDate": "2026-05-21",
+          "CreatedDate": "2026-04-21 10:45:00",
+          "LOBA_Validada__c": true,
+          "LOBA_Validada_Em__c": "2026-04-21 11:15:00",
+          "BillingName": "TOPO Martim Moniz",
+          "BillingStreet": "Praça Martim Moniz, Centro Comercial Martim Moniz, piso 6",
+          "BillingCity": "Lisboa",
+          "BillingCountry": "Portugal",
+          "Description": "Histórico simulado (Passo 3). Proposta simulada com os produtos e preços da oportunidade, valores sem IVA, validade de 30 dias; validada pelo comercial antes do envio."
+        }
+      }
     },
     {
       "conta": "TOPO Martim Moniz",
@@ -4950,7 +6261,23 @@
       ],
       "eventos": [],
       "heroi": null,
-      "risco": null
+      "risco": null,
+      "proposta": {
+        "contacto": "sergio.carvalho@exemplo.invalid",
+        "campos": {
+          "Name": "Proposta · TOPO Martim Moniz · Contrato de assistência · 2026-05",
+          "Status": "Denied",
+          "ExpirationDate": "2026-07-16",
+          "CreatedDate": "2026-06-16 12:45:00",
+          "LOBA_Validada__c": true,
+          "LOBA_Validada_Em__c": "2026-06-16 13:15:00",
+          "BillingName": "TOPO Martim Moniz",
+          "BillingStreet": "Praça Martim Moniz, Centro Comercial Martim Moniz, piso 6",
+          "BillingCity": "Lisboa",
+          "BillingCountry": "Portugal",
+          "Description": "Histórico simulado (Passo 3). Proposta simulada com os produtos e preços da oportunidade, valores sem IVA, validade de 30 dias; validada pelo comercial antes do envio."
+        }
+      }
     },
     {
       "conta": "TOPO Martim Moniz",
@@ -4998,7 +6325,23 @@
       ],
       "eventos": [],
       "heroi": null,
-      "risco": null
+      "risco": null,
+      "proposta": {
+        "contacto": "sergio.carvalho@exemplo.invalid",
+        "campos": {
+          "Name": "Proposta · TOPO Martim Moniz · Substituição de confeção · 2026-02",
+          "Status": "Denied",
+          "ExpirationDate": "2026-04-12",
+          "CreatedDate": "2026-03-13 10:15:00",
+          "LOBA_Validada__c": true,
+          "LOBA_Validada_Em__c": "2026-03-13 10:45:00",
+          "BillingName": "TOPO Martim Moniz",
+          "BillingStreet": "Praça Martim Moniz, Centro Comercial Martim Moniz, piso 6",
+          "BillingCity": "Lisboa",
+          "BillingCountry": "Portugal",
+          "Description": "Histórico simulado (Passo 3). Proposta simulada com os produtos e preços da oportunidade, valores sem IVA, validade de 30 dias; validada pelo comercial antes do envio."
+        }
+      }
     },
     {
       "conta": "Cantinho do Avillez Porto",
@@ -5057,7 +6400,23 @@
       ],
       "eventos": [],
       "heroi": null,
-      "risco": null
+      "risco": null,
+      "proposta": {
+        "contacto": "sofia.machado@exemplo.invalid",
+        "campos": {
+          "Name": "Proposta · Cantinho do Avillez Porto · Substituição de frio · 2026-09",
+          "Status": "Accepted",
+          "ExpirationDate": "2026-10-18",
+          "CreatedDate": "2026-09-18 09:45:00",
+          "LOBA_Validada__c": true,
+          "LOBA_Validada_Em__c": "2026-09-18 10:15:00",
+          "BillingName": "Cantinho do Avillez Porto",
+          "BillingStreet": "Rua Mouzinho da Silveira 166",
+          "BillingCity": "Porto",
+          "BillingCountry": "Portugal",
+          "Description": "Histórico simulado (Passo 3). Proposta simulada com os produtos e preços da oportunidade, valores sem IVA, validade de 30 dias; validada pelo comercial antes do envio."
+        }
+      }
     },
     {
       "conta": "Cantinho do Avillez Porto",
@@ -5115,7 +6474,23 @@
       ],
       "eventos": [],
       "heroi": null,
-      "risco": null
+      "risco": null,
+      "proposta": {
+        "contacto": "sofia.machado@exemplo.invalid",
+        "campos": {
+          "Name": "Proposta · Cantinho do Avillez Porto · Substituição de frio · 2025-09",
+          "Status": "Accepted",
+          "ExpirationDate": "2025-11-13",
+          "CreatedDate": "2025-10-14 15:45:00",
+          "LOBA_Validada__c": true,
+          "LOBA_Validada_Em__c": "2025-10-14 16:15:00",
+          "BillingName": "Cantinho do Avillez Porto",
+          "BillingStreet": "Rua Mouzinho da Silveira 166",
+          "BillingCity": "Porto",
+          "BillingCountry": "Portugal",
+          "Description": "Histórico simulado (Passo 3). Proposta simulada com os produtos e preços da oportunidade, valores sem IVA, validade de 30 dias; validada pelo comercial antes do envio."
+        }
+      }
     },
     {
       "conta": "Cantinho do Avillez Porto",
@@ -5163,7 +6538,23 @@
       ],
       "eventos": [],
       "heroi": null,
-      "risco": null
+      "risco": null,
+      "proposta": {
+        "contacto": "sofia.machado@exemplo.invalid",
+        "campos": {
+          "Name": "Proposta · Cantinho do Avillez Porto · Substituição de frio · 2026-03",
+          "Status": "Accepted",
+          "ExpirationDate": "2026-04-28",
+          "CreatedDate": "2026-03-29 09:45:00",
+          "LOBA_Validada__c": true,
+          "LOBA_Validada_Em__c": "2026-03-29 10:15:00",
+          "BillingName": "Cantinho do Avillez Porto",
+          "BillingStreet": "Rua Mouzinho da Silveira 166",
+          "BillingCity": "Porto",
+          "BillingCountry": "Portugal",
+          "Description": "Histórico simulado (Passo 3). Proposta simulada com os produtos e preços da oportunidade, valores sem IVA, validade de 30 dias; validada pelo comercial antes do envio."
+        }
+      }
     },
     {
       "conta": "Cantinho do Avillez Porto",
@@ -5219,7 +6610,23 @@
       ],
       "eventos": [],
       "heroi": null,
-      "risco": null
+      "risco": null,
+      "proposta": {
+        "contacto": "sofia.machado@exemplo.invalid",
+        "campos": {
+          "Name": "Proposta · Cantinho do Avillez Porto · Contrato de consumíveis · 2026-06",
+          "Status": "Accepted",
+          "ExpirationDate": "2026-08-02",
+          "CreatedDate": "2026-07-03 15:30:00",
+          "LOBA_Validada__c": true,
+          "LOBA_Validada_Em__c": "2026-07-03 16:00:00",
+          "BillingName": "Cantinho do Avillez Porto",
+          "BillingStreet": "Rua Mouzinho da Silveira 166",
+          "BillingCity": "Porto",
+          "BillingCountry": "Portugal",
+          "Description": "Histórico simulado (Passo 3). Proposta simulada com os produtos e preços da oportunidade, valores sem IVA, validade de 30 dias; validada pelo comercial antes do envio."
+        }
+      }
     },
     {
       "conta": "Cantinho do Avillez Porto",
@@ -5263,7 +6670,23 @@
       ],
       "eventos": [],
       "heroi": null,
-      "risco": null
+      "risco": null,
+      "proposta": {
+        "contacto": "sofia.machado@exemplo.invalid",
+        "campos": {
+          "Name": "Proposta · Cantinho do Avillez Porto · Contrato de assistência · 2025-09",
+          "Status": "Denied",
+          "ExpirationDate": "2025-11-12",
+          "CreatedDate": "2025-10-13 14:15:00",
+          "LOBA_Validada__c": true,
+          "LOBA_Validada_Em__c": "2025-10-13 14:45:00",
+          "BillingName": "Cantinho do Avillez Porto",
+          "BillingStreet": "Rua Mouzinho da Silveira 166",
+          "BillingCity": "Porto",
+          "BillingCountry": "Portugal",
+          "Description": "Histórico simulado (Passo 3). Proposta simulada com os produtos e preços da oportunidade, valores sem IVA, validade de 30 dias; validada pelo comercial antes do envio."
+        }
+      }
     },
     {
       "conta": "Cantinho do Avillez Porto",
@@ -5307,7 +6730,23 @@
       ],
       "eventos": [],
       "heroi": null,
-      "risco": null
+      "risco": null,
+      "proposta": {
+        "contacto": "sofia.machado@exemplo.invalid",
+        "campos": {
+          "Name": "Proposta · Cantinho do Avillez Porto · Contrato de assistência · 2026-01",
+          "Status": "Denied",
+          "ExpirationDate": "2026-02-25",
+          "CreatedDate": "2026-01-26 10:15:00",
+          "LOBA_Validada__c": true,
+          "LOBA_Validada_Em__c": "2026-01-26 10:45:00",
+          "BillingName": "Cantinho do Avillez Porto",
+          "BillingStreet": "Rua Mouzinho da Silveira 166",
+          "BillingCity": "Porto",
+          "BillingCountry": "Portugal",
+          "Description": "Histórico simulado (Passo 3). Proposta simulada com os produtos e preços da oportunidade, valores sem IVA, validade de 30 dias; validada pelo comercial antes do envio."
+        }
+      }
     },
     {
       "conta": "Cantinho do Avillez Porto",
@@ -5366,7 +6805,23 @@
       ],
       "eventos": [],
       "heroi": null,
-      "risco": null
+      "risco": null,
+      "proposta": {
+        "contacto": "sofia.machado@exemplo.invalid",
+        "campos": {
+          "Name": "Proposta · Cantinho do Avillez Porto · Substituição de lavagem · 2025-11",
+          "Status": "Denied",
+          "ExpirationDate": "2026-02-02",
+          "CreatedDate": "2026-01-03 11:00:00",
+          "LOBA_Validada__c": true,
+          "LOBA_Validada_Em__c": "2026-01-03 11:30:00",
+          "BillingName": "Cantinho do Avillez Porto",
+          "BillingStreet": "Rua Mouzinho da Silveira 166",
+          "BillingCity": "Porto",
+          "BillingCountry": "Portugal",
+          "Description": "Histórico simulado (Passo 3). Proposta simulada com os produtos e preços da oportunidade, valores sem IVA, validade de 30 dias; validada pelo comercial antes do envio."
+        }
+      }
     },
     {
       "conta": "Restaurante Ramires",
@@ -5414,7 +6869,24 @@
       ],
       "eventos": [],
       "heroi": null,
-      "risco": null
+      "risco": null,
+      "proposta": {
+        "contacto": "carla.machado@exemplo.invalid",
+        "campos": {
+          "Name": "Proposta · Restaurante Ramires · Substituição de frio · 2026-04",
+          "Status": "Denied",
+          "ExpirationDate": "2026-05-30",
+          "CreatedDate": "2026-04-30 13:00:00",
+          "LOBA_Validada__c": true,
+          "LOBA_Validada_Em__c": "2026-04-30 13:30:00",
+          "BillingName": "Restaurante Ramires",
+          "BillingStreet": "Rua 25 de Abril 14",
+          "BillingPostalCode": "8200-417",
+          "BillingCity": "Guia",
+          "BillingCountry": "Portugal",
+          "Description": "Histórico simulado (Passo 3). Proposta simulada com os produtos e preços da oportunidade, valores sem IVA, validade de 30 dias; validada pelo comercial antes do envio."
+        }
+      }
     },
     {
       "conta": "Restaurante Ramires",
@@ -5463,7 +6935,24 @@
       ],
       "eventos": [],
       "heroi": null,
-      "risco": null
+      "risco": null,
+      "proposta": {
+        "contacto": "carla.machado@exemplo.invalid",
+        "campos": {
+          "Name": "Proposta · Restaurante Ramires · Substituição de frio · 2025-09",
+          "Status": "Denied",
+          "ExpirationDate": "2025-10-17",
+          "CreatedDate": "2025-09-17 10:15:00",
+          "LOBA_Validada__c": true,
+          "LOBA_Validada_Em__c": "2025-09-17 10:45:00",
+          "BillingName": "Restaurante Ramires",
+          "BillingStreet": "Rua 25 de Abril 14",
+          "BillingPostalCode": "8200-417",
+          "BillingCity": "Guia",
+          "BillingCountry": "Portugal",
+          "Description": "Histórico simulado (Passo 3). Proposta simulada com os produtos e preços da oportunidade, valores sem IVA, validade de 30 dias; validada pelo comercial antes do envio."
+        }
+      }
     },
     {
       "conta": "Restaurante Ramires",
@@ -5521,7 +7010,24 @@
       ],
       "eventos": [],
       "heroi": null,
-      "risco": null
+      "risco": null,
+      "proposta": {
+        "contacto": "carla.machado@exemplo.invalid",
+        "campos": {
+          "Name": "Proposta · Restaurante Ramires · Contrato de consumíveis · 2026-02",
+          "Status": "Denied",
+          "ExpirationDate": "2026-04-16",
+          "CreatedDate": "2026-03-17 13:30:00",
+          "LOBA_Validada__c": true,
+          "LOBA_Validada_Em__c": "2026-03-17 14:00:00",
+          "BillingName": "Restaurante Ramires",
+          "BillingStreet": "Rua 25 de Abril 14",
+          "BillingPostalCode": "8200-417",
+          "BillingCity": "Guia",
+          "BillingCountry": "Portugal",
+          "Description": "Histórico simulado (Passo 3). Proposta simulada com os produtos e preços da oportunidade, valores sem IVA, validade de 30 dias; validada pelo comercial antes do envio."
+        }
+      }
     },
     {
       "conta": "Cervejaria Ramiro",
@@ -5570,7 +7076,24 @@
       ],
       "eventos": [],
       "heroi": null,
-      "risco": null
+      "risco": null,
+      "proposta": {
+        "contacto": "nuno.valente@exemplo.invalid",
+        "campos": {
+          "Name": "Proposta · Cervejaria Ramiro · Substituição de frio · 2026-04",
+          "Status": "Denied",
+          "ExpirationDate": "2026-06-29",
+          "CreatedDate": "2026-05-30 12:45:00",
+          "LOBA_Validada__c": true,
+          "LOBA_Validada_Em__c": "2026-05-30 13:15:00",
+          "BillingName": "Cervejaria Ramiro",
+          "BillingStreet": "Avenida Almirante Reis 1H",
+          "BillingPostalCode": "1150-007",
+          "BillingCity": "Lisboa",
+          "BillingCountry": "Portugal",
+          "Description": "Histórico simulado (Passo 3). Proposta simulada com os produtos e preços da oportunidade, valores sem IVA, validade de 30 dias; validada pelo comercial antes do envio."
+        }
+      }
     },
     {
       "conta": "Hotel Vila Galé Collection Ponte de Lima Vineyards",
@@ -5626,7 +7149,24 @@
       ],
       "eventos": [],
       "heroi": null,
-      "risco": null
+      "risco": null,
+      "proposta": {
+        "contacto": "helena.cardoso@exemplo.invalid",
+        "campos": {
+          "Name": "Proposta · Hotel Vila Galé Collection Ponte de Lima Vineyards · Substituição de confeção · 2026-05",
+          "Status": "Denied",
+          "ExpirationDate": "2026-08-04",
+          "CreatedDate": "2026-07-05 11:45:00",
+          "LOBA_Validada__c": true,
+          "LOBA_Validada_Em__c": "2026-07-05 12:15:00",
+          "BillingName": "Hotel Vila Galé Collection Ponte de Lima Vineyards",
+          "BillingStreet": "Rua do Curutelo, n.º 876",
+          "BillingPostalCode": "4990-442",
+          "BillingCity": "FREIXO PTL",
+          "BillingCountry": "Portugal",
+          "Description": "Histórico simulado (Passo 3). Proposta simulada com os produtos e preços da oportunidade, valores sem IVA, validade de 30 dias; validada pelo comercial antes do envio."
+        }
+      }
     },
     {
       "conta": "Hotel Vila Galé Collection Ponte de Lima Vineyards",
@@ -5693,7 +7233,24 @@
       ],
       "eventos": [],
       "heroi": null,
-      "risco": null
+      "risco": null,
+      "proposta": {
+        "contacto": "helena.cardoso@exemplo.invalid",
+        "campos": {
+          "Name": "Proposta · Hotel Vila Galé Collection Ponte de Lima Vineyards · Projeto de cozinha · 2025-10",
+          "Status": "Denied",
+          "ExpirationDate": "2026-03-02",
+          "CreatedDate": "2026-01-31 13:45:00",
+          "LOBA_Validada__c": true,
+          "LOBA_Validada_Em__c": "2026-01-31 14:15:00",
+          "BillingName": "Hotel Vila Galé Collection Ponte de Lima Vineyards",
+          "BillingStreet": "Rua do Curutelo, n.º 876",
+          "BillingPostalCode": "4990-442",
+          "BillingCity": "FREIXO PTL",
+          "BillingCountry": "Portugal",
+          "Description": "Histórico simulado (Passo 3). Proposta simulada com os produtos e preços da oportunidade, valores sem IVA, validade de 30 dias; validada pelo comercial antes do envio."
+        }
+      }
     },
     {
       "conta": "Lx Boutique Hotel",
@@ -5736,7 +7293,24 @@
       ],
       "eventos": [],
       "heroi": null,
-      "risco": null
+      "risco": null,
+      "proposta": {
+        "contacto": "ana.fernandes@exemplo.invalid",
+        "campos": {
+          "Name": "Proposta · Lx Boutique Hotel · Contrato de assistência · 2025-10",
+          "Status": "Denied",
+          "ExpirationDate": "2025-12-01",
+          "CreatedDate": "2025-11-01 10:15:00",
+          "LOBA_Validada__c": true,
+          "LOBA_Validada_Em__c": "2025-11-01 10:45:00",
+          "BillingName": "Lx Boutique Hotel",
+          "BillingStreet": "Rua do Alecrim 12",
+          "BillingPostalCode": "1200-017",
+          "BillingCity": "Lisboa",
+          "BillingCountry": "Portugal",
+          "Description": "Histórico simulado (Passo 3). Proposta simulada com os produtos e preços da oportunidade, valores sem IVA, validade de 30 dias; validada pelo comercial antes do envio."
+        }
+      }
     },
     {
       "conta": "Lx Boutique Hotel",
@@ -5796,7 +7370,24 @@
       ],
       "eventos": [],
       "heroi": null,
-      "risco": null
+      "risco": null,
+      "proposta": {
+        "contacto": "ana.fernandes@exemplo.invalid",
+        "campos": {
+          "Name": "Proposta · Lx Boutique Hotel · Substituição de frio · 2026-07",
+          "Status": "Denied",
+          "ExpirationDate": "2026-08-31",
+          "CreatedDate": "2026-08-01 13:00:00",
+          "LOBA_Validada__c": true,
+          "LOBA_Validada_Em__c": "2026-08-01 13:30:00",
+          "BillingName": "Lx Boutique Hotel",
+          "BillingStreet": "Rua do Alecrim 12",
+          "BillingPostalCode": "1200-017",
+          "BillingCity": "Lisboa",
+          "BillingCountry": "Portugal",
+          "Description": "Histórico simulado (Passo 3). Proposta simulada com os produtos e preços da oportunidade, valores sem IVA, validade de 30 dias; validada pelo comercial antes do envio."
+        }
+      }
     },
     {
       "conta": "Hotel Vila Galé Santa Cruz",
@@ -5847,7 +7438,24 @@
       ],
       "eventos": [],
       "heroi": null,
-      "risco": null
+      "risco": null,
+      "proposta": {
+        "contacto": "miguel.ramos@exemplo.invalid",
+        "campos": {
+          "Name": "Proposta · Hotel Vila Galé Santa Cruz · Substituição de cafetaria · 2025-11",
+          "Status": "Denied",
+          "ExpirationDate": "2026-01-13",
+          "CreatedDate": "2025-12-14 10:15:00",
+          "LOBA_Validada__c": true,
+          "LOBA_Validada_Em__c": "2025-12-14 10:45:00",
+          "BillingName": "Hotel Vila Galé Santa Cruz",
+          "BillingStreet": "Rua São Fernando 5",
+          "BillingPostalCode": "9100-173",
+          "BillingCity": "Santa Cruz",
+          "BillingCountry": "Portugal",
+          "Description": "Histórico simulado (Passo 3). Proposta simulada com os produtos e preços da oportunidade, valores sem IVA, validade de 30 dias; validada pelo comercial antes do envio."
+        }
+      }
     },
     {
       "conta": "Hotel Vila Galé Santa Cruz",
@@ -5901,7 +7509,24 @@
       ],
       "eventos": [],
       "heroi": null,
-      "risco": null
+      "risco": null,
+      "proposta": {
+        "contacto": "miguel.ramos@exemplo.invalid",
+        "campos": {
+          "Name": "Proposta · Hotel Vila Galé Santa Cruz · Contrato de assistência · 2026-06",
+          "Status": "Denied",
+          "ExpirationDate": "2026-08-01",
+          "CreatedDate": "2026-07-02 10:30:00",
+          "LOBA_Validada__c": true,
+          "LOBA_Validada_Em__c": "2026-07-02 11:00:00",
+          "BillingName": "Hotel Vila Galé Santa Cruz",
+          "BillingStreet": "Rua São Fernando 5",
+          "BillingPostalCode": "9100-173",
+          "BillingCity": "Santa Cruz",
+          "BillingCountry": "Portugal",
+          "Description": "Histórico simulado (Passo 3). Proposta simulada com os produtos e preços da oportunidade, valores sem IVA, validade de 30 dias; validada pelo comercial antes do envio."
+        }
+      }
     },
     {
       "conta": "Pousada de São Bartolomeu",
@@ -5959,7 +7584,24 @@
       ],
       "eventos": [],
       "heroi": null,
-      "risco": null
+      "risco": null,
+      "proposta": {
+        "contacto": "sofia.rocha@exemplo.invalid",
+        "campos": {
+          "Name": "Proposta · Pousada de São Bartolomeu · Projeto de cozinha · 2025-08",
+          "Status": "Denied",
+          "ExpirationDate": "2025-10-14",
+          "CreatedDate": "2025-09-14 10:30:00",
+          "LOBA_Validada__c": true,
+          "LOBA_Validada_Em__c": "2025-09-14 11:00:00",
+          "BillingName": "Pousada de São Bartolomeu",
+          "BillingStreet": "Pousada de São Bartolomeu - Estrada do Turismo",
+          "BillingPostalCode": "5300-271",
+          "BillingCity": "Bragança",
+          "BillingCountry": "Portugal",
+          "Description": "Histórico simulado (Passo 3). Proposta simulada com os produtos e preços da oportunidade, valores sem IVA, validade de 30 dias; validada pelo comercial antes do envio."
+        }
+      }
     },
     {
       "conta": "Pousada do Castelo de Alvito",
@@ -6019,7 +7661,24 @@
       ],
       "eventos": [],
       "heroi": null,
-      "risco": null
+      "risco": null,
+      "proposta": {
+        "contacto": "ana.ribeiro@exemplo.invalid",
+        "campos": {
+          "Name": "Proposta · Pousada do Castelo de Alvito · Substituição de confeção · 2026-06",
+          "Status": "Denied",
+          "ExpirationDate": "2026-08-05",
+          "CreatedDate": "2026-07-06 13:45:00",
+          "LOBA_Validada__c": true,
+          "LOBA_Validada_Em__c": "2026-07-06 14:15:00",
+          "BillingName": "Pousada do Castelo de Alvito",
+          "BillingStreet": "Pousada Castelo do Alvito",
+          "BillingPostalCode": "7920-999",
+          "BillingCity": "Alvito",
+          "BillingCountry": "Portugal",
+          "Description": "Histórico simulado (Passo 3). Proposta simulada com os produtos e preços da oportunidade, valores sem IVA, validade de 30 dias; validada pelo comercial antes do envio."
+        }
+      }
     },
     {
       "conta": "Pousada do Castelo de Alvito",
@@ -6063,7 +7722,24 @@
       ],
       "eventos": [],
       "heroi": null,
-      "risco": null
+      "risco": null,
+      "proposta": {
+        "contacto": "ana.ribeiro@exemplo.invalid",
+        "campos": {
+          "Name": "Proposta · Pousada do Castelo de Alvito · Contrato de assistência · 2026-03",
+          "Status": "Denied",
+          "ExpirationDate": "2026-05-14",
+          "CreatedDate": "2026-04-14 13:45:00",
+          "LOBA_Validada__c": true,
+          "LOBA_Validada_Em__c": "2026-04-14 14:15:00",
+          "BillingName": "Pousada do Castelo de Alvito",
+          "BillingStreet": "Pousada Castelo do Alvito",
+          "BillingPostalCode": "7920-999",
+          "BillingCity": "Alvito",
+          "BillingCountry": "Portugal",
+          "Description": "Histórico simulado (Passo 3). Proposta simulada com os produtos e preços da oportunidade, valores sem IVA, validade de 30 dias; validada pelo comercial antes do envio."
+        }
+      }
     },
     {
       "conta": "Hotel Rural da Barrosinha",
@@ -6108,7 +7784,24 @@
       ],
       "eventos": [],
       "heroi": null,
-      "risco": null
+      "risco": null,
+      "proposta": {
+        "contacto": "miguel.neves@exemplo.invalid",
+        "campos": {
+          "Name": "Proposta · Hotel Rural da Barrosinha · Substituição de cafetaria · 2026-05",
+          "Status": "Denied",
+          "ExpirationDate": "2026-08-26",
+          "CreatedDate": "2026-07-27 14:15:00",
+          "LOBA_Validada__c": true,
+          "LOBA_Validada_Em__c": "2026-07-27 14:45:00",
+          "BillingName": "Hotel Rural da Barrosinha",
+          "BillingStreet": "Estrada Nacional 5",
+          "BillingPostalCode": "7580-514",
+          "BillingCity": "Alcácer do Sal",
+          "BillingCountry": "Portugal",
+          "Description": "Histórico simulado (Passo 3). Proposta simulada com os produtos e preços da oportunidade, valores sem IVA, validade de 30 dias; validada pelo comercial antes do envio."
+        }
+      }
     },
     {
       "conta": "Restaurante Fialho",
@@ -6152,7 +7845,24 @@
       ],
       "eventos": [],
       "heroi": null,
-      "risco": null
+      "risco": null,
+      "proposta": {
+        "contacto": "raquel.brito@exemplo.invalid",
+        "campos": {
+          "Name": "Proposta · Restaurante Fialho · Contrato de assistência · 2026-07",
+          "Status": "Denied",
+          "ExpirationDate": "2026-09-13",
+          "CreatedDate": "2026-08-14 14:00:00",
+          "LOBA_Validada__c": true,
+          "LOBA_Validada_Em__c": "2026-08-14 14:30:00",
+          "BillingName": "Restaurante Fialho",
+          "BillingStreet": "Travessa das Mascarenhas 16",
+          "BillingPostalCode": "7000-557",
+          "BillingCity": "Évora",
+          "BillingCountry": "Portugal",
+          "Description": "Histórico simulado (Passo 3). Proposta simulada com os produtos e preços da oportunidade, valores sem IVA, validade de 30 dias; validada pelo comercial antes do envio."
+        }
+      }
     },
     {
       "conta": "Restaurante Fialho",
@@ -6202,7 +7912,24 @@
       ],
       "eventos": [],
       "heroi": null,
-      "risco": null
+      "risco": null,
+      "proposta": {
+        "contacto": "raquel.brito@exemplo.invalid",
+        "campos": {
+          "Name": "Proposta · Restaurante Fialho · Substituição de confeção · 2026-01",
+          "Status": "Denied",
+          "ExpirationDate": "2026-03-02",
+          "CreatedDate": "2026-01-31 08:45:00",
+          "LOBA_Validada__c": true,
+          "LOBA_Validada_Em__c": "2026-01-31 09:15:00",
+          "BillingName": "Restaurante Fialho",
+          "BillingStreet": "Travessa das Mascarenhas 16",
+          "BillingPostalCode": "7000-557",
+          "BillingCity": "Évora",
+          "BillingCountry": "Portugal",
+          "Description": "Histórico simulado (Passo 3). Proposta simulada com os produtos e preços da oportunidade, valores sem IVA, validade de 30 dias; validada pelo comercial antes do envio."
+        }
+      }
     },
     {
       "conta": "Zé Manel dos Ossos",
@@ -6257,7 +7984,24 @@
       ],
       "eventos": [],
       "heroi": null,
-      "risco": null
+      "risco": null,
+      "proposta": {
+        "contacto": "catarina.antunes@exemplo.invalid",
+        "campos": {
+          "Name": "Proposta · Zé Manel dos Ossos · Contrato de assistência · 2026-02",
+          "Status": "Denied",
+          "ExpirationDate": "2026-03-20",
+          "CreatedDate": "2026-02-18 10:15:00",
+          "LOBA_Validada__c": true,
+          "LOBA_Validada_Em__c": "2026-02-18 10:45:00",
+          "BillingName": "Zé Manel dos Ossos",
+          "BillingStreet": "Beco do Forno 10",
+          "BillingPostalCode": "3000-192",
+          "BillingCity": "Coimbra",
+          "BillingCountry": "Portugal",
+          "Description": "Histórico simulado (Passo 3). Proposta simulada com os produtos e preços da oportunidade, valores sem IVA, validade de 30 dias; validada pelo comercial antes do envio."
+        }
+      }
     },
     {
       "conta": "Zé Manel dos Ossos",
@@ -6316,7 +8060,24 @@
       ],
       "eventos": [],
       "heroi": null,
-      "risco": null
+      "risco": null,
+      "proposta": {
+        "contacto": "catarina.antunes@exemplo.invalid",
+        "campos": {
+          "Name": "Proposta · Zé Manel dos Ossos · Substituição de lavagem · 2026-04",
+          "Status": "Denied",
+          "ExpirationDate": "2026-06-05",
+          "CreatedDate": "2026-05-06 11:00:00",
+          "LOBA_Validada__c": true,
+          "LOBA_Validada_Em__c": "2026-05-06 11:30:00",
+          "BillingName": "Zé Manel dos Ossos",
+          "BillingStreet": "Beco do Forno 10",
+          "BillingPostalCode": "3000-192",
+          "BillingCity": "Coimbra",
+          "BillingCountry": "Portugal",
+          "Description": "Histórico simulado (Passo 3). Proposta simulada com os produtos e preços da oportunidade, valores sem IVA, validade de 30 dias; validada pelo comercial antes do envio."
+        }
+      }
     },
     {
       "conta": "Pastéis de Belém",
@@ -6362,7 +8123,24 @@
       ],
       "eventos": [],
       "heroi": null,
-      "risco": null
+      "risco": null,
+      "proposta": {
+        "contacto": "filipa.rocha@exemplo.invalid",
+        "campos": {
+          "Name": "Proposta · Pastéis de Belém · Substituição de frio · 2025-11",
+          "Status": "Denied",
+          "ExpirationDate": "2025-12-27",
+          "CreatedDate": "2025-11-27 14:00:00",
+          "LOBA_Validada__c": true,
+          "LOBA_Validada_Em__c": "2025-11-27 14:30:00",
+          "BillingName": "Pastéis de Belém",
+          "BillingStreet": "Rua de Belém 84-92",
+          "BillingPostalCode": "1300-085",
+          "BillingCity": "Lisboa",
+          "BillingCountry": "Portugal",
+          "Description": "Histórico simulado (Passo 3). Proposta simulada com os produtos e preços da oportunidade, valores sem IVA, validade de 30 dias; validada pelo comercial antes do envio."
+        }
+      }
     },
     {
       "conta": "Telepizza Braga",
@@ -6410,7 +8188,24 @@
       ],
       "eventos": [],
       "heroi": null,
-      "risco": null
+      "risco": null,
+      "proposta": {
+        "contacto": "beatriz.carvalho@exemplo.invalid",
+        "campos": {
+          "Name": "Proposta · Telepizza Braga · Substituição de lavagem · 2025-10",
+          "Status": "Denied",
+          "ExpirationDate": "2025-11-29",
+          "CreatedDate": "2025-10-30 11:30:00",
+          "LOBA_Validada__c": true,
+          "LOBA_Validada_Em__c": "2025-10-30 12:00:00",
+          "BillingName": "Telepizza Braga",
+          "BillingStreet": "Rua Araújo Carandá 14",
+          "BillingPostalCode": "4715-005",
+          "BillingCity": "Braga",
+          "BillingCountry": "Portugal",
+          "Description": "Histórico simulado (Passo 3). Proposta simulada com os produtos e preços da oportunidade, valores sem IVA, validade de 30 dias; validada pelo comercial antes do envio."
+        }
+      }
     },
     {
       "conta": "Frangasqueira Nacional",
@@ -6470,7 +8265,24 @@
       ],
       "eventos": [],
       "heroi": null,
-      "risco": null
+      "risco": null,
+      "proposta": {
+        "contacto": "joana.quintela@exemplo.invalid",
+        "campos": {
+          "Name": "Proposta · Frangasqueira Nacional · Substituição de confeção · 2025-11",
+          "Status": "Denied",
+          "ExpirationDate": "2025-12-31",
+          "CreatedDate": "2025-12-01 12:45:00",
+          "LOBA_Validada__c": true,
+          "LOBA_Validada_Em__c": "2025-12-01 13:15:00",
+          "BillingName": "Frangasqueira Nacional",
+          "BillingStreet": "Travessa do Monte do Carmo 19",
+          "BillingPostalCode": "1250-127",
+          "BillingCity": "Lisboa",
+          "BillingCountry": "Portugal",
+          "Description": "Histórico simulado (Passo 3). Proposta simulada com os produtos e preços da oportunidade, valores sem IVA, validade de 30 dias; validada pelo comercial antes do envio."
+        }
+      }
     },
     {
       "conta": "Liiiving in Porto | Bonjardim1079 SB",
@@ -6514,7 +8326,24 @@
       ],
       "eventos": [],
       "heroi": null,
-      "risco": null
+      "risco": null,
+      "proposta": {
+        "contacto": "marta.quintela@exemplo.invalid",
+        "campos": {
+          "Name": "Proposta · Liiiving in Porto | Bonjardim1079 SB · Contrato de consumíveis · 2026-04",
+          "Status": "Denied",
+          "ExpirationDate": "2026-05-13",
+          "CreatedDate": "2026-04-13 13:45:00",
+          "LOBA_Validada__c": true,
+          "LOBA_Validada_Em__c": "2026-04-13 14:15:00",
+          "BillingName": "Liiiving in Porto | Bonjardim1079 SB",
+          "BillingStreet": "Rua do Bonjardim 1079 4º F",
+          "BillingPostalCode": "4000-133",
+          "BillingCity": "Porto",
+          "BillingCountry": "Portugal",
+          "Description": "Histórico simulado (Passo 3). Proposta simulada com os produtos e preços da oportunidade, valores sem IVA, validade de 30 dias; validada pelo comercial antes do envio."
+        }
+      }
     },
     {
       "conta": "Confeitaria Nacional",
@@ -6557,7 +8386,24 @@
       ],
       "eventos": [],
       "heroi": null,
-      "risco": null
+      "risco": null,
+      "proposta": {
+        "contacto": "jorge.neves@exemplo.invalid",
+        "campos": {
+          "Name": "Proposta · Confeitaria Nacional · Contrato de assistência · 2026-05",
+          "Status": "Denied",
+          "ExpirationDate": "2026-07-16",
+          "CreatedDate": "2026-06-16 09:15:00",
+          "LOBA_Validada__c": true,
+          "LOBA_Validada_Em__c": "2026-06-16 09:45:00",
+          "BillingName": "Confeitaria Nacional",
+          "BillingStreet": "Praça da Figueira 18B",
+          "BillingPostalCode": "1100-241",
+          "BillingCity": "Lisboa",
+          "BillingCountry": "Portugal",
+          "Description": "Histórico simulado (Passo 3). Proposta simulada com os produtos e preços da oportunidade, valores sem IVA, validade de 30 dias; validada pelo comercial antes do envio."
+        }
+      }
     },
     {
       "conta": "Cantinho do Avillez Porto",
@@ -6617,7 +8463,23 @@
       ],
       "eventos": [],
       "heroi": null,
-      "risco": null
+      "risco": null,
+      "proposta": {
+        "contacto": "sofia.machado@exemplo.invalid",
+        "campos": {
+          "Name": "Proposta · Cantinho do Avillez Porto · Substituição de cafetaria · 2026-05",
+          "Status": "Denied",
+          "ExpirationDate": "2026-08-07",
+          "CreatedDate": "2026-07-08 12:30:00",
+          "LOBA_Validada__c": true,
+          "LOBA_Validada_Em__c": "2026-07-08 13:00:00",
+          "BillingName": "Cantinho do Avillez Porto",
+          "BillingStreet": "Rua Mouzinho da Silveira 166",
+          "BillingCity": "Porto",
+          "BillingCountry": "Portugal",
+          "Description": "Histórico simulado (Passo 3). Proposta simulada com os produtos e preços da oportunidade, valores sem IVA, validade de 30 dias; validada pelo comercial antes do envio."
+        }
+      }
     },
     {
       "conta": "Pousada de Viseu",
@@ -6673,7 +8535,24 @@
       ],
       "eventos": [],
       "heroi": null,
-      "risco": null
+      "risco": null,
+      "proposta": {
+        "contacto": "goncalo.vieira@exemplo.invalid",
+        "campos": {
+          "Name": "Proposta · Pousada de Viseu · Substituição de frio · 2026-04",
+          "Status": "Denied",
+          "ExpirationDate": "2026-05-08",
+          "CreatedDate": "2026-04-08 15:45:00",
+          "LOBA_Validada__c": true,
+          "LOBA_Validada_Em__c": "2026-04-08 16:15:00",
+          "BillingName": "Pousada de Viseu",
+          "BillingStreet": "Rua do Hospital",
+          "BillingPostalCode": "3500-161",
+          "BillingCity": "Viseu",
+          "BillingCountry": "Portugal",
+          "Description": "Histórico simulado (Passo 3). Proposta simulada com os produtos e preços da oportunidade, valores sem IVA, validade de 30 dias; validada pelo comercial antes do envio."
+        }
+      }
     },
     {
       "conta": "Pastéis de Belém",
@@ -6718,7 +8597,24 @@
       ],
       "eventos": [],
       "heroi": null,
-      "risco": null
+      "risco": null,
+      "proposta": {
+        "contacto": "filipa.rocha@exemplo.invalid",
+        "campos": {
+          "Name": "Proposta · Pastéis de Belém · Substituição de lavagem · 2026-06",
+          "Status": "Denied",
+          "ExpirationDate": "2026-08-02",
+          "CreatedDate": "2026-07-03 12:15:00",
+          "LOBA_Validada__c": true,
+          "LOBA_Validada_Em__c": "2026-07-03 12:45:00",
+          "BillingName": "Pastéis de Belém",
+          "BillingStreet": "Rua de Belém 84-92",
+          "BillingPostalCode": "1300-085",
+          "BillingCity": "Lisboa",
+          "BillingCountry": "Portugal",
+          "Description": "Histórico simulado (Passo 3). Proposta simulada com os produtos e preços da oportunidade, valores sem IVA, validade de 30 dias; validada pelo comercial antes do envio."
+        }
+      }
     },
     {
       "conta": "A Padaria Portuguesa - Sá da Bandeira",
@@ -6772,7 +8668,23 @@
       ],
       "eventos": [],
       "heroi": null,
-      "risco": null
+      "risco": null,
+      "proposta": {
+        "contacto": "rita.monteiro@exemplo.invalid",
+        "campos": {
+          "Name": "Proposta · A Padaria Portuguesa - Sá da Bandeira · Contrato de assistência · 2026-04",
+          "Status": "Denied",
+          "ExpirationDate": "2026-06-04",
+          "CreatedDate": "2026-05-05 08:45:00",
+          "LOBA_Validada__c": true,
+          "LOBA_Validada_Em__c": "2026-05-05 09:15:00",
+          "BillingName": "A Padaria Portuguesa - Sá da Bandeira",
+          "BillingStreet": "Rua de Sá da Bandeira 170",
+          "BillingCity": "Porto",
+          "BillingCountry": "Portugal",
+          "Description": "Histórico simulado (Passo 3). Proposta simulada com os produtos e preços da oportunidade, valores sem IVA, validade de 30 dias; validada pelo comercial antes do envio."
+        }
+      }
     },
     {
       "conta": "A Padaria Portuguesa - Sá da Bandeira",
@@ -6830,7 +8742,23 @@
       ],
       "eventos": [],
       "heroi": null,
-      "risco": null
+      "risco": null,
+      "proposta": {
+        "contacto": "rita.monteiro@exemplo.invalid",
+        "campos": {
+          "Name": "Proposta · A Padaria Portuguesa - Sá da Bandeira · Contrato de consumíveis · 2025-09",
+          "Status": "Denied",
+          "ExpirationDate": "2025-11-03",
+          "CreatedDate": "2025-10-04 11:45:00",
+          "LOBA_Validada__c": true,
+          "LOBA_Validada_Em__c": "2025-10-04 12:15:00",
+          "BillingName": "A Padaria Portuguesa - Sá da Bandeira",
+          "BillingStreet": "Rua de Sá da Bandeira 170",
+          "BillingCity": "Porto",
+          "BillingCountry": "Portugal",
+          "Description": "Histórico simulado (Passo 3). Proposta simulada com os produtos e preços da oportunidade, valores sem IVA, validade de 30 dias; validada pelo comercial antes do envio."
+        }
+      }
     },
     {
       "conta": "Telepizza Braga",
@@ -6889,7 +8817,24 @@
       ],
       "eventos": [],
       "heroi": null,
-      "risco": null
+      "risco": null,
+      "proposta": {
+        "contacto": "beatriz.carvalho@exemplo.invalid",
+        "campos": {
+          "Name": "Proposta · Telepizza Braga · Substituição de frio · 2025-10",
+          "Status": "Denied",
+          "ExpirationDate": "2025-12-02",
+          "CreatedDate": "2025-11-02 13:45:00",
+          "LOBA_Validada__c": true,
+          "LOBA_Validada_Em__c": "2025-11-02 14:15:00",
+          "BillingName": "Telepizza Braga",
+          "BillingStreet": "Rua Araújo Carandá 14",
+          "BillingPostalCode": "4715-005",
+          "BillingCity": "Braga",
+          "BillingCountry": "Portugal",
+          "Description": "Histórico simulado (Passo 3). Proposta simulada com os produtos e preços da oportunidade, valores sem IVA, validade de 30 dias; validada pelo comercial antes do envio."
+        }
+      }
     },
     {
       "conta": "Casas da Lapa",
@@ -6943,7 +8888,24 @@
       ],
       "eventos": [],
       "heroi": null,
-      "risco": null
+      "risco": null,
+      "proposta": {
+        "contacto": "sofia.faria@exemplo.invalid",
+        "campos": {
+          "Name": "Proposta · Casas da Lapa · Contrato de assistência · 2025-12",
+          "Status": "Denied",
+          "ExpirationDate": "2026-01-15",
+          "CreatedDate": "2025-12-16 13:15:00",
+          "LOBA_Validada__c": true,
+          "LOBA_Validada_Em__c": "2025-12-16 13:45:00",
+          "BillingName": "Casas da Lapa",
+          "BillingStreet": "Rura Eira de Costa, 10",
+          "BillingPostalCode": "6270-651",
+          "BillingCity": "Lapa dos Dinheiros",
+          "BillingCountry": "Portugal",
+          "Description": "Histórico simulado (Passo 3). Proposta simulada com os produtos e preços da oportunidade, valores sem IVA, validade de 30 dias; validada pelo comercial antes do envio."
+        }
+      }
     },
     {
       "conta": "Pousada Convento de Tavira",
@@ -7000,7 +8962,24 @@
       ],
       "eventos": [],
       "heroi": null,
-      "risco": null
+      "risco": null,
+      "proposta": {
+        "contacto": "pedro.vieira@exemplo.invalid",
+        "campos": {
+          "Name": "Proposta · Pousada Convento de Tavira · Projeto de cozinha · 2025-06",
+          "Status": "Denied",
+          "ExpirationDate": "2025-09-29",
+          "CreatedDate": "2025-08-30 11:00:00",
+          "LOBA_Validada__c": true,
+          "LOBA_Validada_Em__c": "2025-08-30 11:30:00",
+          "BillingName": "Pousada Convento de Tavira",
+          "BillingStreet": "Rua D. Paio Peres Correia",
+          "BillingPostalCode": "8800-407",
+          "BillingCity": "Tavira",
+          "BillingCountry": "Portugal",
+          "Description": "Histórico simulado (Passo 3). Proposta simulada com os produtos e preços da oportunidade, valores sem IVA, validade de 30 dias; validada pelo comercial antes do envio."
+        }
+      }
     },
     {
       "conta": "Casas da Lapa",
@@ -7056,7 +9035,24 @@
       ],
       "eventos": [],
       "heroi": null,
-      "risco": null
+      "risco": null,
+      "proposta": {
+        "contacto": "sofia.faria@exemplo.invalid",
+        "campos": {
+          "Name": "Proposta · Casas da Lapa · Projeto de cozinha · 2026-07",
+          "Status": "Denied",
+          "ExpirationDate": "2026-09-01",
+          "CreatedDate": "2026-08-02 11:15:00",
+          "LOBA_Validada__c": true,
+          "LOBA_Validada_Em__c": "2026-08-02 11:45:00",
+          "BillingName": "Casas da Lapa",
+          "BillingStreet": "Rura Eira de Costa, 10",
+          "BillingPostalCode": "6270-651",
+          "BillingCity": "Lapa dos Dinheiros",
+          "BillingCountry": "Portugal",
+          "Description": "Histórico simulado (Passo 3). Proposta simulada com os produtos e preços da oportunidade, valores sem IVA, validade de 30 dias; validada pelo comercial antes do envio."
+        }
+      }
     },
     {
       "conta": "A Padaria Portuguesa - Sá da Bandeira",
@@ -7113,7 +9109,23 @@
       ],
       "eventos": [],
       "heroi": null,
-      "risco": null
+      "risco": null,
+      "proposta": {
+        "contacto": "rita.monteiro@exemplo.invalid",
+        "campos": {
+          "Name": "Proposta · A Padaria Portuguesa - Sá da Bandeira · Contrato de consumíveis · 2026-06",
+          "Status": "Denied",
+          "ExpirationDate": "2026-08-18",
+          "CreatedDate": "2026-07-19 15:30:00",
+          "LOBA_Validada__c": true,
+          "LOBA_Validada_Em__c": "2026-07-19 16:00:00",
+          "BillingName": "A Padaria Portuguesa - Sá da Bandeira",
+          "BillingStreet": "Rua de Sá da Bandeira 170",
+          "BillingCity": "Porto",
+          "BillingCountry": "Portugal",
+          "Description": "Histórico simulado (Passo 3). Proposta simulada com os produtos e preços da oportunidade, valores sem IVA, validade de 30 dias; validada pelo comercial antes do envio."
+        }
+      }
     },
     {
       "conta": "Grande Real Santa Eulália Resort Hotel Spa",
@@ -7195,6 +9207,23 @@
         "emails": true,
         "atrasada": false,
         "sem_decisor": false
+      },
+      "proposta": {
+        "contacto": "rui.matos@exemplo.invalid",
+        "campos": {
+          "Name": "Proposta · Grande Real Santa Eulália Resort Hotel Spa · Substituição de confeção · 2026-08",
+          "Status": "Presented",
+          "ExpirationDate": "2026-10-08",
+          "CreatedDate": "2026-09-08 09:45:00",
+          "LOBA_Validada__c": true,
+          "LOBA_Validada_Em__c": "2026-09-08 10:15:00",
+          "BillingName": "Grande Real Santa Eulália Resort Hotel Spa",
+          "BillingStreet": "Praia de Santa Eulália Albufeira",
+          "BillingPostalCode": "8200-269",
+          "BillingCity": "Albufeira",
+          "BillingCountry": "Portugal",
+          "Description": "Histórico simulado (Passo 3). Proposta simulada com os produtos e preços da oportunidade, valores sem IVA, validade de 30 dias; validada pelo comercial antes do envio."
+        }
       }
     },
     {
@@ -7260,6 +9289,18 @@
             "ActivityDate": "2026-10-09",
             "CreatedDate": "2026-10-09 09:00:00"
           }
+        },
+        {
+          "quem": "nuno.valente@exemplo.invalid",
+          "campos": {
+            "Subject": "Email: envio da proposta",
+            "TaskSubtype": "Email",
+            "Status": "Completed",
+            "Priority": "Normal",
+            "ActivityDate": "2026-09-10",
+            "CreatedDate": "2026-09-10 09:00:00",
+            "LOBA_Email_Aberto__c": true
+          }
         }
       ],
       "eventos": [
@@ -7283,6 +9324,23 @@
         "emails": false,
         "atrasada": false,
         "sem_decisor": false
+      },
+      "proposta": {
+        "contacto": "nuno.valente@exemplo.invalid",
+        "campos": {
+          "Name": "Proposta · Cervejaria Ramiro · Projeto de cozinha · 2026-06",
+          "Status": "Presented",
+          "ExpirationDate": "2026-10-10",
+          "CreatedDate": "2026-09-10 08:00:00",
+          "LOBA_Validada__c": true,
+          "LOBA_Validada_Em__c": "2026-09-10 08:30:00",
+          "BillingName": "Cervejaria Ramiro",
+          "BillingStreet": "Avenida Almirante Reis 1H",
+          "BillingPostalCode": "1150-007",
+          "BillingCity": "Lisboa",
+          "BillingCountry": "Portugal",
+          "Description": "Histórico simulado (Passo 3). Proposta simulada com os produtos e preços da oportunidade, valores sem IVA, validade de 30 dias; validada pelo comercial antes do envio."
+        }
       }
     },
     {
@@ -7434,6 +9492,18 @@
             "ActivityDate": "2026-10-12",
             "CreatedDate": "2026-10-12 16:00:00"
           }
+        },
+        {
+          "quem": "duarte.reis@exemplo.invalid",
+          "campos": {
+            "Subject": "Email: envio da proposta",
+            "TaskSubtype": "Email",
+            "Status": "Completed",
+            "Priority": "Normal",
+            "ActivityDate": "2026-10-03",
+            "CreatedDate": "2026-10-03 09:00:00",
+            "LOBA_Email_Aberto__c": true
+          }
         }
       ],
       "eventos": [],
@@ -7445,6 +9515,23 @@
         "emails": false,
         "atrasada": false,
         "sem_decisor": false
+      },
+      "proposta": {
+        "contacto": "duarte.reis@exemplo.invalid",
+        "campos": {
+          "Name": "Proposta · A Brasileira · Substituição de cafetaria · 2026-09",
+          "Status": "Presented",
+          "ExpirationDate": "2026-11-02",
+          "CreatedDate": "2026-10-03 08:00:00",
+          "LOBA_Validada__c": true,
+          "LOBA_Validada_Em__c": "2026-10-03 08:30:00",
+          "BillingName": "A Brasileira",
+          "BillingStreet": "Rua Garrett 120-122",
+          "BillingPostalCode": "1200-273",
+          "BillingCity": "Lisboa",
+          "BillingCountry": "Portugal",
+          "Description": "Histórico simulado (Passo 3). Proposta simulada com os produtos e preços da oportunidade, valores sem IVA, validade de 30 dias; validada pelo comercial antes do envio."
+        }
       }
     },
     {
@@ -7496,6 +9583,18 @@
             "ActivityDate": "2026-09-19",
             "CreatedDate": "2026-09-19 16:00:00"
           }
+        },
+        {
+          "quem": "raquel.mendes@exemplo.invalid",
+          "campos": {
+            "Subject": "Email: envio da proposta",
+            "TaskSubtype": "Email",
+            "Status": "Completed",
+            "Priority": "Normal",
+            "ActivityDate": "2026-08-01",
+            "CreatedDate": "2026-08-01 09:00:00",
+            "LOBA_Email_Aberto__c": true
+          }
         }
       ],
       "eventos": [
@@ -7519,6 +9618,23 @@
         "emails": false,
         "atrasada": true,
         "sem_decisor": true
+      },
+      "proposta": {
+        "contacto": "raquel.mendes@exemplo.invalid",
+        "campos": {
+          "Name": "Proposta · Hotel Mercure Porto Gaia · Contrato de assistência · 2026-07",
+          "Status": "Presented",
+          "ExpirationDate": "2026-08-31",
+          "CreatedDate": "2026-08-01 08:00:00",
+          "LOBA_Validada__c": true,
+          "LOBA_Validada_Em__c": "2026-08-01 08:30:00",
+          "BillingName": "Hotel Mercure Porto Gaia",
+          "BillingStreet": "Rua Manuel Moreira Barros, 618-D",
+          "BillingPostalCode": "4400-346",
+          "BillingCity": "Vila Nova de Gaia",
+          "BillingCountry": "Portugal",
+          "Description": "Histórico simulado (Passo 3). Proposta simulada com os produtos e preços da oportunidade, valores sem IVA, validade de 30 dias; validada pelo comercial antes do envio."
+        }
       }
     },
     {
@@ -7599,6 +9715,23 @@
         "emails": true,
         "atrasada": true,
         "sem_decisor": false
+      },
+      "proposta": {
+        "contacto": "ana.fernandes@exemplo.invalid",
+        "campos": {
+          "Name": "Proposta · Lx Boutique Hotel · Substituição de frio · 2026-08",
+          "Status": "Presented",
+          "ExpirationDate": "2026-10-03",
+          "CreatedDate": "2026-09-03 09:15:00",
+          "LOBA_Validada__c": true,
+          "LOBA_Validada_Em__c": "2026-09-03 09:45:00",
+          "BillingName": "Lx Boutique Hotel",
+          "BillingStreet": "Rua do Alecrim 12",
+          "BillingPostalCode": "1200-017",
+          "BillingCity": "Lisboa",
+          "BillingCountry": "Portugal",
+          "Description": "Histórico simulado (Passo 3). Proposta simulada com os produtos e preços da oportunidade, valores sem IVA, validade de 30 dias; validada pelo comercial antes do envio."
+        }
       }
     },
     {
@@ -7688,6 +9821,23 @@
         "emails": true,
         "atrasada": false,
         "sem_decisor": false
+      },
+      "proposta": {
+        "contacto": "goncalo.vieira@exemplo.invalid",
+        "campos": {
+          "Name": "Proposta · Pousada de Viseu · Projeto de cozinha · 2026-05",
+          "Status": "Presented",
+          "ExpirationDate": "2026-10-07",
+          "CreatedDate": "2026-09-07 15:30:00",
+          "LOBA_Validada__c": true,
+          "LOBA_Validada_Em__c": "2026-09-07 16:00:00",
+          "BillingName": "Pousada de Viseu",
+          "BillingStreet": "Rua do Hospital",
+          "BillingPostalCode": "3500-161",
+          "BillingCity": "Viseu",
+          "BillingCountry": "Portugal",
+          "Description": "Histórico simulado (Passo 3). Proposta simulada com os produtos e preços da oportunidade, valores sem IVA, validade de 30 dias; validada pelo comercial antes do envio."
+        }
       }
     },
     {
@@ -7886,6 +10036,18 @@
             "ActivityDate": "2026-09-20",
             "CreatedDate": "2026-09-20 12:30:00"
           }
+        },
+        {
+          "quem": "catarina.cunha@exemplo.invalid",
+          "campos": {
+            "Subject": "Email: envio da proposta",
+            "TaskSubtype": "Email",
+            "Status": "Completed",
+            "Priority": "Normal",
+            "ActivityDate": "2026-09-11",
+            "CreatedDate": "2026-09-11 09:00:00",
+            "LOBA_Email_Aberto__c": true
+          }
         }
       ],
       "eventos": [],
@@ -7897,6 +10059,23 @@
         "emails": false,
         "atrasada": false,
         "sem_decisor": false
+      },
+      "proposta": {
+        "contacto": "catarina.cunha@exemplo.invalid",
+        "campos": {
+          "Name": "Proposta · Pousada Mosteiro de Guimarães · Contrato de assistência · 2026-08",
+          "Status": "Presented",
+          "ExpirationDate": "2026-10-11",
+          "CreatedDate": "2026-09-11 08:00:00",
+          "LOBA_Validada__c": true,
+          "LOBA_Validada_Em__c": "2026-09-11 08:30:00",
+          "BillingName": "Pousada Mosteiro de Guimarães",
+          "BillingStreet": "Largo Domingos Leite de Castro",
+          "BillingPostalCode": "4810-011",
+          "BillingCity": "Guimarães",
+          "BillingCountry": "Portugal",
+          "Description": "Histórico simulado (Passo 3). Proposta simulada com os produtos e preços da oportunidade, valores sem IVA, validade de 30 dias; validada pelo comercial antes do envio."
+        }
       }
     },
     {
@@ -8020,6 +10199,18 @@
             "ActivityDate": "2026-09-30",
             "CreatedDate": "2026-09-30 14:30:00"
           }
+        },
+        {
+          "quem": "sofia.faria@exemplo.invalid",
+          "campos": {
+            "Subject": "Email: envio da proposta",
+            "TaskSubtype": "Email",
+            "Status": "Completed",
+            "Priority": "Normal",
+            "ActivityDate": "2026-09-07",
+            "CreatedDate": "2026-09-07 09:00:00",
+            "LOBA_Email_Aberto__c": true
+          }
         }
       ],
       "eventos": [
@@ -8043,6 +10234,23 @@
         "emails": false,
         "atrasada": true,
         "sem_decisor": false
+      },
+      "proposta": {
+        "contacto": "sofia.faria@exemplo.invalid",
+        "campos": {
+          "Name": "Proposta · Casas da Lapa · Substituição de frio · 2026-08",
+          "Status": "Presented",
+          "ExpirationDate": "2026-10-07",
+          "CreatedDate": "2026-09-07 08:00:00",
+          "LOBA_Validada__c": true,
+          "LOBA_Validada_Em__c": "2026-09-07 08:30:00",
+          "BillingName": "Casas da Lapa",
+          "BillingStreet": "Rura Eira de Costa, 10",
+          "BillingPostalCode": "6270-651",
+          "BillingCity": "Lapa dos Dinheiros",
+          "BillingCountry": "Portugal",
+          "Description": "Histórico simulado (Passo 3). Proposta simulada com os produtos e preços da oportunidade, valores sem IVA, validade de 30 dias; validada pelo comercial antes do envio."
+        }
       }
     },
     {
@@ -8093,6 +10301,18 @@
             "ActivityDate": "2026-09-23",
             "CreatedDate": "2026-09-23 11:15:00"
           }
+        },
+        {
+          "quem": "sergio.carvalho@exemplo.invalid",
+          "campos": {
+            "Subject": "Email: envio da proposta",
+            "TaskSubtype": "Email",
+            "Status": "Completed",
+            "Priority": "Normal",
+            "ActivityDate": "2026-08-09",
+            "CreatedDate": "2026-08-09 09:00:00",
+            "LOBA_Email_Aberto__c": true
+          }
         }
       ],
       "eventos": [],
@@ -8104,6 +10324,22 @@
         "emails": false,
         "atrasada": false,
         "sem_decisor": true
+      },
+      "proposta": {
+        "contacto": "sergio.carvalho@exemplo.invalid",
+        "campos": {
+          "Name": "Proposta · TOPO Martim Moniz · Contrato de assistência · 2026-08",
+          "Status": "Presented",
+          "ExpirationDate": "2026-09-08",
+          "CreatedDate": "2026-08-09 08:00:00",
+          "LOBA_Validada__c": true,
+          "LOBA_Validada_Em__c": "2026-08-09 08:30:00",
+          "BillingName": "TOPO Martim Moniz",
+          "BillingStreet": "Praça Martim Moniz, Centro Comercial Martim Moniz, piso 6",
+          "BillingCity": "Lisboa",
+          "BillingCountry": "Portugal",
+          "Description": "Histórico simulado (Passo 3). Proposta simulada com os produtos e preços da oportunidade, valores sem IVA, validade de 30 dias; validada pelo comercial antes do envio."
+        }
       }
     },
     {
@@ -8183,6 +10419,23 @@
         "emails": true,
         "atrasada": true,
         "sem_decisor": false
+      },
+      "proposta": {
+        "contacto": "filipa.rocha@exemplo.invalid",
+        "campos": {
+          "Name": "Proposta · Pastéis de Belém · Substituição de frio · 2026-08",
+          "Status": "Presented",
+          "ExpirationDate": "2026-10-27",
+          "CreatedDate": "2026-09-27 16:45:00",
+          "LOBA_Validada__c": true,
+          "LOBA_Validada_Em__c": "2026-09-27 17:15:00",
+          "BillingName": "Pastéis de Belém",
+          "BillingStreet": "Rua de Belém 84-92",
+          "BillingPostalCode": "1300-085",
+          "BillingCity": "Lisboa",
+          "BillingCountry": "Portugal",
+          "Description": "Histórico simulado (Passo 3). Proposta simulada com os produtos e preços da oportunidade, valores sem IVA, validade de 30 dias; validada pelo comercial antes do envio."
+        }
       }
     },
     {
@@ -8269,6 +10522,23 @@
         "emails": true,
         "atrasada": false,
         "sem_decisor": false
+      },
+      "proposta": {
+        "contacto": "miguel.neves@exemplo.invalid",
+        "campos": {
+          "Name": "Proposta · Hotel Rural da Barrosinha · Projeto de cozinha · 2026-07",
+          "Status": "Presented",
+          "ExpirationDate": "2026-10-14",
+          "CreatedDate": "2026-09-14 11:45:00",
+          "LOBA_Validada__c": true,
+          "LOBA_Validada_Em__c": "2026-09-14 12:15:00",
+          "BillingName": "Hotel Rural da Barrosinha",
+          "BillingStreet": "Estrada Nacional 5",
+          "BillingPostalCode": "7580-514",
+          "BillingCity": "Alcácer do Sal",
+          "BillingCountry": "Portugal",
+          "Description": "Histórico simulado (Passo 3). Proposta simulada com os produtos e preços da oportunidade, valores sem IVA, validade de 30 dias; validada pelo comercial antes do envio."
+        }
       }
     },
     {
@@ -8320,6 +10590,18 @@
             "ActivityDate": "2026-10-09",
             "CreatedDate": "2026-10-09 13:45:00"
           }
+        },
+        {
+          "quem": "patricia.valente@exemplo.invalid",
+          "campos": {
+            "Subject": "Email: envio da proposta",
+            "TaskSubtype": "Email",
+            "Status": "Completed",
+            "Priority": "Normal",
+            "ActivityDate": "2026-09-20",
+            "CreatedDate": "2026-09-20 09:00:00",
+            "LOBA_Email_Aberto__c": true
+          }
         }
       ],
       "eventos": [],
@@ -8331,6 +10613,23 @@
         "emails": false,
         "atrasada": true,
         "sem_decisor": true
+      },
+      "proposta": {
+        "contacto": "patricia.valente@exemplo.invalid",
+        "campos": {
+          "Name": "Proposta · Aldeia da Pedralva · Contrato de consumíveis · 2026-09",
+          "Status": "Presented",
+          "ExpirationDate": "2026-10-20",
+          "CreatedDate": "2026-09-20 08:00:00",
+          "LOBA_Validada__c": true,
+          "LOBA_Validada_Em__c": "2026-09-20 08:30:00",
+          "BillingName": "Aldeia da Pedralva",
+          "BillingStreet": "Rua de Baixo - Aldeia da Pedralva",
+          "BillingPostalCode": "8650-401",
+          "BillingCity": "Vila do Bispo",
+          "BillingCountry": "Portugal",
+          "Description": "Histórico simulado (Passo 3). Proposta simulada com os produtos e preços da oportunidade, valores sem IVA, validade de 30 dias; validada pelo comercial antes do envio."
+        }
       }
     },
     {
@@ -8445,6 +10744,18 @@
             "ActivityDate": "2026-10-10",
             "CreatedDate": "2026-10-10 13:45:00"
           }
+        },
+        {
+          "quem": "pedro.vieira@exemplo.invalid",
+          "campos": {
+            "Subject": "Email: envio da proposta",
+            "TaskSubtype": "Email",
+            "Status": "Completed",
+            "Priority": "Normal",
+            "ActivityDate": "2026-09-28",
+            "CreatedDate": "2026-09-28 09:00:00",
+            "LOBA_Email_Aberto__c": true
+          }
         }
       ],
       "eventos": [
@@ -8468,6 +10779,23 @@
         "emails": false,
         "atrasada": false,
         "sem_decisor": false
+      },
+      "proposta": {
+        "contacto": "pedro.vieira@exemplo.invalid",
+        "campos": {
+          "Name": "Proposta · Pousada Convento de Tavira · Substituição de lavagem · 2026-09",
+          "Status": "Presented",
+          "ExpirationDate": "2026-10-28",
+          "CreatedDate": "2026-09-28 08:00:00",
+          "LOBA_Validada__c": true,
+          "LOBA_Validada_Em__c": "2026-09-28 08:30:00",
+          "BillingName": "Pousada Convento de Tavira",
+          "BillingStreet": "Rua D. Paio Peres Correia",
+          "BillingPostalCode": "8800-407",
+          "BillingCity": "Tavira",
+          "BillingCountry": "Portugal",
+          "Description": "Histórico simulado (Passo 3). Proposta simulada com os produtos e preços da oportunidade, valores sem IVA, validade de 30 dias; validada pelo comercial antes do envio."
+        }
       }
     },
     {
@@ -8518,6 +10846,18 @@
             "ActivityDate": "2026-10-13",
             "CreatedDate": "2026-10-13 15:15:00"
           }
+        },
+        {
+          "quem": "sofia.machado@exemplo.invalid",
+          "campos": {
+            "Subject": "Email: envio da proposta",
+            "TaskSubtype": "Email",
+            "Status": "Completed",
+            "Priority": "Normal",
+            "ActivityDate": "2026-09-26",
+            "CreatedDate": "2026-09-26 09:00:00",
+            "LOBA_Email_Aberto__c": true
+          }
         }
       ],
       "eventos": [
@@ -8541,6 +10881,22 @@
         "emails": false,
         "atrasada": false,
         "sem_decisor": false
+      },
+      "proposta": {
+        "contacto": "sofia.machado@exemplo.invalid",
+        "campos": {
+          "Name": "Proposta · Cantinho do Avillez Porto · Contrato de assistência · 2026-09",
+          "Status": "Presented",
+          "ExpirationDate": "2026-10-26",
+          "CreatedDate": "2026-09-26 08:00:00",
+          "LOBA_Validada__c": true,
+          "LOBA_Validada_Em__c": "2026-09-26 08:30:00",
+          "BillingName": "Cantinho do Avillez Porto",
+          "BillingStreet": "Rua Mouzinho da Silveira 166",
+          "BillingCity": "Porto",
+          "BillingCountry": "Portugal",
+          "Description": "Histórico simulado (Passo 3). Proposta simulada com os produtos e preços da oportunidade, valores sem IVA, validade de 30 dias; validada pelo comercial antes do envio."
+        }
       }
     },
     {
@@ -8654,6 +11010,18 @@
             "ActivityDate": "2026-10-08",
             "CreatedDate": "2026-10-08 15:00:00"
           }
+        },
+        {
+          "quem": "rita.monteiro@exemplo.invalid",
+          "campos": {
+            "Subject": "Email: envio da proposta",
+            "TaskSubtype": "Email",
+            "Status": "Completed",
+            "Priority": "Normal",
+            "ActivityDate": "2026-09-29",
+            "CreatedDate": "2026-09-29 09:00:00",
+            "LOBA_Email_Aberto__c": true
+          }
         }
       ],
       "eventos": [
@@ -8677,6 +11045,22 @@
         "emails": false,
         "atrasada": false,
         "sem_decisor": false
+      },
+      "proposta": {
+        "contacto": "rita.monteiro@exemplo.invalid",
+        "campos": {
+          "Name": "Proposta · A Padaria Portuguesa - Sá da Bandeira · Substituição de confeção · 2026-09",
+          "Status": "Presented",
+          "ExpirationDate": "2026-10-29",
+          "CreatedDate": "2026-09-29 08:00:00",
+          "LOBA_Validada__c": true,
+          "LOBA_Validada_Em__c": "2026-09-29 08:30:00",
+          "BillingName": "A Padaria Portuguesa - Sá da Bandeira",
+          "BillingStreet": "Rua de Sá da Bandeira 170",
+          "BillingCity": "Porto",
+          "BillingCountry": "Portugal",
+          "Description": "Histórico simulado (Passo 3). Proposta simulada com os produtos e preços da oportunidade, valores sem IVA, validade de 30 dias; validada pelo comercial antes do envio."
+        }
       }
     },
     {
@@ -8726,6 +11110,18 @@
             "ActivityDate": "2026-10-07",
             "CreatedDate": "2026-10-07 12:45:00"
           }
+        },
+        {
+          "quem": "marta.quintela@exemplo.invalid",
+          "campos": {
+            "Subject": "Email: envio da proposta",
+            "TaskSubtype": "Email",
+            "Status": "Completed",
+            "Priority": "Normal",
+            "ActivityDate": "2026-09-28",
+            "CreatedDate": "2026-09-28 09:00:00",
+            "LOBA_Email_Aberto__c": true
+          }
         }
       ],
       "eventos": [],
@@ -8737,6 +11133,23 @@
         "emails": false,
         "atrasada": false,
         "sem_decisor": true
+      },
+      "proposta": {
+        "contacto": "marta.quintela@exemplo.invalid",
+        "campos": {
+          "Name": "Proposta · Liiiving in Porto | Bonjardim1079 SB · Contrato de consumíveis · 2026-09",
+          "Status": "Presented",
+          "ExpirationDate": "2026-10-28",
+          "CreatedDate": "2026-09-28 08:00:00",
+          "LOBA_Validada__c": true,
+          "LOBA_Validada_Em__c": "2026-09-28 08:30:00",
+          "BillingName": "Liiiving in Porto | Bonjardim1079 SB",
+          "BillingStreet": "Rua do Bonjardim 1079 4º F",
+          "BillingPostalCode": "4000-133",
+          "BillingCity": "Porto",
+          "BillingCountry": "Portugal",
+          "Description": "Histórico simulado (Passo 3). Proposta simulada com os produtos e preços da oportunidade, valores sem IVA, validade de 30 dias; validada pelo comercial antes do envio."
+        }
       }
     },
     {
@@ -8924,6 +11337,18 @@
             "ActivityDate": "2026-10-09",
             "CreatedDate": "2026-10-09 17:00:00"
           }
+        },
+        {
+          "quem": "ana.ribeiro@exemplo.invalid",
+          "campos": {
+            "Subject": "Email: envio da proposta",
+            "TaskSubtype": "Email",
+            "Status": "Completed",
+            "Priority": "Normal",
+            "ActivityDate": "2026-09-26",
+            "CreatedDate": "2026-09-26 09:00:00",
+            "LOBA_Email_Aberto__c": true
+          }
         }
       ],
       "eventos": [
@@ -8947,6 +11372,23 @@
         "emails": false,
         "atrasada": false,
         "sem_decisor": false
+      },
+      "proposta": {
+        "contacto": "ana.ribeiro@exemplo.invalid",
+        "campos": {
+          "Name": "Proposta · Pousada do Castelo de Alvito · Substituição de frio · 2026-09",
+          "Status": "Presented",
+          "ExpirationDate": "2026-10-26",
+          "CreatedDate": "2026-09-26 08:00:00",
+          "LOBA_Validada__c": true,
+          "LOBA_Validada_Em__c": "2026-09-26 08:30:00",
+          "BillingName": "Pousada do Castelo de Alvito",
+          "BillingStreet": "Pousada Castelo do Alvito",
+          "BillingPostalCode": "7920-999",
+          "BillingCity": "Alvito",
+          "BillingCountry": "Portugal",
+          "Description": "Histórico simulado (Passo 3). Proposta simulada com os produtos e preços da oportunidade, valores sem IVA, validade de 30 dias; validada pelo comercial antes do envio."
+        }
       }
     },
     {
@@ -9001,6 +11443,18 @@
             "ActivityDate": "2026-09-29",
             "CreatedDate": "2026-09-29 12:45:00"
           }
+        },
+        {
+          "quem": "catarina.antunes@exemplo.invalid",
+          "campos": {
+            "Subject": "Email: envio da proposta",
+            "TaskSubtype": "Email",
+            "Status": "Completed",
+            "Priority": "Normal",
+            "ActivityDate": "2026-09-20",
+            "CreatedDate": "2026-09-20 09:00:00",
+            "LOBA_Email_Aberto__c": true
+          }
         }
       ],
       "eventos": [
@@ -9024,6 +11478,23 @@
         "emails": false,
         "atrasada": false,
         "sem_decisor": false
+      },
+      "proposta": {
+        "contacto": "catarina.antunes@exemplo.invalid",
+        "campos": {
+          "Name": "Proposta · Zé Manel dos Ossos · Substituição de confeção · 2026-09",
+          "Status": "Presented",
+          "ExpirationDate": "2026-10-20",
+          "CreatedDate": "2026-09-20 08:00:00",
+          "LOBA_Validada__c": true,
+          "LOBA_Validada_Em__c": "2026-09-20 08:30:00",
+          "BillingName": "Zé Manel dos Ossos",
+          "BillingStreet": "Beco do Forno 10",
+          "BillingPostalCode": "3000-192",
+          "BillingCity": "Coimbra",
+          "BillingCountry": "Portugal",
+          "Description": "Histórico simulado (Passo 3). Proposta simulada com os produtos e preços da oportunidade, valores sem IVA, validade de 30 dias; validada pelo comercial antes do envio."
+        }
       }
     },
     {
@@ -9312,6 +11783,23 @@
         "emails": true,
         "atrasada": false,
         "sem_decisor": false
+      },
+      "proposta": {
+        "contacto": "ana.neves@exemplo.invalid",
+        "campos": {
+          "Name": "Proposta · Casas do Pastor · Substituição de confeção · 2026-09",
+          "Status": "Presented",
+          "ExpirationDate": "2026-10-21",
+          "CreatedDate": "2026-09-21 12:15:00",
+          "LOBA_Validada__c": true,
+          "LOBA_Validada_Em__c": "2026-09-21 12:45:00",
+          "BillingName": "Casas do Pastor",
+          "BillingStreet": "Rua da Laginha nº1, Povoa Velha, Seia",
+          "BillingPostalCode": "6270-373",
+          "BillingCity": "Seia",
+          "BillingCountry": "Portugal",
+          "Description": "Histórico simulado (Passo 3). Proposta simulada com os produtos e preços da oportunidade, valores sem IVA, validade de 30 dias; validada pelo comercial antes do envio."
+        }
       }
     }
   ]

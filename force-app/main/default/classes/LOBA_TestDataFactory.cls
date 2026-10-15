@@ -22,6 +22,10 @@ public class LOBA_TestDataFactory {
   public static final Integer COMERCIAL_LAST_ACTIVITY_DAYS_AGO = 23;
   public static final Integer COMERCIAL_PURCHASE_DAYS_AGO = 245;
   public static final Decimal COMERCIAL_AMOUNT = 45000;
+  /** The Comercial showcase's proposal expired this many days ago, as in the org. */
+  public static final Integer COMERCIAL_PROPOSAL_EXPIRED_DAYS_AGO = 7;
+  /** Days of validity left on the other showcase proposals. */
+  public static final Integer PROPOSAL_DAYS_LEFT = 20;
   public static final Integer CONTROLO_LAST_ACTIVITY_DAYS_AGO = 3;
   public static final Integer QUOTATION_LAST_MEETING_DAYS_AGO = 7;
   public static final Integer SIMILAR_WON_CYCLE_DAYS = 90;
@@ -283,6 +287,7 @@ public class LOBA_TestDataFactory {
     Map<String, Account> accounts = insertShowcaseAccounts();
     Map<String, Contact> contacts = insertShowcaseContacts(accounts);
     Map<String, Opportunity> opps = insertShowcaseOpportunities(accounts);
+    insertShowcaseProposals(opps);
     insertSimilarRestaurantProjects(accounts.get('similar').Id);
     insertComercialPurchase(accounts.get('hotel').Id);
     insertShowcaseActivity(opps, contacts);
@@ -432,6 +437,36 @@ public class LOBA_TestDataFactory {
     };
     insert opps.values();
     return opps;
+  }
+
+  /**
+   * Unsaved proposal (Quote) presented to the client and validated by the rep, as the Passo 2 rule requires.
+   * @param opportunityId Opportunity Id
+   * @param daysToExpiry Days until it expires (negative: already expired)
+   * @return Unsaved quote
+   */
+  public static Quote newProposal(Id opportunityId, Integer daysToExpiry) {
+    return new Quote(
+      Name = 'Proposta de teste',
+      OpportunityId = opportunityId,
+      Status = 'Presented',
+      ExpirationDate = Date.today().addDays(daysToExpiry),
+      LOBA_Validada__c = true,
+      LOBA_Validada_Por__c = UserInfo.getUserId(),
+      LOBA_Validada_Em__c = Datetime.now()
+    );
+  }
+
+  /** The showcases past the proposal stage have their proposal, as in the org (Quotation is still in survey). */
+  private static void insertShowcaseProposals(Map<String, Opportunity> opps) {
+    insert new List<Quote>{
+      newProposal(
+        opps.get(OPP_COMERCIAL).Id,
+        -COMERCIAL_PROPOSAL_EXPIRED_DAYS_AGO
+      ),
+      newProposal(opps.get(OPP_ROLEPLAY).Id, PROPOSAL_DAYS_LEFT),
+      newProposal(opps.get(OPP_CONTROLO).Id, PROPOSAL_DAYS_LEFT)
+    };
   }
 
   private static void insertSimilarRestaurantProjects(Id accountId) {

@@ -104,6 +104,14 @@ RNET_ROWS = [
     ("T3", "Turismo no espaco rural", 8336, None, "Epoca alta marcada", "Marco;Abril;Maio;Outubro;Novembro", None, "Interior rural", "Prospect", 2009, None, None, None, 7, "Sem estrelas; produtos essenciais; época alta na primavera e no outono"),
     ("T4", "Turismo no espaco rural", 10935, None, "Todo o ano", None, None, "Interior rural", "Prospect", 2019, None, None, None, 3, "TER pequeno, todo o ano"),
     ("T5", "Turismo no espaco rural", 3223, None, "Fecha parte do ano", "Dezembro;Janeiro;Fevereiro", "Junho", "Interior rural", "Ex-cliente", 2005, F3, None, "2025-11-20", 4, "Época alta na neve (Serra da Estrela)"),
+    # Prospects for the Agente Comercial (Passo 6): similar hotels close to the showcases, loaded by their own
+    # script so the Passo 3 history stays as it is.
+    ("H6", "Hotel", 983, "REAL", "Epoca alta marcada", VER, None, "Litoral turistico", "Prospect", 2011, F1, None, None, 95, "Passo 6: hotel do mesmo grupo a 1,5 km de Grande Real; cozinha com 15 anos"),
+    ("H7", "Hotel", 4292, "INATEL", "Epoca alta marcada", VER, None, "Litoral turistico", "Prospect", 2009, F3, "2026-12-31", None, 110, "Passo 6: hotel a 1,6 km de Grande Real; contrato de assistência do concorrente a terminar"),
+    ("H8", "Hotel", 847, "REAL", "Epoca alta marcada", VER, None, "Litoral turistico", "Prospect", 2017, F1, None, None, 80, "Passo 6: hotel do mesmo grupo a 34 km de Grande Real (Olhão)"),
+    ("H9", "Hotel", 1346, "REAL", "Todo o ano", None, None, "Centro urbano", "Prospect", 2012, F2, "2027-01-10", None, 120, "Passo 6: hotel em Lisboa perto do Lx Boutique Hotel; contrato a terminar"),
+    ("H10", "Hotel", 543, "PORTIS", "Todo o ano", None, None, "Centro urbano", "Prospect", 2008, F3, None, None, 130, "Passo 6: hotel grande em Lisboa; cozinha com 18 anos"),
+    ("H11", "Hotel", 3244, "PORTIS", "Todo o ano", None, None, "Centro urbano", "Prospect", 2015, F3, None, None, 75, "Passo 6: hotel do mesmo operador a 1 km do Mercure Porto Gaia"),
 ]
 
 RNAL_ROWS = [
@@ -338,19 +346,40 @@ lines += [f"ents.add({apex_rec(e, 'rtEnt')});" for e in ents]
 lines += ["insert ents;", "System.debug('RESULT inserted ' + ents.size() + ' entidades');"]
 (LOADER / "1-entidades.apex").write_text("\n".join(lines) + "\n", encoding="utf-8")
 
+# Passo 6 prospects get their own loader (run after the others); it skips any already in the org.
+PASSO6 = {"H6", "H7", "H8", "H9", "H10", "H11"}
+base_estabs = [e for e in estabs if e["key"] not in PASSO6]
 CHUNK = 10
-for i in range(0, len(estabs), CHUNK):
+for i in range(0, len(base_estabs), CHUNK):
     lines = HEADER + ["Map<String, Id> parents = new Map<String, Id>();",
                       "for (Account p : [SELECT Id, Name FROM Account WHERE RecordType.DeveloperName = 'LOBA_Entidade']) {",
                       "    parents.put(p.Name, p.Id);", "}",
                       "List<Account> ests = new List<Account>();", "Account a;"]
-    for e in estabs[i:i + CHUNK]:
+    for e in base_estabs[i:i + CHUNK]:
         lines.append(f"a = {apex_rec(e, 'rtEst')};")
         if e["parent"]:
             lines.append(f"a.ParentId = parents.get({apex_val('Name', ent_by_key[e['parent']]['Name'])});")
         lines.append("ests.add(a);")
     lines += ["insert ests;", "System.debug('RESULT inserted ' + ests.size() + ' estabelecimentos');"]
     (LOADER / f"{i // CHUNK + 2}-estabelecimentos.apex").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    last = i // CHUNK + 2
+
+lines = HEADER + ["Map<String, Id> parents = new Map<String, Id>();",
+                  "for (Account p : [SELECT Id, Name FROM Account WHERE RecordType.DeveloperName = 'LOBA_Entidade']) {",
+                  "    parents.put(p.Name, p.Id);", "}",
+                  "Set<String> loaded = new Set<String>();",
+                  "for (Account e : [SELECT LOBA_Registo_Turismo__c FROM Account WHERE LOBA_Registo_Turismo__c != null]) {",
+                  "    loaded.add(e.LOBA_Registo_Turismo__c);", "}",
+                  "List<Account> ests = new List<Account>();", "Account a;"]
+for e in estabs:
+    if e["key"] not in PASSO6:
+        continue
+    lines.append(f"a = {apex_rec(e, 'rtEst')};")
+    if e["parent"]:
+        lines.append(f"a.ParentId = parents.get({apex_val('Name', ent_by_key[e['parent']]['Name'])});")
+    lines.append("if (!loaded.contains(a.LOBA_Registo_Turismo__c)) { ests.add(a); }")
+lines += ["insert ests;", "System.debug('RESULT inserted ' + ests.size() + ' prospects (Passo 6)');"]
+(LOADER / f"{last + 1}-prospects-passo6.apex").write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 # ---------------------------------------------------------------- review table
 TIPO_PT = {"Turismo no espaco rural": "TER", "Cafe": "Café", "AL Moradia": "AL moradia", "AL Apartamento": "AL apartamento"}

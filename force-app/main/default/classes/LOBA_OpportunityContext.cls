@@ -83,6 +83,8 @@ public with sharing class LOBA_OpportunityContext {
    * high-season months or is busy all year. Inside a season it counts to the start of the next one.
    */
   public Integer daysToHighSeason { get; set; }
+  /** High-season months of the account (LOBA_Meses_Epoca_Alta__c API values, e.g. "Junho;Julho"); null when none. */
+  public String highSeasonMonths { get; set; }
 
   // ─── Activity ────────────────────────────────────────────────────────
 
@@ -116,6 +118,10 @@ public with sharing class LOBA_OpportunityContext {
   public List<Purchase> purchases { get; set; }
   /** How similar opportunities closed in the last 12 months. */
   public SimilarDeals similarDeals { get; set; }
+  /** The deal's proposal (Quote): the synced one, else the latest; null when there is none. */
+  public Proposal proposal { get; set; }
+  /** How many proposals (Quote versions) the deal has. */
+  public Integer proposalCount { get; set; }
   /** What is missing (pt-PT), so the agent says "sem dados" instead of guessing. */
   public List<String> missingData { get; set; }
 
@@ -132,6 +138,7 @@ public with sharing class LOBA_OpportunityContext {
     this.lastEmailsUnopened = false;
     this.purchaseCount = 0;
     this.purchases = new List<Purchase>();
+    this.proposalCount = 0;
     this.missingData = new List<String>();
   }
 
@@ -173,6 +180,30 @@ public with sharing class LOBA_OpportunityContext {
       this.families = new List<String>();
       this.sameFamily = false;
     }
+  }
+
+  /**
+   * The proposal sent to the client: a Quote on the opportunity.
+   */
+  public class Proposal {
+    /** Quote Id. */
+    public Id quoteId { get; set; }
+    /** Quote number, e.g. "00000012". */
+    public String quoteNumber { get; set; }
+    /** Status in pt-PT, e.g. "Apresentada". */
+    public String status { get; set; }
+    /** Status API value, e.g. "Presented". */
+    public String statusValue { get; set; }
+    /** Day it was created (sent). */
+    public Date sentDate { get; set; }
+    /** Valid until. */
+    public Date expirationDate { get; set; }
+    /** Days until it expires; negative when it has expired; null without an expiration date. */
+    public Integer daysToExpiry { get; set; }
+    /** Grand total. */
+    public Decimal total { get; set; }
+    /** True when it is synced with the opportunity. */
+    public Boolean synced { get; set; }
   }
 
   /**

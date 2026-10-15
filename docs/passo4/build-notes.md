@@ -4,16 +4,16 @@
 
 ## What is built
 
-| Component                          | Role                                                                                                                                                                                       |
-| ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `LOBA_OpportunityContextService`   | Public API: `getContext(Id)`, `getContexts(Set<Id>)` (bulk), `getContextText(Id)`. Computes everything; read-only                                                                          |
-| `LOBA_OpportunityContextSelector`  | All SOQL, `WITH USER_MODE`: 6 queries for any number of opportunities (opportunities, Decisor roles, completed tasks, past meetings, the accounts' won deals, closed deals for similarity) |
-| `LOBA_OpportunityContext`          | The typed result (opportunity, account, activity, decision-maker and emails, purchases, similar deals, missing data)                                                                       |
-| `LOBA_OpportunityContextFormatter` | The prompt text: one labelled line per block, money as `45 000 €`, dates as `dd/MM/yyyy`                                                                                                   |
-| `LOBA_PicklistLabels`              | ASCII API value → pt-PT label, one describe per field and transaction                                                                                                                      |
-| `LOBA_TestDataFactory`             | Valid LOBA test records and the four showcase records in small form (`createShowcases()`), reusable by the Fase 2–4 tests                                                                  |
-| Tests                              | `LOBA_OpportunityContextServiceTest` (22), `LOBA_OpportunityContextFormatterTest` (17), `LOBA_PicklistLabelsTest` (5)                                                                      |
-| Report                             | Folder **LOBA Relatórios**, report **Oportunidades fechadas por mês** (matrix: close month × Ganha/Perdida, count and value, last 365 days, stacked chart)                                 |
+| Component                          | Role                                                                                                                                                                                                           |
+| ---------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `LOBA_OpportunityContextService`   | Public API: `getContext(Id)`, `getContexts(Set<Id>)` (bulk), `getContextText(Id)`. Computes everything; read-only                                                                                              |
+| `LOBA_OpportunityContextSelector`  | All SOQL, `WITH USER_MODE`: 7 queries for any number of opportunities (opportunities, Decisor roles, completed tasks, past meetings, proposals (Quotes), the accounts' won deals, closed deals for similarity) |
+| `LOBA_OpportunityContext`          | The typed result (opportunity, account, activity, decision-maker and emails, purchases, similar deals, missing data)                                                                                           |
+| `LOBA_OpportunityContextFormatter` | The prompt text: one labelled line per block, money as `45 000 €`, dates as `dd/MM/yyyy`                                                                                                                       |
+| `LOBA_PicklistLabels`              | ASCII API value → pt-PT label, one describe per field and transaction                                                                                                                                          |
+| `LOBA_TestDataFactory`             | Valid LOBA test records and the four showcase records in small form (`createShowcases()`), reusable by the Fase 2–4 tests                                                                                      |
+| Tests                              | `LOBA_OpportunityContextServiceTest` (22), `LOBA_OpportunityContextFormatterTest` (17), `LOBA_PicklistLabelsTest` (5)                                                                                          |
+| Report                             | Folder **LOBA Relatórios**, report **Oportunidades fechadas por mês** (matrix: close month × Ganha/Perdida, count and value, last 365 days, stacked chart)                                                     |
 
 ## How the numbers are computed
 
@@ -83,7 +83,12 @@ SEMELHANTES Substituição de equipamento em Café, 12 meses: 7 fechadas, 1 ganh
 SEM DADOS —
 ```
 
-Building the context of all 30 open opportunities at once takes 6 queries and under 0.1 s of CPU.
+Building the context of all 30 open opportunities at once takes 7 queries (6 before the proposals were added) and under 0.1 s of CPU.
+
+## Added on 2026-10-16: the proposal, and a split
+
+- **PROPOSTA line** after the deal details: number, status in pt-PT, total, sent date, validity and whether it expired, versions, and a warning when not synced; "nenhuma" when there is none. A deal at Proposta, Negociação or Renovação without a proposal lists "proposta" under SEM DADOS. Example: `PROPOSTA nº 00000121 · Apresentada · 45 000 € · enviada a 08/09/2026 · válida até 08/10/2026 (expirou há 8 dias)`.
+- The service was over the 500-line limit, so the similar-deals statistics moved to `LOBA_SimilarDeals` and the missing-data list to `LOBA_OpportunityContextGaps` (same behaviour, the existing tests pass unchanged); the service is now 460 lines. New tests: `LOBA_OpportunityContextProposalTest`. The test showcases (`createShowcases`) now have proposals like the org.
 
 ## Gate F1 (roadmap)
 
