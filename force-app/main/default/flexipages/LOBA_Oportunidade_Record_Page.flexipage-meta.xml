@@ -87,6 +87,17 @@
                     <name>actionNames</name>
                     <valueList>
                         <valueListItems>
+                            <value>Opportunity.LOBA_Marcar_Tratado</value>
+                            <visibilityRule>
+                                <criteria>
+                                    <leftValue
+                  >{!Record.LOBA_Risco_Nivel__c}</leftValue>
+                                    <operator>EQUAL</operator>
+                                    <rightValue>Alto</rightValue>
+                                </criteria>
+                            </visibilityRule>
+                        </valueListItems>
+                        <valueListItems>
                             <value>Edit</value>
                         </valueListItems>
                         <valueListItems>

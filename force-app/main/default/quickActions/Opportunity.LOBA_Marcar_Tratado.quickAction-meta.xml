@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<QuickAction xmlns="http://soap.sforce.com/2006/04/metadata">
+    <description
+  >Assistente LOBA · O comercial marca o alerta de risco como tratado, com uma nota (Passo 5).</description>
+    <flowDefinition>LOBA_Marcar_Alerta_Tratado</flowDefinition>
+    <label>Marcar como tratado</label>
+    <optionsCreateFeedItem>false</optionsCreateFeedItem>
+    <type>Flow</type>
+</QuickAction>

@@ -369,6 +369,17 @@
         <fields>CreatedBy</fields>
         <relatedList>RelatedQuoteList</relatedList>
     </relatedLists>
+    <relatedLists>
+        <fields>NAME</fields>
+        <fields>CREATED_DATE</fields>
+        <fields>LOBA_Estado__c</fields>
+        <fields>LOBA_Score__c</fields>
+        <fields>LOBA_Como_Tratado__c</fields>
+        <fields>LOBA_Tratado_Em__c</fields>
+        <relatedList>LOBA_Alerta__c.LOBA_Oportunidade__c</relatedList>
+        <sortField>CREATED_DATE</sortField>
+        <sortOrder>Desc</sortOrder>
+    </relatedLists>
     <relatedObjects>AccountId</relatedObjects>
     <showEmailCheckbox>false</showEmailCheckbox>
     <showHighlightsPanel>false</showHighlightsPanel>

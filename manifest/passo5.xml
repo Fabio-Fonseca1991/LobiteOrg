@@ -6,6 +6,8 @@
         <members>LOBA_CalcularRisco</members>
         <members>LOBA_HighSeason</members>
         <members>LOBA_HighSeasonTest</members>
+        <members>LOBA_MarcarAlertaTratado</members>
+        <members>LOBA_MarcarAlertaTratadoTest</members>
         <members>LOBA_OpportunityContext</members>
         <members>LOBA_OpportunityContextSelector</members>
         <members>LOBA_OpportunityContextService</members>
@@ -111,7 +113,22 @@
     </types>
     <types>
         <members>LOBA_Escada_Alertas</members>
+        <members>LOBA_Marcar_Alerta_Tratado</members>
         <name>Flow</name>
+    </types>
+    <types>
+        <members>Opportunity.LOBA_Marcar_Tratado</members>
+        <name>QuickAction</name>
+    </types>
+    <types>
+        <members>LOBA_Oportunidade_Record_Page</members>
+        <name>FlexiPage</name>
+    </types>
+    <types>
+        <members>Opportunity-LOBA Contrato</members>
+        <members>Opportunity-LOBA Projeto de cozinha</members>
+        <members>Opportunity-LOBA Substituicao de equipamento</members>
+        <name>Layout</name>
     </types>
     <version>67.0</version>
 </Package>
