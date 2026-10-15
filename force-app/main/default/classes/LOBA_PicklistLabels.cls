@@ -4,7 +4,7 @@
  * Each field is described once per transaction.
  *
  * @example
- * String stage = LOBA_PicklistLabels.labelOf(Opportunity.StageName, 'Levantamento tecnico'); // "Levantamento técnico"
+ * String stage = LOBA_PicklistLabels.labelOf(Opportunity.StageName, 'Levantamento técnico'); // "Levantamento técnico"
  */
 public with sharing class LOBA_PicklistLabels {
   private static final Map<Schema.SObjectField, Map<String, String>> LABELS_BY_FIELD = new Map<Schema.SObjectField, Map<String, String>>();

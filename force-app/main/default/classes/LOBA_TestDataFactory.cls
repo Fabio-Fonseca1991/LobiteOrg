@@ -120,7 +120,7 @@ public class LOBA_TestDataFactory {
       StageName = stage,
       CloseDate = closeDate
     );
-    if (recordTypeName == RT_PROJECT && stage != 'Qualificacao') {
+    if (recordTypeName == RT_PROJECT && stage != 'Qualificação') {
       record.LOBA_Data_Abertura__c = closeDate.addDays(120);
       record.LOBA_Energia__c = 'Eletrica';
       record.LOBA_Refeicoes_Dia_Previstas__c = 200;
@@ -128,7 +128,7 @@ public class LOBA_TestDataFactory {
     if (
       recordTypeName != RT_CONTRACT &&
       (stage == 'Proposta' ||
-      stage == 'Negociacao' ||
+      stage == 'Negociação' ||
       stage == 'Ganha')
     ) {
       record.LOBA_Orcamento_Indicado__c = 10000;
@@ -395,7 +395,7 @@ public class LOBA_TestDataFactory {
       OPP_ROLEPLAY,
       accounts.get('restaurant').Id,
       RT_PROJECT,
-      'Negociacao',
+      'Negociação',
       today.addDays(46)
     );
     roleplay.Amount = 63250;
@@ -403,7 +403,7 @@ public class LOBA_TestDataFactory {
       OPP_QUOTATION,
       accounts.get('ruralHotel').Id,
       RT_PROJECT,
-      'Levantamento tecnico',
+      'Levantamento técnico',
       today.addDays(61)
     );
     quotation.Amount = 75000;
@@ -426,7 +426,7 @@ public class LOBA_TestDataFactory {
         OPP_VAZIA,
         accounts.get('entity').Id,
         RT_REPLACEMENT,
-        'Qualificacao',
+        'Qualificação',
         today.addDays(30)
       )
     };

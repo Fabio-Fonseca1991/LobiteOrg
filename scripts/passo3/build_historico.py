@@ -376,7 +376,7 @@ def nova_opp(acc_nome, rt, fase, fecho, criada, linhas=None, familia=None, tipo_
             "LOBA_Area_Cozinha_m2__c": max(12, int(round(m2 * 9))),
         })
     ganha = fase == "Ganha"
-    if v and rt in (RT_SUB, RT_PROJ) and fase not in ("Qualificacao",):
+    if v and rt in (RT_SUB, RT_PROJ) and fase not in ("Qualificação",):
         fator = rng.uniform(0.75, 0.9) if motivo == "Preco" else rng.uniform(0.95, 1.15) if ganha else rng.uniform(0.9, 1.1)
         campos["LOBA_Orcamento_Indicado__c"] = int(round(v * fator / 500) * 500) or 500
     if motivo:
@@ -611,7 +611,7 @@ def aberta(acc_nome, rt, fase, criada_ha, fecho_em, ultima, emails=False, sem_de
     acc = conta(acc_nome)
     criada = HOJE - timedelta(days=criada_ha)
     fecho = HOJE + timedelta(days=fecho_em)
-    if linhas is None and fase in ("Proposta", "Negociacao", "Renovacao"):
+    if linhas is None and fase in ("Proposta", "Negociação", "Renovação"):
         if rt == RT_CONT:
             tipo_contrato, linhas = linhas_contrato(acc)
         elif rt == RT_PROJ:
@@ -660,7 +660,7 @@ heroi_comercial = aberta(
                      "Diretor de F&B prefere que lhe liguem em vez de enviar emails.", "Albufeira")],
 )
 heroi_roleplay = aberta(
-    RAMIRO, RT_PROJ, "Negociacao", criada_ha=117, fecho_em=46, ultima=6, heroi="Role-play",
+    RAMIRO, RT_PROJ, "Negociação", criada_ha=117, fecho_em=46, ultima=6, heroi="Role-play",
     linhas=[["LOBA-CF-03", 2], ["LOBA-FR-05", 1], ["LOBA-FR-04", 1], ["LOBA-LV-03", 1], ["LOBA-AT-04", 5]],
     extra={"LOBA_Data_Abertura__c": "2027-01-15", "LOBA_Energia__c": "Gas", "LOBA_Refeicoes_Dia_Previstas__c": 600,
            "LOBA_Tipo_Servico__c": "A la carte", "LOBA_Potencia_Disponivel_kW__c": 40, "LOBA_Area_Cozinha_m2__c": 70,
@@ -686,7 +686,7 @@ RFP_VGPL = (
     "até 30 de novembro de 2026."
 )
 heroi_quotation = aberta(
-    VGPL, RT_PROJ, "Levantamento tecnico", criada_ha=30, fecho_em=61, ultima=5, heroi="Quotation",
+    VGPL, RT_PROJ, "Levantamento técnico", criada_ha=30, fecho_em=61, ultima=5, heroi="Quotation",
     linhas=[], montante=75000,
     extra={"LOBA_Data_Abertura__c": "2027-03-01", "LOBA_Energia__c": "Eletrica", "LOBA_Refeicoes_Dia_Previstas__c": 220,
            "LOBA_Tipo_Servico__c": "Pequeno-almoco buffet;A la carte;Banquetes e eventos",
@@ -720,45 +720,45 @@ heroi_controlo = aberta(
 # ---- the rest of the pipeline: 5 high, 8 medium, 13 low ----------------------------------------------------------
 reu = reuniao_padrao
 AT = "Assistencia tecnica"
-aberta("Hotel Mercure Porto Gaia", RT_CONT, "Negociacao", 106, -15, 26, sem_decisor=True,
+aberta("Hotel Mercure Porto Gaia", RT_CONT, "Negociação", 106, -15, 26, sem_decisor=True,
        tipo_contrato=AT, linhas=[["LOBA-AT-02", 1]], extra={"LOBA_Fim_Contrato_Atual__c": "2026-12-15"},
        historia="Recuperar o contrato de assistência que está com a Lusoequip e acaba a 15 de dezembro.")
 o = aberta("Lx Boutique Hotel", RT_SUB, "Proposta", 75, -8, 28, emails=True, familia="Frio e conservacao")
 aberta("Pousada de Viseu", RT_PROJ, "Proposta", 140, 20, 24, emails=True,
        historia="Cozinha nova para o restaurante da pousada; proposta enviada, sem resposta.")
-aberta("Telepizza Braga", RT_SUB, "Qualificacao", 50, -5, 30, sem_decisor=True, familia="Confecao",
+aberta("Telepizza Braga", RT_SUB, "Qualificação", 50, -5, 30, sem_decisor=True, familia="Confecao",
        historia="Substituir os fornos da loja; a decisão pode passar pelas compras centrais da Telepizza.")
-aberta("Hotel Vila Galé Santa Cruz", RT_PROJ, "Levantamento tecnico", 60, -3, 16, emails=True, linhas=[],
+aberta("Hotel Vila Galé Santa Cruz", RT_PROJ, "Levantamento técnico", 60, -3, 16, emails=True, linhas=[],
        historia="Remodelação da cozinha de banquetes; frete para a Madeira incluído.")
-aberta("Pousada Mosteiro de Guimarães", RT_CONT, "Renovacao", 56, 41, 25,
+aberta("Pousada Mosteiro de Guimarães", RT_CONT, "Renovação", 56, 41, 25,
        tipo_contrato=AT, linhas=[["LOBA-AT-02", 1]], extra={"LOBA_Fim_Contrato_Atual__c": "2026-11-30"},
        historia="Renovação do contrato de assistência que acaba a 30 de novembro.")
-aberta("Restaurante Fialho", RT_PROJ, "Qualificacao", 40, 75, 9, emails=True, sem_decisor=True, linhas=[],
+aberta("Restaurante Fialho", RT_PROJ, "Qualificação", 40, 75, 9, emails=True, sem_decisor=True, linhas=[],
        historia="Interesse numa cozinha nova depois de ter perdido o projeto em maio para a concorrência.")
 aberta("Casas da Lapa", RT_SUB, "Proposta", 48, -6, 15, familia="Frio e conservacao")
-aberta("TOPO Martim Moniz", RT_CONT, "Renovacao", 70, 30, 22, sem_decisor=True,
+aberta("TOPO Martim Moniz", RT_CONT, "Renovação", 70, 30, 22, sem_decisor=True,
        extra={"LOBA_Fim_Contrato_Atual__c": "2027-05-31"})
 aberta("Pastéis de Belém", RT_SUB, "Proposta", 45, -10, 4, emails=True, familia="Frio e conservacao",
        historia="Vitrines refrigeradas para a sala nova.")
 aberta("Hotel Rural da Barrosinha", RT_PROJ, "Proposta", 95, 25, 17, emails=True)
-aberta("Aldeia da Pedralva", RT_CONT, "Renovacao", 35, -4, 6, sem_decisor=True,
+aberta("Aldeia da Pedralva", RT_CONT, "Renovação", 35, -4, 6, sem_decisor=True,
        extra={"LOBA_Fim_Contrato_Atual__c": "2027-04-30"})
-aberta("Confeitaria Nacional", RT_SUB, "Qualificacao", 60, 30, 25, familia="Confecao")
+aberta("Confeitaria Nacional", RT_SUB, "Qualificação", 60, 30, 25, familia="Confecao")
 aberta("Pousada Convento de Tavira", RT_SUB, "Proposta", 30, 35, 5, familia="Lavagem")
-aberta("Cantinho do Avillez Porto", RT_CONT, "Negociacao", 40, 45, 2, tipo_contrato=AT,
+aberta("Cantinho do Avillez Porto", RT_CONT, "Negociação", 40, 45, 2, tipo_contrato=AT,
        linhas=[["LOBA-AT-03", 1]], extra={"LOBA_Fim_Contrato_Atual__c": "2027-02-28"},
        historia="Passar o contrato de assistência do restaurante para o nível Premium.")
-aberta("Fábrica Coffee Roasters - Rua das Flores", RT_SUB, "Qualificacao", 25, 40, 15, familia="Cafetaria e bar")
+aberta("Fábrica Coffee Roasters - Rua das Flores", RT_SUB, "Qualificação", 25, 40, 15, familia="Cafetaria e bar")
 aberta("A Padaria Portuguesa - Sá da Bandeira", RT_SUB, "Proposta", 28, 30, 7, familia="Confecao")
-aberta("Liiiving in Porto | Bonjardim1079 SB", RT_CONT, "Renovacao", 20, 25, 8, sem_decisor=True)
-aberta("Quinta da Barra By Algartur", RT_SUB, "Qualificacao", 12, 50, 4, familia="Confecao")
-aberta("Pousada de São Bartolomeu", RT_PROJ, "Qualificacao", 70, -12, 9, linhas=[])
+aberta("Liiiving in Porto | Bonjardim1079 SB", RT_CONT, "Renovação", 20, 25, 8, sem_decisor=True)
+aberta("Quinta da Barra By Algartur", RT_SUB, "Qualificação", 12, 50, 4, familia="Confecao")
+aberta("Pousada de São Bartolomeu", RT_PROJ, "Qualificação", 70, -12, 9, linhas=[])
 aberta("Pousada do Castelo de Alvito", RT_SUB, "Proposta", 22, 28, 6, familia="Frio e conservacao")
 aberta("Zé Manel dos Ossos", RT_SUB, "Proposta", 38, 20, 16, familia="Confecao")
-aberta("Frangasqueira Nacional", RT_PROJ, "Levantamento tecnico", 33, 60, 10, linhas=[])
-aberta("Restaurante Ramires", RT_SUB, "Qualificacao", 21, 40, 3, sem_decisor=True, familia="Lavagem",
+aberta("Frangasqueira Nacional", RT_PROJ, "Levantamento técnico", 33, 60, 10, linhas=[])
+aberta("Restaurante Ramires", RT_SUB, "Qualificação", 21, 40, 3, sem_decisor=True, familia="Lavagem",
        historia="Ex-cliente: voltar a falar depois de perder o projeto de março por preço.")
-aberta("Café Arcada", RT_SUB, "Qualificacao", 18, 45, 5, familia="Cafetaria e bar")
+aberta("Café Arcada", RT_SUB, "Qualificação", 18, 45, 5, familia="Cafetaria e bar")
 aberta("Casas do Pastor", RT_SUB, "Proposta", 36, 30, 10, emails=True, familia="Confecao")
 
 # A meeting with a short summary on most open deals past the first stage (the Quotation hero has its own two).
@@ -773,7 +773,7 @@ RESUMOS = [
 for o in opps:
     r = o["risco"]
     if (r and not o["heroi"] and not o["eventos"]
-            and o["campos"]["StageName"] in ("Levantamento tecnico", "Proposta", "Negociacao")):
+            and o["campos"]["StageName"] in ("Levantamento técnico", "Proposta", "Negociação")):
         dias = r["ultima"] + rng.randint(3, 12)
         o["eventos"] = [reu(o["conta"], o, dias, "Reunião: visita e levantamento", rng.choice(RESUMOS))]
 
@@ -793,7 +793,7 @@ for o in opps:
         assert o["campos"].get("LOBA_Motivo_Perda__c")
     if o["rt"] == RT_CONT:
         assert o["campos"].get("LOBA_Tipo_Contrato__c")
-    if st in ("Proposta", "Negociacao", "Ganha") and o["rt"] in (RT_SUB, RT_PROJ):
+    if st in ("Proposta", "Negociação", "Ganha") and o["rt"] in (RT_SUB, RT_PROJ):
         assert o["campos"].get("LOBA_Orcamento_Indicado__c"), o["campos"]["Name"]
 
 
@@ -945,8 +945,6 @@ n_scripts = i
 
 # ---- review table -----------------------------------------------------------------------------------------------
 
-FASE = {"Qualificacao": "Qualificação", "Levantamento tecnico": "Levantamento técnico", "Proposta": "Proposta",
-        "Negociacao": "Negociação", "Renovacao": "Renovação", "Ganha": "Ganha", "Perdida": "Perdida"}
 RT_LABEL = {RT_SUB: "Substituição", RT_PROJ: "Projeto de cozinha", RT_CONT: "Contrato"}
 
 
@@ -989,7 +987,7 @@ md = [
 ]
 for o in sorted([o for o in opps if o["heroi"]], key=lambda o: ["Comercial", "Role-play", "Quotation", "Controlo"].index(o["heroi"])):
     r = o["risco"]
-    md.append(f"| {o['heroi']} | {cel(o['campos']['Name'])} | {FASE[o['campos']['StageName']]} | {eur(o['_valor'])} | "
+    md.append(f"| {o['heroi']} | {cel(o['campos']['Name'])} | {o['campos']['StageName']} | {eur(o['_valor'])} | "
               f"última atividade há {r['ultima']} dias; {'2 últimos emails por abrir' if r['emails'] else 'emails abertos'}; "
               f"{len(o['eventos'])} reunião(ões); risco esperado {r['nivel']} ({r['score']:g}) |")
 md += [
@@ -1005,7 +1003,7 @@ md += [
 ]
 for o in sorted(abertas, key=lambda o: -o["risco"]["score"]):
     r = o["risco"]
-    md.append(f"| {cel(o['conta'])} | {RT_LABEL[o['rt']]} | {FASE[o['campos']['StageName']]} | {eur(o['_valor'])} | "
+    md.append(f"| {cel(o['conta'])} | {RT_LABEL[o['rt']]} | {o['campos']['StageName']} | {eur(o['_valor'])} | "
               f"{o['campos']['CloseDate']}{' (passou)' if r['atrasada'] else ''} | {r['ultima']} | "
               f"{'sim' if r['emails'] else ''} | {'sim' if r['sem_decisor'] else ''} | {r['nivel']} ({r['score']:g}) |")
 md += ["", "## Histórico fechado por mês", "", "| Mês | Ganhas | Valor ganho | Perdidas |", "| --- | --- | --- | --- |"]
