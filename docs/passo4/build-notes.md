@@ -1,6 +1,6 @@
 # Passo 4 · build notes (context service, roadmap 1.5)
 
-`LOBA_OpportunityContextService` gathers, for one or many opportunities, everything both agents and the Fase 2 risk engine need, and returns it typed or as compact pt-PT text for the prompt templates. Design approved by Fábio on 2026-10-15. **Deployed to LobiteOrg on 2026-10-15** with 44 tests passing (96.4 % coverage). This is the first Apex in the project.
+`LOBA_OpportunityContextService` gathers, for one or many opportunities, everything both agents and the Fase 2 risk engine need, and returns it typed or as compact pt-PT text for the prompt templates. Design approved by Fábio on 2026-10-15. **Deployed to LobiteOrg on 2026-10-15** with 44 tests passing (96.2 % coverage). This is the first Apex in the project.
 
 ## What is built
 
