@@ -166,8 +166,7 @@ private class LOBA_RiskScoringServiceTest {
       'B'
     );
     context.daysSinceLastActivity = null;
-    context.stageSinceCreation = true;
-    context.daysInStage = 15;
+    context.daysSinceCreated = 15;
 
     LOBA_RiskScoringService.Result result = score(context);
 
@@ -175,6 +174,22 @@ private class LOBA_RiskScoringServiceTest {
     Assert.isTrue(
       result.reasons[0].startsWith('Sem atividade desde a criação'),
       'Says there was never activity'
+    );
+  }
+
+  @IsTest
+  static void shouldCountFromCreation_WhenNeverActiveButStageChanged() {
+    LOBA_OpportunityContext context = context(SUBSTITUICAO, 'Proposta', 'B');
+    context.daysSinceLastActivity = null;
+    context.daysSinceCreated = 20;
+    context.daysInStage = 2;
+
+    LOBA_RiskScoringService.Result result = score(context);
+
+    Assert.areEqual(
+      35,
+      result.score,
+      'A stage change is not an activity: 20 days since creation, limit 14'
     );
   }
 
@@ -258,7 +273,9 @@ private class LOBA_RiskScoringServiceTest {
     LOBA_OpportunityContext context,
     String channel
   ) {
-    context.decisionMaker.preferredChannel = channel;
+    if (context.decisionMaker != null) {
+      context.decisionMaker.preferredChannel = channel;
+    }
     context.lastEmailDates = new List<Date>{
       Date.today().addDays(-5),
       Date.today().addDays(-10)
@@ -272,7 +289,7 @@ private class LOBA_RiskScoringServiceTest {
   ) {
     return LOBA_RiskScoringService.score(
       context,
-      new LOBA_RiskRules(LOBA_TestDataFactory.riskRules())
+      new LOBA_RiskRules(LOBA_RiskTestData.riskRules())
     );
   }
 }

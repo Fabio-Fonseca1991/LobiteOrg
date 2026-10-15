@@ -71,11 +71,21 @@ public with sharing class LOBA_RiskScoringService {
     public Decimal points;
     public String reason;
 
+    /**
+     * Creates a signal.
+     * @param points Points it adds to the score
+     * @param reason Reason in pt-PT
+     */
     public Signal(Decimal points, String reason) {
       this.points = points;
       this.reason = reason;
     }
 
+    /**
+     * Heaviest signal first.
+     * @param other Another Signal
+     * @return Negative when this signal weighs more
+     */
     public Integer compareTo(Object other) {
       Decimal otherPoints = ((Signal) other).points;
       return points == otherPoints ? 0 : (points > otherPoints ? -1 : 1);
@@ -275,11 +285,9 @@ public with sharing class LOBA_RiskScoringService {
     LOBA_OpportunityContext context,
     LOBA_Regra_Risco__mdt rule
   ) {
-    Boolean neverActive =
-      context.daysSinceLastActivity == null &&
-      context.stageSinceCreation == true;
+    Boolean neverActive = context.daysSinceLastActivity == null;
     Integer days = neverActive
-      ? context.daysInStage
+      ? context.daysSinceCreated
       : context.daysSinceLastActivity;
     if (!isUsable(rule) || days == null) {
       return;
