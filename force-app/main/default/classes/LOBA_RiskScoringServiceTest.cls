@@ -31,6 +31,14 @@ private class LOBA_RiskScoringServiceTest {
       'Says how the decision-maker prefers to be reached'
     );
     Assert.areEqual(
+      new List<String>{
+        LOBA_RiskRules.SIGNAL_NO_ACTIVITY,
+        LOBA_RiskRules.SIGNAL_IGNORED_EMAILS
+      },
+      result.signals,
+      'Fired signals, heaviest first'
+    );
+    Assert.areEqual(
       10000,
       result.alertMinimum.intValue(),
       'A alerts from 10 000 €'

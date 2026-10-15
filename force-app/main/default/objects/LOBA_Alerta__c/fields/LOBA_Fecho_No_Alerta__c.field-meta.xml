@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>LOBA_Fecho_No_Alerta__c</fullName>
+    <description
+  >Data de fecho quando o alerta foi criado, para saber se foi corrigida.</description>
+    <externalId>false</externalId>
+    <label>Data de fecho no alerta</label>
+    <required>false</required>
+    <trackTrending>false</trackTrending>
+    <type>Date</type>
+</CustomField>

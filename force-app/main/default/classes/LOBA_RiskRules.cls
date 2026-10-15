@@ -26,6 +26,10 @@ public with sharing class LOBA_RiskRules {
   public static final String SETTING_LEVEL_HIGH = 'Nível Alto';
   public static final String SETTING_LEVEL_MEDIUM = 'Nível Médio';
   public static final String SETTING_ALERT_MINIMUM = 'Valor mínimo alerta';
+  public static final String SETTING_ALERT_EMAIL_MINUTES = 'Alerta email (minutos)';
+  public static final String SETTING_ALERT_ESCALATE_MINUTES = 'Alerta escalar (minutos)';
+  public static final String SETTING_ALERT_REPEAT_DAYS = 'Alerta repetir (dias)';
+  public static final String SETTING_NEXT_STEP_DAYS = 'Próximo passo (dias)';
 
   private static final Integer SPECIFICITY_RECORD_TYPE = 1;
   private static final Integer SPECIFICITY_SEGMENT = 2;

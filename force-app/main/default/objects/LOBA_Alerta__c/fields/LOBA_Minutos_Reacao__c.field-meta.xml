@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>LOBA_Minutos_Reacao__c</fullName>
+    <description
+  >Minutos entre o alerta e a primeira ação do comercial.</description>
+    <label>Minutos de reação</label>
+    <formula
+  >IF(ISBLANK(LOBA_Tratado_Em__c), NULL, ROUND((LOBA_Tratado_Em__c - CreatedDate) * 1440, 0))</formula>
+    <formulaTreatBlanksAs>BlankAsBlank</formulaTreatBlanksAs>
+    <precision>18</precision>
+    <required>false</required>
+    <scale>0</scale>
+    <trackTrending>false</trackTrending>
+    <type>Number</type>
+    <unique>false</unique>
+</CustomField>

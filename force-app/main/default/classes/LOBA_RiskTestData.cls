@@ -34,7 +34,11 @@ public class LOBA_RiskTestData {
       riskRule('Nível Médio', null, null, null, 30, 0),
       riskRule('Valor mínimo alerta', null, null, null, 5000, 0),
       riskRule('Valor mínimo alerta', null, 'A', null, 10000, 0),
-      riskRule('Valor mínimo alerta', null, 'C', null, 1500, 0)
+      riskRule('Valor mínimo alerta', null, 'C', null, 1500, 0),
+      riskRule('Alerta email (minutos)', null, null, null, 360, 0),
+      riskRule('Alerta escalar (minutos)', null, null, null, 1440, 0),
+      riskRule('Alerta repetir (dias)', null, null, null, 7, 0),
+      riskRule('Próximo passo (dias)', null, null, null, 7, 0)
     };
     return (List<LOBA_Regra_Risco__mdt>) JSON.deserialize(
       JSON.serialize(rules),

@@ -1,7 +1,7 @@
 /**
  * Daily risk scoring (roadmap Fase 2.2): every open opportunity of a LOBA record type gets its score, level
  * and reasons from LOBA_RiskScoringService; opportunities closed since the last run have them cleared.
- * Scheduled at 06:30, before the 07:00 alert flow.
+ * Scheduled at 06:30; when it finishes it queues the daily alerts (LOBA_RiskAlertJob).
  *
  * @example
  * LOBA_RiskScoringBatch.schedule();                          // daily at 06:30
@@ -70,10 +70,10 @@ public with sharing class LOBA_RiskScoringBatch implements Database.Batchable<SO
   }
 
   /**
-   * Nothing to do at the end: the alert flow reads the saved fields.
+   * Queues the daily alerts, which read the scores just saved.
    * @param context Batch context
    */
-  @SuppressWarnings('PMD.EmptyStatementBlock')
   public void finish(Database.BatchableContext context) {
+    System.enqueueJob(new LOBA_RiskAlertJob());
   }
 }

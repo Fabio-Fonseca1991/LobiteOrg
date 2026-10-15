@@ -1,12 +1,23 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <Package xmlns="http://soap.sforce.com/2006/04/metadata">
     <types>
+        <members>LOBA_AvancarAlerta</members>
+        <members>LOBA_AvancarAlertaTest</members>
         <members>LOBA_CalcularRisco</members>
         <members>LOBA_HighSeason</members>
         <members>LOBA_HighSeasonTest</members>
+        <members>LOBA_MarcarAlertaTratado</members>
+        <members>LOBA_MarcarAlertaTratadoTest</members>
         <members>LOBA_OpportunityContext</members>
         <members>LOBA_OpportunityContextSelector</members>
         <members>LOBA_OpportunityContextService</members>
+        <members>LOBA_RiskAlertCheck</members>
+        <members>LOBA_RiskAlertCheckTest</members>
+        <members>LOBA_RiskAlertJob</members>
+        <members>LOBA_RiskAlertService</members>
+        <members>LOBA_RiskAlertServiceTest</members>
+        <members>LOBA_RiskAlertText</members>
+        <members>LOBA_RiskAlertTextTest</members>
         <members>LOBA_RiskRules</members>
         <members>LOBA_RiskRulesTest</members>
         <members>LOBA_RiskScoringBatch</members>
@@ -17,6 +28,10 @@
         <name>ApexClass</name>
     </types>
     <types>
+        <members>LOBA_Regra_Risco.Alerta_Email</members>
+        <members>LOBA_Regra_Risco.Alerta_Escalar</members>
+        <members>LOBA_Regra_Risco.Alerta_Proximo_Passo</members>
+        <members>LOBA_Regra_Risco.Alerta_Repetir</members>
         <members>LOBA_Regra_Risco.Data_Ultrapassada</members>
         <members>LOBA_Regra_Risco.Emails_Ignorados</members>
         <members>LOBA_Regra_Risco.Emails_Ignorados_C</members>
@@ -53,6 +68,23 @@
         <name>CustomMetadata</name>
     </types>
     <types>
+        <members>LOBA_Alerta__c.LOBA_Comercial__c</members>
+        <members>LOBA_Alerta__c.LOBA_Como_Tratado__c</members>
+        <members>LOBA_Alerta__c.LOBA_Email_Em__c</members>
+        <members>LOBA_Alerta__c.LOBA_Email_Enviado_Em__c</members>
+        <members>LOBA_Alerta__c.LOBA_Escalado_Em__c</members>
+        <members>LOBA_Alerta__c.LOBA_Escalar_Em__c</members>
+        <members>LOBA_Alerta__c.LOBA_Estado__c</members>
+        <members>LOBA_Alerta__c.LOBA_Fase_No_Alerta__c</members>
+        <members>LOBA_Alerta__c.LOBA_Fecho_No_Alerta__c</members>
+        <members>LOBA_Alerta__c.LOBA_Gestor__c</members>
+        <members>LOBA_Alerta__c.LOBA_Minutos_Reacao__c</members>
+        <members>LOBA_Alerta__c.LOBA_Motivos__c</members>
+        <members>LOBA_Alerta__c.LOBA_Nota__c</members>
+        <members>LOBA_Alerta__c.LOBA_Oportunidade__c</members>
+        <members>LOBA_Alerta__c.LOBA_Score__c</members>
+        <members>LOBA_Alerta__c.LOBA_Texto__c</members>
+        <members>LOBA_Alerta__c.LOBA_Tratado_Em__c</members>
         <members>LOBA_Regra_Risco__mdt.LOBA_Ativo__c</members>
         <members>LOBA_Regra_Risco__mdt.LOBA_Fase__c</members>
         <members>LOBA_Regra_Risco__mdt.LOBA_Limiar__c</members>
@@ -63,8 +95,48 @@
         <name>CustomField</name>
     </types>
     <types>
+        <members>LOBA_Alerta__c</members>
         <members>LOBA_Regra_Risco__mdt</members>
         <name>CustomObject</name>
+    </types>
+    <types>
+        <members>LOBA_Oportunidade_Em_Risco</members>
+        <name>CustomNotificationType</name>
+    </types>
+    <types>
+        <members>LOBA_Gestores</members>
+        <name>Group</name>
+    </types>
+    <types>
+        <members>LOBA_Agentes_Vendas</members>
+        <name>PermissionSet</name>
+    </types>
+    <types>
+        <members>LOBA_Escada_Alertas</members>
+        <members>LOBA_Marcar_Alerta_Tratado</members>
+        <name>Flow</name>
+    </types>
+    <types>
+        <members>Opportunity.LOBA_Marcar_Tratado</members>
+        <name>QuickAction</name>
+    </types>
+    <types>
+        <members>LOBA_Oportunidade_Record_Page</members>
+        <name>FlexiPage</name>
+    </types>
+    <types>
+        <members>Opportunity-LOBA Contrato</members>
+        <members>Opportunity-LOBA Projeto de cozinha</members>
+        <members>Opportunity-LOBA Substituicao de equipamento</members>
+        <name>Layout</name>
+    </types>
+    <types>
+        <members>LOBA_Alertas</members>
+        <name>ReportType</name>
+    </types>
+    <types>
+        <members>LOBA_Relatorios/LOBA_Alertas_Estado</members>
+        <name>Report</name>
     </types>
     <version>67.0</version>
 </Package>
