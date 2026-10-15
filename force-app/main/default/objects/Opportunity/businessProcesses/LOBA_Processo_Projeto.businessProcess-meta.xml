@@ -4,11 +4,11 @@
     <description>Fases de Projeto de cozinha.</description>
     <isActive>true</isActive>
     <values>
-        <fullName>Qualificacao</fullName>
+        <fullName>Qualificação</fullName>
         <default>false</default>
     </values>
     <values>
-        <fullName>Levantamento tecnico</fullName>
+        <fullName>Levantamento técnico</fullName>
         <default>false</default>
     </values>
     <values>
@@ -16,7 +16,7 @@
         <default>false</default>
     </values>
     <values>
-        <fullName>Negociacao</fullName>
+        <fullName>Negociação</fullName>
         <default>false</default>
     </values>
     <values>

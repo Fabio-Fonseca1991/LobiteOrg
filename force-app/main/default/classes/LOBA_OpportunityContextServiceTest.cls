@@ -504,7 +504,7 @@ private class LOBA_OpportunityContextServiceTest {
           'Bulk ' + i,
           cafeId,
           LOBA_TestDataFactory.RT_REPLACEMENT,
-          'Qualificacao',
+          'Qualificação',
           Date.today().addDays(30)
         )
       );

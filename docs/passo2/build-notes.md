@@ -33,7 +33,7 @@ Design approved by Fábio on 2026-10-14: Claude Doc [Passo 2 · Oportunidade e c
 - **English contact roles and the `None` product family are set inactive** so reps only see the Portuguese values. The English stages are left active (they are simply outside the LOBA sales processes).
 - **The stage path uses the standard Path component**; Path Settings (`pathAssistantEnabled`) are not changed and no guidance is configured.
 - **Record type visibility on the page** uses `{!Record.RecordType.DeveloperName}`.
-- Layout and stage API names are ASCII, labels Portuguese (same convention as Passo 1).
+- Layout API names are ASCII, labels Portuguese (same convention as Passo 1). **Stage API names are the Portuguese names with accents**: Opportunity Stage values can't have a label different from the API name (see below).
 
 ## First validate (2026-10-15)
 
@@ -70,6 +70,17 @@ The Opportunity layout assignments are also mirrored in `force-app/.../profiles/
 - Catalogue: 34 products (Confeção 10, Frio 7, Lavagem 4, Cafetaria e bar 4, Consumíveis 4, Assistência 5), each in the Standard Price Book and `LOBA Tabela 2026` with the same price (total 181 793 €).
 - New forms per record type: Projeto 6 sections / 16 LOBA fields, Substituição 5 / 13, Contrato 5 / 10.
 - Rules, tested with inserts rolled back afterwards (0 leftovers): the 5 valid cases saved and the 7 invalid ones were blocked with their Portuguese message (technical data, budget before Proposta for Projeto and Substituição, contract type, loss reason, cancelled registration, unvalidated Quote). Probability follows the stage (10 / 50 / 60 %); `LOBA_Etapa_Proposta__c` is blank on Contrato by design.
+
+## Stage names with accents (2026-10-15)
+
+The first deploy used ASCII stage API names with accented labels, but Salesforce kept label = API name, so the org showed _Qualificacao, Levantamento tecnico, Negociacao, Renovacao_. Opportunity Stage values can't be renamed either: not in Setup (the Edit page doesn't save a new name) and not by deploy (the label is ignored).
+
+Fix, approved by Fábio:
+
+- The four stages now have accented API names: **Qualificação, Levantamento técnico, Renovação, Negociação**, in the value set, the 3 sales processes, the rules `LOBA_Projeto_Dados_Tecnicos` and `LOBA_Orcamento_Em_Proposta`, the Apex test data and the Passo 3 generator.
+- Deployed with the Passo 4 tests (9 components, 44/44). The deploy made the four old values inactive.
+- Passo 3 cleared and reloaded with the new names (150 opportunities, 47 contacts). The showcases are unchanged: reloaded records keep their created dates and no stage change is recorded.
+- Last step, by hand: delete the four inactive old values in Setup → Object Manager → Opportunity → Fields & Relationships → Stage (section _Inactive Values_, **Del**). No record uses them.
 
 ## Not built here (later phases)
 

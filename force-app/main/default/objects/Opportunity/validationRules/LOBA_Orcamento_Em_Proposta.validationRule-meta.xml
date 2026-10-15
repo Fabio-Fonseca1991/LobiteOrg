@@ -11,7 +11,7 @@
   ),
   OR(
     ISPICKVAL(StageName, "Proposta"),
-    ISPICKVAL(StageName, "Negociacao"),
+    ISPICKVAL(StageName, "Negociação"),
     ISPICKVAL(StageName, "Ganha")
   ),
   ISBLANK(LOBA_Orcamento_Indicado__c)

@@ -45,10 +45,10 @@ SEM DADOS —
 
 ```text
 OPORTUNIDADE Cervejaria Ramiro · Projeto de cozinha · 2026-06
-Projeto de cozinha · Negociacao · 63 250 € · fecho 30/11/2026 (daqui a 46 dias)
+Projeto de cozinha · Negociação · 63 250 € · fecho 30/11/2026 (daqui a 46 dias)
 Abertura 15/01/2027 · energia gás · 600 refeições/dia · serviço: À la carte · 40 kW disponíveis · cozinha com 70 m² · orçamento indicado 60 000 €
 CONTA Cervejaria Ramiro · Restaurante · independente · todo o ano · Grande Lisboa · Potencial A · Prospect · concorrente atual: Frio Atlântico, Lda. (fictício)
-ATIVIDADE última há 6 dias (09/10/2026) · na fase Negociacao há 117 dias (desde a criação)
+ATIVIDADE última há 6 dias (09/10/2026) · na fase Negociação há 117 dias (desde a criação)
 DECISOR Nuno Valente, Chef executivo · prefere Presencial · último email aberto (01/10)
 COMPRAS 12 meses: nenhuma
 SEMELHANTES Projeto de cozinha em Restaurante, 12 meses: 5 fechadas, 1 ganha (20 %), ciclo médio 98 dias; perdas: Concorrência 2, Preço 2
@@ -59,10 +59,10 @@ SEM DADOS —
 
 ```text
 OPORTUNIDADE Hotel Vila Galé Collection Ponte de Lima Vineyards · Projeto de cozinha · 2026-09
-Projeto de cozinha · Levantamento tecnico · 75 000 € · fecho 15/12/2026 (daqui a 61 dias)
+Projeto de cozinha · Levantamento técnico · 75 000 € · fecho 15/12/2026 (daqui a 61 dias)
 Abertura 01/03/2027 · energia elétrica · 220 refeições/dia · serviço: Pequeno-almoço buffet, À la carte, Banquetes e eventos · 60 kW disponíveis · cozinha com 48 m² · orçamento indicado 75 000 €
 CONTA Hotel Vila Galé Collection Ponte de Lima Vineyards · Hotel rural · 4 estrelas · grupo · sazonal · Norte · Potencial A · Prospect
-ATIVIDADE última há 5 dias (10/10/2026) · na fase Levantamento tecnico há 30 dias (desde a criação)
+ATIVIDADE última há 5 dias (10/10/2026) · na fase Levantamento técnico há 30 dias (desde a criação)
 DECISOR Helena Cardoso, Diretora de F&B · prefere Email · último email aberto (02/10)
 COMPRAS 12 meses: nenhuma
 SEMELHANTES Projeto de cozinha em Empreendimento turístico (RNET), 12 meses: 13 fechadas, 3 ganhas (23 %), ciclo médio 106 dias; perdas: Preço 3, Projeto adiado 3, Concorrência 2
@@ -91,9 +91,9 @@ Building the context of all 30 open opportunities at once takes 6 queries and un
 - [x] Context service tested on the four showcase records (Comercial, Role-play, Quotation, Controlo) and a near-empty one.
 - [ ] Storage under 80 %: estimated ~50 %; confirm in Setup → Storage Usage (Salesforce recalculates it with a delay).
 
-## Found while building: Opportunity stage labels have no accents
+## Found while building: Opportunity stage labels had no accents (fixed)
 
-Salesforce ignored the pt-PT labels of the Passo 2 stages: in the org (and in the Lobite app) they read **Qualificacao, Levantamento tecnico, Negociacao, Renovacao**; `ContactRole` and `Product2Family` kept theirs. Confirmed by retrieving `StandardValueSet:OpportunityStage` (label = API name). The context text shows whatever label the org has, so it fixes itself once the labels are corrected (Setup → Object Manager → Opportunity → Fields → Stage → Edit each value). Not changed here: it is a Passo 2 decision.
+Salesforce ignored the pt-PT labels of the Passo 2 stages, and Opportunity Stage values can't be renamed (not in Setup, not by deploy): the label always equals the API name. Fixed on 2026-10-15 by giving the four stages accented API names (**Qualificação, Levantamento técnico, Renovação, Negociação**) and reloading Passo 3; see `docs/passo2/build-notes.md`. The outputs above are from after the fix.
 
 ## Deploy and checks
 

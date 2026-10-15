@@ -4,11 +4,11 @@
     <description>Fases de Contrato.</description>
     <isActive>true</isActive>
     <values>
-        <fullName>Renovacao</fullName>
+        <fullName>Renovação</fullName>
         <default>false</default>
     </values>
     <values>
-        <fullName>Negociacao</fullName>
+        <fullName>Negociação</fullName>
         <default>false</default>
     </values>
     <values>

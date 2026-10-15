@@ -7202,7 +7202,7 @@
       "rt": "LOBA_Projeto_Cozinha",
       "campos": {
         "Name": "Cervejaria Ramiro · Projeto de cozinha · 2026-06",
-        "StageName": "Negociacao",
+        "StageName": "Negociação",
         "CloseDate": "2026-11-30",
         "CreatedDate": "2026-06-20 09:30:00",
         "LOBA_Data_Abertura__c": "2027-01-15",
@@ -7290,7 +7290,7 @@
       "rt": "LOBA_Projeto_Cozinha",
       "campos": {
         "Name": "Hotel Vila Galé Collection Ponte de Lima Vineyards · Projeto de cozinha · 2026-09",
-        "StageName": "Levantamento tecnico",
+        "StageName": "Levantamento técnico",
         "CloseDate": "2026-12-15",
         "CreatedDate": "2026-09-15 09:30:00",
         "Amount": 75000,
@@ -7452,7 +7452,7 @@
       "rt": "LOBA_Contrato",
       "campos": {
         "Name": "Hotel Mercure Porto Gaia · Contrato de assistência · 2026-07",
-        "StageName": "Negociacao",
+        "StageName": "Negociação",
         "CloseDate": "2026-09-30",
         "CreatedDate": "2026-07-01 09:30:00",
         "LOBA_Tipo_Contrato__c": "Assistencia tecnica",
@@ -7695,7 +7695,7 @@
       "rt": "LOBA_Substituicao_Equipamento",
       "campos": {
         "Name": "Telepizza Braga · Substituição de confeção · 2026-08",
-        "StageName": "Qualificacao",
+        "StageName": "Qualificação",
         "CloseDate": "2026-10-10",
         "CreatedDate": "2026-08-26 09:30:00",
         "Amount": 8000,
@@ -7758,7 +7758,7 @@
       "rt": "LOBA_Projeto_Cozinha",
       "campos": {
         "Name": "Hotel Vila Galé Santa Cruz · Projeto de cozinha · 2026-08",
-        "StageName": "Levantamento tecnico",
+        "StageName": "Levantamento técnico",
         "CloseDate": "2026-10-12",
         "CreatedDate": "2026-08-16 09:30:00",
         "Amount": 71000,
@@ -7842,7 +7842,7 @@
       "rt": "LOBA_Contrato",
       "campos": {
         "Name": "Pousada Mosteiro de Guimarães · Contrato de assistência · 2026-08",
-        "StageName": "Renovacao",
+        "StageName": "Renovação",
         "CloseDate": "2026-11-25",
         "CreatedDate": "2026-08-20 09:30:00",
         "LOBA_Tipo_Contrato__c": "Assistencia tecnica",
@@ -7904,7 +7904,7 @@
       "rt": "LOBA_Projeto_Cozinha",
       "campos": {
         "Name": "Restaurante Fialho · Projeto de cozinha · 2026-09",
-        "StageName": "Qualificacao",
+        "StageName": "Qualificação",
         "CloseDate": "2026-12-29",
         "CreatedDate": "2026-09-05 09:30:00",
         "Amount": 31000,
@@ -8050,7 +8050,7 @@
       "rt": "LOBA_Contrato",
       "campos": {
         "Name": "TOPO Martim Moniz · Contrato de assistência · 2026-08",
-        "StageName": "Renovacao",
+        "StageName": "Renovação",
         "CloseDate": "2026-11-14",
         "CreatedDate": "2026-08-06 09:30:00",
         "LOBA_Tipo_Contrato__c": "Assistencia tecnica",
@@ -8276,7 +8276,7 @@
       "rt": "LOBA_Contrato",
       "campos": {
         "Name": "Aldeia da Pedralva · Contrato de consumíveis · 2026-09",
-        "StageName": "Renovacao",
+        "StageName": "Renovação",
         "CloseDate": "2026-10-11",
         "CreatedDate": "2026-09-10 09:30:00",
         "LOBA_Tipo_Contrato__c": "Fornecimento de consumiveis",
@@ -8338,7 +8338,7 @@
       "rt": "LOBA_Substituicao_Equipamento",
       "campos": {
         "Name": "Confeitaria Nacional · Substituição de confeção · 2026-08",
-        "StageName": "Qualificacao",
+        "StageName": "Qualificação",
         "CloseDate": "2026-11-14",
         "CreatedDate": "2026-08-16 09:30:00",
         "Amount": 3000,
@@ -8475,7 +8475,7 @@
       "rt": "LOBA_Contrato",
       "campos": {
         "Name": "Cantinho do Avillez Porto · Contrato de assistência · 2026-09",
-        "StageName": "Negociacao",
+        "StageName": "Negociação",
         "CloseDate": "2026-11-29",
         "CreatedDate": "2026-09-05 09:30:00",
         "LOBA_Tipo_Contrato__c": "Assistencia tecnica",
@@ -8548,7 +8548,7 @@
       "rt": "LOBA_Substituicao_Equipamento",
       "campos": {
         "Name": "Fábrica Coffee Roasters - Rua das Flores · Substituição de cafetaria · 2026-09",
-        "StageName": "Qualificacao",
+        "StageName": "Qualificação",
         "CloseDate": "2026-11-24",
         "CreatedDate": "2026-09-20 09:30:00",
         "Amount": 5000,
@@ -8684,7 +8684,7 @@
       "rt": "LOBA_Contrato",
       "campos": {
         "Name": "Liiiving in Porto | Bonjardim1079 SB · Contrato de consumíveis · 2026-09",
-        "StageName": "Renovacao",
+        "StageName": "Renovação",
         "CloseDate": "2026-11-09",
         "CreatedDate": "2026-09-25 09:30:00",
         "LOBA_Tipo_Contrato__c": "Fornecimento de consumiveis",
@@ -8744,7 +8744,7 @@
       "rt": "LOBA_Substituicao_Equipamento",
       "campos": {
         "Name": "Quinta da Barra By Algartur · Substituição de confeção · 2026-10",
-        "StageName": "Qualificacao",
+        "StageName": "Qualificação",
         "CloseDate": "2026-12-04",
         "CreatedDate": "2026-10-03 09:30:00",
         "Amount": 12000,
@@ -8806,7 +8806,7 @@
       "rt": "LOBA_Projeto_Cozinha",
       "campos": {
         "Name": "Pousada de São Bartolomeu · Projeto de cozinha · 2026-08",
-        "StageName": "Qualificacao",
+        "StageName": "Qualificação",
         "CloseDate": "2026-10-03",
         "CreatedDate": "2026-08-06 09:30:00",
         "Amount": 15000,
@@ -9031,7 +9031,7 @@
       "rt": "LOBA_Projeto_Cozinha",
       "campos": {
         "Name": "Frangasqueira Nacional · Projeto de cozinha · 2026-09",
-        "StageName": "Levantamento tecnico",
+        "StageName": "Levantamento técnico",
         "CloseDate": "2026-12-14",
         "CreatedDate": "2026-09-12 09:30:00",
         "Amount": 40000,
@@ -9114,7 +9114,7 @@
       "rt": "LOBA_Substituicao_Equipamento",
       "campos": {
         "Name": "Restaurante Ramires · Substituição de lavagem · 2026-09",
-        "StageName": "Qualificacao",
+        "StageName": "Qualificação",
         "CloseDate": "2026-11-24",
         "CreatedDate": "2026-09-24 09:30:00",
         "Amount": 12000,
@@ -9177,7 +9177,7 @@
       "rt": "LOBA_Substituicao_Equipamento",
       "campos": {
         "Name": "Café Arcada · Substituição de cafetaria · 2026-09",
-        "StageName": "Qualificacao",
+        "StageName": "Qualificação",
         "CloseDate": "2026-11-29",
         "CreatedDate": "2026-09-27 09:30:00",
         "Amount": 3000,

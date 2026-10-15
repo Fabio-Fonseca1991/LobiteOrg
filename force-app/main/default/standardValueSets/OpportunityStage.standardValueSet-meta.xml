@@ -2,7 +2,7 @@
 <StandardValueSet xmlns="http://soap.sforce.com/2006/04/metadata">
     <sorted>false</sorted>
     <standardValue>
-        <fullName>Qualificacao</fullName>
+        <fullName>Qualificação</fullName>
         <default>false</default>
         <label>Qualificação</label>
         <closed>false</closed>
@@ -11,7 +11,7 @@
         <won>false</won>
     </standardValue>
     <standardValue>
-        <fullName>Levantamento tecnico</fullName>
+        <fullName>Levantamento técnico</fullName>
         <default>false</default>
         <label>Levantamento técnico</label>
         <closed>false</closed>
@@ -29,7 +29,7 @@
         <won>false</won>
     </standardValue>
     <standardValue>
-        <fullName>Renovacao</fullName>
+        <fullName>Renovação</fullName>
         <default>false</default>
         <label>Renovação</label>
         <closed>false</closed>
@@ -38,7 +38,7 @@
         <won>false</won>
     </standardValue>
     <standardValue>
-        <fullName>Negociacao</fullName>
+        <fullName>Negociação</fullName>
         <default>false</default>
         <label>Negociação</label>
         <closed>false</closed>

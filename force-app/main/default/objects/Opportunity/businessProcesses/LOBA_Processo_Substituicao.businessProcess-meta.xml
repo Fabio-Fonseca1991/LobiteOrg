@@ -4,7 +4,7 @@
     <description>Fases de Substituição de equipamento.</description>
     <isActive>true</isActive>
     <values>
-        <fullName>Qualificacao</fullName>
+        <fullName>Qualificação</fullName>
         <default>false</default>
     </values>
     <values>
