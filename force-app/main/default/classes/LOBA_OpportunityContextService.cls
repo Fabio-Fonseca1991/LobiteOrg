@@ -1,15 +1,13 @@
 /**
  * Gathers everything the LOBA agents need about one or many opportunities (roadmap 1.5): the opportunity and
- * its account, recent activity, the decision-maker and their last emails, the account's purchases and how
- * similar deals closed in the last 12 months. Read-only: it never writes a record.
+ * its account, recent activity, the decision-maker and their last emails, the proposal (Quote), the account's
+ * purchases and how similar deals closed in the last 12 months (LOBA_SimilarDeals), plus what is missing
+ * (LOBA_OpportunityContextGaps). Read-only: it never writes a record.
  *
  * Both agents and the Fase 2 risk engine use it, so every number is computed once and the same way; prompts
  * only read the result. Queries run in user mode (LOBA_OpportunityContextSelector), so the context only holds
  * what the running user may see. The bulk method runs a fixed number of queries for any number of
  * opportunities.
- *
- * "Similar" means the same record type and establishment type (tipo); with fewer than MIN_SIMILAR_DEALS
- * closed it widens to the same categoria, and to the whole record type when the account has neither.
  *
  * @example
  * LOBA_OpportunityContext context = LOBA_OpportunityContextService.getContext(opportunityId);
@@ -22,22 +20,21 @@ public with sharing class LOBA_OpportunityContextService {
   @TestVisible
   private static final Integer WINDOW_DAYS = 365;
   @TestVisible
-  private static final Integer MIN_SIMILAR_DEALS = 5;
-  @TestVisible
   private static final Integer MAX_PURCHASES = 5;
-  private static final Integer MAX_LOSS_REASONS = 3;
   private static final Integer LAST_EMAILS = 2;
   private static final String ROLE_DECISION_MAKER = 'Decisor';
   private static final String SUBTYPE_EMAIL = 'Email';
-  private static final String RT_REPLACEMENT = 'LOBA_Substituicao_Equipamento';
-  private static final String RT_PROJECT = 'LOBA_Projeto_Cozinha';
-  private static final String RT_CONTRACT = 'LOBA_Contrato';
-  private static final String KEY_TYPE = 'T';
-  private static final String KEY_CATEGORY = 'C';
-  private static final String KEY_ALL = '*';
-  private static final String SCOPE_IN = ' em ';
-  private static final String SCOPE_ALL_TYPES = ' (todos os tipos)';
-  private static final String DEFAULT_RECORD_TYPE_LABEL = 'Oportunidade';
+  /** Quote statuses in pt-PT (the org shows the standard English labels). */
+  private static final Map<String, String> QUOTE_STATUS_LABELS = new Map<String, String>{
+    'Draft' => 'Rascunho',
+    'Needs Review' => 'Precisa de revisão',
+    'In Review' => 'Em revisão',
+    'Approved' => 'Aprovada',
+    'Rejected' => 'Rejeitada',
+    'Presented' => 'Apresentada',
+    'Accepted' => 'Aceite',
+    'Denied' => 'Recusada'
+  };
   private static final String ERROR_NO_ID = 'Indica a oportunidade.';
   private static final String ERROR_NOT_FOUND = 'Oportunidade não encontrada ou sem acesso: ';
   private static final String ERROR_QUERY = 'Não foi possível ler os dados da oportunidade: ';
@@ -144,8 +141,8 @@ public with sharing class LOBA_OpportunityContextService {
           today
         )
       );
-      groupClosed(
-        data,
+      groupQuotes(data, LOBA_OpportunityContextSelector.selectQuotes(ids));
+      data.similar = new LOBA_SimilarDeals(
         LOBA_OpportunityContextSelector.selectClosedOpportunities(
           recordTypeIds,
           ids,
@@ -199,40 +196,16 @@ public with sharing class LOBA_OpportunityContextService {
     }
   }
 
-  private static void groupClosed(
-    RelatedData data,
-    List<Opportunity> closedDeals
-  ) {
-    for (Opportunity closed : closedDeals) {
-      addClosed(data, scopeKey(closed.RecordTypeId, KEY_ALL, ''), closed);
-      String establishmentType = closed.Account?.LOBA_Tipo_Estabelecimento__c;
-      String category = closed.Account?.LOBA_Categoria__c;
-      if (establishmentType != null) {
-        addClosed(
-          data,
-          scopeKey(closed.RecordTypeId, KEY_TYPE, establishmentType),
-          closed
+  private static void groupQuotes(RelatedData data, List<Quote> quotes) {
+    for (Quote proposal : quotes) {
+      if (!data.quotesByOpportunityId.containsKey(proposal.OpportunityId)) {
+        data.quotesByOpportunityId.put(
+          proposal.OpportunityId,
+          new List<Quote>()
         );
       }
-      if (category != null) {
-        addClosed(
-          data,
-          scopeKey(closed.RecordTypeId, KEY_CATEGORY, category),
-          closed
-        );
-      }
+      data.quotesByOpportunityId.get(proposal.OpportunityId).add(proposal);
     }
-  }
-
-  private static void addClosed(
-    RelatedData data,
-    String key,
-    Opportunity closed
-  ) {
-    if (!data.closedByScopeKey.containsKey(key)) {
-      data.closedByScopeKey.put(key, new List<Opportunity>());
-    }
-    data.closedByScopeKey.get(key).add(closed);
   }
 
   // ─── Building ────────────────────────────────────────────────────────
@@ -260,8 +233,9 @@ public with sharing class LOBA_OpportunityContextService {
       tasks
     );
     setPurchases(context, record, data.wonByAccountId.get(record.AccountId));
-    context.similarDeals = getSimilarDeals(record, data);
-    context.missingData = listMissingData(context);
+    setProposal(context, data.quotesByOpportunityId.get(record.Id), today);
+    context.similarDeals = data.similar.forOpportunity(record);
+    context.missingData = LOBA_OpportunityContextGaps.listMissing(context);
     return context;
   }
 
@@ -440,191 +414,36 @@ public with sharing class LOBA_OpportunityContextService {
     return purchase;
   }
 
-  // ─── Similar deals ───────────────────────────────────────────────────
-
-  private static LOBA_OpportunityContext.SimilarDeals getSimilarDeals(
-    Opportunity record,
-    RelatedData data
+  /** The synced proposal, else the latest (the selector sorts them that way). */
+  private static void setProposal(
+    LOBA_OpportunityContext context,
+    List<Quote> quotes,
+    Date today
   ) {
-    String establishmentType = record.Account?.LOBA_Tipo_Estabelecimento__c;
-    String category = record.Account?.LOBA_Categoria__c;
-    String recordTypeLabel = record.RecordType?.Name ??
-      DEFAULT_RECORD_TYPE_LABEL;
-    String key;
-    String scope;
-    if (establishmentType != null) {
-      key = scopeKey(record.RecordTypeId, KEY_TYPE, establishmentType);
-      scope =
-        recordTypeLabel +
-        SCOPE_IN +
-        LOBA_PicklistLabels.labelOf(
-          Account.LOBA_Tipo_Estabelecimento__c,
-          establishmentType
-        );
+    if (quotes == null || quotes.isEmpty()) {
+      return;
     }
-    if (
-      category != null &&
-      (key == null ||
-      countClosed(data, key) < MIN_SIMILAR_DEALS)
-    ) {
-      key = scopeKey(record.RecordTypeId, KEY_CATEGORY, category);
-      scope =
-        recordTypeLabel +
-        SCOPE_IN +
-        LOBA_PicklistLabels.labelOf(Account.LOBA_Categoria__c, category);
-    }
-    if (key == null) {
-      key = scopeKey(record.RecordTypeId, KEY_ALL, '');
-      scope = recordTypeLabel + SCOPE_ALL_TYPES;
-    }
-    LOBA_OpportunityContext.SimilarDeals summary = data.similarByScopeKey.get(
-      key
-    );
-    if (summary == null) {
-      summary = summarize(
-        scope,
-        data.closedByScopeKey.get(key) ?? new List<Opportunity>()
-      );
-      data.similarByScopeKey.put(key, summary);
-    }
-    return summary;
-  }
-
-  private static Integer countClosed(RelatedData data, String key) {
-    return data.closedByScopeKey.get(key)?.size() ?? 0;
-  }
-
-  private static LOBA_OpportunityContext.SimilarDeals summarize(
-    String scope,
-    List<Opportunity> deals
-  ) {
-    LOBA_OpportunityContext.SimilarDeals summary = new LOBA_OpportunityContext.SimilarDeals();
-    summary.scope = scope;
-    summary.closedCount = deals.size();
-    Integer cycleDays = 0;
-    Map<String, Integer> lossesByReason = new Map<String, Integer>();
-    for (Opportunity deal : deals) {
-      if (deal.IsWon) {
-        summary.wonCount++;
-        cycleDays += Math.max(
-          0,
-          deal.CreatedDate.date().daysBetween(deal.CloseDate)
-        );
-      } else if (deal.LOBA_Motivo_Perda__c != null) {
-        lossesByReason.put(
-          deal.LOBA_Motivo_Perda__c,
-          (lossesByReason.get(deal.LOBA_Motivo_Perda__c) ?? 0) + 1
-        );
-      }
-    }
-    if (summary.closedCount > 0) {
-      summary.winRatePercent = Math.round(
-        summary.wonCount * 100.0 / summary.closedCount
-      );
-    }
-    if (summary.wonCount > 0) {
-      summary.averageCycleDays = Math.round(cycleDays * 1.0 / summary.wonCount);
-    }
-    summary.lossReasons = topLossReasons(lossesByReason);
-    return summary;
-  }
-
-  private static List<String> topLossReasons(
-    Map<String, Integer> lossesByReason
-  ) {
-    List<LossReason> reasons = new List<LossReason>();
-    for (String value : lossesByReason.keySet()) {
-      reasons.add(
-        new LossReason(
-          LOBA_PicklistLabels.labelOf(Opportunity.LOBA_Motivo_Perda__c, value),
-          lossesByReason.get(value)
-        )
-      );
-    }
-    reasons.sort();
-    List<String> top = new List<String>();
-    for (LossReason reason : reasons) {
-      if (top.size() == MAX_LOSS_REASONS) {
-        break;
-      }
-      top.add(reason.label + ' ' + reason.count);
-    }
-    return top;
-  }
-
-  private static String scopeKey(Id recordTypeId, String kind, String value) {
-    return String.valueOf(recordTypeId) + '|' + kind + '|' + value;
-  }
-
-  // ─── Missing data ────────────────────────────────────────────────────
-
-  private static List<String> listMissingData(LOBA_OpportunityContext context) {
-    List<String> missing = new List<String>();
-    if (context.accountId == null) {
-      missing.add('conta');
-    } else {
-      addIfMissing(missing, context.accountProfile, 'perfil da conta');
-      addIfMissing(missing, context.accountPotential, 'potencial da conta');
-    }
-    addIfMissing(missing, context.amount, 'valor');
-    if (context.recordTypeName == RT_REPLACEMENT) {
-      addIfMissing(missing, context.clientBudget, 'orçamento indicado');
-      addIfMissing(
-        missing,
-        context.equipmentToReplace,
-        'equipamento a substituir'
-      );
-      addIfMissing(missing, context.equipmentFamily, 'família do equipamento');
-    } else if (context.recordTypeName == RT_PROJECT) {
-      addIfMissing(missing, context.clientBudget, 'orçamento indicado');
-      addIfMissing(missing, context.openingDate, 'data de abertura');
-      addIfMissing(missing, context.energy, 'energia');
-      addIfMissing(
-        missing,
-        context.plannedMealsPerDay,
-        'refeições por dia previstas'
-      );
-    } else if (context.recordTypeName == RT_CONTRACT) {
-      addIfMissing(missing, context.contractType, 'tipo de contrato');
-      addIfMissing(
-        missing,
-        context.currentContractEnd,
-        'fim do contrato atual'
-      );
-    }
-    if (context.decisionMaker == null) {
-      missing.add('decisor');
-    } else {
-      addIfMissing(
-        missing,
-        context.decisionMaker.preferredChannel,
-        'canal preferido do decisor'
-      );
-    }
-    addIfMissing(missing, context.lastActivityDate, 'atividades');
-    if (context.similarDeals.closedCount == 0) {
-      missing.add('oportunidades semelhantes fechadas');
-    }
-    return missing;
-  }
-
-  private static void addIfMissing(
-    List<String> missing,
-    Object value,
-    String label
-  ) {
-    if (
-      value == null ||
-      (value instanceof String && String.isBlank((String) value))
-    ) {
-      missing.add(label);
-    }
+    Quote current = quotes[0];
+    LOBA_OpportunityContext.Proposal proposal = new LOBA_OpportunityContext.Proposal();
+    proposal.quoteId = current.Id;
+    proposal.quoteNumber = current.QuoteNumber;
+    proposal.statusValue = current.Status;
+    proposal.status = QUOTE_STATUS_LABELS.get(current.Status) ?? current.Status;
+    proposal.sentDate = current.CreatedDate?.date();
+    proposal.expirationDate = current.ExpirationDate;
+    proposal.daysToExpiry = current.ExpirationDate == null
+      ? null
+      : today.daysBetween(current.ExpirationDate);
+    proposal.total = current.GrandTotal;
+    proposal.synced = current.IsSyncing;
+    context.proposal = proposal;
+    context.proposalCount = quotes.size();
   }
 
   // ─── Inner types ─────────────────────────────────────────────────────
 
   /**
-   * Everything loaded for one call, grouped by opportunity, account or similarity scope.
+   * Everything loaded for one call, grouped by opportunity or account.
    */
   private class RelatedData {
     List<Opportunity> opportunities = new List<Opportunity>();
@@ -632,34 +451,8 @@ public with sharing class LOBA_OpportunityContextService {
     Map<Id, List<Task>> tasksByOpportunityId = new Map<Id, List<Task>>();
     Map<Id, Date> lastEventDateByOpportunityId = new Map<Id, Date>();
     Map<Id, List<Opportunity>> wonByAccountId = new Map<Id, List<Opportunity>>();
-    Map<String, List<Opportunity>> closedByScopeKey = new Map<String, List<Opportunity>>();
-    Map<String, LOBA_OpportunityContext.SimilarDeals> similarByScopeKey = new Map<String, LOBA_OpportunityContext.SimilarDeals>();
-  }
-
-  /**
-   * A loss reason and how often it happened, sorted most frequent first, then by label.
-   */
-  private class LossReason implements Comparable {
-    String label;
-    Integer count;
-
-    LossReason(String label, Integer count) {
-      this.label = label;
-      this.count = count;
-    }
-
-    /**
-     * Orders by count (highest first), then by label.
-     * @param other Another LossReason
-     * @return Negative when this one comes first, positive when the other does, 0 when equal
-     */
-    public Integer compareTo(Object other) {
-      LossReason that = (LossReason) other;
-      if (this.count != that.count) {
-        return that.count - this.count;
-      }
-      return this.label.compareTo(that.label);
-    }
+    Map<Id, List<Quote>> quotesByOpportunityId = new Map<Id, List<Quote>>();
+    LOBA_SimilarDeals similar = new LOBA_SimilarDeals(null);
   }
 
   /**

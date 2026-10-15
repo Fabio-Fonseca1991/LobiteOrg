@@ -5,7 +5,7 @@
 @IsTest
 private class LOBA_OpportunityContextServiceTest {
   private static final Integer BULK_SIZE = 251;
-  private static final Integer QUERIES_PER_CALL = 6;
+  private static final Integer QUERIES_PER_CALL = 7;
 
   @TestSetup
   static void setupShowcases() {

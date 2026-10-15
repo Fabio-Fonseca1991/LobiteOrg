@@ -11,6 +11,11 @@ public with sharing class LOBA_OpportunityContextFormatter {
   private static final String NOTHING = '—';
   private static final String CURRENCY_SUFFIX = ' €';
   private static final String ERROR_NO_CONTEXT = 'Contexto em falta.';
+  /** Quote statuses after the client answered: no validity to show. */
+  private static final Set<String> FINAL_QUOTE_STATUSES = new Set<String>{
+    'Accepted',
+    'Denied'
+  };
 
   private LOBA_OpportunityContextFormatter() {
     // Static methods only.
@@ -21,7 +26,7 @@ public with sharing class LOBA_OpportunityContextFormatter {
   /**
    * Formats a context as prompt text.
    * @param context The context built by LOBA_OpportunityContextService
-   * @return One block per line: OPORTUNIDADE, details, CONTA, ATIVIDADE, DECISOR, COMPRAS, SEMELHANTES, SEM DADOS
+   * @return One block per line: OPORTUNIDADE, details, PROPOSTA, CONTA, ATIVIDADE, DECISOR, COMPRAS, SEMELHANTES, SEM DADOS
    * @throws IllegalArgumentException when the context is null
    */
   public static String format(LOBA_OpportunityContext context) {
@@ -36,6 +41,7 @@ public with sharing class LOBA_OpportunityContextFormatter {
     if (String.isNotBlank(details)) {
       lines.add(details);
     }
+    lines.add('PROPOSTA ' + proposalLine(context));
     lines.add('CONTA ' + accountLine(context));
     lines.add('ATIVIDADE ' + activityLine(context));
     lines.add('DECISOR ' + decisionMakerLine(context));
@@ -166,6 +172,50 @@ public with sharing class LOBA_OpportunityContextFormatter {
     if (context.kitchenAreaM2 != null) {
       parts.add('cozinha com ' + formatNumber(context.kitchenAreaM2) + ' m²');
     }
+  }
+
+  /** E.g. "nº 00000012 · Apresentada · 45 000 € · enviada a 08/09/2026 · válida até 08/10/2026 (expirou há 7 dias)". */
+  private static String proposalLine(LOBA_OpportunityContext context) {
+    LOBA_OpportunityContext.Proposal proposal = context.proposal;
+    if (proposal == null) {
+      return 'nenhuma';
+    }
+    List<String> parts = new List<String>{
+      'nº ' + proposal.quoteNumber,
+      proposal.status,
+      formatMoney(proposal.total)
+    };
+    if (proposal.sentDate != null) {
+      parts.add('enviada a ' + formatDate(proposal.sentDate));
+    }
+    if (
+      proposal.expirationDate != null &&
+      !FINAL_QUOTE_STATUSES.contains(proposal.statusValue)
+    ) {
+      parts.add(
+        'válida até ' +
+          formatDate(proposal.expirationDate) +
+          ' (' +
+          expiryText(proposal.daysToExpiry) +
+          ')'
+      );
+    }
+    if (context.proposalCount > 1) {
+      parts.add(context.proposalCount + ' versões');
+    }
+    if (proposal.synced != true) {
+      parts.add('não sincronizada com a oportunidade');
+    }
+    return joinParts(parts);
+  }
+
+  private static String expiryText(Integer days) {
+    if (days == 0) {
+      return 'expira hoje';
+    }
+    return days > 0
+      ? 'expira daqui a ' + daysText(days)
+      : 'expirou há ' + daysText(-days);
   }
 
   private static String accountLine(LOBA_OpportunityContext context) {

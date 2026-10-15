@@ -1,0 +1,168 @@
+/**
+ * Tests for the proposal (Quote) in the opportunity context: what the context holds, the PROPOSTA line and
+ * "proposta" in the missing data.
+ */
+@IsTest
+private class LOBA_OpportunityContextProposalTest {
+  @TestSetup
+  static void setup() {
+    LOBA_TestDataFactory.createShowcases();
+  }
+
+  @IsTest
+  static void shouldDescribeProposal_WhenDealHasOne() {
+    Test.startTest();
+    LOBA_OpportunityContext context = context(
+      LOBA_TestDataFactory.OPP_COMERCIAL
+    );
+    Test.stopTest();
+
+    Assert.isNotNull(context.proposal, 'Comercial has a proposal');
+    Assert.areEqual('Apresentada', context.proposal.status, 'pt-PT status');
+    Assert.areEqual(
+      -LOBA_TestDataFactory.COMERCIAL_PROPOSAL_EXPIRED_DAYS_AGO,
+      context.proposal.daysToExpiry,
+      'Expired a week ago'
+    );
+    Assert.areEqual(1, context.proposalCount, 'One version');
+    String text = LOBA_OpportunityContextFormatter.format(context);
+    Assert.isTrue(text.contains('\nPROPOSTA nº '), text);
+    Assert.isTrue(text.contains('Apresentada'), text);
+    Assert.isTrue(
+      text.contains(
+        '(expirou há ' +
+          LOBA_TestDataFactory.COMERCIAL_PROPOSAL_EXPIRED_DAYS_AGO +
+          ' dias)'
+      ),
+      text
+    );
+  }
+
+  @IsTest
+  static void shouldTakeLatestVersion_WhenThereAreSeveral() {
+    Id comercialId = opportunityId(LOBA_TestDataFactory.OPP_COMERCIAL);
+    Quote first = [SELECT Id FROM Quote WHERE OpportunityId = :comercialId];
+    Test.setCreatedDate(first.Id, Datetime.now().addDays(-30));
+    Quote revised = LOBA_TestDataFactory.newProposal(
+      comercialId,
+      LOBA_TestDataFactory.PROPOSAL_DAYS_LEFT
+    );
+    revised.Name = 'Proposta revista';
+    insert revised;
+
+    LOBA_OpportunityContext context = context(
+      LOBA_TestDataFactory.OPP_COMERCIAL
+    );
+
+    Assert.areEqual(revised.Id, context.proposal.quoteId, 'The newest version');
+    Assert.areEqual(2, context.proposalCount, 'Two versions');
+    Assert.isTrue(
+      LOBA_OpportunityContextFormatter.format(context).contains('2 versões'),
+      'Says how many versions'
+    );
+  }
+
+  @IsTest
+  static void shouldListProposalAsMissing_WhenDealAtProposalStageHasNone() {
+    Id controloId = opportunityId(LOBA_TestDataFactory.OPP_CONTROLO);
+    delete [SELECT Id FROM Quote WHERE OpportunityId = :controloId];
+
+    LOBA_OpportunityContext context = context(
+      LOBA_TestDataFactory.OPP_CONTROLO
+    );
+
+    Assert.isNull(context.proposal, 'No proposal');
+    Assert.isTrue(
+      context.missingData.contains('proposta'),
+      String.join(context.missingData, ', ')
+    );
+    Assert.isTrue(
+      LOBA_OpportunityContextFormatter.format(context)
+        .contains('\nPROPOSTA nenhuma'),
+      'Says there is none'
+    );
+  }
+
+  @IsTest
+  static void shouldNotAskForProposal_WhenDealIsStillInSurvey() {
+    LOBA_OpportunityContext context = context(
+      LOBA_TestDataFactory.OPP_QUOTATION
+    );
+
+    Assert.isNull(context.proposal, 'Quotation has no proposal yet');
+    Assert.isFalse(
+      context.missingData.contains('proposta'),
+      'Not expected in Levantamento técnico'
+    );
+  }
+
+  @IsTest
+  static void shouldHideValidity_WhenClientAlreadyAnswered() {
+    LOBA_OpportunityContext context = new LOBA_OpportunityContext();
+    context.name = 'Teste';
+    context.recordTypeLabel = 'Contrato';
+    context.stage = 'Proposta';
+    context.proposal = proposal('Accepted', 'Aceite', -40);
+    context.proposalCount = 1;
+
+    String text = LOBA_OpportunityContextFormatter.format(context);
+
+    Assert.isTrue(
+      text.contains('\nPROPOSTA nº 00000001 · Aceite · 12 000 €'),
+      text
+    );
+    Assert.isFalse(
+      text.contains('válida até'),
+      'An accepted proposal has no validity to show'
+    );
+  }
+
+  @IsTest
+  static void shouldSayWhenItExpires_WhenStillValid() {
+    LOBA_OpportunityContext context = new LOBA_OpportunityContext();
+    context.name = 'Teste';
+    context.recordTypeLabel = 'Contrato';
+    context.stage = 'Proposta';
+    context.proposal = proposal('Presented', 'Apresentada', 5);
+    context.proposalCount = 1;
+
+    Assert.isTrue(
+      LOBA_OpportunityContextFormatter.format(context)
+        .contains('(expira daqui a 5 dias)'),
+      'Days left'
+    );
+    context.proposal.daysToExpiry = 0;
+    Assert.isTrue(
+      LOBA_OpportunityContextFormatter.format(context)
+        .contains('(expira hoje)'),
+      'Last day'
+    );
+  }
+
+  // ─── Helpers ─────────────────────────────────────────────────────────
+
+  private static LOBA_OpportunityContext.Proposal proposal(
+    String value,
+    String label,
+    Integer daysToExpiry
+  ) {
+    LOBA_OpportunityContext.Proposal proposal = new LOBA_OpportunityContext.Proposal();
+    proposal.quoteNumber = '00000001';
+    proposal.statusValue = value;
+    proposal.status = label;
+    proposal.total = 12000;
+    proposal.sentDate = Date.today().addDays(daysToExpiry - 30);
+    proposal.expirationDate = Date.today().addDays(daysToExpiry);
+    proposal.daysToExpiry = daysToExpiry;
+    proposal.synced = true;
+    return proposal;
+  }
+
+  private static LOBA_OpportunityContext context(String name) {
+    return LOBA_OpportunityContextService.getContext(opportunityId(name));
+  }
+
+  private static Id opportunityId(String name) {
+    return [SELECT Id FROM Opportunity WHERE Name = :name LIMIT 1].Id;
+  }
+}

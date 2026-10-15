@@ -30,7 +30,7 @@
 
 ---
 
-### Task 1: Prospects (data)
+### Task 1: Prospects (data) — done 2026-10-15
 
 **Files:** Modify `scripts/passo1/build_contas_exemplo.py` (6 new `RNET_ROWS`, keys `H6`–`H11`, Type Prospect, simulated fields flagged as today); create a loader `data/passo1/apex/8-prospects.apex` that inserts only those 6 (skips any already present by `LOBA_Registo_Turismo__c`); regenerate `data/passo1/*`.
 
@@ -39,7 +39,9 @@
 - [ ] Step 3: run `8-prospects.apex`; query: 61 establishments, the 6 with geocode and Potencial; rerunning inserts nothing.
 - [ ] Step 4: commit.
 
-### Task 2: Probability and deal context
+### Task 2: Probability and deal context — done 2026-10-16
+
+Also done before Task 3 (Fábio, 2026-10-16): proposals as synced Quotes in the Passo 3 history and a PROPOSTA line in the context; see `docs/passo3/build-notes.md` and `docs/passo4/build-notes.md`.
 
 **Files:** Create `LOBA_Probabilidade.cls`, `LOBA_Pesquisa.cls` (name lookup), `LOBA_ContextoOportunidade.cls` (+ tests). Modify `LOBA_OpportunityContext` / service only if a needed fact is missing (high-season months for "low season").
 

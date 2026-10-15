@@ -2,16 +2,17 @@
 
 Gerado por `scripts/passo3/build_historico.py` (data de referência 2026-10-15). **Tudo é simulado** e marcado: as oportunidades começam a descrição por “Histórico simulado (Passo 3)”, os contactos são pessoas fictícias com email `@exemplo.invalid`. As contas, os produtos e os preços vêm dos Passos 1 e 2.
 
-| Registo                                    | Quantidade                  |
-| ------------------------------------------ | --------------------------- |
-| Contas com oportunidades                   | 30                          |
-| Contactos (fictícios)                      | 47                          |
-| Oportunidades fechadas (10/2025 a 10/2026) | 120: 45 ganhas, 75 perdidas |
-| Oportunidades abertas                      | 30                          |
-| Linhas de produto                          | 297                         |
-| Tarefas (chamadas e emails)                | 401                         |
-| Reuniões com resumo                        | 18                          |
-| Papéis de contacto                         | 168                         |
+| Registo                                             | Quantidade                                     |
+| --------------------------------------------------- | ---------------------------------------------- |
+| Contas com oportunidades                            | 30                                             |
+| Contactos (fictícios)                               | 47                                             |
+| Oportunidades fechadas (10/2025 a 10/2026)          | 120: 45 ganhas, 75 perdidas                    |
+| Oportunidades abertas                               | 30                                             |
+| Linhas de produto                                   | 297                                            |
+| Tarefas (chamadas e emails)                         | 414                                            |
+| Reuniões com resumo                                 | 18                                             |
+| Papéis de contacto                                  | 168                                            |
+| Propostas (Quotes sincronizadas com a oportunidade) | 139: 19 apresentadas, 45 aceites, 75 recusadas |
 
 ## Registos de demonstração
 
@@ -132,4 +133,4 @@ Motivos de perda: Concorrência 19, Preço 18, Sem orçamento 16, Projeto adiado
 | Frangasqueira Nacional                                    | André Reis         | Responsável de manutenção     | WhatsApp        |
 | Vila Galé - Sociedade de Empreendimentos Turísticos, S.A. | Patrícia Monteiro  | Diretoraa de compras do grupo | Email           |
 
-Carregar: os scripts `data/passo3/apex/1-` a `15-` por ordem (contactos primeiro), com `sf apex run --file`. Limpar: `0-limpar.apex`.
+Carregar: os scripts `data/passo3/apex/1-` a `24-` por ordem (contactos primeiro), com `sf apex run --file`. Limpar: `0-limpar.apex`.

@@ -6,11 +6,19 @@
         <members>LOBA_HighSeason</members>
         <members>LOBA_HighSeasonTest</members>
         <members>LOBA_OpportunityContext</members>
+        <members>LOBA_OpportunityContextFormatter</members>
+        <members>LOBA_OpportunityContextFormatterTest</members>
+        <members>LOBA_OpportunityContextGaps</members>
+        <members>LOBA_OpportunityContextProposalTest</members>
+        <members>LOBA_OpportunityContextSelector</members>
         <members>LOBA_OpportunityContextService</members>
+        <members>LOBA_OpportunityContextServiceTest</members>
         <members>LOBA_Pesquisa</members>
         <members>LOBA_PesquisaTest</members>
         <members>LOBA_Probabilidade</members>
         <members>LOBA_ProbabilidadeTest</members>
+        <members>LOBA_SimilarDeals</members>
+        <members>LOBA_TestDataFactory</members>
         <name>ApexClass</name>
     </types>
     <types>

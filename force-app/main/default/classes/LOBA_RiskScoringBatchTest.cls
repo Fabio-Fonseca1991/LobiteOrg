@@ -167,8 +167,11 @@ private class LOBA_RiskScoringBatchTest {
 
   @IsTest
   static void shouldScheduleDailyRun_WhenScheduled() {
+    // The org's own "LOBA Risco diário" job may exist: schedule under a test name.
+    String testJobName = LOBA_RiskScoringBatch.JOB_NAME + ' (teste)';
+
     Test.startTest();
-    String jobId = LOBA_RiskScoringBatch.schedule();
+    String jobId = LOBA_RiskScoringBatch.schedule(testJobName);
     Test.stopTest();
 
     CronTrigger job = [
@@ -181,11 +184,7 @@ private class LOBA_RiskScoringBatchTest {
       job.CronExpression,
       'Every day at 06:30'
     );
-    Assert.areEqual(
-      LOBA_RiskScoringBatch.JOB_NAME,
-      job.CronJobDetail.Name,
-      'Job name'
-    );
+    Assert.areEqual(testJobName, job.CronJobDetail.Name, 'Job name');
   }
 
   private static Id opportunityId(String name) {
