@@ -47,6 +47,8 @@ public with sharing class LOBA_RiskScoringService {
     public String segment { get; set; }
     /** Reasons in pt-PT, heaviest first. */
     public List<String> reasons { get; set; }
+    /** Signals that fired (LOBA_RiskRules.SIGNAL_* values), heaviest first. */
+    public List<String> signals { get; set; }
     /** Minimum amount for the daily alert in this segment (Valor mínimo alerta); null when not set. */
     public Decimal alertMinimum { get; set; }
 
@@ -55,6 +57,7 @@ public with sharing class LOBA_RiskScoringService {
      */
     public Result() {
       this.reasons = new List<String>();
+      this.signals = new List<String>();
     }
 
     /**
@@ -68,15 +71,18 @@ public with sharing class LOBA_RiskScoringService {
 
   /** One signal that fired, with its points and reason. */
   private class Signal implements Comparable {
+    public String name;
     public Decimal points;
     public String reason;
 
     /**
      * Creates a signal.
+     * @param rule Rule it comes from (its LOBA_Sinal__c names the signal)
      * @param points Points it adds to the score
      * @param reason Reason in pt-PT
      */
-    public Signal(Decimal points, String reason) {
+    public Signal(LOBA_Regra_Risco__mdt rule, Decimal points, String reason) {
+      this.name = rule.LOBA_Sinal__c;
       this.points = points;
       this.reason = reason;
     }
@@ -236,6 +242,7 @@ public with sharing class LOBA_RiskScoringService {
     for (Signal signal : signals) {
       total += signal.points;
       result.reasons.add(signal.reason);
+      result.signals.add(signal.name);
     }
     if (incomplete) {
       result.reasons.add(
@@ -299,6 +306,7 @@ public with sharing class LOBA_RiskScoringService {
     if (days >= limitDays) {
       signals.add(
         new Signal(
+          rule,
           rule.LOBA_Peso__c,
           what + days + ' dias (limite ' + limitDays.intValue() + ')'
         )
@@ -307,6 +315,7 @@ public with sharing class LOBA_RiskScoringService {
       // Half the weight from 2/3 of the limit (14 of 21 days in the roadmap example).
       signals.add(
         new Signal(
+          rule,
           rule.LOBA_Peso__c / 2,
           what + days + ' dias, perto do limite de ' + limitDays.intValue()
         )
@@ -330,7 +339,7 @@ public with sharing class LOBA_RiskScoringService {
     if (String.isNotBlank(channel) && channel != CHANNEL_EMAIL) {
       reason += ' (prefere ' + channel + ')';
     }
-    signals.add(new Signal(rule.LOBA_Peso__c, reason));
+    signals.add(new Signal(rule, rule.LOBA_Peso__c, reason));
   }
 
   private static void addCloseDatePassed(
@@ -344,6 +353,7 @@ public with sharing class LOBA_RiskScoringService {
     Integer daysLate = context.daysToClose == null ? 0 : -context.daysToClose;
     signals.add(
       new Signal(
+        rule,
         rule.LOBA_Peso__c,
         'Data de fecho ultrapassada há ' + daysLate + ' dias'
       )
@@ -366,6 +376,7 @@ public with sharing class LOBA_RiskScoringService {
     }
     signals.add(
       new Signal(
+        rule,
         rule.LOBA_Peso__c,
         'Na fase ' +
           context.stage +
@@ -387,7 +398,11 @@ public with sharing class LOBA_RiskScoringService {
       return;
     }
     signals.add(
-      new Signal(rule.LOBA_Peso__c, 'Sem decisor identificado na oportunidade')
+      new Signal(
+        rule,
+        rule.LOBA_Peso__c,
+        'Sem decisor identificado na oportunidade'
+      )
     );
   }
 
@@ -406,6 +421,7 @@ public with sharing class LOBA_RiskScoringService {
     }
     signals.add(
       new Signal(
+        rule,
         rule.LOBA_Peso__c,
         'A época alta começa daqui a ' +
           context.daysToHighSeason +
