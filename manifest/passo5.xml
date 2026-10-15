@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <Package xmlns="http://soap.sforce.com/2006/04/metadata">
     <types>
+        <members>LOBA_AvancarAlerta</members>
+        <members>LOBA_AvancarAlertaTest</members>
         <members>LOBA_CalcularRisco</members>
         <members>LOBA_HighSeason</members>
         <members>LOBA_HighSeasonTest</members>
@@ -106,6 +108,10 @@
     <types>
         <members>LOBA_Agentes_Vendas</members>
         <name>PermissionSet</name>
+    </types>
+    <types>
+        <members>LOBA_Escada_Alertas</members>
+        <name>Flow</name>
     </types>
     <version>67.0</version>
 </Package>
