@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<Package xmlns="http://soap.sforce.com/2006/04/metadata">
+    <types>
+        <members>LOBA_OpportunityContext</members>
+        <members>LOBA_OpportunityContextFormatter</members>
+        <members>LOBA_OpportunityContextFormatterTest</members>
+        <members>LOBA_OpportunityContextSelector</members>
+        <members>LOBA_OpportunityContextService</members>
+        <members>LOBA_OpportunityContextServiceTest</members>
+        <members>LOBA_PicklistLabels</members>
+        <members>LOBA_PicklistLabelsTest</members>
+        <members>LOBA_TestDataFactory</members>
+        <name>ApexClass</name>
+    </types>
+    <types>
+        <members>LOBA_Relatorios</members>
+        <members>LOBA_Relatorios/LOBA_Fechadas_Por_Mes</members>
+        <name>Report</name>
+    </types>
+    <version>67.0</version>
+</Package>

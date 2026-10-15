@@ -22,7 +22,9 @@
     "data:passo2": "python -I scripts/passo2/build_catalogo.py data/passo2",
     "validate:passo3": "sf project deploy start --manifest manifest/passo3.xml --dry-run --wait 10",
     "deploy:passo3": "sf project deploy start --manifest manifest/passo3.xml --wait 10",
-    "data:passo3": "python -I scripts/passo3/build_historico.py data/passo1/contas-exemplo.json data/passo2/catalogo.json data/passo3"
+    "data:passo3": "python -I scripts/passo3/build_historico.py data/passo1/contas-exemplo.json data/passo2/catalogo.json data/passo3",
+    "validate:passo4": "sf project deploy start --manifest manifest/passo4.xml --dry-run --test-level RunSpecifiedTests --tests LOBA_OpportunityContextServiceTest --tests LOBA_OpportunityContextFormatterTest --tests LOBA_PicklistLabelsTest --wait 30",
+    "deploy:passo4": "sf project deploy start --manifest manifest/passo4.xml --test-level RunSpecifiedTests --tests LOBA_OpportunityContextServiceTest --tests LOBA_OpportunityContextFormatterTest --tests LOBA_PicklistLabelsTest --wait 30"
   },
   "devDependencies": {
     "@lwc/eslint-plugin-lwc": "^3.1.0",
