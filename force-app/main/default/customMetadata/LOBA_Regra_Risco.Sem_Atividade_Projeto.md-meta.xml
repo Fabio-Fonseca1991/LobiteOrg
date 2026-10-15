@@ -15,6 +15,14 @@
         <value xsi:type="xsd:string">Projeto de cozinha</value>
     </values>
     <values>
+        <field>LOBA_Segmento__c</field>
+        <value xsi:nil="true" />
+    </values>
+    <values>
+        <field>LOBA_Fase__c</field>
+        <value xsi:nil="true" />
+    </values>
+    <values>
         <field>LOBA_Limiar__c</field>
         <value xsi:type="xsd:double">21</value>
     </values>

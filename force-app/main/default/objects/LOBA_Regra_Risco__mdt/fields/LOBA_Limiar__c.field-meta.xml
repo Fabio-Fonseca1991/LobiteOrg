@@ -2,7 +2,7 @@
 <CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
     <fullName>LOBA_Limiar__c</fullName>
     <description
-  >Valor a partir do qual o sinal dispara (ex.: dias).</description>
+  >Valor a partir do qual o sinal dispara (ex.: dias); nos níveis, o score mínimo; no valor mínimo de alerta, euros.</description>
     <externalId>false</externalId>
     <fieldManageability>DeveloperControlled</fieldManageability>
     <label>Limiar</label>
