@@ -51,6 +51,7 @@ public with sharing class LOBA_RiskRules {
     public String stage { get; set; }
 
     /**
+     * Creates the target of one opportunity.
      * @param recordTypeLabel Record type name
      * @param recordTypeName Record type developer name
      * @param segment A, B or C

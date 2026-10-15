@@ -78,6 +78,11 @@ public with sharing class LOBA_OpportunityContext {
   public String currentCompetitor { get; set; }
   /** Last order date (LOBA_Ultima_Encomenda__c). */
   public Date lastOrderDate { get; set; }
+  /**
+   * Days until the next high season starts, from LOBA_Meses_Epoca_Alta__c; null when the account has no
+   * high-season months or is busy all year. Inside a season it counts to the start of the next one.
+   */
+  public Integer daysToHighSeason { get; set; }
 
   // ─── Activity ────────────────────────────────────────────────────────
 
@@ -89,6 +94,8 @@ public with sharing class LOBA_OpportunityContext {
   public Integer daysInStage { get; set; }
   /** True when Salesforce has no stage change date, so days in stage count from creation. */
   public Boolean stageSinceCreation { get; set; }
+  /** Days since the opportunity was created. */
+  public Integer daysSinceCreated { get; set; }
 
   // ─── Decision-maker ──────────────────────────────────────────────────
 

@@ -1,6 +1,22 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <Package xmlns="http://soap.sforce.com/2006/04/metadata">
     <types>
+        <members>LOBA_CalcularRisco</members>
+        <members>LOBA_HighSeason</members>
+        <members>LOBA_HighSeasonTest</members>
+        <members>LOBA_OpportunityContext</members>
+        <members>LOBA_OpportunityContextSelector</members>
+        <members>LOBA_OpportunityContextService</members>
+        <members>LOBA_RiskRules</members>
+        <members>LOBA_RiskRulesTest</members>
+        <members>LOBA_RiskScoringBatch</members>
+        <members>LOBA_RiskScoringBatchTest</members>
+        <members>LOBA_RiskScoringService</members>
+        <members>LOBA_RiskScoringServiceTest</members>
+        <members>LOBA_RiskTestData</members>
+        <name>ApexClass</name>
+    </types>
+    <types>
         <members>LOBA_Regra_Risco.Data_Ultrapassada</members>
         <members>LOBA_Regra_Risco.Emails_Ignorados</members>
         <members>LOBA_Regra_Risco.Emails_Ignorados_C</members>

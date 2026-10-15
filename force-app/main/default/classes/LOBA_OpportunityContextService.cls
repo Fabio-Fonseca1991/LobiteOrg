@@ -246,7 +246,7 @@ public with sharing class LOBA_OpportunityContextService {
     List<Task> tasks = data.tasksByOpportunityId.get(record.Id) ??
       new List<Task>();
     setOpportunityFacts(context, record, today);
-    setAccountFacts(context, record);
+    setAccountFacts(context, record, today);
     setActivity(
       context,
       record,
@@ -316,7 +316,8 @@ public with sharing class LOBA_OpportunityContextService {
 
   private static void setAccountFacts(
     LOBA_OpportunityContext context,
-    Opportunity record
+    Opportunity record,
+    Date today
   ) {
     if (record.AccountId == null) {
       return;
@@ -331,6 +332,10 @@ public with sharing class LOBA_OpportunityContextService {
     );
     context.currentCompetitor = record.Account?.LOBA_Fornecedor_Atual__c;
     context.lastOrderDate = record.Account?.LOBA_Ultima_Encomenda__c;
+    context.daysToHighSeason = LOBA_HighSeason.daysUntil(
+      record.Account?.LOBA_Meses_Epoca_Alta__c,
+      today
+    );
   }
 
   private static void setActivity(
@@ -354,6 +359,7 @@ public with sharing class LOBA_OpportunityContextService {
     context.stageSinceCreation = record.LastStageChangeDate == null;
     Datetime stageStart = record.LastStageChangeDate ?? record.CreatedDate;
     context.daysInStage = stageStart?.date().daysBetween(today);
+    context.daysSinceCreated = record.CreatedDate?.date().daysBetween(today);
   }
 
   private static void setDecisionMaker(

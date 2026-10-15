@@ -6,14 +6,12 @@ Proposta aprovada pelo Fábio a 2026-10-15, com os três pontos em aberto aceite
 
 ## O que este passo traz
 
-| Peça                                                                                                                       | Estado                                                                         |
-| -------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
-| `LOBA_Regra_Risco__mdt`: campos novos **Segmento** (`LOBA_Segmento__c`, picklist A/B/C) e **Fase** (`LOBA_Fase__c`, texto) | Em source, por fazer deploy                                                    |
-| 32 registos de `LOBA_Regra_Risco__mdt` (tabela abaixo; o `Sem_Atividade_Projeto` que já existia mantém os valores)         | Em source, por fazer deploy                                                    |
-| `manifest/passo5.xml`, `npm run validate:passo5` / `deploy:passo5`                                                         | Prontos                                                                        |
-| Motor em Apex (regras, score, batch diário, ação invocável e testes)                                                       | **Rascunho** em `docs/passo5/rascunho-apex/`, não compilado nem testado na org |
-
-O rascunho passa no parser do Prettier (`prettier-plugin-apex`), mas não foi compilado: as sessões na cloud não têm acesso à org.
+| Peça                                                                                                                       | Estado                                                                  |
+| -------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
+| `LOBA_Regra_Risco__mdt`: campos novos **Segmento** (`LOBA_Segmento__c`, picklist A/B/C) e **Fase** (`LOBA_Fase__c`, texto) | Deploy feito a 2026-10-15                                               |
+| 32 registos de `LOBA_Regra_Risco__mdt` (tabela abaixo; o `Sem_Atividade_Projeto` que já existia mantém os valores)         | Deploy feito a 2026-10-15                                               |
+| `manifest/passo5.xml`, `npm run validate:passo5` / `deploy:passo5`                                                         | Prontos                                                                 |
+| Motor em Apex (regras, score, batch diário, ação invocável e testes)                                                       | Deploy feito a 2026-10-15, 77 testes, 97 % de cobertura; batch agendado |
 
 ## Ideia
 
@@ -84,35 +82,46 @@ Todos os factos vêm do `LOBA_OpportunityContextService` (Passo 4), para o agent
 - **Score:** soma dos pesos, no máximo 100, arredondado (17,5 passa a 18). Os motivos ficam um por linha, o mais pesado primeiro.
 - **Nível:** `Nível Alto` e `Nível Médio` (Limiar = score mínimo). Valores do picklist `LOBA_Risco_Nivel__c`: `Alto`, `Medio`, `Baixo`.
 - **Valor mínimo alerta:** para o Flow do alerta diário (Fase 2.3): só alerta oportunidades em Alto com valor ≥ 10 000 € (A), 5 000 € (B) ou 1 500 € (C).
-- **Dias até à época alta:** o rascunho calcula-os no serviço de contexto a partir dos meses de época alta (início do próximo bloco de meses; dentro da época conta até à seguinte). Ainda não usa a referência regional quando os meses estão vazios.
+- **Dias até à época alta:** `LOBA_HighSeason` calcula-os para o serviço de contexto a partir dos meses de época alta (início do próximo bloco de meses; dentro da época conta até à seguinte). Ainda não usa a referência regional quando os meses estão vazios.
 
-## Resultado esperado nos dados de exemplo
+## Resultado nos dados de exemplo (2026-10-15)
 
-Simulado nos 30 negócios abertos do Passo 3 a 2026-10-15 (sem "Fase parada", que não dispara em dados carregados): **Alto 6, Médio 11, Baixo 13** (hoje 6, 8, 16).
+Calculado na org nos 30 negócios abertos do Passo 3, sem "Fase parada" (não dispara em dados carregados): **Alto 6, Médio 10, Baixo 14** (a simulação da proposta dava 6, 11, 13). 7 queries para os 30.
 
-| Oportunidade                                                             | Potencial | Antes      | Depois   |
-| ------------------------------------------------------------------------ | --------- | ---------- | -------- |
-| Grande Real Santa Eulália (herói Comercial, o exemplo do slide)          | A         | Alto 60    | Alto 60  |
-| Cervejaria Ramiro, Vila Galé Ponte de Lima, A Brasileira (outros heróis) | A, A, B   | Baixo 0    | Baixo 0  |
-| Casas do Pastor · Substituição                                           | C         | Baixo 25   | Médio 50 |
-| Zé Manel dos Ossos · Substituição                                        | C         | Baixo 17,5 | Médio 35 |
-| Fábrica Coffee Roasters · Substituição                                   | C         | Baixo 17,5 | Médio 35 |
-| Hotel Mercure Porto Gaia · Contrato                                      | A         | Alto 65    | Alto 75  |
+| Oportunidade                                 | Segmento | Nível       | Motivos                                                                  | Alerta? (valor mínimo) |
+| -------------------------------------------- | -------- | ----------- | ------------------------------------------------------------------------ | ---------------------- |
+| Lx Boutique Hotel · 4 600 €                  | B        | Alto 80     | sem atividade 28 dias, emails por abrir, data ultrapassada               | não (< 5 000 €)        |
+| Hotel Mercure Porto Gaia · 1 650 €           | A        | Alto 75     | sem atividade 26 dias, data ultrapassada, sem decisor                    | não (< 10 000 €)       |
+| Telepizza Braga · 8 000 €                    | A        | Alto 75     | sem atividade 30 dias, data ultrapassada, sem decisor                    | não (< 10 000 €)       |
+| Hotel Vila Galé Santa Cruz · 71 000 €        | A        | Alto 63     | emails por abrir, data ultrapassada, 16 dias sem atividade               | **sim**                |
+| **Grande Real (herói Comercial)** · 45 000 € | A        | **Alto 60** | sem atividade 23 dias (limite 14), 2 emails por abrir (prefere Telefone) | **sim**                |
+| Pousada de Viseu · 25 950 €                  | A        | Alto 60     | sem atividade 24 dias, emails por abrir                                  | **sim**                |
 
-## Como acabar no VS Code
+Os outros heróis (Cervejaria Ramiro, Vila Galé Ponte de Lima, A Brasileira) ficam em Baixo 0. "Época alta a chegar" não dispara em outubro: as épocas começam a mais de 120 dias.
 
-1. `git pull` e `npm run validate:passo5`, depois `npm run deploy:passo5` (só Custom Metadata: campos e registos).
-2. Copiar `docs/passo5/rascunho-apex/*.cls` para `force-app/main/default/classes/`, com um `.cls-meta.xml` igual aos do Passo 4 (API 67.0).
-3. Aplicar `docs/passo5/rascunho-apex/alteracoes-passo4-e-factory.diff` (`git apply`): acrescenta `daysToHighSeason` ao contexto, o campo `Account.LOBA_Meses_Epoca_Alta__c` ao selector e `riskRules()` à `LOBA_TestDataFactory`.
-4. Juntar as classes a um manifest e correr os testes `LOBA_RiskRulesTest`, `LOBA_RiskScoringServiceTest` e os do Passo 4.
-5. Falta escrever o teste de integração do batch e da ação invocável (`LOBA_RiskScoringBatch`, `LOBA_CalcularRisco`) com `LOBA_TestDataFactory.createShowcases()`: Comercial deve dar Alto 60 e Controlo Baixo 0.
-6. Agendar: `LOBA_RiskScoringBatch.schedule();` em Anonymous Apex (todos os dias às 06:30).
-7. Fase 2.3: Flow agendado das 07:00 com a notificação `LOBA_Oportunidade_Em_Risco`, que lê `Valor mínimo alerta`.
+## Construído (2026-10-15)
 
-| Classe do rascunho                                  | Faz                                                                                                                       |
-| --------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
-| `LOBA_RiskRules`                                    | Lê os registos ativos (`getAll()`, sem query) e escolhe a regra mais específica                                           |
-| `LOBA_RiskScoringService`                           | `score(ids)` calcula sem gravar; `scoreAndSave(ids)` grava score, nível e motivos só quando mudam e limpa-os nas fechadas |
-| `LOBA_RiskScoringBatch`                             | Batch + Schedulable, 200 por lote, abertas e fechadas que ainda têm score                                                 |
-| `LOBA_CalcularRisco`                                | Ação invocável "LOBA Calcular risco" para Flows e para o agente; não grava nada                                           |
-| `LOBA_RiskRulesTest`, `LOBA_RiskScoringServiceTest` | Testes unitários com regras em memória (`LOBA_TestDataFactory.riskRules()`)                                               |
+| Classe                    | Faz                                                                                                                                                                                                                                        |
+| ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `LOBA_RiskRules`          | Lê os registos ativos (`getAll()`, sem query) e escolhe a regra mais específica                                                                                                                                                            |
+| `LOBA_RiskScoringService` | `score(ids)` calcula sem gravar; `scoreAndSave(ids)` grava score, nível e motivos só quando mudam e limpa-os nas fechadas                                                                                                                  |
+| `LOBA_RiskScoringBatch`   | Batch + Schedulable, 200 por lote, abertas e fechadas que ainda têm score; job **LOBA Risco diário** às 06:30                                                                                                                              |
+| `LOBA_CalcularRisco`      | Ação invocável "LOBA Calcular risco" para Flows e para o agente; não grava nada                                                                                                                                                            |
+| `LOBA_HighSeason`         | Dias até à próxima época alta a partir de `LOBA_Meses_Epoca_Alta__c`                                                                                                                                                                       |
+| Testes                    | `LOBA_RiskRulesTest`, `LOBA_RiskScoringServiceTest` (regras em memória, `LOBA_RiskTestData`), `LOBA_RiskScoringBatchTest` (batch, agendamento, ação e os registos deployados: o herói Comercial tem de dar Alto 60), `LOBA_HighSeasonTest` |
+
+Mudanças ao rascunho da cloud, ao compilar:
+
+- **Sem atividade nunca:** conta desde a criação mesmo que a fase tenha mudado (`daysSinceCreated` no contexto); antes não disparava nesse caso.
+- **Época alta** passou para `LOBA_HighSeason`: o serviço de contexto já tinha mais de 500 linhas. A constante `MONTHS` chocava com o parâmetro `months` (o Apex não distingue maiúsculas).
+- **Regras de teste** em `LOBA_RiskTestData` em vez da `LOBA_TestDataFactory`, pela mesma razão.
+- Faltavam os testes do batch, do agendamento e da ação; um teste do rascunho falhava (decisor nulo).
+
+```bash
+npm run validate:passo5   # dry-run: Custom Metadata, classes e 7 classes de teste
+npm run deploy:passo5
+```
+
+Recalcular já: `Database.executeBatch(new LOBA_RiskScoringBatch(), 200);` em Anonymous Apex. Parar o agendamento: Setup → Scheduled Jobs → **LOBA Risco diário** → Del.
+
+Code Analyzer: 0 avisos de severidade alta (1 e 2).

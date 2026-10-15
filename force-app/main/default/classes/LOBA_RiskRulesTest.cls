@@ -36,7 +36,7 @@ private class LOBA_RiskRulesTest {
       (List<LOBA_Regra_Risco__mdt>) JSON.deserialize(
         JSON.serialize(
           new List<Map<String, Object>>{
-            LOBA_TestDataFactory.riskRule(
+            LOBA_RiskTestData.riskRule(
               'Fase parada',
               SUBSTITUICAO,
               'A',
@@ -44,7 +44,7 @@ private class LOBA_RiskRulesTest {
               32,
               20
             ),
-            LOBA_TestDataFactory.riskRule(
+            LOBA_RiskTestData.riskRule(
               'Fase parada',
               SUBSTITUICAO,
               null,
@@ -76,7 +76,7 @@ private class LOBA_RiskRulesTest {
       (List<LOBA_Regra_Risco__mdt>) JSON.deserialize(
         JSON.serialize(
           new List<Map<String, Object>>{
-            LOBA_TestDataFactory.riskRule(
+            LOBA_RiskTestData.riskRule(
               'Sem atividade',
               LOBA_TestDataFactory.RT_CONTRACT,
               null,
@@ -137,7 +137,7 @@ private class LOBA_RiskRulesTest {
 
   @IsTest
   static void shouldIgnoreInactiveRules_WhenLoading() {
-    Map<String, Object> inactive = LOBA_TestDataFactory.riskRule(
+    Map<String, Object> inactive = LOBA_RiskTestData.riskRule(
       'Sem decisor',
       null,
       null,
@@ -170,6 +170,6 @@ private class LOBA_RiskRulesTest {
   }
 
   private static LOBA_RiskRules defaultRules() {
-    return new LOBA_RiskRules(LOBA_TestDataFactory.riskRules());
+    return new LOBA_RiskRules(LOBA_RiskTestData.riskRules());
   }
 }

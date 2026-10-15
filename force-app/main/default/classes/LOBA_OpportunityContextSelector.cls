@@ -51,7 +51,8 @@ public inherited sharing class LOBA_OpportunityContextSelector {
         Account.LOBA_Tipo_Estabelecimento__c,
         Account.LOBA_Categoria__c,
         Account.LOBA_Fornecedor_Atual__c,
-        Account.LOBA_Ultima_Encomenda__c
+        Account.LOBA_Ultima_Encomenda__c,
+        Account.LOBA_Meses_Epoca_Alta__c
       FROM Opportunity
       WHERE Id IN :opportunityIds
       WITH USER_MODE
