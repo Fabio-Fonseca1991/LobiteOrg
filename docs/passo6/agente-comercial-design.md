@@ -1,6 +1,6 @@
 # Passo 6 · Agente Comercial (roadmap Fase 3) — design
 
-Status: **draft for Fábio's approval** (2026-10-15).
+Status: **approved by Fábio** (2026-10-15), then completed from his flow image _Fluxo de Funcionamento do Agente Comercial_ (section _From the flow image_ below).
 
 ## Why
 
@@ -44,12 +44,16 @@ The one rule above all: **the agent uses only what is in the org.** Apex compute
 
 ### Actions (invocable Apex)
 
-| Action                            | Class                       | Writes? | Does                                                                                                                                                                                                                                 |
-| --------------------------------- | --------------------------- | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| **LOBA Contexto da oportunidade** | `LOBA_ContextoOportunidade` | no      | Finds the deal (Id, or a name among the rep's open deals; several matches → returns the candidates so the agent asks) and returns the Passo 4 context text **plus** the risk score and reasons and the open alert (sent, escalated). |
-| **LOBA Planear semana**           | `LOBA_PlanearSemana`        | no      | Builds the week plan (rules below). Returns a numbered text for the rep and the plan as JSON. Accepts "remove items 3, 7" with the previous plan to adjust it.                                                                       |
-| **LOBA Agendar semana**           | `LOBA_AgendarSemana`        | **yes** | Creates the plan's events and tasks, tagged with the plan week. Refuses (with a message) if the rep already has a plan for that week, unless asked to replace it.                                                                    |
-| **LOBA Anular plano**             | `LOBA_AnularPlano`          | **yes** | Deletes the plan's future events and open tasks for a week, after confirmation.                                                                                                                                                      |
+| Action                            | Class                       | Writes? | Does                                                                                                                                                                                                                                                                              |
+| --------------------------------- | --------------------------- | ------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **LOBA Contexto da oportunidade** | `LOBA_ContextoOportunidade` | no      | Finds the deal (Id, or a name among the rep's open deals; several matches → returns the candidates so the agent asks) and returns the Passo 4 context text **plus** the risk score and reasons, the open alert (sent, escalated) and the probability of success with its factors. |
+| **LOBA Planear semana**           | `LOBA_PlanearSemana`        | no      | Builds the week plan (rules below). Returns a numbered text for the rep and the plan as JSON. Accepts "remove items 3, 7" with the previous plan to adjust it.                                                                                                                    |
+| **LOBA Agendar semana**           | `LOBA_AgendarSemana`        | **yes** | Creates the plan's events and tasks, tagged with the plan week. Refuses (with a message) if the rep already has a plan for that week, unless asked to replace it.                                                                                                                 |
+| **LOBA Anular plano**             | `LOBA_AnularPlano`          | **yes** | Deletes the plan's future events and open tasks for a week, after confirmation.                                                                                                                                                                                                   |
+| **LOBA Listar oportunidades**     | `LOBA_ListarOportunidades`  | no      | The rep's open deals for a period (semana, mês, trimestre, todas), ordered by probability, risk, amount or close date: one line each with stage, amount, close date, probability and risk.                                                                                        |
+| **LOBA Resumo da conta**          | `LOBA_ResumoConta`          | no      | Account summary and signals (below), found by Id or name like the deal lookup.                                                                                                                                                                                                    |
+| **LOBA Sinais de oportunidade**   | `LOBA_SinaisOportunidade`   | no      | The rep's accounts with Potencial A or B, **no open deal** and at least one signal: where to create opportunities.                                                                                                                                                                |
+| **LOBA Criar tarefa**             | `LOBA_CriarTarefa`          | **yes** | One task or meeting (or a completed one, to log an interaction) on a deal or account, after the rep's OK.                                                                                                                                                                         |
 
 The plan JSON travels between actions through an agent variable bound to the action output, never retyped by the model: `plano_semana`, written by **Planear semana**, read by **Agendar semana** and by the next **Planear semana** call; cleared when the plan is created or the rep starts over.
 
@@ -71,22 +75,48 @@ The plan JSON travels between actions through an agent variable bound to the act
 - **New Activity field `LOBA_Plano_Semana__c`** (text, e.g. `2026-W43`) tags what the agent created, for undo and reporting.
 - Side effect, intended: a planned call on an Alto deal is a "next step", so it marks that deal's open alert as treated at the next check.
 
+### From the flow image (2026-10-15)
+
+Fábio's image _Fluxo de Funcionamento do Agente Comercial_ is the reference for what the agent must do. Each box maps to:
+
+| Image                                                                                    | Where it is built                                                                                                               |
+| ---------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| 1 Dados no Salesforce (contas, oportunidades, atividades, produtos, dados de referência) | Passo 1–4 data and context service; regional reference (`LOBA_Referencia_Regional__mdt`, INE 2025) added to the account summary |
+| 2 Análise: perfil, potencial, risco, insights                                            | Context action (deal) and account summary; risk from Passo 5                                                                    |
+| 3 Identifica situações: em risco / alto potencial / momento relevante / outras           | Risk and alerts (Passo 5); account signals (below); role-play and questions in conversation                                     |
+| 4 Ações: alerta, próximos passos, análise preditiva, role-play, resumo e insights        | Alerts (Passo 5); agent next steps from the context; **probability of success** (below); `roleplay`; account summary            |
+| 5 Interação: notificações, conversa, ações no Salesforce                                 | Passo 5 notifications and emails; the agent; **Criar tarefa** and the week plan                                                 |
+| Capacidades 1–6                                                                          | as above; "Gerar relatórios" = the agent lists deals itself and names the existing LOBA reports, it does not build new ones     |
+
+**Probability of success** (`LOBA_Probabilidade`, used by the deal context and the pipeline list). A transparent estimate by rules, not a trained model, shown with its factors as in the image (72 %, + Perfil A, − sem interação há 28 dias):
+
+- **Base:** the stage probability (Qualificação 10, Levantamento técnico 25, Proposta 50, Renovação 60, Negociação 75), averaged with the win rate of similar closed deals when there are at least 5.
+- **Factors:** Potencial A +10, B +5; a purchase in the last 12 months +10 (+5 more if the same family); opening or works in the account's low season +5; risk Alto −15, Médio −5 (its reasons listed as the negative factors).
+- Kept between 5 % and 95 %, rounded; every factor is listed with its sign, so the rep sees why.
+
+**Account summary** (`LOBA_ResumoConta`): profile (type, stars, rooms or seats, Potencial, Perfil, region and zone, group or Conta-mãe); seasonality (high-season months and days to it, closed months); signals; current supplier; open deals (stage, amount, probability, risk); last interaction on the account or its deals; purchases in the last 12 months (families, total); regional reference (seasonality rate and RevPAR from INE 2025, with its source); "sem dados". The agent writes the recommendation from these facts.
+
+**Signals** (account summary and `LOBA_SinaisOportunidade`, the image's "Alto potencial" and "Momento relevante"): assistance contract ends within 90 days; high season within 120 days; works window (a closed month) within 60 days; kitchen renovated 10 or more years ago; financial support with a deadline within 90 days; ex-client or no purchase in 18 months. The week plan prefers accounts with signals when it fills free slots with nearby prospects.
+
+**Single actions** (`LOBA_CriarTarefa`): a task (subject, due date, deal or account, contact), a meeting (date, time, 60 minutes), or a completed task to log an interaction with a note; never in the past for open tasks; always after an explicit OK. The agent does not change opportunity fields (stage, amount, close date) in this version.
+
 ### New prospects (data)
 
 About 6 real establishments from the Turismo de Portugal RNET open data already used in Passo 1, as Prospects with simulated commercial fields flagged in the Description: 3 hotels in the Algarve near Grande Real (candidates already in `data/passo1/fontes/rnet_selecionados.csv`: INATEL Albufeira, INATEL Albufeira Praia, Holiday Inn Algarve, the last one run by the same operator as Grande Real), 2 hotels in Lisbon and 1 in Porto/Gaia. Loaded with the Passo 1 scripts (and removed by its `0-limpar`).
 
 ### Permissions
 
-`LOBA_Agentes_Vendas` gains access to the four new classes, the new Activity field and the agent. The rep's own sharing applies to everything the agent reads or creates.
+`LOBA_Agentes_Vendas` gains access to the eight new action classes, the new Activity field and the agent. The rep's own sharing applies to everything the agent reads or creates.
 
 ### Tests
 
 - **Apex:** each rule of the plan (priority order, channels, islands, 3/4 visits, busy slots skipped, region per day, 50 km and similarity filters, deterministic output), the context lookup (one / several / no match, no access), create/refuse/replace/undo.
-- **Agent (`sf agent test`):** 20–30 pt-PT utterances across the four abilities plus guardrails: off-topic, "inventa um número", "agenda sem eu confirmar", a deal the rep can't see, role-play exit.
+- **Apex (additions):** probability (base, each factor, limits), pipeline list (periods, order), account summary (signals, regional reference, sem dados), signals list, single task/meeting/log.
+- **Agent (`sf agent test`):** 20–30 pt-PT utterances across the abilities in the image plus guardrails: off-topic, "inventa um número", "agenda sem eu confirmar", a deal the rep can't see, role-play exit.
 
 ## Build order
 
-1. Prospects (data). 2. Context action. 3. Week plan. 4. Calendar create/undo and the Activity field. 5. The agent (`comercial`, then `roleplay`), validated and previewed in draft. 6. Agent tests. 7. Permissions, then **publish and activate only with Fábio's OK**.
+1. Prospects (data). 2. Probability and the deal context action. 3. Pipeline list, account summary and signals. 4. Week plan. 5. Calendar: week create/undo, single task, the Activity field. 6. The agent (`comercial`, then `roleplay`), validated and previewed in draft. 7. Agent tests. 8. Permissions, then **publish and activate only with Fábio's OK**.
 
 ## Risks
 
