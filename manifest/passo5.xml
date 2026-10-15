@@ -7,6 +7,8 @@
         <members>LOBA_OpportunityContext</members>
         <members>LOBA_OpportunityContextSelector</members>
         <members>LOBA_OpportunityContextService</members>
+        <members>LOBA_RiskAlertCheck</members>
+        <members>LOBA_RiskAlertCheckTest</members>
         <members>LOBA_RiskAlertText</members>
         <members>LOBA_RiskAlertTextTest</members>
         <members>LOBA_RiskRules</members>
