@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<PermissionSet xmlns="http://soap.sforce.com/2006/04/metadata">
+    <description
+  >Só para carregar o histórico simulado (Passo 3): permite gravar CreatedDate no passado. Atribuir apenas a quem corre os scripts de dados.</description>
+    <hasActivationRequired>false</hasActivationRequired>
+    <label>LOBA Carga de dados</label>
+    <userPermissions>
+        <enabled>true</enabled>
+        <name>CreateAuditFields</name>
+    </userPermissions>
+</PermissionSet>
