@@ -332,6 +332,7 @@ public with sharing class LOBA_OpportunityContextService {
     );
     context.currentCompetitor = record.Account?.LOBA_Fornecedor_Atual__c;
     context.lastOrderDate = record.Account?.LOBA_Ultima_Encomenda__c;
+    context.highSeasonMonths = record.Account?.LOBA_Meses_Epoca_Alta__c;
     context.daysToHighSeason = LOBA_HighSeason.daysUntil(
       record.Account?.LOBA_Meses_Epoca_Alta__c,
       today

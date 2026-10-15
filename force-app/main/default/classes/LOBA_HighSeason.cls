@@ -34,16 +34,10 @@ public with sharing class LOBA_HighSeason {
    * @return Days, or null when there are no high-season months, all twelve are, or today is null
    */
   public static Integer daysUntil(String months, Date today) {
-    if (String.isBlank(months) || today == null) {
+    if (today == null) {
       return null;
     }
-    Set<Integer> seasonMonths = new Set<Integer>();
-    for (String month : months.split(';')) {
-      Integer index = MONTH_NAMES.indexOf(month.trim());
-      if (index >= 0) {
-        seasonMonths.add(index + 1);
-      }
-    }
+    Set<Integer> seasonMonths = monthNumbers(months);
     if (seasonMonths.isEmpty() || seasonMonths.size() == MONTH_NAMES.size()) {
       return null;
     }
@@ -58,5 +52,30 @@ public with sharing class LOBA_HighSeason {
       }
     }
     return null;
+  }
+
+  /**
+   * Whether a day falls in the high season.
+   * @param months LOBA_Meses_Epoca_Alta__c value, e.g. "Junho;Julho;Agosto"
+   * @param day Day to check
+   * @return True inside the high season; false outside it, without months or without a day
+   */
+  public static Boolean isInSeason(String months, Date day) {
+    return day != null && monthNumbers(months).contains(day.month());
+  }
+
+  /** Month numbers (1-12) of a LOBA_Meses value; empty when blank. */
+  private static Set<Integer> monthNumbers(String months) {
+    Set<Integer> numbers = new Set<Integer>();
+    if (String.isBlank(months)) {
+      return numbers;
+    }
+    for (String month : months.split(';')) {
+      Integer index = MONTH_NAMES.indexOf(month.trim());
+      if (index >= 0) {
+        numbers.add(index + 1);
+      }
+    }
+    return numbers;
   }
 }

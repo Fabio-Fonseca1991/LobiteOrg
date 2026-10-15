@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<Package xmlns="http://soap.sforce.com/2006/04/metadata">
+    <types>
+        <members>LOBA_ContextoOportunidade</members>
+        <members>LOBA_ContextoOportunidadeTest</members>
+        <members>LOBA_HighSeason</members>
+        <members>LOBA_HighSeasonTest</members>
+        <members>LOBA_OpportunityContext</members>
+        <members>LOBA_OpportunityContextService</members>
+        <members>LOBA_Pesquisa</members>
+        <members>LOBA_PesquisaTest</members>
+        <members>LOBA_Probabilidade</members>
+        <members>LOBA_ProbabilidadeTest</members>
+        <name>ApexClass</name>
+    </types>
+    <types>
+        <members>LOBA_Agentes_Vendas</members>
+        <name>PermissionSet</name>
+    </types>
+    <version>67.0</version>
+</Package>

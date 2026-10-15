@@ -83,6 +83,8 @@ public with sharing class LOBA_OpportunityContext {
    * high-season months or is busy all year. Inside a season it counts to the start of the next one.
    */
   public Integer daysToHighSeason { get; set; }
+  /** High-season months of the account (LOBA_Meses_Epoca_Alta__c API values, e.g. "Junho;Julho"); null when none. */
+  public String highSeasonMonths { get; set; }
 
   // ─── Activity ────────────────────────────────────────────────────────
 
