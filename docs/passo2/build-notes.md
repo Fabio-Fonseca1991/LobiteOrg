@@ -18,7 +18,7 @@ Design approved by Fábio on 2026-10-14: Claude Doc [Passo 2 · Oportunidade e c
 | Stages (`OpportunityStage`) | Qualificação 10 %, Levantamento técnico 25 %, Proposta 50 %, Renovação 60 %, Negociação 75 % (Commit), Ganha 100 % (won), Perdida 0 % (lost). The English stages stay in the value set but are in no LOBA process                                                                                                                                                           |
 | Value sets                  | Global `LOBA_Motivo_Perda`; `Product2Family` gets the 6 catalogue families; `ContactRole` gets Decisor, Influenciador técnico, Compras, Utilizador                                                                                                                                                                                                                          |
 | Opportunity fields (21)     | 14 filled by the rep (data de abertura, refeições previstas, tipo de serviço, energia, potência kW, área m², orçamento, equipamento e família a substituir, RFP, concorrente, motivo de perda, tipo e fim do contrato) and 7 written by automation or the agent (risco score/nível/motivos, último alerta, necessidades validadas e data, fórmula `LOBA_Etapa_Proposta__c`) |
-| Other fields                | Contact `LOBA_Funcao_FB__c`, `LOBA_Canal_Preferido__c`; Task `LOBA_Email_Aberto__c`; Quote `LOBA_Riscos__c`, `LOBA_Duvidas__c`, `LOBA_Validada__c`, `LOBA_Validada_Por__c`, `LOBA_Validada_Em__c`; Product2: 8 catalogue fields (gama, tipos plausíveis, energia, kW, refeições mín/máx, m², prazo)                                                                         |
+| Other fields                | Contact `LOBA_Funcao_FB__c`, `LOBA_Canal_Preferido__c`; Activity (tasks) `LOBA_Email_Aberto__c`; Quote `LOBA_Riscos__c`, `LOBA_Duvidas__c`, `LOBA_Validada__c`, `LOBA_Validada_Por__c`, `LOBA_Validada_Em__c`; Product2: 8 catalogue fields (gama, tipos plausíveis, energia, kW, refeições mín/máx, m², prazo)                                                             |
 | Validation rules            | Opportunity: `LOBA_Projeto_Dados_Tecnicos`, `LOBA_Orcamento_Em_Proposta`, `LOBA_Motivo_Perda_Obrigatorio`, `LOBA_Registo_Cancelado`, `LOBA_Contrato_Exige_Tipo` (plus the existing `LOBA_Conta_Com_Tipologia`). Quote: `LOBA_Proposta_Validada`                                                                                                                             |
 | Page layouts                | `Opportunity-LOBA Projeto de cozinha`, `-LOBA Substituicao de equipamento`, `-LOBA Contrato` for the New/Edit forms, assigned per record type for Admin and Standard. LOBA sections added to the standard `Contact-Contact Layout`, `Product2-Product Layout` and `Quote-Quote Layout`                                                                                      |
 | Record page                 | `LOBA_Oportunidade_Record_Page` (Dynamic Forms) with the stage path; sections shown per record type; _Assistente LOBA_ section read-only and hidden until it has a risk level or validated needs. Assigned in the Lobite app for the 3 record types, Admin and Standard, desktop and phone                                                                                  |
@@ -35,11 +35,16 @@ Design approved by Fábio on 2026-10-14: Claude Doc [Passo 2 · Oportunidade e c
 - **Record type visibility on the page** uses `{!Record.RecordType.DeveloperName}`.
 - Layout and stage API names are ASCII, labels Portuguese (same convention as Passo 1).
 
-## To check on the first validate
+## First validate (2026-10-15)
 
-- That the formula `LOBA_Etapa_Proposta__c` accepts `SyncedQuoteId` and `HasOpportunityLineItem`. If not, replace them with a field the Fase 4 flows fill (the roadmap already allows this).
-- That the org currency is EUR (Company Information), as the roadmap's Fase 0 asks.
-- If the single deploy complains about order (business processes before the new stage values), deploy `StandardValueSet:OpportunityStage` first, then the manifest.
+The first dry-run failed on 9 components; fixed, and `npm run validate:passo2` now passes 62/62.
+
+- **Task field moved to Activity:** custom fields for tasks are created on `Activity` (`objects/Activity/fields/LOBA_Email_Aberto__c`). The permission set still grants it as `Task.LOBA_Email_Aberto__c`, which is how Salesforce names it there.
+- **Sales processes can't set a default stage** on Opportunity: every value is `default false`.
+- **The three Opportunity layouts include `Probability`** (Salesforce requires it on every Opportunity layout), right after Stage.
+- **Assistente LOBA section** is shown when `LOBA_Risco_Score__c >= 0`. Visibility rules can't test a blank picklist, a date-time or a long text, so the risk level and "necessidades validadas" can't drive it. The risk batch scores every open opportunity, so the section appears as soon as there is assistant data.
+- The formula `LOBA_Etapa_Proposta__c` accepts `SyncedQuoteId` and `HasOpportunityLineItem`, and the single deploy had no ordering problem.
+- **The org currency is USD, not EUR.** Change it before loading the catalogue: Setup → Company Information → Currency Locale → Portuguese (Portugal) - EUR. It can't be deployed.
 
 ## Deploy
 

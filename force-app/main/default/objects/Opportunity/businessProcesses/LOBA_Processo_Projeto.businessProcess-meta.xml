@@ -5,7 +5,7 @@
     <isActive>true</isActive>
     <values>
         <fullName>Qualificacao</fullName>
-        <default>true</default>
+        <default>false</default>
     </values>
     <values>
         <fullName>Levantamento tecnico</fullName>

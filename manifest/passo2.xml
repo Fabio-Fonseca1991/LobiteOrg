@@ -47,7 +47,7 @@
         <members>Quote.LOBA_Validada_Em__c</members>
         <members>Quote.LOBA_Validada_Por__c</members>
         <members>Quote.LOBA_Validada__c</members>
-        <members>Task.LOBA_Email_Aberto__c</members>
+        <members>Activity.LOBA_Email_Aberto__c</members>
         <name>CustomField</name>
     </types>
     <types>
