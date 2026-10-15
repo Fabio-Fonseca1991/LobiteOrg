@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>LOBA_Fase_No_Alerta__c</fullName>
+    <description
+  >Fase quando o alerta foi criado, para saber se mudou.</description>
+    <externalId>false</externalId>
+    <label>Fase no alerta</label>
+    <length>40</length>
+    <unique>false</unique>
+    <required>false</required>
+    <trackTrending>false</trackTrending>
+    <type>Text</type>
+</CustomField>

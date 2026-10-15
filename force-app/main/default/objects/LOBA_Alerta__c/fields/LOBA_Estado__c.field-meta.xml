@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>LOBA_Estado__c</fullName>
+    <description
+  >Por tratar até o comercial agir; Encerrado quando a oportunidade sai de Alto ou fecha sem ação.</description>
+    <externalId>false</externalId>
+    <inlineHelpText
+  >Por tratar, Tratado ou Encerrado (saiu de Alto ou fechou sem ação).</inlineHelpText>
+    <label>Estado</label>
+    <required>false</required>
+    <trackTrending>false</trackTrending>
+    <type>Picklist</type>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>Por tratar</fullName>
+                <default>true</default>
+                <label>Por tratar</label>
+            </value>
+            <value>
+                <fullName>Tratado</fullName>
+                <default>false</default>
+                <label>Tratado</label>
+            </value>
+            <value>
+                <fullName>Encerrado</fullName>
+                <default>false</default>
+                <label>Encerrado</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+</CustomField>

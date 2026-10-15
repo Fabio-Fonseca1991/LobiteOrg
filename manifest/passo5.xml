@@ -17,6 +17,10 @@
         <name>ApexClass</name>
     </types>
     <types>
+        <members>LOBA_Regra_Risco.Alerta_Email</members>
+        <members>LOBA_Regra_Risco.Alerta_Escalar</members>
+        <members>LOBA_Regra_Risco.Alerta_Proximo_Passo</members>
+        <members>LOBA_Regra_Risco.Alerta_Repetir</members>
         <members>LOBA_Regra_Risco.Data_Ultrapassada</members>
         <members>LOBA_Regra_Risco.Emails_Ignorados</members>
         <members>LOBA_Regra_Risco.Emails_Ignorados_C</members>
@@ -53,6 +57,23 @@
         <name>CustomMetadata</name>
     </types>
     <types>
+        <members>LOBA_Alerta__c.LOBA_Comercial__c</members>
+        <members>LOBA_Alerta__c.LOBA_Como_Tratado__c</members>
+        <members>LOBA_Alerta__c.LOBA_Email_Em__c</members>
+        <members>LOBA_Alerta__c.LOBA_Email_Enviado_Em__c</members>
+        <members>LOBA_Alerta__c.LOBA_Escalado_Em__c</members>
+        <members>LOBA_Alerta__c.LOBA_Escalar_Em__c</members>
+        <members>LOBA_Alerta__c.LOBA_Estado__c</members>
+        <members>LOBA_Alerta__c.LOBA_Fase_No_Alerta__c</members>
+        <members>LOBA_Alerta__c.LOBA_Fecho_No_Alerta__c</members>
+        <members>LOBA_Alerta__c.LOBA_Gestor__c</members>
+        <members>LOBA_Alerta__c.LOBA_Minutos_Reacao__c</members>
+        <members>LOBA_Alerta__c.LOBA_Motivos__c</members>
+        <members>LOBA_Alerta__c.LOBA_Nota__c</members>
+        <members>LOBA_Alerta__c.LOBA_Oportunidade__c</members>
+        <members>LOBA_Alerta__c.LOBA_Score__c</members>
+        <members>LOBA_Alerta__c.LOBA_Texto__c</members>
+        <members>LOBA_Alerta__c.LOBA_Tratado_Em__c</members>
         <members>LOBA_Regra_Risco__mdt.LOBA_Ativo__c</members>
         <members>LOBA_Regra_Risco__mdt.LOBA_Fase__c</members>
         <members>LOBA_Regra_Risco__mdt.LOBA_Limiar__c</members>
@@ -63,8 +84,21 @@
         <name>CustomField</name>
     </types>
     <types>
+        <members>LOBA_Alerta__c</members>
         <members>LOBA_Regra_Risco__mdt</members>
         <name>CustomObject</name>
+    </types>
+    <types>
+        <members>LOBA_Oportunidade_Em_Risco</members>
+        <name>CustomNotificationType</name>
+    </types>
+    <types>
+        <members>LOBA_Gestores</members>
+        <name>Group</name>
+    </types>
+    <types>
+        <members>LOBA_Agentes_Vendas</members>
+        <name>PermissionSet</name>
     </types>
     <version>67.0</version>
 </Package>

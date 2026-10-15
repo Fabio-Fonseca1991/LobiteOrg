@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<CustomNotificationType xmlns="http://soap.sforce.com/2006/04/metadata">
+    <customNotifTypeName>Oportunidade em risco</customNotifTypeName>
+    <description
+  >Assistente LOBA · Oportunidade que passou a risco Alto (Passo 5).</description>
+    <desktop>true</desktop>
+    <masterLabel>Oportunidade em risco</masterLabel>
+    <mobile>true</mobile>
+    <slack>false</slack>
+</CustomNotificationType>

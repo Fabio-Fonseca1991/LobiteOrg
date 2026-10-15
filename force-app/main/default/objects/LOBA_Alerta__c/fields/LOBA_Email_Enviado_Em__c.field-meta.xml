@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>LOBA_Email_Enviado_Em__c</fullName>
+    <description>Quando o email ao comercial foi enviado.</description>
+    <externalId>false</externalId>
+    <label>Email enviado em</label>
+    <required>false</required>
+    <trackTrending>false</trackTrending>
+    <type>DateTime</type>
+</CustomField>

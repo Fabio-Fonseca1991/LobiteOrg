@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>LOBA_Como_Tratado__c</fullName>
+    <description>A primeira ação do comercial depois do alerta.</description>
+    <externalId>false</externalId>
+    <label>Como foi tratado</label>
+    <required>false</required>
+    <trackTrending>false</trackTrending>
+    <type>Picklist</type>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>Atividade registada</fullName>
+                <default>false</default>
+                <label>Atividade registada</label>
+            </value>
+            <value>
+                <fullName>Proximo passo agendado</fullName>
+                <default>false</default>
+                <label>Próximo passo agendado</label>
+            </value>
+            <value>
+                <fullName>Fase alterada</fullName>
+                <default>false</default>
+                <label>Fase alterada</label>
+            </value>
+            <value>
+                <fullName>Oportunidade fechada</fullName>
+                <default>false</default>
+                <label>Oportunidade fechada</label>
+            </value>
+            <value>
+                <fullName>Data de fecho corrigida</fullName>
+                <default>false</default>
+                <label>Data de fecho corrigida</label>
+            </value>
+            <value>
+                <fullName>Decisor adicionado</fullName>
+                <default>false</default>
+                <label>Decisor adicionado</label>
+            </value>
+            <value>
+                <fullName>Marcado como tratado</fullName>
+                <default>false</default>
+                <label>Marcado como tratado</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+</CustomField>
