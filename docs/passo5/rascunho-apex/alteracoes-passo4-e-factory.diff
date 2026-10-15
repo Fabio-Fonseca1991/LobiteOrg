@@ -1,0 +1,204 @@
+diff --git a/force-app/main/default/classes/LOBA_OpportunityContext.cls b/force-app/main/default/classes/LOBA_OpportunityContext.cls
+index dd9a636..b1ace2b 100644
+--- a/force-app/main/default/classes/LOBA_OpportunityContext.cls
++++ b/force-app/main/default/classes/LOBA_OpportunityContext.cls
+@@ -78,6 +78,11 @@ public with sharing class LOBA_OpportunityContext {
+   public String currentCompetitor { get; set; }
+   /** Last order date (LOBA_Ultima_Encomenda__c). */
+   public Date lastOrderDate { get; set; }
++  /**
++   * Days until the next high season starts, from LOBA_Meses_Epoca_Alta__c; null when the account has no
++   * high-season months or is busy all year. Inside a season it counts to the start of the next one.
++   */
++  public Integer daysToHighSeason { get; set; }
+ 
+   // ─── Activity ────────────────────────────────────────────────────────
+ 
+diff --git a/force-app/main/default/classes/LOBA_OpportunityContextSelector.cls b/force-app/main/default/classes/LOBA_OpportunityContextSelector.cls
+index 0fec08c..bf107ef 100644
+--- a/force-app/main/default/classes/LOBA_OpportunityContextSelector.cls
++++ b/force-app/main/default/classes/LOBA_OpportunityContextSelector.cls
+@@ -51,7 +51,8 @@ public inherited sharing class LOBA_OpportunityContextSelector {
+         Account.LOBA_Tipo_Estabelecimento__c,
+         Account.LOBA_Categoria__c,
+         Account.LOBA_Fornecedor_Atual__c,
+-        Account.LOBA_Ultima_Encomenda__c
++        Account.LOBA_Ultima_Encomenda__c,
++        Account.LOBA_Meses_Epoca_Alta__c
+       FROM Opportunity
+       WHERE Id IN :opportunityIds
+       WITH USER_MODE
+diff --git a/force-app/main/default/classes/LOBA_OpportunityContextService.cls b/force-app/main/default/classes/LOBA_OpportunityContextService.cls
+index c01e09b..8b3515d 100644
+--- a/force-app/main/default/classes/LOBA_OpportunityContextService.cls
++++ b/force-app/main/default/classes/LOBA_OpportunityContextService.cls
+@@ -40,6 +40,21 @@ public with sharing class LOBA_OpportunityContextService {
+   private static final String DEFAULT_RECORD_TYPE_LABEL = 'Oportunidade';
+   private static final String ERROR_NO_ID = 'Indica a oportunidade.';
+   private static final String ERROR_NOT_FOUND = 'Oportunidade não encontrada ou sem acesso: ';
++  /** LOBA_Meses API values, January first. */
++  private static final List<String> MONTHS = new List<String>{
++    'Janeiro',
++    'Fevereiro',
++    'Marco',
++    'Abril',
++    'Maio',
++    'Junho',
++    'Julho',
++    'Agosto',
++    'Setembro',
++    'Outubro',
++    'Novembro',
++    'Dezembro'
++  };
+   private static final String ERROR_QUERY = 'Não foi possível ler os dados da oportunidade: ';
+ 
+   // ─── Public API ──────────────────────────────────────────────────────
+@@ -246,7 +261,7 @@ public with sharing class LOBA_OpportunityContextService {
+     List<Task> tasks = data.tasksByOpportunityId.get(record.Id) ??
+       new List<Task>();
+     setOpportunityFacts(context, record, today);
+-    setAccountFacts(context, record);
++    setAccountFacts(context, record, today);
+     setActivity(
+       context,
+       record,
+@@ -316,7 +331,8 @@ public with sharing class LOBA_OpportunityContextService {
+ 
+   private static void setAccountFacts(
+     LOBA_OpportunityContext context,
+-    Opportunity record
++    Opportunity record,
++    Date today
+   ) {
+     if (record.AccountId == null) {
+       return;
+@@ -331,6 +347,45 @@ public with sharing class LOBA_OpportunityContextService {
+     );
+     context.currentCompetitor = record.Account?.LOBA_Fornecedor_Atual__c;
+     context.lastOrderDate = record.Account?.LOBA_Ultima_Encomenda__c;
++    context.daysToHighSeason = daysToHighSeason(
++      record.Account?.LOBA_Meses_Epoca_Alta__c,
++      today
++    );
++  }
++
++  /**
++   * Days from today to the first day of the next high season: the next month that is in season and follows
++   * a month that is not. Inside a season it counts to the start of the next one.
++   * @param months LOBA_Meses_Epoca_Alta__c value, e.g. "Junho;Julho;Agosto"
++   * @param today Reference day
++   * @return Days, or null when there are no high-season months or all twelve are
++   */
++  @TestVisible
++  private static Integer daysToHighSeason(String months, Date today) {
++    if (String.isBlank(months) || today == null) {
++      return null;
++    }
++    Set<Integer> seasonMonths = new Set<Integer>();
++    for (String month : months.split(';')) {
++      Integer index = MONTHS.indexOf(month.trim());
++      if (index >= 0) {
++        seasonMonths.add(index + 1);
++      }
++    }
++    if (seasonMonths.isEmpty() || seasonMonths.size() == MONTHS.size()) {
++      return null;
++    }
++    Date monthStart = today.toStartOfMonth();
++    for (Integer ahead = 1; ahead <= MONTHS.size(); ahead++) {
++      Date seasonStart = monthStart.addMonths(ahead);
++      if (
++        seasonMonths.contains(seasonStart.month()) &&
++        !seasonMonths.contains(seasonStart.addMonths(-1).month())
++      ) {
++        return today.daysBetween(seasonStart);
++      }
++    }
++    return null;
+   }
+ 
+   private static void setActivity(
+diff --git a/force-app/main/default/classes/LOBA_TestDataFactory.cls b/force-app/main/default/classes/LOBA_TestDataFactory.cls
+index cb2df60..9725401 100644
+--- a/force-app/main/default/classes/LOBA_TestDataFactory.cls
++++ b/force-app/main/default/classes/LOBA_TestDataFactory.cls
+@@ -272,6 +272,78 @@ public class LOBA_TestDataFactory {
+       .getRecordTypeId();
+   }
+ 
++  // ─── Risk rules ──────────────────────────────────────────────────────
++
++  /**
++   * In-memory copy of the LOBA_Regra_Risco__mdt records the risk tests rely on, so they don't depend on
++   * what an admin tuned in the org. Custom metadata can't be inserted, so the records are deserialized.
++   * @return Active rules: the signals for the three record types and segments, plus levels and alert minimum
++   */
++  public static List<LOBA_Regra_Risco__mdt> riskRules() {
++    String s = 'Substituição de equipamento';
++    String p = 'Projeto de cozinha';
++    String c = 'Contrato';
++    List<Map<String, Object>> rules = new List<Map<String, Object>>{
++      riskRule('Sem atividade', s, null, null, 14, 35),
++      riskRule('Sem atividade', s, 'C', null, 7, 35),
++      riskRule('Sem atividade', p, null, null, 21, 35),
++      riskRule('Sem atividade', p, 'C', null, 14, 35),
++      riskRule('Sem atividade', c, null, null, 21, 35),
++      riskRule('Sem atividade', c, 'C', null, 14, 35),
++      riskRule('Emails ignorados', null, null, null, 2, 25),
++      riskRule('Emails ignorados', null, 'C', null, 2, 15),
++      riskRule('Sem decisor', null, null, null, 0, 10),
++      riskRule('Sem decisor', null, 'A', null, 0, 20),
++      riskRule('Sem decisor', null, 'C', null, 0, 5),
++      riskRule('Data ultrapassada', null, null, null, 0, 20),
++      riskRule('Fase parada', s, null, null, 21, 20),
++      riskRule('Fase parada', s, null, 'Qualificação', 14, 20),
++      riskRule('Fase parada', s, 'A', null, 32, 20),
++      riskRule('Época alta a chegar', p, null, 'Qualificação', 120, 15),
++      riskRule('Nível Alto', null, null, null, 60, 0),
++      riskRule('Nível Médio', null, null, null, 30, 0),
++      riskRule('Valor mínimo alerta', null, null, null, 5000, 0),
++      riskRule('Valor mínimo alerta', null, 'A', null, 10000, 0),
++      riskRule('Valor mínimo alerta', null, 'C', null, 1500, 0)
++    };
++    return (List<LOBA_Regra_Risco__mdt>) JSON.deserialize(
++      JSON.serialize(rules),
++      List<LOBA_Regra_Risco__mdt>.class
++    );
++  }
++
++  /**
++   * One rule as the map riskRules() deserializes.
++   * @param signal LOBA_Sinal__c
++   * @param recordType LOBA_Record_Type__c, or null for all
++   * @param segment LOBA_Segmento__c, or null for all
++   * @param stage LOBA_Fase__c, or null for all
++   * @param threshold LOBA_Limiar__c
++   * @param weight LOBA_Peso__c
++   * @return The rule's fields, active
++   */
++  public static Map<String, Object> riskRule(
++    String signal,
++    String recordType,
++    String segment,
++    String stage,
++    Decimal threshold,
++    Decimal weight
++  ) {
++    return new Map<String, Object>{
++      'attributes' => new Map<String, Object>{
++        'type' => 'LOBA_Regra_Risco__mdt'
++      },
++      'LOBA_Sinal__c' => signal,
++      'LOBA_Record_Type__c' => recordType,
++      'LOBA_Segmento__c' => segment,
++      'LOBA_Fase__c' => stage,
++      'LOBA_Limiar__c' => threshold,
++      'LOBA_Peso__c' => weight,
++      'LOBA_Ativo__c' => true
++    };
++  }
++
+   // ─── Showcase scenario ───────────────────────────────────────────────
+ 
+   /**

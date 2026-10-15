@@ -2,7 +2,7 @@
 <CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
     <fullName>LOBA_Record_Type__c</fullName>
     <description
-  >Record type de Opportunity a que a regra se aplica.</description>
+  >Record type de Opportunity a que a regra se aplica (nome, ex.: Projeto de cozinha). Vazio = todos.</description>
     <externalId>false</externalId>
     <fieldManageability>DeveloperControlled</fieldManageability>
     <label>Record Type</label>
