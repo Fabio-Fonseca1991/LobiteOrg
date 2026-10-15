@@ -9,6 +9,9 @@
         <members>LOBA_OpportunityContextService</members>
         <members>LOBA_RiskAlertCheck</members>
         <members>LOBA_RiskAlertCheckTest</members>
+        <members>LOBA_RiskAlertJob</members>
+        <members>LOBA_RiskAlertService</members>
+        <members>LOBA_RiskAlertServiceTest</members>
         <members>LOBA_RiskAlertText</members>
         <members>LOBA_RiskAlertTextTest</members>
         <members>LOBA_RiskRules</members>

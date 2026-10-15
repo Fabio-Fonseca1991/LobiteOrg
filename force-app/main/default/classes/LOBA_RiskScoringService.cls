@@ -178,13 +178,12 @@ public with sharing class LOBA_RiskScoringService {
   // ─── Scoring ─────────────────────────────────────────────────────────
 
   /**
-   * Scores one opportunity from its context.
+   * Scores one opportunity from a context already built, e.g. by a caller that also needs the context.
    * @param context Opportunity context
-   * @param rules Active rules
+   * @param rules Active rules (LOBA_RiskRules.load())
    * @return The result
    */
-  @TestVisible
-  private static Result score(
+  public static Result score(
     LOBA_OpportunityContext context,
     LOBA_RiskRules rules
   ) {
