@@ -1,6 +1,6 @@
 # Passo 2 · build notes (Opportunity model and catalogue)
 
-What is built for the Opportunity side of the F&B model and the product catalogue for the Quotation Manager. **Built in source only; not deployed yet** (state of 2026-10-14).
+What is built for the Opportunity side of the F&B model and the product catalogue for the Quotation Manager. **Deployed to LobiteOrg and catalogue loaded on 2026-10-15** (see "Checked after deploy").
 
 Design approved by Fábio on 2026-10-14: Claude Doc [Passo 2 · Oportunidade e catálogo](https://claude.ai/code/artifact/d39b8c34-0e59-48b5-bda1-763ac3f84aef) (Portuguese). It starts from the "Modelo de dados F&B" tab of Fábio's Claude Doc [Roadmap — Agente Comercial & Quotation Manager](https://claude.ai/code/artifact/2a170f53-f7bc-4eeb-aa66-982fd2c53441) and adapts it to what Passo 1 built. The five decisions taken with the approval:
 
@@ -62,6 +62,14 @@ The Opportunity layout assignments are also mirrored in `force-app/.../profiles/
 - **Source:** `scripts/passo2/build_catalogo.py` holds the 34 products (codes `LOBA-CF/FR/LV/CB/CS/AT-nn`). `npm run data:passo2` rebuilds `data/passo2/catalogo.json`, `catalogo.md` and the loaders.
 - **Load (after the metadata deploy):** run `data/passo2/apex/1-produtos.apex` to `4-precos.apex` in order with `sf apex run --file`. The last one activates the Standard Price Book if needed, creates `LOBA Tabela 2026` and adds the same list price to both.
 - **Reset:** `0-limpar.apex` deletes the LOBA products and the LOBA price book; it fails once a product is on an opportunity or quote line.
+
+## Checked after deploy (2026-10-15)
+
+- Org currency switched to EUR by Fábio before the load.
+- In the org: 3 Opportunity record types, each on its own sales process; 37 new fields (Opportunity 21, Contact 2, Quote 5, Product2 8, tasks 1); 6 Opportunity rules + 1 Quote rule active.
+- Catalogue: 34 products (Confeção 10, Frio 7, Lavagem 4, Cafetaria e bar 4, Consumíveis 4, Assistência 5), each in the Standard Price Book and `LOBA Tabela 2026` with the same price (total 181 793 €).
+- New forms per record type: Projeto 6 sections / 16 LOBA fields, Substituição 5 / 13, Contrato 5 / 10.
+- Rules, tested with inserts rolled back afterwards (0 leftovers): the 5 valid cases saved and the 7 invalid ones were blocked with their Portuguese message (technical data, budget before Proposta for Projeto and Substituição, contract type, loss reason, cancelled registration, unvalidated Quote). Probability follows the stage (10 / 50 / 60 %); `LOBA_Etapa_Proposta__c` is blank on Contrato by design.
 
 ## Not built here (later phases)
 
