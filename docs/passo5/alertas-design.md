@@ -119,7 +119,7 @@ Deviation from the design: the Flow does not send the email and notification its
 
 ### Checked in the org
 
-With the delays set to 2 and 4 minutes, the daily step opened 3 alerts (Grande Real, Hotel Vila Galé Santa Cruz, Pousada de Viseu, the only Alto deals above their minimum) and sent the bell notification; both ladder steps then ran on all three (email to the rep, escalation to LOBA Gestores because Fábio has no manager). **Salesforce runs scheduled paths a few minutes late**: both steps, due at 16:07 and 16:09 UTC, ran at 16:13. The delays are back at 360 and 1440. The 3 alerts stay in the org as the first real ones (escalated, Por tratar).
+With the delays set to 2 and 4 minutes, the daily step opened 3 alerts (Grande Real, Hotel Vila Galé Santa Cruz, Pousada de Viseu, the only Alto deals above their minimum) and sent the bell notification; both ladder steps then ran on all three (email to the rep, escalation to LOBA Gestores because Fábio has no manager). **Salesforce runs scheduled paths a few minutes late**: both steps, due at 16:07 and 16:09 UTC, ran at 16:13. Fábio confirmed he received the 3 bell notifications, the 3 ALERTA emails and the 3 escalations, so email from the Automated Process user works. The delays are back at 360 and 1440. The 3 alerts stay in the org as the first real ones (escalated, Por tratar).
 
 ### Demo
 
@@ -130,6 +130,6 @@ With the delays set to 2 and 4 minutes, the daily step opened 3 alerts (Grande R
 
 ### Notes
 
-- Deploys of the risk classes fail while the job **LOBA Risco diário** is scheduled ("This schedulable class has jobs pending"). Either delete the job before deploying and reschedule after (`LOBA_RiskScoringBatch.schedule();`), or tick _Allow deployments of components when corresponding Apex jobs are pending or in progress_ in Setup → Deployment Settings.
+- Deploys of the risk classes used to fail while the job **LOBA Risco diário** was scheduled ("This schedulable class has jobs pending"). Fixed on 2026-10-15: Setup → Deployment Settings → _Allow deployments of components when corresponding Apex jobs are pending or in progress_ is ticked.
 - `LOBA_Agentes_Vendas.permissionset-meta.xml` is in `.prettierignore`: the XML plugin formats the content of `<flow>` elements as JavaScript and adds a `;`.
 - Reloading Passo 3 deletes the alerts with their opportunities (master-detail).
