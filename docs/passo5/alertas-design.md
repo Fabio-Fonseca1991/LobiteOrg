@@ -1,6 +1,6 @@
 # Passo 5 · Alert ladder for risky opportunities (roadmap Fase 2.3) — design
 
-Status: **proposal, waiting for Fábio's approval** (2026-10-15). Built on the deployed risk engine (`docs/passo5/regras-risco.md`).
+Status: **approved by Fábio and built** (2026-10-15); see _Built_ at the end. Plan: `docs/passo5/alertas-plano.md`. Built on the deployed risk engine (`docs/passo5/regras-risco.md`).
 
 ## Why
 
@@ -98,3 +98,38 @@ Suggestion rules: emails ignored → contact by the decision-maker's preferred c
 ## Left to the builder
 
 Class split and names beyond `LOBA_RiskAlertService` and "LOBA Verificar alerta", test structure, exact report layout, and the email's HTML.
+
+## Built (2026-10-15)
+
+| Piece             | Component                                                                                                                           |
+| ----------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| Alert log         | `LOBA_Alerta__c` (17 fields), related list **Alertas de risco** on the 3 Opportunity layouts, report type **LOBA Alertas de risco** |
+| Settings          | `LOBA_Regra_Risco__mdt`: Alerta email 360 min, Alerta escalar 1440 min, Alerta repetir 7 dias, Próximo passo 7 dias                 |
+| Daily step        | `LOBA_RiskAlertService.run()` via `LOBA_RiskAlertJob`, queued by `LOBA_RiskScoringBatch.finish` (06:30)                             |
+| Text              | `LOBA_RiskAlertText` (slide wording, notification limits)                                                                           |
+| Treated detection | `LOBA_RiskAlertCheck` (tasks, meetings, `OpportunityHistory`, current stage and close date, Decisor roles)                          |
+| Ladder            | Flow **LOBA Escada de alertas** (2 scheduled paths) → action **LOBA Avançar alerta** (`LOBA_AvancarAlerta`)                         |
+| Button            | **Marcar como tratado** (quick action + screen flow + `LOBA_MarcarAlertaTratado`), shown in the header only when the risk is Alto   |
+| Notification      | Custom notification type **Oportunidade em risco**; group **LOBA Gestores** (Fábio is a member)                                     |
+| Report            | **LOBA Relatórios / Alertas por estado e tempo de reação**                                                                          |
+
+Tests: 118 in Passo 5 (41 for the ladder), 95.6 % coverage; Code Analyzer 0 high-severity findings.
+
+Deviation from the design: the Flow does not send the email and notification itself. Each scheduled path calls one Apex action that checks, sends and stamps the alert, so the timing stays visible in Flow Builder and the logic is tested in Apex. The text of a same-family purchase reads "Comprou um produto da mesma família há 8 meses." (the last purchase of Grande Real is a consumables contract from September, so "Última compra há 8 meses" would be wrong).
+
+### Checked in the org
+
+With the delays set to 2 and 4 minutes, the daily step opened 3 alerts (Grande Real, Hotel Vila Galé Santa Cruz, Pousada de Viseu, the only Alto deals above their minimum) and sent the bell notification; both ladder steps then ran on all three (email to the rep, escalation to LOBA Gestores because Fábio has no manager). **Salesforce runs scheduled paths a few minutes late**: both steps, due at 16:07 and 16:09 UTC, ran at 16:13. The delays are back at 360 and 1440. The 3 alerts stay in the org as the first real ones (escalated, Por tratar).
+
+### Demo
+
+1. Setup → Custom Metadata Types → LOBA Regra de risco → Manage Records: set **Alerta · email ao comercial** to 2 and **Alerta · escalar ao gestor** to 10 (leave room for the scheduled-path delay).
+2. Make sure the deal has no alert Por tratar (treat it, or delete its alerts), then in Anonymous Apex: `Database.executeBatch(new LOBA_RiskScoringBatch(), 200);` (scores, then opens alerts and notifies).
+3. Show the bell, the alert in **Alertas de risco**, the email ~5 minutes later, then the escalation; or log a call to show the alert turning **Tratado** at the next step.
+4. Put the delays back to 360 and 1440.
+
+### Notes
+
+- Deploys of the risk classes fail while the job **LOBA Risco diário** is scheduled ("This schedulable class has jobs pending"). Either delete the job before deploying and reschedule after (`LOBA_RiskScoringBatch.schedule();`), or tick _Allow deployments of components when corresponding Apex jobs are pending or in progress_ in Setup → Deployment Settings.
+- `LOBA_Agentes_Vendas.permissionset-meta.xml` is in `.prettierignore`: the XML plugin formats the content of `<flow>` elements as JavaScript and adds a `;`.
+- Reloading Passo 3 deletes the alerts with their opportunities (master-detail).

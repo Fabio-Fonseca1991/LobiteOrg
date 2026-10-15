@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<Report xmlns="http://soap.sforce.com/2006/04/metadata">
+    <columns>
+        <field>LOBA_Alerta__c$Name</field>
+    </columns>
+    <columns>
+        <field>LOBA_Alerta__c$LOBA_Oportunidade__c</field>
+    </columns>
+    <columns>
+        <field>LOBA_Alerta__c$LOBA_Comercial__c</field>
+    </columns>
+    <columns>
+        <field>LOBA_Alerta__c$LOBA_Score__c</field>
+    </columns>
+    <columns>
+        <field>LOBA_Alerta__c$LOBA_Como_Tratado__c</field>
+    </columns>
+    <columns>
+        <aggregateTypes>Average</aggregateTypes>
+        <field>LOBA_Alerta__c$LOBA_Minutos_Reacao__c</field>
+    </columns>
+    <columns>
+        <field>LOBA_Alerta__c$LOBA_Escalado_Em__c</field>
+    </columns>
+    <description
+  >Alertas de risco por estado e tempo médio de reação do comercial (minutos entre o alerta e a primeira ação).</description>
+    <format>Summary</format>
+    <groupingsDown>
+        <field>LOBA_Alerta__c$LOBA_Estado__c</field>
+        <sortOrder>Asc</sortOrder>
+    </groupingsDown>
+    <name>Alertas por estado e tempo de reação</name>
+    <params>
+        <name>co</name>
+        <value>1</value>
+    </params>
+    <reportType>LOBA_Alertas__c</reportType>
+    <scope>organization</scope>
+    <showDetails>true</showDetails>
+    <showGrandTotal>true</showGrandTotal>
+    <showSubTotals>true</showSubTotals>
+    <timeFrameFilter>
+        <dateColumn>LOBA_Alerta__c$CreatedDate</dateColumn>
+        <interval>INTERVAL_CUSTOM</interval>
+    </timeFrameFilter>
+</Report>

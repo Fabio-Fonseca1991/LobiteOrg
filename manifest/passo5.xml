@@ -130,5 +130,13 @@
         <members>Opportunity-LOBA Substituicao de equipamento</members>
         <name>Layout</name>
     </types>
+    <types>
+        <members>LOBA_Alertas</members>
+        <name>ReportType</name>
+    </types>
+    <types>
+        <members>LOBA_Relatorios/LOBA_Alertas_Estado</members>
+        <name>Report</name>
+    </types>
     <version>67.0</version>
 </Package>

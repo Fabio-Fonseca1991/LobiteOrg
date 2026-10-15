@@ -444,9 +444,7 @@
     </fieldPermissions>
     <flowAccesses>
         <enabled>true</enabled>
-        <flow>
-LOBA_Marcar_Alerta_Tratado;
-    </flow>
+        <flow>LOBA_Marcar_Alerta_Tratado</flow>
     </flowAccesses>
     <hasActivationRequired>false</hasActivationRequired>
     <label>LOBA Agentes Vendas</label>
