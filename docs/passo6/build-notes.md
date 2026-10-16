@@ -9,6 +9,25 @@ Design: `agente-comercial-design.md` (approved by Fábio 2026-10-15). Plan: `age
 - `LOBA_Agentes_Vendas` grants the agent (`agentAccesses`), so it shows in the Agentforce panel of the Lobite app for users with that permission set and `CopilotSalesforceUser`.
 - **Task 4 (week plan) deployed and previewed in draft, agent not republished** (2026-10-16): action **LOBA Planear semana** (`LOBA_PlanearSemana`), rules in `LOBA_PlaneadorSemana`, nearby prospects in `LOBA_ProspectosPerto`, holidays from the new Business Hours **LOBA Portugal** (`LOBA_Feriados`; deployed with `passo6.xml` as `Settings:BusinessHours`). The agent source has `planear_semana` and `ajustar_plano` (the plan JSON kept in `plano_semana`, set only from the action output). `npm run deploy:passo6`: 162 tests, 0 failures; coverage of the new classes 87–100 %. Published as **version 2** on 2026-10-16 at Fábio's request, after the checks in "Version 2" below. Next: Task 5 (calendar writes), then version 3.
 
+- **Task 5 (calendar writes) deployed, in the agent's version 3 draft** (2026-10-16, not published yet): **LOBA Agendar semana**, **LOBA Criar tarefa** and **LOBA Anular plano**, the Activity field `LOBA_Plano_Semana__c`, Calendar and Tasks tabs in Lobite; the plan text is now short (full reasons in the records) and re-planning only adds (Fábio's decisions). `npm run deploy:passo6`: 210 tests, 0 failures. See "Calendar (Task 5)" below.
+
+## Calendar (Task 5)
+
+The rep's week, from his side: "Organiza a minha semana" → a short plan → "tira a 3" → "OK" → visits in his **Calendar** (with the address, the decision-maker and the full why) and calls/WhatsApps in his **Tasks** (day, priority, decision-maker). During the week, single records in his words: "liga ao Rui Matos amanhã às 10h" (task with a reminder), "marca reunião com o Nuno Valente quinta às 15h" (meeting, warns of holidays, weekends and clashes), "regista que liguei ao Rui, aceitou rever a proposta" (a completed call, so it counts as activity for the risk and the alert). "Anula o plano desta semana" takes back only the agent's open items.
+
+| Class                   | Role                                                                                                                                                                                       |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `LOBA_AgendarSemana`    | "LOBA Agendar semana": only a plan built today; skips past items; never creates the same item twice; only adds; tags with the week; tells which alerts now have a next step                |
+| `LOBA_AnularPlano`      | "LOBA Anular plano": preview, then (only with the exact week shown) deletes future visits and open tasks of that plan; done, past and hand-made records stay                               |
+| `LOBA_CriarTarefa`      | "LOBA Criar tarefa": tarefa / reunião / registo from the rep's words; resolves deal or account (candidates when not unique), contact (default: the decision-maker), warnings; then creates |
+| `LOBA_PedidoRegisto`    | The prepared request (JSON between the two steps), its record and its words, so what the rep confirms is what gets created                                                                 |
+| `LOBA_DataHora`         | Days and hours in the rep's words ("amanhã", "quinta", "dia 22", "15h30", "3 da tarde"), Lisbon time; used by the plan too                                                                 |
+| `LOBA_CalendarSelector` | Plan activities by week tag, the latest open plan, clashes, addresses, contacts, decision-makers (user mode)                                                                               |
+
+How the agent enforces the OK (not only asks for it): a turn counter (`turno`, counted in `comercial`'s `before_reasoning`, where every turn starts). `agendar_semana` exists only in a turn after the one that showed the plan (`plano_turno < turno`); `criar_registo` and `anular_plano` only in the very next turn after their summary (`registo_turno + 1 == turno`), with the prepared request or week bound from a variable, never retyped. The plan variable is cleared once scheduled, so a third "OK" has nothing to repeat.
+
+**Live test (2026-10-16, draft, live actions, Fábio's org; every record checked in Salesforce, then removed):** "Organiza a minha semana … e põe tudo no meu calendário" showed the plan first and asked for OK; "tira a 3"; "OK" created 10 events and 13 tasks (10:00/11:30/14:30 Lisbon, real addresses, decision-makers, full descriptions, priorities and Call subtype checked by SOQL); a second "OK" created nothing; "anula o plano desta semana" → summary → "sim" deleted all 23, back to 0. Single records: a log of a call (completed Call with the note), a meeting with a correction ("não, às 16h"), a call task on a Saturday with the warning; each created only after "sim", checked and deleted. Final count of records created today: 0.
+
 ## Week plan (Task 4)
 
 Rules: `agente-comercial-design.md`, "Week plan rules". The action reads in user mode and writes nothing; it returns a numbered summary by day for the rep and the plan as JSON for **LOBA Agendar semana** (Task 5). "Tira a 3 e a 7" calls it again with `remover` and the previous JSON: exactly those items go and the rest are renumbered.
@@ -60,6 +79,10 @@ Grounding rules (system instructions): pt-PT and "tu"; only facts from action ou
 - **Publish rewrites local files:** it retrieves the action classes and the bundle (trailing newline and XML header change: run `npx prettier --write` on them; `git add` then drops the files that only changed timestamps) and writes `aiAgents/` and `aiAgentDefinitionVersions/`, which are generated and git-ignored.
 - **Don't let the model fill a flag it can guess.** A boolean input left to the model (`proximaSemana`) gets set from its own reasoning ("today is Friday, so next week"). Give each meaning its own tool and bind the value with `with x = True`; several tools can point to one action.
 - **The trace names the action, not the tool.** `FunctionStep` shows `planear_semana` for all three tools; tell them apart by their bound inputs.
+
+- **Apex is case-insensitive, and it bites.** A local `latest` hid the constant `LATEST`; a parameter `direction` hid the enum `Direction`; `date`, `when` and `number` can't be names. Rename locals rather than trust the compiler to warn: the `latest` one compiled and failed only in a test.
+- **The model may write a confirmation instead of calling the tool.** After a summary with a warning ("17/10 é sábado"), "Sim" once produced "Tarefa confirmada…" with no tool call. The instructions now say a "sim" to a summary has exactly one correct action (the tool, then its message), warnings included; re-tested: created. The trace (`FunctionStep`) is the proof, never the text.
+- **The model fills free-text inputs with its own words.** It sent long subjects ("Ligação ao Rui Matos do Grande Real para rever proposta"); the instructions ask for an empty subject unless the rep names a concrete action, and Apex ignores subjects that only restate the action.
 
 ### Release steps
 

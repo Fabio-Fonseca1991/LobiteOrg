@@ -1,6 +1,8 @@
 # Agente Comercial LOBA (Passo 6, roadmap Fase 3). Design: docs/passo6/agente-comercial-design.md.
 # Employee agent: runs as the rep, so the Apex actions (user mode) see only the rep's records.
-# It reads and plans the week (task 4); it writes nothing yet: the calendar writes come in task 5.
+# It plans the week and, after the rep's OK, puts it in his calendar (task 5); it also creates single tasks, meetings
+# and logs, and undoes a plan. Every write is gated twice: the tool exists only after the rep has seen the summary in
+# an earlier turn, and the instructions ask for an explicit OK.
 
 system:
     instructions: |
@@ -22,23 +24,26 @@ system:
           quando ainda não o tens nesta conversa.
         - Lê as datas com cuidado: "fecho" é a data prevista de fecho da oportunidade, "válida até" é a
           validade da proposta e "expirou há" quer dizer que a proposta já não é válida.
-        - No fim de uma resposta só ofereces o que sabes fazer: planear a semana, analisar uma
-          oportunidade, listar oportunidades, resumir uma conta, mostrar sinais de negócio ou treinar o pitch.
+        - No fim de uma resposta só ofereces o que sabes fazer: planear a semana e pô-la no calendário,
+          marcar tarefas e reuniões, registar o que o comercial já fez, analisar uma oportunidade, listar
+          oportunidades, resumir uma conta, mostrar sinais de negócio ou treinar o pitch.
         - Nunca menciones produtos, modelos, marcas de equipamento nem preços de equipamento: isso é do
           Quotation Manager.
-        - Nesta versão não crias nem alteras registos no Salesforce. Nunca digas que criaste, agendaste
-          ou alteraste alguma coisa.
+        - Só crias ou apagas registos no Salesforce com as ferramentas de agendar, criar e anular, e só
+          depois de um OK explícito do comercial ao resumo que lhe mostraste. Nunca alteras oportunidades
+          nem contas. Só dizes que criaste, agendaste ou apagaste alguma coisa quando o resultado da
+          ferramenta o diz, e mostras a mensagem dela tal como vem.
         - A probabilidade de sucesso é uma estimativa por regras: diz isso e mostra os fatores.
         - Pedidos fora do trabalho comercial da LOBA: recusa numa frase e diz o que podes fazer.
         - Escreve as respostas como texto direto e curto; não uses a ferramenta show_command.
     messages:
-        welcome: "Olá! Sou o Agente Comercial da LOBA. Posso organizar a tua semana por prioridade, analisar uma oportunidade, mostrar o teu pipeline, resumir uma conta, indicar onde há sinais de negócio ou treinar contigo o pitch para um cliente. Por onde começamos?"
+        welcome: "Olá! Sou o Agente Comercial da LOBA. Organizo a tua semana e ponho-a no teu calendário, marco tarefas e reuniões, analiso oportunidades e contas, mostro o pipeline e onde há negócio, e treino contigo o pitch. Por onde começamos?"
         error: "Desculpa, algo correu mal. Tenta outra vez daqui a pouco."
 
 config:
     developer_name: "LOBA_Agente_Comercial"
     agent_label: "Agente Comercial LOBA"
-    description: "Ajuda os comerciais da LOBA a planear a semana, analisar oportunidades, ver o pipeline, resumir contas, encontrar sinais de negócio e treinar o pitch, só com dados do Salesforce."
+    description: "Ajuda os comerciais da LOBA a planear a semana e pô-la no calendário, marcar tarefas e reuniões, analisar oportunidades, ver o pipeline, resumir contas, encontrar sinais de negócio e treinar o pitch, só com dados do Salesforce."
     agent_type: "AgentforceEmployeeAgent"
 
 variables:
@@ -52,6 +57,21 @@ variables:
     # items are taken out; Agendar semana (task 5) will read it too.
     plano_semana: mutable string = ""
         description: "O último plano da semana (JSON) devolvido pela ação de planear."
+    # Turn counter, counted at the start block (where every user turn starts). The writes are gated on it: the plan
+    # is scheduled only in a turn after the one that showed it; a prepared record or undo is done only in the very
+    # next turn (else it expires and is prepared again).
+    turno: mutable number = 0
+        description: "Número da vez do comercial nesta conversa."
+    plano_turno: mutable number = 0
+        description: "Vez em que o último plano foi mostrado."
+    registo_pedido: mutable string = ""
+        description: "Tarefa, reunião ou registo preparado (JSON), à espera do OK do comercial."
+    registo_turno: mutable number = 0
+        description: "Vez em que esse pedido foi mostrado."
+    anular_pedido: mutable string = ""
+        description: "Semana do plano a anular (ex.: 2026-W43), mostrada ao comercial e à espera do OK."
+    anular_turno: mutable number = 0
+        description: "Vez em que a anulação foi mostrada."
 
 # Agentforce has no pt_PT agent language (restricted picklist); pt_BR is declared and the system
 # instructions keep the answers in European Portuguese.
@@ -65,6 +85,7 @@ start_agent comercial:
     description: "Planeia a semana, analisa oportunidades e próximos passos, lista o pipeline, resume contas e mostra sinais de negócio do comercial."
 
     before_reasoning:
+        set @variables.turno = @variables.turno + 1
         if @variables.estado_treino == "ativo":
             transition to @subagent.roleplay
         else:
@@ -72,7 +93,7 @@ start_agent comercial:
 
     reasoning:
         instructions: ->
-            | Responde ao pedido atual do comercial com as ações de leitura:
+            | Responde ao pedido atual do comercial:
               - Planear a semana ("organiza a minha semana", "o que faço esta semana", "planeia a semana de 30 de novembro"): {!@actions.planear_semana}. Sem dia indicado deixa o dia vazio (a ação escolhe esta semana, ou a próxima a partir de sexta); para outra semana passa um dia dessa semana (AAAA-MM-DD). Só quando o comercial pede a próxima semana: usa a ferramenta planear_proxima_semana.
               - Analisar uma oportunidade (situação, risco, alerta, probabilidade de sucesso, próximos passos): {!@actions.contexto_oportunidade}, com o nome ou o Id da oportunidade ou da conta.
               - Ver as oportunidades abertas (desta semana, deste mês, deste trimestre ou todas), por probabilidade, risco, valor ou data de fecho: {!@actions.listar_oportunidades}.
@@ -84,9 +105,12 @@ start_agent comercial:
               Análise de oportunidade: resume a situação (fase, valor, fecho, conta, proposta), o risco e os seus motivos, o alerta se houver, a probabilidade com os fatores e o que mostram as oportunidades semelhantes; depois propõe 1 a 3 próximos passos concretos, cada um ligado a um facto do resultado (por exemplo, o decisor prefere presencial, logo marcar uma visita).
               Lista de oportunidades ou de sinais: mostra as linhas como vêm e, no fim, o total e a previsão ponderada quando existirem.
               Resumo de conta: apresenta os factos por secção e termina com uma recomendação curta baseada nos sinais e nas oportunidades abertas.
-              Plano da semana: copia o resumo tal como vem, linha a linha: cada item na sua linha, com o número, a hora e o motivo completo (distâncias e sinais incluídos); não encurtes, não juntes linhas, não tires nem reordenes itens. Depois diz numa frase que nada fica no calendário sem o OK dele e que pode tirar itens pelos números.
+              Plano da semana: copia o resumo tal como vem, linha a linha: cada item na sua linha, com o número, a hora e o motivo; não encurtes, não juntes linhas, não tires nem reordenes itens. Depois diz numa frase: «Diz OK para pôr no calendário, ou os números a tirar.»
               Tirar itens do plano ("tira a 4", "sem a 2 e a 7"): usa ajustar_plano com os números e mostra o novo resumo completo (os números mudam).
-              Pôr o plano no calendário ou marcar uma tarefa ou reunião: ainda não está disponível nesta versão; diz isso numa frase e que o plano fica nesta conversa.
+              Pôr o plano no calendário ("OK", "agenda", "põe no calendário", "sim" a seguir a um plano): usa agendar_semana e mostra a mensagem dela tal como vem. Se o comercial pedir o plano e o calendário na mesma frase, mostra primeiro o plano e pede o OK.
+              Marcar uma tarefa ou uma reunião, ou registar algo que o comercial já fez ("liga ao Rui Matos amanhã às 10h", "marca reunião com o Nuno Valente quinta às 15h", "regista que liguei ao Rui, aceitou rever a proposta"): usa preparar_registo com as palavras dele: tipo, canal, dia, hora, cliente, contacto e nota. Não convertas dias nem horas. Deixa o assunto vazio, a não ser que ele diga uma ação concreta como "enviar o catálogo". Mostra o resumo tal como vem, avisos incluídos. Se ele corrigir alguma coisa, usa preparar_registo outra vez com a correção. Se a ferramenta disser que falta algo ou devolver candidatos, pergunta só isso.
+              Anular um plano posto no calendário ("anula o plano desta semana"): usa preparar_anulacao (a semana nas palavras dele, ou vazia) e mostra o resumo.
+              Confirmações: quando o comercial responde "sim", "ok", "confirmo", "avança" ou parecido a um resumo que acabaste de mostrar, a tua única ação é usar a ferramenta desse resumo (criar_registo, anular_plano ou agendar_semana) e depois mostrar a mensagem dela. Os avisos do resumo (feriado, fim de semana, sobreposição) já foram vistos e não mudam isto. Nunca escrevas que criaste, marcaste, registaste ou apagaste alguma coisa sem a mensagem dessa ferramenta.
               Se o pedido não for claro, faz uma pergunta curta.
 
         actions:
@@ -99,6 +123,7 @@ start_agent comercial:
                 with remover = ""
                 with planoAnterior = ""
                 set @variables.plano_semana = @outputs.plano if @outputs.sucesso == True else @variables.plano_semana
+                set @variables.plano_turno = @variables.turno
             planear_proxima_semana: @actions.planear_semana
                 description: "Plano da próxima semana, só quando o comercial pede a próxima semana."
                 with inicio = ""
@@ -106,6 +131,7 @@ start_agent comercial:
                 with remover = ""
                 with planoAnterior = ""
                 set @variables.plano_semana = @outputs.plano if @outputs.sucesso == True else @variables.plano_semana
+                set @variables.plano_turno = @variables.turno
             ajustar_plano: @actions.planear_semana
                 description: "Tira itens do último plano da semana pelos números que o comercial indicou."
                 available when @variables.plano_semana != ""
@@ -114,6 +140,7 @@ start_agent comercial:
                 with remover = ...
                 with planoAnterior = @variables.plano_semana
                 set @variables.plano_semana = @outputs.plano if @outputs.sucesso == True else @variables.plano_semana
+                set @variables.plano_turno = @variables.turno
             contexto_oportunidade: @actions.contexto_oportunidade
                 with oportunidade = ...
             listar_oportunidades: @actions.listar_oportunidades
@@ -124,10 +151,220 @@ start_agent comercial:
                 with conta = ...
             sinais_oportunidade: @actions.sinais_oportunidade
                 with limite = ...
+            agendar_semana: @actions.agendar_semana
+                description: "Põe no calendário o último plano da semana, depois de o comercial dizer OK."
+                available when @variables.plano_semana != "" and @variables.plano_turno < @variables.turno
+                with plano = @variables.plano_semana
+                set @variables.plano_semana = "" if @outputs.sucesso == True else @variables.plano_semana
+            preparar_registo: @actions.criar_registo
+                description: "Prepara uma tarefa, uma reunião ou o registo de algo que já aconteceu e devolve o resumo para o comercial confirmar. Não cria nada."
+                with confirmar = False
+                with pedido = ""
+                with tipo = ...
+                with canal = ...
+                with assunto = ...
+                with data = ...
+                with hora = ...
+                with relacionado = ...
+                with contacto = ...
+                with nota = ...
+                set @variables.registo_pedido = @outputs.pedido if @outputs.sucesso == True else ""
+                set @variables.registo_turno = @variables.turno
+            criar_registo: @actions.criar_registo
+                description: "Cria a tarefa, reunião ou registo preparado, só depois de um sim explícito do comercial."
+                available when @variables.registo_pedido != "" and @variables.registo_turno + 1 == @variables.turno
+                with confirmar = True
+                with pedido = @variables.registo_pedido
+                with tipo = ""
+                with canal = ""
+                with assunto = ""
+                with data = ""
+                with hora = ""
+                with relacionado = ""
+                with contacto = ""
+                with nota = ""
+                set @variables.registo_pedido = "" if @outputs.sucesso == True else @variables.registo_pedido
+            preparar_anulacao: @actions.anular_plano
+                description: "Diz o que seria apagado ao anular um plano posto no calendário. Não apaga nada."
+                with semana = ...
+                with confirmar = False
+                set @variables.anular_pedido = @outputs.semanaPlano if @outputs.sucesso == True else ""
+                set @variables.anular_turno = @variables.turno
+            anular_plano: @actions.anular_plano
+                description: "Apaga do calendário o plano mostrado, só depois de um sim explícito do comercial."
+                available when @variables.anular_pedido != "" and @variables.anular_turno + 1 == @variables.turno
+                with semana = @variables.anular_pedido
+                with confirmar = True
+                set @variables.anular_pedido = ""
             treinar_pitch: @utils.transition to @subagent.roleplay
                 description: "Começa um treino de pitch em que o agente faz de decisor do cliente de uma oportunidade."
 
     actions:
+        agendar_semana:
+            label: "Agendar semana"
+            description: "Põe no calendário do comercial o plano da semana que ele aprovou: visitas como eventos e chamadas, mensagens e fechos como tarefas, com o motivo completo. Só cria, nunca altera nem apaga."
+            target: "apex://LOBA_AgendarSemana"
+            include_in_progress_indicator: True
+            progress_indicator_message: "A pôr o plano no teu calendário..."
+            inputs:
+                plano: string
+                    label: "Plano"
+                    description: "O plano da semana aprovado pelo comercial"
+                    is_required: True
+            outputs:
+                sucesso: boolean
+                    label: "Sucesso"
+                    description: "Verdadeiro quando o plano foi tratado"
+                    is_displayable: False
+                    filter_from_agent: False
+                erro: string
+                    label: "Erro"
+                    description: "Porque nada foi agendado"
+                    is_displayable: False
+                    filter_from_agent: False
+                mensagem: string
+                    label: "Mensagem"
+                    description: "O que ficou no calendário e nas tarefas, o que não foi criado e como desfazer"
+                    is_displayable: False
+                    filter_from_agent: False
+                visitas: integer
+                    label: "Visitas criadas"
+                    description: "Quantas visitas foram criadas"
+                    is_displayable: False
+                    filter_from_agent: False
+                tarefas: integer
+                    label: "Tarefas criadas"
+                    description: "Quantas tarefas foram criadas"
+                    is_displayable: False
+                    filter_from_agent: False
+
+        criar_registo:
+            label: "Criar tarefa"
+            description: "Prepara e, depois do OK do comercial, cria uma tarefa, uma reunião ou o registo de algo que já aconteceu, numa oportunidade ou conta."
+            target: "apex://LOBA_CriarTarefa"
+            include_in_progress_indicator: True
+            progress_indicator_message: "A tratar do teu pedido..."
+            inputs:
+                confirmar: boolean
+                    label: "Confirmar"
+                    description: "Falso para preparar e mostrar o resumo; verdadeiro para criar o que foi preparado"
+                    is_required: False
+                pedido: string
+                    label: "Pedido"
+                    description: "O pedido preparado antes"
+                    is_required: False
+                tipo: string
+                    label: "Tipo"
+                    description: "tarefa, reunião (ou visita) ou registo de algo que já aconteceu"
+                    is_required: False
+                canal: string
+                    label: "Canal"
+                    description: "telefone, WhatsApp, email ou presencial"
+                    is_required: False
+                assunto: string
+                    label: "Assunto"
+                    description: "O que fazer, nas palavras do comercial; vazio para o assunto por omissão"
+                    is_required: False
+                data: string
+                    label: "Dia"
+                    description: "O dia nas palavras do comercial: hoje, amanhã, quinta, dia 22, 22/10"
+                    is_required: False
+                hora: string
+                    label: "Hora"
+                    description: "A hora nas palavras do comercial: 15h, 15:30, 3 da tarde"
+                    is_required: False
+                relacionado: string
+                    label: "Cliente"
+                    description: "A oportunidade ou a conta, pelo nome"
+                    is_required: False
+                contacto: string
+                    label: "Contacto"
+                    description: "O nome do contacto; vazio para o decisor da oportunidade"
+                    is_required: False
+                nota: string
+                    label: "Nota"
+                    description: "Uma nota, ou o resumo do que aconteceu"
+                    is_required: False
+            outputs:
+                sucesso: boolean
+                    label: "Sucesso"
+                    description: "Verdadeiro quando o pedido foi preparado ou criado"
+                    is_displayable: False
+                    filter_from_agent: False
+                erro: string
+                    label: "Erro"
+                    description: "O que falta ou está errado, para perguntar ao comercial"
+                    is_displayable: False
+                    filter_from_agent: False
+                resumo: string
+                    label: "Resumo"
+                    description: "O que vai ser criado (para confirmar) ou o que foi criado"
+                    is_displayable: False
+                    filter_from_agent: False
+                pedido: string
+                    label: "Pedido"
+                    description: "O pedido preparado, guardado para a confirmação"
+                    is_displayable: False
+                    filter_from_agent: True
+                candidatos: string
+                    label: "Candidatos"
+                    description: "Uma opção por linha quando o cliente ou o contacto não é único"
+                    is_displayable: False
+                    filter_from_agent: False
+                registoId: object
+                    complex_data_type_name: "lightning__recordIdType"
+                    label: "Id do registo"
+                    description: "O registo criado"
+                    is_displayable: False
+                    filter_from_agent: True
+
+        anular_plano:
+            label: "Anular plano"
+            description: "Anula um plano da semana posto no calendário pelo agente: apaga só as visitas futuras e as tarefas por fazer desse plano, depois do OK do comercial."
+            target: "apex://LOBA_AnularPlano"
+            include_in_progress_indicator: True
+            progress_indicator_message: "A ver o plano no teu calendário..."
+            inputs:
+                semana: string
+                    label: "Semana"
+                    description: "Um dia da semana do plano, a próxima semana, ou a semana do plano; vazio para o último plano"
+                    is_required: False
+                confirmar: boolean
+                    label: "Confirmar"
+                    description: "Falso para mostrar o que seria apagado; verdadeiro para apagar"
+                    is_required: False
+            outputs:
+                sucesso: boolean
+                    label: "Sucesso"
+                    description: "Verdadeiro quando correu bem"
+                    is_displayable: False
+                    filter_from_agent: False
+                erro: string
+                    label: "Erro"
+                    description: "Porque não foi possível"
+                    is_displayable: False
+                    filter_from_agent: False
+                resumo: string
+                    label: "Resumo"
+                    description: "O que vai ser apagado (para confirmar) ou o que foi apagado"
+                    is_displayable: False
+                    filter_from_agent: False
+                semanaPlano: string
+                    label: "Semana do plano"
+                    description: "A semana do plano a anular, guardada para a confirmação"
+                    is_displayable: False
+                    filter_from_agent: True
+                visitas: integer
+                    label: "Visitas"
+                    description: "Visitas a apagar ou apagadas"
+                    is_displayable: False
+                    filter_from_agent: False
+                tarefas: integer
+                    label: "Tarefas"
+                    description: "Tarefas a apagar ou apagadas"
+                    is_displayable: False
+                    filter_from_agent: False
+
         planear_semana:
             label: "Planear semana"
             description: "Prepara o plano da semana do comercial sem gravar nada: visitas por região às oportunidades em risco Alto e às de decisor que prefere presencial, tarefas pelo canal preferido, estabelecimentos semelhantes e perto nas horas livres. Também tira itens de um plano anterior."

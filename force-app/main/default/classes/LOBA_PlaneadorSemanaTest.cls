@@ -45,9 +45,16 @@ private class LOBA_PlaneadorSemanaTest {
       'Alto with a phone decision-maker'
     );
     Assert.areEqual('Visita · Hotel Telefone', phoneItem.assunto, 'Subject');
+    Assert.areEqual(
+      'Alto 60: sem atividade há 20 dias; liga antes a Decisor Hotel Telefone',
+      phoneItem.motivo,
+      'Short reason for the chat'
+    );
     Assert.isTrue(
-      phoneItem.motivo.contains('prefere telefone: liga antes a confirmar'),
-      phoneItem.motivo
+      phoneItem.detalhe.contains(
+        'Decisor: Decisor Hotel Telefone, prefere telefone: confirma a visita antes por telefone.'
+      ),
+      phoneItem.detalhe
     );
     LOBA_PlanoSemana.Item noContactItem = itemOf(plan, 'Hotel Sem Decisor');
     Assert.areEqual(
@@ -56,7 +63,7 @@ private class LOBA_PlaneadorSemanaTest {
       'Alto without decision-maker'
     );
     Assert.isTrue(
-      noContactItem.motivo.contains('identificar no local'),
+      noContactItem.motivo.endsWith('; identificar o decisor no local'),
       noContactItem.motivo
     );
   }
@@ -136,7 +143,13 @@ private class LOBA_PlaneadorSemanaTest {
     );
 
     Assert.areEqual(LOBA_PlanoSemana.TYPE_CALL, item.tipo, 'Island: call');
-    Assert.isTrue(item.motivo.contains('RA Madeira: sem visita'), item.motivo);
+    Assert.isTrue(item.motivo.contains('RA Madeira, sem visita'), item.motivo);
+    Assert.isTrue(
+      item.detalhe.contains(
+        'RA Madeira: sem visita nesta semana, contacto à distância.'
+      ),
+      item.detalhe
+    );
   }
 
   // ─── Visit days ──────────────────────────────────────────────────────
@@ -353,14 +366,26 @@ private class LOBA_PlaneadorSemanaTest {
       'Prospect group'
     );
     Assert.areEqual('11:30', monday[1].hora, 'After the deal');
-    Assert.isTrue(
-      monday[1]
-        .motivo.contains('Potencial A, 2,2 km de Grande Hotel, mesmo grupo'),
-      monday[1].motivo
+    Assert.areEqual(
+      'Hotel, Potencial A, a 2,2 km, mesmo grupo; cozinha remodelada em 2011 (há 19 anos)',
+      monday[1].motivo,
+      'Short: type, potential, distance, group, first signal'
+    );
+    Assert.areEqual(
+      'Prospeção · Hotel Mesmo Grupo',
+      monday[1].assunto,
+      'Subject'
     );
     Assert.isTrue(
-      monday[1].motivo.contains('sinais: cozinha remodelada em 2011'),
-      monday[1].motivo
+      monday[1]
+        .detalhe.contains(
+          'A 2,2 km de Grande Hotel, visita do mesmo dia, e do mesmo grupo.'
+        ),
+      monday[1].detalhe
+    );
+    Assert.isTrue(
+      monday[1].detalhe.contains('Sinais: cozinha remodelada em 2011'),
+      monday[1].detalhe
     );
   }
 
@@ -477,6 +502,7 @@ private class LOBA_PlaneadorSemanaTest {
   static void shouldConfirmTheCloseOfBaixoDeals_ByTheirCloseDate() {
     LOBA_PlanoSemanaFactos.Deal wednesday = dealWithChannel('Telefone');
     wednesday.name = 'Fecha quarta';
+    wednesday.accountName = 'Fecha quarta';
     wednesday.riskLevel = 'Baixo';
     wednesday.closeDate = MONDAY.addDays(2);
     LOBA_PlanoSemanaFactos.Deal overdue = dealWithChannel('Presencial');
@@ -511,7 +537,7 @@ private class LOBA_PlaneadorSemanaTest {
     LOBA_PlanoSemana.Item late = itemOf(plan, 'Fecho atrasado');
     Assert.areEqual(MONDAY, late.dia, 'Overdue: first day');
     Assert.isTrue(
-      late.motivo.contains('já passou: confirmar ou atualizar a data'),
+      late.motivo.contains('já passou: confirma ou atualiza a data'),
       late.motivo
     );
   }
@@ -530,11 +556,54 @@ private class LOBA_PlaneadorSemanaTest {
     LOBA_PlanoSemana.Item item = itemOf(plan, 'Fecha domingo');
     Assert.areEqual(MONDAY, item.dia, 'Before the week: first day');
     Assert.isTrue(
-      item.motivo.endsWith(
-        ', antes desta semana: confirmar ou atualizar a data'
-      ),
+      item.motivo.endsWith(', antes desta semana: confirma ou atualiza a data'),
       'Planned on Friday, it has not passed yet: ' + item.motivo
     );
+  }
+
+  @IsTest
+  static void shouldPutTheWholeWhyInTheDetail_AndKeepTheChatShort() {
+    LOBA_PlanoSemanaFactos.Deal deal = deal('Hotel Detalhe', 'Alto', LISBOA);
+    deal.name = 'Hotel Detalhe · Substituição de frio · 2030-02';
+    deal.alertOpen = true;
+    deal.riskReasons = new List<String>{
+      'Sem atividade há 20 dias (limite 14)',
+      'Os 2 últimos emails ao decisor não foram abertos (prefere Telefone)'
+    };
+
+    LOBA_PlanoSemana.Item item = itemOf(
+      plan(input(new List<LOBA_PlanoSemanaFactos.Deal>{ deal })),
+      'Hotel Detalhe'
+    );
+
+    Assert.isTrue(
+      item.motivo.startsWith('Alto 60, alerta: sem atividade há 20 dias;'),
+      'One reason, no limit: ' + item.motivo
+    );
+    List<String> lines = item.detalhe.split('\n');
+    Assert.areEqual(
+      'Oportunidade: Hotel Detalhe · Substituição de frio · 2030-02 · Proposta · 10 000 € · fecho 03/04/2030.',
+      lines[0],
+      'The deal'
+    );
+    Assert.areEqual(
+      'Risco Alto 60, alerta por tratar: Sem atividade há 20 dias (limite 14); Os 2 últimos emails ao decisor não foram abertos (prefere Telefone).',
+      lines[1],
+      'Every reason, with its limit'
+    );
+    Assert.isTrue(item.alerta, 'Alert flag for the scheduling message');
+  }
+
+  @IsTest
+  static void shouldShortenARiskReason() {
+    Assert.areEqual(
+      'sem atividade há 24 dias',
+      LOBA_PlanoSemanaMotivos.shortReason(
+        'Sem atividade há 24 dias (limite 14)'
+      ),
+      'No limit, lower case'
+    );
+    Assert.isNull(LOBA_PlanoSemanaMotivos.shortReason(' '), 'Blank');
   }
 
   // ─── Whole plan ──────────────────────────────────────────────────────

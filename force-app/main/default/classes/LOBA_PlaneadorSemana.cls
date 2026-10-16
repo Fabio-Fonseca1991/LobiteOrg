@@ -49,7 +49,6 @@ public with sharing class LOBA_PlaneadorSemana {
 
   private static final String HIGH = 'Alto';
   private static final String MEDIUM = 'Medio';
-  private static final String LISBON = 'Europe/Lisbon';
 
   private LOBA_PlaneadorSemana() {
     // Static methods only.
@@ -126,7 +125,9 @@ public with sharing class LOBA_PlaneadorSemana {
         continue;
       }
       if (input.alreadyPlanned.contains(deal.opportunityId)) {
-        plan.jaMarcadas.add(deal.name);
+        if (!plan.jaMarcadas.contains(deal.accountName)) {
+          plan.jaMarcadas.add(deal.accountName);
+        }
         continue;
       }
       entries.add(new Entry(deal, priority, input.firstDay, plan.geradoEm));
@@ -211,7 +212,7 @@ public with sharing class LOBA_PlaneadorSemana {
    */
   @TestVisible
   private static Datetime slotStart(Date day, String slot) {
-    Datetime asGmt = Datetime.newInstanceGmt(
+    return LOBA_DataHora.lisbon(
       day,
       Time.newInstance(
         Integer.valueOf(slot.left(2)),
@@ -219,9 +220,6 @@ public with sharing class LOBA_PlaneadorSemana {
         0,
         0
       )
-    );
-    return asGmt.addSeconds(
-      -TimeZone.getTimeZone(LISBON).getOffset(asGmt) / 1000
     );
   }
 
@@ -268,6 +266,14 @@ public with sharing class LOBA_PlaneadorSemana {
       item.hora = slot;
       item.assunto = LOBA_PlanoSemanaMotivos.visitSubject(deal);
       item.motivo = LOBA_PlanoSemanaMotivos.visitReason(deal, priority);
+      item.detalhe = LOBA_PlanoSemanaMotivos.detail(
+        deal,
+        priority,
+        true,
+        false,
+        firstDay,
+        today
+      );
       return item;
     }
 
@@ -282,6 +288,14 @@ public with sharing class LOBA_PlaneadorSemana {
       item.motivo = LOBA_PlanoSemanaMotivos.taskReason(
         deal,
         priority,
+        bookVisit,
+        firstDay,
+        today
+      );
+      item.detalhe = LOBA_PlanoSemanaMotivos.detail(
+        deal,
+        priority,
+        false,
         bookVisit,
         firstDay,
         today
@@ -301,6 +315,7 @@ public with sharing class LOBA_PlaneadorSemana {
       item.regiao = deal.regionLabel;
       item.contactoId = deal.contactId;
       item.contacto = deal.contactName;
+      item.alerta = deal.alertOpen == true;
       return item;
     }
   }
@@ -433,7 +448,7 @@ public with sharing class LOBA_PlaneadorSemana {
       for (Entry entry : tasks) {
         Date day = dayWithRoom(targetDay(entry));
         if (day == null) {
-          plan.naoCabem.add(entry.deal.name);
+          plan.naoCabem.add(entry.deal.accountName);
         } else {
           byDate.get(day).tasks.add(entry);
         }

@@ -101,7 +101,7 @@ private class LOBA_PlanoSemanaTest {
 
     List<String> lines = text.split('\n');
     Assert.areEqual(
-      'Plano da semana de 19/10 a 23/10/2026 (2026-W43): 2 visitas e 1 tarefa.',
+      'Plano da semana 43 · 19 a 23/10/2026: 2 visitas e 1 tarefa.',
       lines[0],
       'Header'
     );
@@ -112,13 +112,13 @@ private class LOBA_PlanoSemanaTest {
       'Deal visit'
     );
     Assert.areEqual(
-      '- (2) 11:30 Visita · Holiday Inn (prospeção) — Hotel 4 estrelas, Potencial A',
+      '- (2) 11:30 Prospeção · Holiday Inn — Hotel 4 estrelas, Potencial A',
       lines[4],
       'Prospect visit'
     );
     Assert.areEqual('Terça 20/10', lines[6], 'Day of tasks only');
     Assert.areEqual(
-      '- (3) Tarefa · Ligar a Rui Matos · Grande Real',
+      '- (3) Ligar a Rui Matos · Grande Real',
       lines[7],
       'Task without reason'
     );
@@ -143,7 +143,9 @@ private class LOBA_PlanoSemanaTest {
       text
     );
     Assert.isTrue(
-      text.contains('já têm tarefa ou reunião esta semana: Pousada de Viseu.'),
+      text.contains(
+        'Já têm algo marcado esta semana (fora do plano): Pousada de Viseu.'
+      ),
       text
     );
     Assert.isTrue(
@@ -160,7 +162,7 @@ private class LOBA_PlanoSemanaTest {
     String header = LOBA_PlanoSemanaTexto.summary(plan).split('\n')[0];
 
     Assert.areEqual(
-      'Plano da semana de 19/10 a 23/10/2026 (2026-W43): 2 visitas e 1 tarefa. Feito com os dados de 05/10: até lá, o risco e as datas podem mudar.',
+      'Plano da semana 43 · 19 a 23/10/2026: 2 visitas e 1 tarefa. Feito com os dados de 05/10: até lá, o risco e as datas podem mudar.',
       header,
       'Two weeks ahead'
     );
@@ -185,10 +187,72 @@ private class LOBA_PlanoSemanaTest {
 
     Assert.isTrue(
       text.startsWith(
-        'Plano da semana de 19/10 a 23/10/2026 (2026-W43): nada a planear.'
+        'Plano da semana 43 · 19 a 23/10/2026: nada novo a planear. Não tens'
       ),
       text
     );
+  }
+
+  @IsTest
+  static void shouldListAtMostSixNames_ThenSayHowManyMore() {
+    LOBA_PlanoSemana plan = samplePlan();
+    for (Integer i = 1; i <= 8; i++) {
+      plan.jaMarcadas.add('Hotel ' + i);
+    }
+
+    String text = LOBA_PlanoSemanaTexto.summary(plan);
+
+    Assert.isTrue(
+      text.contains(
+        '(fora do plano): Hotel 1; Hotel 2; Hotel 3; Hotel 4; Hotel 5; Hotel 6 e mais 2.'
+      ),
+      text
+    );
+  }
+
+  @IsTest
+  static void shouldWriteAPeriodAsTheRepReadsIt() {
+    Assert.areEqual(
+      '19 a 23/10/2026',
+      LOBA_PlanoSemanaTexto.period(MONDAY, MONDAY.addDays(4)),
+      'Same month'
+    );
+    Assert.areEqual(
+      '28/09 a 02/10/2026',
+      LOBA_PlanoSemanaTexto.period(
+        Date.newInstance(2026, 9, 28),
+        Date.newInstance(2026, 10, 2)
+      ),
+      'Two months'
+    );
+    Assert.areEqual(
+      '28/12/2026 a 01/01/2027',
+      LOBA_PlanoSemanaTexto.period(
+        Date.newInstance(2026, 12, 28),
+        Date.newInstance(2027, 1, 1)
+      ),
+      'Two years'
+    );
+    Assert.areEqual(
+      'semana 43 · 19 a 23/10/2026',
+      LOBA_PlanoSemanaTexto.weekLabel(samplePlan()),
+      'Week label'
+    );
+  }
+
+  @IsTest
+  static void shouldFindTheMondayOfAnIsoWeek() {
+    Assert.areEqual(
+      MONDAY,
+      LOBA_PlanoSemana.mondayOfIsoWeek('2026-W43'),
+      'Week 43 of 2026'
+    );
+    Assert.areEqual(
+      Date.newInstance(2026, 12, 28),
+      LOBA_PlanoSemana.mondayOfIsoWeek('2026-W53'),
+      'The last week of 2026'
+    );
+    Assert.isNull(LOBA_PlanoSemana.mondayOfIsoWeek('43'), 'Not a week');
   }
 
   /** Monday: a deal visit and a prospect visit in the Algarve; Tuesday: a call. */
@@ -210,7 +274,7 @@ private class LOBA_PlanoSemanaTest {
       LOBA_PlanoSemana.TYPE_VISIT,
       MONDAY,
       '11:30',
-      'Visita · Holiday Inn',
+      'Prospeção · Holiday Inn',
       'Hotel 4 estrelas, Potencial A'
     );
     prospect.prospecao = true;

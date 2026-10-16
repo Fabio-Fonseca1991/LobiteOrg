@@ -13,7 +13,6 @@
 public with sharing class LOBA_Feriados {
   /** Name of the Business Hours whose holidays the plan respects. */
   public static final String BUSINESS_HOURS = 'LOBA Portugal';
-  private static final String LISBON = 'Europe/Lisbon';
   private static final String UNNAMED = 'feriado';
   private static final String YEARLY = 'RecursYearly';
   private static final List<String> MONTHS = new List<String>{
@@ -75,13 +74,7 @@ public with sharing class LOBA_Feriados {
    */
   @TestVisible
   private static Datetime middayInLisbon(Date day) {
-    Datetime asGmt = Datetime.newInstanceGmt(
-      day,
-      Time.newInstance(12, 0, 0, 0)
-    );
-    return asGmt.addSeconds(
-      -TimeZone.getTimeZone(LISBON).getOffset(asGmt) / 1000
-    );
+    return LOBA_DataHora.lisbon(day, Time.newInstance(12, 0, 0, 0));
   }
 
   /** Names of the holidays (one-off or yearly) that fall between two dates. */

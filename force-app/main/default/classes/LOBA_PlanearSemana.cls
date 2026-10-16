@@ -14,7 +14,6 @@
 public with sharing class LOBA_PlanearSemana {
   private static final String ESTABLISHMENT = 'LOBA_Estabelecimento';
   private static final String ALERT_OPEN = 'Por tratar';
-  private static final String LISBON = 'Europe/Lisbon';
   private static final Integer PURCHASE_DAYS = 365;
   /** Fridays (index 4) and weekends plan the next week. */
   private static final Integer FIRST_DAY_OF_NEXT_WEEK = 4;
@@ -96,8 +95,8 @@ public with sharing class LOBA_PlanearSemana {
       weeks.add(week);
       if (week != null && week.error == null) {
         fromDate = fromDate == null ||
-          week.firstDay < fromDate
-          ? week.firstDay
+          week.monday < fromDate
+          ? week.monday
           : fromDate;
         toDate = toDate == null ||
           week.lastDay > toDate
@@ -151,48 +150,19 @@ public with sharing class LOBA_PlanearSemana {
   }
 
   /**
-   * A day from the agent's text: "2026-10-19" (also with a time after it) or "19/10/2026".
+   * A day from the agent's text, in the rep's words ("2026-10-19", "19/10/2026", "amanhã", "segunda", "dia 19"):
+   * see LOBA_DataHora.parseDay.
    * @param text The day as text
    * @return The day; null when the text is blank
    * @throws TypeException when the text is not a day
    */
   @TestVisible
   private static Date dayOf(String text) {
-    if (String.isBlank(text)) {
-      return null;
-    }
-    String value = text.trim();
-    Matcher iso = Pattern.compile('^(\\d{4})-(\\d{1,2})-(\\d{1,2})')
-      .matcher(value);
-    if (iso.find()) {
-      return validDay(iso.group(1), iso.group(2), iso.group(3), text);
-    }
-    Matcher portuguese = Pattern.compile('^(\\d{1,2})/(\\d{1,2})/(\\d{4})$')
-      .matcher(value);
-    if (portuguese.find()) {
-      return validDay(
-        portuguese.group(3),
-        portuguese.group(2),
-        portuguese.group(1),
-        text
-      );
-    }
-    throw new TypeException('Not a day: ' + text);
-  }
-
-  private static Date validDay(
-    String year,
-    String month,
-    String day,
-    String text
-  ) {
-    Integer y = Integer.valueOf(year);
-    Integer m = Integer.valueOf(month);
-    Integer d = Integer.valueOf(day);
-    if (m < 1 || m > 12 || d < 1 || d > Date.daysInMonth(y, m)) {
-      throw new TypeException('Not a day: ' + text);
-    }
-    return Date.newInstance(y, m, d);
+    return LOBA_DataHora.parseDay(
+      text,
+      Date.today(),
+      LOBA_DataHora.Direction.FUTURE
+    );
   }
 
   /**
@@ -213,6 +183,7 @@ public with sharing class LOBA_PlanearSemana {
       monday = monday.addDays(7);
     }
     Week week = new Week();
+    week.monday = monday;
     week.lastDay = monday.addDays(4);
     week.firstDay = monday < today ? today : monday;
     if (week.lastDay < today) {
@@ -229,6 +200,9 @@ public with sharing class LOBA_PlanearSemana {
    */
   @TestVisible
   private class Week {
+    /** Monday of the week: activities from it on count as "already planned". */
+    @TestVisible
+    Date monday;
     @TestVisible
     Date firstDay;
     @TestVisible
@@ -338,11 +312,16 @@ public with sharing class LOBA_PlanearSemana {
       this.events = LOBA_AgentSelector.selectEvents(rep, fromDate, toDate);
       for (Event meeting : this.events) {
         addPlanned(meeting.WhatId, meeting.ActivityDate);
+        addPlanned(meeting.AccountId, meeting.ActivityDate);
+      }
+      Set<Id> related = new Set<Id>(opportunityIds);
+      for (LOBA_PlanoSemanaFactos.Prospect prospect : prospects) {
+        related.add(prospect.accountId);
       }
       for (
         Task open : LOBA_AgentSelector.selectOpenTasks(
           rep,
-          opportunityIds,
+          related,
           fromDate,
           toDate
         )
@@ -417,6 +396,19 @@ public with sharing class LOBA_PlanearSemana {
       plannedDates.get(whatId).add(day);
     }
 
+    /** Deals and accounts with an open task or a meeting between two days. */
+    Set<Id> plannedBetween(Date fromDay, Date toDay) {
+      Set<Id> ids = new Set<Id>();
+      for (Id recordId : plannedDates.keySet()) {
+        for (Date day : plannedDates.get(recordId)) {
+          if (day >= fromDay && day <= toDay) {
+            ids.add(recordId);
+          }
+        }
+      }
+      return ids;
+    }
+
     /** The planner input for one week. */
     LOBA_PlanoSemanaFactos.Input inputFor(Week week, Datetime now) {
       LOBA_PlanoSemanaFactos.Input input = new LOBA_PlanoSemanaFactos.Input();
@@ -424,7 +416,12 @@ public with sharing class LOBA_PlanearSemana {
       input.lastDay = week.lastDay;
       input.now = now;
       input.deals = deals;
-      input.prospects = prospects;
+      Set<Id> plannedThisWeek = plannedBetween(week.monday, week.lastDay);
+      for (LOBA_PlanoSemanaFactos.Prospect prospect : prospects) {
+        if (!plannedThisWeek.contains(prospect.accountId)) {
+          input.prospects.add(prospect);
+        }
+      }
       for (Event meeting : events) {
         if (
           meeting.ActivityDate >= week.firstDay &&
@@ -433,13 +430,7 @@ public with sharing class LOBA_PlanearSemana {
           input.busy.add(busy(meeting));
         }
       }
-      for (Id whatId : plannedDates.keySet()) {
-        for (Date day : plannedDates.get(whatId)) {
-          if (day >= week.firstDay && day <= week.lastDay) {
-            input.alreadyPlanned.add(whatId);
-          }
-        }
-      }
+      input.alreadyPlanned.addAll(plannedThisWeek);
       for (Date day : holidays.keySet()) {
         if (day >= week.firstDay && day <= week.lastDay) {
           input.holidays.put(day, holidays.get(day));
@@ -471,9 +462,8 @@ public with sharing class LOBA_PlanearSemana {
       risk.level
     );
     deal.riskScore = risk.score;
-    deal.riskReason = risk.reasons == null || risk.reasons.isEmpty()
-      ? null
-      : risk.reasons[0];
+    deal.riskReasons = risk.reasons ?? new List<String>();
+    deal.riskReason = deal.riskReasons.isEmpty() ? null : deal.riskReasons[0];
     deal.alertOpen = alert != null && alert.LOBA_Estado__c == ALERT_OPEN;
     deal.alertEscalated = deal.alertOpen && alert.LOBA_Escalado_Em__c != null;
     if (context.decisionMaker != null) {
@@ -541,12 +531,9 @@ public with sharing class LOBA_PlanearSemana {
   /** An event as a busy period; an all-day event takes the whole day, Lisbon time. */
   private static LOBA_PlanoSemanaFactos.Busy busy(Event meeting) {
     if (meeting.IsAllDayEvent || meeting.StartDateTime == null) {
-      Datetime midnight = Datetime.newInstanceGmt(
+      Datetime starts = LOBA_DataHora.lisbon(
         meeting.ActivityDate,
         Time.newInstance(0, 0, 0, 0)
-      );
-      Datetime starts = midnight.addSeconds(
-        -TimeZone.getTimeZone(LISBON).getOffset(midnight) / 1000
       );
       return new LOBA_PlanoSemanaFactos.Busy(starts, starts.addDays(1));
     }

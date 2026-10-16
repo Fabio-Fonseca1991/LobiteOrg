@@ -127,27 +127,54 @@ public with sharing class LOBA_ProspectosPerto {
       item.conta = prospect.name;
       item.regiao = prospect.regionLabel;
       item.distanciaKm = km;
-      item.assunto = 'Visita · ' + prospect.name;
+      item.assunto = 'Prospeção · ' + prospect.name;
       item.motivo = reason();
+      item.detalhe = detail();
       return item;
     }
 
-    /** "Hotel 4 estrelas, Potencial A, 1,8 km de Grande Real, mesmo grupo, sem … nos últimos 12 meses; sinais: …". */
+    /** Short, for the chat: "Hotel 4 estrelas, Potencial A, a 1,8 km, mesmo grupo; cozinha remodelada em 2011, …". */
     private String reason() {
       List<String> parts = new List<String>();
       if (String.isNotBlank(prospect.description)) {
         parts.add(prospect.description);
       }
       parts.add('Potencial ' + prospect.potential);
-      parts.add(kmText(km) + ' km de ' + anchor.accountName);
-      if (prospect.parentId != null && prospect.parentId == anchor.parentId) {
+      parts.add('a ' + kmText(km) + ' km');
+      if (sameGroup()) {
         parts.add('mesmo grupo');
       }
-      parts.add('sem oportunidade aberta nem compras nos últimos 12 meses');
       String text = String.join(parts, ', ');
       return prospect.signals.isEmpty()
         ? text
-        : text + '; sinais: ' + String.join(prospect.signals, '; ');
+        : text + '; ' + prospect.signals[0];
+    }
+
+    /** Full, for the event description: why this prospect, near which visit, every signal. */
+    private String detail() {
+      List<String> lines = new List<String>{
+        'Visita de prospeção: ' +
+        (String.isNotBlank(prospect.description)
+          ? prospect.description + ', '
+          : '') +
+        'Potencial ' +
+        prospect.potential +
+        ', sem oportunidade aberta nem compras nos últimos 12 meses.',
+        'A ' +
+        kmText(km) +
+        ' km de ' +
+        anchor.accountName +
+        ', visita do mesmo dia' +
+        (sameGroup() ? ', e do mesmo grupo.' : '.')
+      };
+      if (!prospect.signals.isEmpty()) {
+        lines.add('Sinais: ' + String.join(prospect.signals, '; ') + '.');
+      }
+      return String.join(lines, '\n');
+    }
+
+    private Boolean sameGroup() {
+      return prospect.parentId != null && prospect.parentId == anchor.parentId;
     }
   }
 

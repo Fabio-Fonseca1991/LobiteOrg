@@ -36,6 +36,18 @@
         <apexClass>LOBA_PlanearSemana</apexClass>
         <enabled>true</enabled>
     </classAccesses>
+    <classAccesses>
+        <apexClass>LOBA_AgendarSemana</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
+    <classAccesses>
+        <apexClass>LOBA_AnularPlano</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
+    <classAccesses>
+        <apexClass>LOBA_CriarTarefa</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
     <customMetadataTypeAccesses>
         <enabled>true</enabled>
         <name>LOBA_Referencia_Regional__mdt</name>
@@ -464,6 +476,16 @@
     <fieldPermissions>
         <editable>true</editable>
         <field>Task.LOBA_Email_Aberto__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Event.LOBA_Plano_Semana__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Task.LOBA_Plano_Semana__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <flowAccesses>

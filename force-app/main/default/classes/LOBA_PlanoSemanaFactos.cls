@@ -34,6 +34,8 @@ public with sharing class LOBA_PlanoSemanaFactos {
     public Integer riskScore;
     /** The heaviest risk reason. */
     public String riskReason;
+    /** All risk reasons, heaviest first. */
+    public List<String> riskReasons = new List<String>();
     /** An alert Por tratar. */
     public Boolean alertOpen = false;
     /** That alert was escalated to the manager. */

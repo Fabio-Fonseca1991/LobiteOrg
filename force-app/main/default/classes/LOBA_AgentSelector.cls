@@ -268,7 +268,14 @@ public inherited sharing class LOBA_AgentSelector {
     Date toDate
   ) {
     return [
-      SELECT Id, WhatId, ActivityDate, StartDateTime, EndDateTime, IsAllDayEvent
+      SELECT
+        Id,
+        WhatId,
+        AccountId,
+        ActivityDate,
+        StartDateTime,
+        EndDateTime,
+        IsAllDayEvent
       FROM Event
       WHERE
         OwnerId = :ownerId
