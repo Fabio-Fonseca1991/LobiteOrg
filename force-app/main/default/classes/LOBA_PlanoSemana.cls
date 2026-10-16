@@ -20,6 +20,8 @@ public with sharing class LOBA_PlanoSemana {
   public Date inicio;
   /** Friday of the week. */
   public Date fim;
+  /** Day the plan was built: its facts (risk, days without activity, signals) are as of that day. */
+  public Date geradoEm;
   /** Visits and tasks, in reading order (numero 1, 2, 3…). */
   public List<Item> itens;
   /** Holidays between inicio and fim, when nothing is planned. */

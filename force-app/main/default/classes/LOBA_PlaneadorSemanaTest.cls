@@ -516,7 +516,39 @@ private class LOBA_PlaneadorSemanaTest {
     );
   }
 
+  @IsTest
+  static void shouldSayTheCloseIsBeforeTheWeek_WhenItHasNotPassedYet() {
+    LOBA_PlanoSemanaFactos.Deal sunday = dealWithChannel('Telefone');
+    sunday.name = 'Fecha domingo';
+    sunday.riskLevel = 'Baixo';
+    sunday.closeDate = MONDAY.addDays(-1);
+
+    LOBA_PlanoSemana plan = plan(
+      input(new List<LOBA_PlanoSemanaFactos.Deal>{ sunday })
+    );
+
+    LOBA_PlanoSemana.Item item = itemOf(plan, 'Fecha domingo');
+    Assert.areEqual(MONDAY, item.dia, 'Before the week: first day');
+    Assert.isTrue(
+      item.motivo.endsWith(
+        ', antes desta semana: confirmar ou atualizar a data'
+      ),
+      'Planned on Friday, it has not passed yet: ' + item.motivo
+    );
+  }
+
   // ─── Whole plan ──────────────────────────────────────────────────────
+
+  @IsTest
+  static void shouldRecordTheDayThePlanWasMade() {
+    LOBA_PlanoSemana plan = plan(input(altoDeals(1, LISBOA)));
+
+    Assert.areEqual(
+      MONDAY.addDays(-3),
+      plan.geradoEm,
+      'Made on the Friday before'
+    );
+  }
 
   @IsTest
   static void shouldLeaveOutDealsThatAlreadyHaveSomethingThatWeek() {

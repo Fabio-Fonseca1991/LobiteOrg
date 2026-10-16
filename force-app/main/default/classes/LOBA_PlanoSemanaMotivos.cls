@@ -77,19 +77,21 @@ public with sharing class LOBA_PlanoSemanaMotivos {
    * @param deal The deal
    * @param priority Its group
    * @param bookVisit The task books a visit that did not fit in the week
-   * @param firstDay First day of the plan (to say an overdue close date has passed)
+   * @param firstDay First day of the plan
+   * @param today Day the plan is built (a close date before it has passed)
    * @return The reason; null when there is nothing to say
    */
   public static String taskReason(
     LOBA_PlanoSemanaFactos.Deal deal,
     Integer priority,
     Boolean bookVisit,
-    Date firstDay
+    Date firstDay,
+    Date today
   ) {
     return join(
       new List<String>{
         riskText(deal, priority),
-        closeText(deal, priority, firstDay),
+        closeText(deal, priority, firstDay, today),
         taskChannelText(deal, priority, bookVisit)
       }
     );
@@ -114,10 +116,15 @@ public with sharing class LOBA_PlanoSemanaMotivos {
       : text + ': ' + deal.riskReason;
   }
 
+  /**
+   * "fecho previsto a 21/10/2026"; before today, "… já passou: confirmar ou atualizar a data"; after today but before
+   * the planned week, "…, antes desta semana: confirmar ou atualizar a data". Null unless the deal is a Baixo closing.
+   */
   private static String closeText(
     LOBA_PlanoSemanaFactos.Deal deal,
     Integer priority,
-    Date firstDay
+    Date firstDay,
+    Date today
   ) {
     if (priority != LOBA_PlaneadorSemana.GROUP_CLOSING) {
       return null;
@@ -125,11 +132,17 @@ public with sharing class LOBA_PlanoSemanaMotivos {
     String closeDate = LOBA_OpportunityContextFormatter.formatDate(
       deal.closeDate
     );
-    return deal.closeDate < firstDay
-      ? 'fecho previsto a ' +
+    if (deal.closeDate < today) {
+      return 'fecho previsto a ' +
         closeDate +
-        ' já passou: confirmar ou atualizar a data'
-      : 'fecho previsto a ' + closeDate;
+        ' já passou: confirmar ou atualizar a data';
+    }
+    if (deal.closeDate < firstDay) {
+      return 'fecho previsto a ' +
+        closeDate +
+        ', antes desta semana: confirmar ou atualizar a data';
+    }
+    return 'fecho previsto a ' + closeDate;
   }
 
   private static String visitChannelText(LOBA_PlanoSemanaFactos.Deal deal) {

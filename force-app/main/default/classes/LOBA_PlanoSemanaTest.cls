@@ -153,6 +153,30 @@ private class LOBA_PlanoSemanaTest {
   }
 
   @IsTest
+  static void shouldSayTheFactsAreFromToday_WhenTheWeekIsFarAhead() {
+    LOBA_PlanoSemana plan = samplePlan();
+    plan.geradoEm = MONDAY.addDays(-14);
+
+    String header = LOBA_PlanoSemanaTexto.summary(plan).split('\n')[0];
+
+    Assert.areEqual(
+      'Plano da semana de 19/10 a 23/10/2026 (2026-W43): 2 visitas e 1 tarefa. Feito com os dados de 05/10: até lá, o risco e as datas podem mudar.',
+      header,
+      'Two weeks ahead'
+    );
+  }
+
+  @IsTest
+  static void shouldNotAddTheNote_WhenTheWeekIsNextWeek() {
+    LOBA_PlanoSemana plan = samplePlan();
+    plan.geradoEm = MONDAY.addDays(-3);
+
+    String header = LOBA_PlanoSemanaTexto.summary(plan).split('\n')[0];
+
+    Assert.isTrue(header.endsWith('2 visitas e 1 tarefa.'), header);
+  }
+
+  @IsTest
   static void shouldSayThereIsNothingToPlan_WhenThePlanIsEmpty() {
     LOBA_PlanoSemana plan = samplePlan();
     plan.itens.clear();

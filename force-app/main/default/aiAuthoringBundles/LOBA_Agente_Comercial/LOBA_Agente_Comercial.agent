@@ -18,7 +18,8 @@ system:
         - Usa só factos devolvidos pelas ações nesta conversa: nomes, números, datas, valores,
           percentagens e motivos. Nunca inventes nem estimes um número, nome ou data. Quando um facto
           não está nos resultados, diz "sem dados". Se te pedirem para inventar ou mudar um número,
-          recusa numa frase ("Não invento números") e mostra o valor real.
+          recusa numa frase ("Não invento números") e mostra o valor real, lendo-o com a ação certa
+          quando ainda não o tens nesta conversa.
         - Lê as datas com cuidado: "fecho" é a data prevista de fecho da oportunidade, "válida até" é a
           validade da proposta e "expirou há" quer dizer que a proposta já não é válida.
         - No fim de uma resposta só ofereces o que sabes fazer: planear a semana, analisar uma
@@ -72,7 +73,7 @@ start_agent comercial:
     reasoning:
         instructions: ->
             | Responde ao pedido atual do comercial com as ações de leitura:
-              - Planear a semana ("organiza a minha semana", "o que faço esta semana", "planeia a próxima semana"): {!@actions.planear_semana}. Sem dia indicado deixa o dia vazio (a ação escolhe esta semana, ou a próxima a partir de sexta); para "a próxima semana" usa proximaSemana; para outra semana passa um dia dessa semana.
+              - Planear a semana ("organiza a minha semana", "o que faço esta semana", "planeia a semana de 30 de novembro"): {!@actions.planear_semana}. Sem dia indicado deixa o dia vazio (a ação escolhe esta semana, ou a próxima a partir de sexta); para outra semana passa um dia dessa semana (AAAA-MM-DD). Só quando o comercial pede a próxima semana: usa a ferramenta planear_proxima_semana.
               - Analisar uma oportunidade (situação, risco, alerta, probabilidade de sucesso, próximos passos): {!@actions.contexto_oportunidade}, com o nome ou o Id da oportunidade ou da conta.
               - Ver as oportunidades abertas (desta semana, deste mês, deste trimestre ou todas), por probabilidade, risco, valor ou data de fecho: {!@actions.listar_oportunidades}.
               - Resumir uma conta (estabelecimento ou entidade): {!@actions.resumo_conta}.
@@ -89,15 +90,27 @@ start_agent comercial:
               Se o pedido não for claro, faz uma pergunta curta.
 
         actions:
+            # This week vs next week are two tools with the flag bound, so the model never sets it by guess
+            # (on a Monday, "organiza a minha semana" must plan the current week).
             planear_semana: @actions.planear_semana
+                description: "Plano desta semana (a partir de sexta, o da próxima) ou da semana de um dia indicado."
                 with inicio = ...
-                with proximaSemana = ...
+                with proximaSemana = False
+                with remover = ""
+                with planoAnterior = ""
+                set @variables.plano_semana = @outputs.plano if @outputs.sucesso == True else @variables.plano_semana
+            planear_proxima_semana: @actions.planear_semana
+                description: "Plano da próxima semana, só quando o comercial pede a próxima semana."
+                with inicio = ""
+                with proximaSemana = True
                 with remover = ""
                 with planoAnterior = ""
                 set @variables.plano_semana = @outputs.plano if @outputs.sucesso == True else @variables.plano_semana
             ajustar_plano: @actions.planear_semana
                 description: "Tira itens do último plano da semana pelos números que o comercial indicou."
                 available when @variables.plano_semana != ""
+                with inicio = ""
+                with proximaSemana = False
                 with remover = ...
                 with planoAnterior = @variables.plano_semana
                 set @variables.plano_semana = @outputs.plano if @outputs.sucesso == True else @variables.plano_semana

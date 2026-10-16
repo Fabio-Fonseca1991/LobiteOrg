@@ -66,7 +66,7 @@ Also done before Task 3 (Fábio, 2026-10-16): proposals as synced Quotes in the 
 
 - [ ] Tests: each period and order; each signal at and just past its limit; summary includes regional reference with source and "sem dados"; signals list excludes accounts with an open deal and Potencial C. Implement, run, commit.
 
-### Task 4: Week plan — done 2026-10-16 (deployed, previewed in draft)
+### Task 4: Week plan — done 2026-10-16 (deployed; live in the agent's version 2)
 
 **Files:** `LOBA_PlanoSemana.cls` (DTO + JSON), `LOBA_PlaneadorSemana.cls` (rules), `LOBA_PlanearSemana.cls` (invocable) (+ tests). Also built: `LOBA_PlanoSemanaFactos` (planner input), `LOBA_PlanoSemanaMotivos` / `LOBA_PlanoSemanaTexto` (wording and summary), `LOBA_ProspectosPerto` (nearby prospects), `LOBA_Feriados` + Business Hours **LOBA Portugal** with the national holidays; the agent's `planear_semana` / `ajustar_plano` actions (`plano_semana` variable).
 
@@ -82,9 +82,9 @@ Also done before Task 3 (Fábio, 2026-10-16): proposals as synced Quotes in the 
 
 - [ ] Tests: events/tasks match the plan (subjects, times Lisbon, WhatId/WhoId, tag); second run refused, replaced with `substituir`; undo deletes only future/open tagged records of that week; single task/meeting/log; past date refused for open tasks; rep with `LOBA_Agentes_Vendas` can create on his deal. Implement, run, commit.
 
-### Task 6: The agent — first version done 2026-10-16
+### Task 6: The agent — version 2 live 2026-10-16
 
-Built ahead of Tasks 4–5 at Fábio's request (2026-10-16), published and activated with his OK: `comercial` with the four read actions, `roleplay`, agent access in `LOBA_Agentes_Vendas`. Tasks 4–5 add their actions to it and publish again. What was learned (every turn starts at `comercial`, no pt_PT agent language, the CLI preview workaround) is in `build-notes.md`.
+Built ahead of Tasks 4–5 at Fábio's request (2026-10-16), published and activated with his OK: version 1 with `comercial` (the four read actions), `roleplay` and agent access in `LOBA_Agentes_Vendas`; **version 2** (same day, Fábio's OK) adds the week plan (`planear_semana`, `planear_proxima_semana`, `ajustar_plano`). Task 5 adds the calendar actions and publishes version 3. What was learned (every turn starts at `comercial`, no pt_PT agent language, the CLI preview workaround) is in `build-notes.md`.
 
 **Files:** `aiAuthoringBundles/LOBA_Agente_Comercial/LOBA_Agente_Comercial.agent` + `.bundle-meta.xml` (scaffold with `sf agent generate authoring-bundle`), `manifest/passo6.xml`, `package.json` scripts, `LOBA_Agentes_Vendas` (class access + agent access + Activity field).
 

@@ -67,6 +67,7 @@ public with sharing class LOBA_PlaneadorSemana {
     plan.semana = LOBA_PlanoSemana.isoWeek(input.firstDay);
     plan.inicio = input.firstDay;
     plan.fim = input.lastDay;
+    plan.geradoEm = input.now == null ? input.firstDay : input.now.date();
     List<Date> days = workingDays(input, plan);
     if (days.isEmpty()) {
       return plan;
@@ -128,7 +129,7 @@ public with sharing class LOBA_PlaneadorSemana {
         plan.jaMarcadas.add(deal.name);
         continue;
       }
-      entries.add(new Entry(deal, priority, input.firstDay));
+      entries.add(new Entry(deal, priority, input.firstDay, plan.geradoEm));
     }
     entries.sort(new EntryOrder());
     return entries;
@@ -236,12 +237,20 @@ public with sharing class LOBA_PlaneadorSemana {
     /** A visit that did not fit: a call to book it. */
     Boolean bookVisit = false;
     Date firstDay;
+    /** Day the plan is built. */
+    Date today;
 
-    Entry(LOBA_PlanoSemanaFactos.Deal deal, Integer priority, Date firstDay) {
+    Entry(
+      LOBA_PlanoSemanaFactos.Deal deal,
+      Integer priority,
+      Date firstDay,
+      Date today
+    ) {
       this.deal = deal;
       this.priority = priority;
       this.visit = needsVisit(deal, priority);
       this.firstDay = firstDay;
+      this.today = today;
     }
 
     String taskType() {
@@ -274,7 +283,8 @@ public with sharing class LOBA_PlaneadorSemana {
         deal,
         priority,
         bookVisit,
-        firstDay
+        firstDay,
+        today
       );
       return item;
     }

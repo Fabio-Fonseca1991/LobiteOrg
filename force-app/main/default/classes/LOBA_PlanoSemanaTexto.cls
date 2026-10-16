@@ -17,6 +17,9 @@ public with sharing class LOBA_PlanoSemanaTexto {
     'Domingo'
   };
 
+  /** Plans for a week starting within this many days read today's facts without a note. */
+  private static final Integer FRESH_DAYS = 7;
+
   private LOBA_PlanoSemanaTexto() {
     // Static methods only.
   }
@@ -82,7 +85,21 @@ public with sharing class LOBA_PlanoSemanaTexto {
       count(plan.visits(), 'visita', 'visitas') +
       ' e ' +
       count(plan.tasks(), 'tarefa', 'tarefas') +
-      '.';
+      '.' +
+      factsNote(plan);
+  }
+
+  /** For a week more than 7 days ahead, says the facts are those of the day the plan was built. */
+  private static String factsNote(LOBA_PlanoSemana plan) {
+    if (
+      plan.geradoEm == null ||
+      plan.geradoEm.daysBetween(plan.inicio) <= FRESH_DAYS
+    ) {
+      return '';
+    }
+    return ' Feito com os dados de ' +
+      shortDate(plan.geradoEm) +
+      ': até lá, o risco e as datas podem mudar.';
   }
 
   private static String holidays(LOBA_PlanoSemana plan) {
