@@ -49,7 +49,6 @@ public with sharing class LOBA_PlaneadorSemana {
 
   private static final String HIGH = 'Alto';
   private static final String MEDIUM = 'Medio';
-  private static final String LISBON = 'Europe/Lisbon';
 
   private LOBA_PlaneadorSemana() {
     // Static methods only.
@@ -67,6 +66,7 @@ public with sharing class LOBA_PlaneadorSemana {
     plan.semana = LOBA_PlanoSemana.isoWeek(input.firstDay);
     plan.inicio = input.firstDay;
     plan.fim = input.lastDay;
+    plan.geradoEm = input.now == null ? input.firstDay : input.now.date();
     List<Date> days = workingDays(input, plan);
     if (days.isEmpty()) {
       return plan;
@@ -125,10 +125,12 @@ public with sharing class LOBA_PlaneadorSemana {
         continue;
       }
       if (input.alreadyPlanned.contains(deal.opportunityId)) {
-        plan.jaMarcadas.add(deal.name);
+        if (!plan.jaMarcadas.contains(deal.accountName)) {
+          plan.jaMarcadas.add(deal.accountName);
+        }
         continue;
       }
-      entries.add(new Entry(deal, priority, input.firstDay));
+      entries.add(new Entry(deal, priority, input.firstDay, plan.geradoEm));
     }
     entries.sort(new EntryOrder());
     return entries;
@@ -210,7 +212,7 @@ public with sharing class LOBA_PlaneadorSemana {
    */
   @TestVisible
   private static Datetime slotStart(Date day, String slot) {
-    Datetime asGmt = Datetime.newInstanceGmt(
+    return LOBA_DataHora.lisbon(
       day,
       Time.newInstance(
         Integer.valueOf(slot.left(2)),
@@ -218,9 +220,6 @@ public with sharing class LOBA_PlaneadorSemana {
         0,
         0
       )
-    );
-    return asGmt.addSeconds(
-      -TimeZone.getTimeZone(LISBON).getOffset(asGmt) / 1000
     );
   }
 
@@ -236,12 +235,20 @@ public with sharing class LOBA_PlaneadorSemana {
     /** A visit that did not fit: a call to book it. */
     Boolean bookVisit = false;
     Date firstDay;
+    /** Day the plan is built. */
+    Date today;
 
-    Entry(LOBA_PlanoSemanaFactos.Deal deal, Integer priority, Date firstDay) {
+    Entry(
+      LOBA_PlanoSemanaFactos.Deal deal,
+      Integer priority,
+      Date firstDay,
+      Date today
+    ) {
       this.deal = deal;
       this.priority = priority;
       this.visit = needsVisit(deal, priority);
       this.firstDay = firstDay;
+      this.today = today;
     }
 
     String taskType() {
@@ -259,6 +266,14 @@ public with sharing class LOBA_PlaneadorSemana {
       item.hora = slot;
       item.assunto = LOBA_PlanoSemanaMotivos.visitSubject(deal);
       item.motivo = LOBA_PlanoSemanaMotivos.visitReason(deal, priority);
+      item.detalhe = LOBA_PlanoSemanaMotivos.detail(
+        deal,
+        priority,
+        true,
+        false,
+        firstDay,
+        today
+      );
       return item;
     }
 
@@ -274,7 +289,16 @@ public with sharing class LOBA_PlaneadorSemana {
         deal,
         priority,
         bookVisit,
-        firstDay
+        firstDay,
+        today
+      );
+      item.detalhe = LOBA_PlanoSemanaMotivos.detail(
+        deal,
+        priority,
+        false,
+        bookVisit,
+        firstDay,
+        today
       );
       return item;
     }
@@ -291,6 +315,7 @@ public with sharing class LOBA_PlaneadorSemana {
       item.regiao = deal.regionLabel;
       item.contactoId = deal.contactId;
       item.contacto = deal.contactName;
+      item.alerta = deal.alertOpen == true;
       return item;
     }
   }
@@ -423,7 +448,7 @@ public with sharing class LOBA_PlaneadorSemana {
       for (Entry entry : tasks) {
         Date day = dayWithRoom(targetDay(entry));
         if (day == null) {
-          plan.naoCabem.add(entry.deal.name);
+          plan.naoCabem.add(entry.deal.accountName);
         } else {
           byDate.get(day).tasks.add(entry);
         }

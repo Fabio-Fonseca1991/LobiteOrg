@@ -48,12 +48,12 @@ The one rule above all: **the agent uses only what is in the org.** Apex compute
 | --------------------------------- | --------------------------- | ------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **LOBA Contexto da oportunidade** | `LOBA_ContextoOportunidade` | no      | Finds the deal (Id, or a name among the rep's open deals; several matches → returns the candidates so the agent asks) and returns the Passo 4 context text **plus** the risk score and reasons, the open alert (sent, escalated) and the probability of success with its factors. |
 | **LOBA Planear semana**           | `LOBA_PlanearSemana`        | no      | Builds the week plan (rules below). Returns a numbered text for the rep and the plan as JSON. Accepts "remove items 3, 7" with the previous plan to adjust it.                                                                                                                    |
-| **LOBA Agendar semana**           | `LOBA_AgendarSemana`        | **yes** | Creates the plan's events and tasks, tagged with the plan week. Refuses (with a message) if the rep already has a plan for that week, unless asked to replace it.                                                                                                                 |
-| **LOBA Anular plano**             | `LOBA_AnularPlano`          | **yes** | Deletes the plan's future events and open tasks for a week, after confirmation.                                                                                                                                                                                                   |
+| **LOBA Agendar semana**           | `LOBA_AgendarSemana`        | **yes** | Creates the plan's events and tasks, tagged with the plan week, after the rep's OK. Only adds: a second OK or a re-plan never duplicates and never deletes (Fábio, 2026-10-16).                                                                                                   |
+| **LOBA Anular plano**             | `LOBA_AnularPlano`          | **yes** | Shows, then (after a "sim") deletes, the plan's future events and open tasks for a week; done ones and hand-made ones stay.                                                                                                                                                       |
 | **LOBA Listar oportunidades**     | `LOBA_ListarOportunidades`  | no      | The rep's open deals for a period (semana, mês, trimestre, todas), ordered by probability, risk, amount or close date: one line each with stage, amount, close date, probability and risk.                                                                                        |
 | **LOBA Resumo da conta**          | `LOBA_ResumoConta`          | no      | Account summary and signals (below), found by Id or name like the deal lookup.                                                                                                                                                                                                    |
 | **LOBA Sinais de oportunidade**   | `LOBA_SinaisOportunidade`   | no      | The rep's accounts with Potencial A or B, **no open deal** and at least one signal: where to create opportunities.                                                                                                                                                                |
-| **LOBA Criar tarefa**             | `LOBA_CriarTarefa`          | **yes** | One task or meeting (or a completed one, to log an interaction) on a deal or account, after the rep's OK.                                                                                                                                                                         |
+| **LOBA Criar tarefa**             | `LOBA_CriarTarefa`          | **yes** | One task, meeting or log of an interaction, from the rep's own words ("amanhã às 10h", "quinta"): prepares a summary with warnings, creates it after his "sim".                                                                                                                   |
 
 The plan JSON travels between actions through an agent variable bound to the action output, never retyped by the model: `plano_semana`, written by **Planear semana**, read by **Agendar semana** and by the next **Planear semana** call; cleared when the plan is created or the rep starts over.
 
@@ -70,10 +70,17 @@ The plan JSON travels between actions through an agent variable bound to the act
 
 ### Calendar records (`LOBA_AgendarSemana`)
 
-- **Events:** subject `Visita · <estabelecimento>`, related to the deal (or the account for a prospect), with the decision-maker as contact, 60 minutes, the reason in the description.
-- **Tasks:** subject `Ligar a <decisor> · <oportunidade>` / `WhatsApp a …` / `Confirmar fecho · …`, due date per the rules, priority High for groups 1–2.
+- **Events:** subject `Visita · <estabelecimento>` (or `Prospeção · <estabelecimento>`), related to the deal (or the account for a prospect), with the decision-maker as contact, 60 minutes, **at the account's address** (Location, so the phone's maps work), the full why in the description.
+- **Tasks:** subject `Ligar a <decisor> · <conta>` / `WhatsApp a …` / `Identificar o decisor · …` / `Confirmar fecho · …` (the account name: the record is linked to the deal anyway), due date per the rules, priority High for alerts and groups 1–2, subtype Call for calls.
 - **New Activity field `LOBA_Plano_Semana__c`** (text, e.g. `2026-W43`) tags what the agent created, for undo and reporting.
-- Side effect, intended: a planned call on an Alto deal is a "next step", so it marks that deal's open alert as treated at the next check.
+- Side effect, intended: a planned task or meeting on an Alto deal is a "next step", so the alert ladder marks that deal's alert as treated at its next check and stops escalating; the agent tells the rep which deals.
+
+### Decided with Fábio (2026-10-16, Task 5)
+
+- **Re-planning only adds what's missing.** A deal (or prospect) with any task or meeting that week — from its Monday, so Monday's undone calls count — stays out of a new plan; "OK" only adds. Nothing the rep created or edited is ever deleted; "anula o plano" takes back the agent's own open items when he wants to start over. (Replaces "refuses unless substituir".)
+- **Short in the chat, full in the calendar.** The plan in the panel has one short line per item (account, risk, the one thing to do); every reason, limit, distance and signal goes into the event or task description.
+- **Confirmation is enforced by the agent, not only asked for.** A turn counter gates the writes: the plan is scheduled only in a turn after the one that showed it; a prepared record or undo only in the very next turn. Days and hours are read in Apex from the rep's words, never computed by the model.
+- **Calendar and Tasks tabs** in the Lobite app, next to Opportunities, so the rep sees the result where he works.
 
 ### From the flow image (2026-10-15)
 

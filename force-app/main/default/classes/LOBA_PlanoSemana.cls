@@ -20,6 +20,8 @@ public with sharing class LOBA_PlanoSemana {
   public Date inicio;
   /** Friday of the week. */
   public Date fim;
+  /** Day the plan was built: its facts (risk, days without activity, signals) are as of that day. */
+  public Date geradoEm;
   /** Visits and tasks, in reading order (numero 1, 2, 3…). */
   public List<Item> itens;
   /** Holidays between inicio and fim, when nothing is planned. */
@@ -71,8 +73,12 @@ public with sharing class LOBA_PlanoSemana {
     public String contacto;
     /** Subject of the event or task. */
     public String assunto;
-    /** Why it is in the plan (risk, alert, channel, distance, signals). */
+    /** Why it is in the plan, short, for the chat (risk, alert, what to do). */
     public String motivo;
+    /** The full why, for the description of the event or task. */
+    public String detalhe;
+    /** The deal has an alert Por tratar (scheduling it gives the alert its next step). */
+    public Boolean alerta;
     /** For prospects: straight-line distance in km to that day's visit. */
     public Decimal distanciaKm;
 
@@ -190,6 +196,20 @@ public with sharing class LOBA_PlanoSemana {
     Date thursday = mondayOf(day).addDays(3);
     Integer week = (thursday.dayOfYear() - 1) / 7 + 1;
     return thursday.year() + '-W' + String.valueOf(week).leftPad(2, '0');
+  }
+
+  /**
+   * Monday of an ISO week ("2026-W43" → 19/10/2026): week 1 is the one with 4 January.
+   * @param isoWeek Year and week, as isoWeek returns them
+   * @return Its Monday; null when the text is not an ISO week
+   */
+  public static Date mondayOfIsoWeek(String isoWeek) {
+    if (isoWeek == null || !Pattern.matches('\\d{4}-W\\d{2}', isoWeek)) {
+      return null;
+    }
+    Integer year = Integer.valueOf(isoWeek.left(4));
+    Integer week = Integer.valueOf(isoWeek.right(2));
+    return mondayOf(Date.newInstance(year, 1, 4)).addDays((week - 1) * 7);
   }
 
   /**

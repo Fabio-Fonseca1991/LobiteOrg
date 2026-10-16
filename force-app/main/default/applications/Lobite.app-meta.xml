@@ -197,6 +197,8 @@
     <tabs>standard-Contact</tabs>
     <tabs>standard-Lead</tabs>
     <tabs>standard-Opportunity</tabs>
+    <tabs>standard-Event</tabs>
+    <tabs>standard-Task</tabs>
     <tabs>standard-Quote</tabs>
     <tabs>standard-Product2</tabs>
     <tabs>standard-report</tabs>

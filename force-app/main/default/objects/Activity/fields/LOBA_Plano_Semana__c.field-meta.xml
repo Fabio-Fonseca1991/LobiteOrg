@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>LOBA_Plano_Semana__c</fullName>
+    <description
+  >Semana ISO do plano do Agente Comercial que criou esta visita ou tarefa (ex.: 2026-W43). Vazio quando foi criada à mão. Serve para anular o plano sem tocar no que o comercial criou e para relatórios.</description>
+    <externalId>false</externalId>
+    <inlineHelpText
+  >Preenchido pelo Agente Comercial quando agenda o plano da semana.</inlineHelpText>
+    <label>Plano da semana</label>
+    <length>20</length>
+    <required>false</required>
+    <type>Text</type>
+    <unique>false</unique>
+</CustomField>

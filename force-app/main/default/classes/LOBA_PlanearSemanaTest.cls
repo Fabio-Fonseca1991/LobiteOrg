@@ -39,25 +39,30 @@ private class LOBA_PlanearSemanaTest {
     LOBA_PlanoSemana.Item visit = itemFor(plan, DEAL_HOTEL);
     Assert.areEqual(LOBA_PlanoSemana.TYPE_VISIT, visit.tipo, 'Alto: visit');
     Assert.isTrue(
-      visit.motivo.startsWith('Alto 60: Sem atividade há'),
+      visit.motivo.startsWith('Alto 60: sem atividade há'),
       visit.motivo
     );
     Assert.isTrue(
-      visit.motivo.contains(
-        'Rui Matos prefere telefone: liga antes a confirmar'
-      ),
+      visit.motivo.endsWith('; liga antes a Rui Matos'),
       visit.motivo
+    );
+    Assert.isTrue(
+      visit.detalhe.contains(
+        'Os 2 últimos emails ao decisor não foram abertos'
+      ),
+      'Every risk reason in the detail: ' + visit.detalhe
     );
     LOBA_PlanoSemana.Item prospect = itemFor(plan, PROSPECT);
     Assert.areEqual(visit.dia, prospect.dia, 'Same day as the deal visit');
     Assert.isTrue(prospect.prospecao, 'Prospect visit');
+    Assert.isTrue(prospect.motivo.contains('a 2,2 km'), prospect.motivo);
     Assert.isTrue(
-      prospect.motivo.contains('2,2 km de ' + DEAL_HOTEL),
+      prospect.motivo.contains('; cozinha remodelada'),
       prospect.motivo
     );
     Assert.isTrue(
-      prospect.motivo.contains('sinais: cozinha remodelada'),
-      prospect.motivo
+      prospect.detalhe.contains('A 2,2 km de ' + DEAL_HOTEL),
+      prospect.detalhe
     );
     Assert.areEqual(plan.visits(), response.visitas, 'Visit count');
     Assert.isTrue(
@@ -111,7 +116,7 @@ private class LOBA_PlanearSemanaTest {
     LOBA_PlanoSemana plan = LOBA_PlanoSemana.fromJson(planNextWeek().plano);
 
     Assert.isTrue(
-      plan.jaMarcadas.contains(comercial.Name),
+      plan.jaMarcadas.contains(DEAL_HOTEL),
       'Listed as already planned: ' + plan.jaMarcadas
     );
     for (LOBA_PlanoSemana.Item item : plan.itens) {
@@ -120,6 +125,26 @@ private class LOBA_PlanearSemanaTest {
         item.oportunidadeId,
         'Not planned again'
       );
+    }
+  }
+
+  @IsTest
+  static void shouldNotSuggestAProspect_AlreadyVisitedThatWeek() {
+    Account nearby = [SELECT Id FROM Account WHERE Name = :PROSPECT];
+    insert new Event(
+      Subject = 'Visita já marcada',
+      WhatId = nearby.Id,
+      ActivityDateTime = LOBA_PlaneadorSemana.slotStart(
+        LOBA_PlanoSemana.mondayOf(Date.today().addDays(7)).addDays(3),
+        '09:00'
+      ),
+      DurationInMinutes = 30
+    );
+
+    LOBA_PlanoSemana plan = LOBA_PlanoSemana.fromJson(planNextWeek().plano);
+
+    for (LOBA_PlanoSemana.Item item : plan.itens) {
+      Assert.areNotEqual(PROSPECT, item.conta, 'Already has a visit that week');
     }
   }
 
@@ -218,7 +243,10 @@ private class LOBA_PlanearSemanaTest {
     Assert.isTrue(response.sucesso, 'Planned: ' + response.erro);
     Assert.areEqual(0, response.visitas, 'No visits');
     Assert.areEqual(0, response.tarefas, 'No tasks');
-    Assert.isTrue(response.resumo.contains('nada a planear'), response.resumo);
+    Assert.isTrue(
+      response.resumo.contains('nada novo a planear'),
+      response.resumo
+    );
   }
 
   @IsTest
@@ -327,7 +355,7 @@ private class LOBA_PlanearSemanaTest {
   @IsTest
   static void shouldRefuseADayItCannotRead() {
     for (
-      String text : new List<String>{ 'amanhã', '2026-13-01', '31/02/2026' }
+      String text : new List<String>{ 'em breve', '2026-13-01', '31/02/2026' }
     ) {
       LOBA_PlanearSemana.Request request = new LOBA_PlanearSemana.Request();
       request.inicio = text;

@@ -5,11 +5,21 @@
         <name>AiAuthoringBundle</name>
     </types>
     <types>
+        
         <members>LOBA_AccountSeasonBatch</members>
         <members>LOBA_AccountSeasonBatchTest</members>
+        <members>LOBA_AgendarSemana</members>
+        <members>LOBA_AgendarSemanaTest</members>
         <members>LOBA_AgentSelector</members>
+        <members>LOBA_AnularPlano</members>
+        <members>LOBA_AnularPlanoTest</members>
+        <members>LOBA_CalendarSelector</members>
         <members>LOBA_ContextoOportunidade</members>
         <members>LOBA_ContextoOportunidadeTest</members>
+        <members>LOBA_CriarTarefa</members>
+        <members>LOBA_CriarTarefaTest</members>
+        <members>LOBA_DataHora</members>
+        <members>LOBA_DataHoraTest</members>
         <members>LOBA_Feriados</members>
         <members>LOBA_FeriadosTest</members>
         <members>LOBA_HighSeason</members>
@@ -24,6 +34,7 @@
         <members>LOBA_OpportunityContextSelector</members>
         <members>LOBA_OpportunityContextService</members>
         <members>LOBA_OpportunityContextServiceTest</members>
+        <members>LOBA_PedidoRegisto</members>
         <members>LOBA_Pesquisa</members>
         <members>LOBA_PesquisaTest</members>
         <members>LOBA_PlaneadorSemana</members>
@@ -47,6 +58,14 @@
         <members>LOBA_SinaisOportunidadeTest</members>
         <members>LOBA_TestDataFactory</members>
         <name>ApexClass</name>
+    </types>
+    <types>
+        <members>Lobite</members>
+        <name>CustomApplication</name>
+    </types>
+    <types>
+        <members>Activity.LOBA_Plano_Semana__c</members>
+        <name>CustomField</name>
     </types>
     <types>
         <members>LOBA_Agentes_Vendas</members>
