@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <Package xmlns="http://soap.sforce.com/2006/04/metadata">
     <types>
+        <members>LOBA_AccountSeasonBatch</members>
+        <members>LOBA_AccountSeasonBatchTest</members>
         <members>LOBA_AgentSelector</members>
         <members>LOBA_ContextoOportunidade</members>
         <members>LOBA_ContextoOportunidadeTest</members>
