@@ -53,7 +53,7 @@ Also done before Task 3 (Fábio, 2026-10-16): proposals as synced Quotes in the 
 
 - [ ] Tests: base by stage; averaged with similar win rate only from 5 closed; each factor; clamp 5/95; Grande Real showcase gives the exact % and factors; lookup one / several / none / no access (Minimum Access user); text contains the four parts. Implement, run, commit.
 
-### Task 3: Pipeline list, account summary, signals
+### Task 3: Pipeline list, account summary, signals — done 2026-10-16
 
 **Files:** `LOBA_ListarOportunidades.cls`, `LOBA_SinaisConta.cls` (pure signal rules), `LOBA_ResumoConta.cls`, `LOBA_SinaisOportunidade.cls` (+ tests).
 
@@ -66,13 +66,13 @@ Also done before Task 3 (Fábio, 2026-10-16): proposals as synced Quotes in the 
 
 - [ ] Tests: each period and order; each signal at and just past its limit; summary includes regional reference with source and "sem dados"; signals list excludes accounts with an open deal and Potencial C. Implement, run, commit.
 
-### Task 4: Week plan
+### Task 4: Week plan — done 2026-10-16 (deployed, previewed in draft)
 
-**Files:** `LOBA_PlanoSemana.cls` (DTO + JSON), `LOBA_PlaneadorSemana.cls` (rules), `LOBA_PlanearSemana.cls` (invocable) (+ tests).
+**Files:** `LOBA_PlanoSemana.cls` (DTO + JSON), `LOBA_PlaneadorSemana.cls` (rules), `LOBA_PlanearSemana.cls` (invocable) (+ tests). Also built: `LOBA_PlanoSemanaFactos` (planner input), `LOBA_PlanoSemanaMotivos` / `LOBA_PlanoSemanaTexto` (wording and summary), `LOBA_ProspectosPerto` (nearby prospects), `LOBA_Feriados` + Business Hours **LOBA Portugal** with the national holidays; the agent's `planear_semana` / `ajustar_plano` actions (`plano_semana` variable).
 
 **Interfaces:** "LOBA Planear semana": `Request { Date inicio; String remover; String planoAnterior; }` → `Response { sucesso; erro; String resumo; String plano; }` (`plano` = JSON of `LOBA_PlanoSemana { String semana; List<Item> itens; }`, `Item { Integer numero; String tipo (Visita|Ligar|WhatsApp|Confirmar fecho); Date dia; String hora; Id oportunidadeId; Id contaId; Id contactoId; String assunto; String motivo; Integer grupo; }`).
 
-- [ ] Tests (fixed week and fixed data): priority groups order; channel per preferred channel; Levantamento técnico visit; islands never visited; 3 per day, 4th only when needed; busy slots skipped; one region per day; prospects within 50 km, same category, A/B, no deal, no purchase 12 months, signals first; free days stay free; "remover 3,7" drops exactly those; same input → same JSON; no open deals → message + signals. Implement, run, commit.
+- [x] Tests (fixed week and fixed data): priority groups order; channel per preferred channel; Levantamento técnico visit; islands never visited; 3 per day, 4th only when needed; busy slots skipped; one region per day; prospects within 50 km, same category, A/B, no deal, no purchase 12 months, signals first; free days stay free; "remover 3,7" drops exactly those; same input → same JSON; no open deals → message + signals. Implement, run, commit.
 
 ### Task 5: Calendar writes
 
@@ -82,7 +82,9 @@ Also done before Task 3 (Fábio, 2026-10-16): proposals as synced Quotes in the 
 
 - [ ] Tests: events/tasks match the plan (subjects, times Lisbon, WhatId/WhoId, tag); second run refused, replaced with `substituir`; undo deletes only future/open tagged records of that week; single task/meeting/log; past date refused for open tasks; rep with `LOBA_Agentes_Vendas` can create on his deal. Implement, run, commit.
 
-### Task 6: The agent
+### Task 6: The agent — first version done 2026-10-16
+
+Built ahead of Tasks 4–5 at Fábio's request (2026-10-16), published and activated with his OK: `comercial` with the four read actions, `roleplay`, agent access in `LOBA_Agentes_Vendas`. Tasks 4–5 add their actions to it and publish again. What was learned (every turn starts at `comercial`, no pt_PT agent language, the CLI preview workaround) is in `build-notes.md`.
 
 **Files:** `aiAuthoringBundles/LOBA_Agente_Comercial/LOBA_Agente_Comercial.agent` + `.bundle-meta.xml` (scaffold with `sf agent generate authoring-bundle`), `manifest/passo6.xml`, `package.json` scripts, `LOBA_Agentes_Vendas` (class access + agent access + Activity field).
 

@@ -55,6 +55,24 @@ public with sharing class LOBA_HighSeason {
   }
 
   /**
+   * Value of the account field LOBA_Dias_Ate_Epoca__c: 0 inside the high season, else the days to its next start.
+   * @param months LOBA_Meses_Epoca_Alta__c value
+   * @param today Reference day
+   * @return Days; null when there are no high-season months or all twelve are
+   */
+  public static Integer daysToSeasonField(String months, Date today) {
+    Set<Integer> seasonMonths = monthNumbers(months);
+    if (
+      today == null ||
+      seasonMonths.isEmpty() ||
+      seasonMonths.size() == MONTH_NAMES.size()
+    ) {
+      return null;
+    }
+    return isInSeason(months, today) ? 0 : daysUntil(months, today);
+  }
+
+  /**
    * Whether a day falls in the high season.
    * @param months LOBA_Meses_Epoca_Alta__c value, e.g. "Junho;Julho;Agosto"
    * @param day Day to check

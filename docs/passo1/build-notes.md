@@ -29,7 +29,7 @@ What is built for the Passo 1 Account data model, how to deploy it and what is s
 - **`LOBA_Fornecedor_Atual__c` is labelled "Concorrente atual"**: the competitor that still supplies equipment or assistance to the establishment (blank if it only buys from LOBA). A LOBA client can still have one for the part of the kitchen LOBA does not supply yet. API name unchanged.
 - **Restaurante** added as an 11th Tipo under "Restauração e bebidas" (CAE 56111–56115, 56117). Potencial, Perfil, the capacity rule and the stars rule already cover it; no formula changed.
 - **Extra data-quality rules:** "Fecha parte do ano" requires the closed months (the works window); a Conta-mãe must be an Entidade; the NIF must pass the official check digit (mod 11, weights 9 to 2).
-- **Batch fields are hidden on the record page** (`LOBA_Dias_Ate_Epoca__c`, `LOBA_Em_Janela_Obras__c`) until they have a value; nothing fills them before Fase 2.
+- **Batch fields are hidden on the record page** (`LOBA_Dias_Ate_Epoca__c`, `LOBA_Em_Janela_Obras__c`) until they have a value; nothing fills them before Fase 2. **Filled since 2026-10-16** by the daily job **LOBA Época diária** (`LOBA_AccountSeasonBatch`, 06:00, before the 06:30 risk run): days until the next high season (0 while in season, empty for establishments open all year) and "em janela de obras" while the current month is one of the closed months.
 
 ## Convention: picklist API names are ASCII
 
@@ -76,5 +76,5 @@ Filled on 2026-10-14 from INE's open API (`https://www.ine.pt/ine/json_indicador
 ## Not built on purpose
 
 - `LOBA_Limiar_Potencial__mdt` (optional in the spec; thresholds stay in the Potencial formula).
-- The daily batch that fills `LOBA_Dias_Ate_Epoca__c` and `LOBA_Em_Janela_Obras__c` (Fase 2). Option to decide then: both can be formulas based on `TODAY()` instead of a batch.
+- ~~The daily batch that fills `LOBA_Dias_Ate_Epoca__c` and `LOBA_Em_Janela_Obras__c`~~: built in Passo 6 as a batch (a formula can't find the next block of months in a multi-select picklist).
 - The cut tipologias and fields (see [scope-cut-proposal.md](scope-cut-proposal.md)).

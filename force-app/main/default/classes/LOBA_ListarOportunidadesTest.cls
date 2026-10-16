@@ -1,0 +1,183 @@
+/**
+ * Tests for the agent action "LOBA Listar oportunidades" on the showcase records (5 open deals owned by the
+ * test user: Quotation 75 000 €, Role-play 63 250 €, Comercial 45 000 €, Controlo 12 050 €, Vazia without amount).
+ */
+@IsTest
+private class LOBA_ListarOportunidadesTest {
+  private static final Integer OPEN_SHOWCASES = 5;
+
+  @TestSetup
+  static void setup() {
+    LOBA_TestDataFactory.createShowcases();
+  }
+
+  @IsTest
+  static void shouldListAllByProbability_WhenNothingIsSaid() {
+    LOBA_RiskRules.recordsOverride = LOBA_RiskTestData.riskRules();
+
+    Test.startTest();
+    LOBA_ListarOportunidades.Response response = listDeals(null, null, null);
+    Test.stopTest();
+
+    Assert.isTrue(response.sucesso, 'Listed: ' + response.erro);
+    Assert.areEqual(OPEN_SHOWCASES, response.total, 'Every open deal');
+    List<String> lines = response.lista.split('\n');
+    Assert.areEqual(
+      OPEN_SHOWCASES + ' oportunidades abertas, por probabilidade:',
+      lines[0],
+      'Header'
+    );
+    Integer previous = 100;
+    for (Integer i = 1; i <= OPEN_SHOWCASES; i++) {
+      Integer percent = Integer.valueOf(
+        lines[i].substringBetween('prob. ', ' %')
+      );
+      Assert.isTrue(
+        percent <= previous,
+        'Highest probability first: ' + response.lista
+      );
+      previous = percent;
+    }
+    Assert.isTrue(
+      lines[lines.size() - 1]
+        .startsWith('Valor total 195 300 €; previsão ponderada'),
+      response.lista
+    );
+  }
+
+  @IsTest
+  static void shouldPutBiggestFirst_WhenOrderedByAmount() {
+    LOBA_ListarOportunidades.Response response = listDeals(null, 'valor', null);
+
+    Assert.isTrue(
+      response.lista.split('\n')[1]
+        .startsWith('1. ' + LOBA_TestDataFactory.OPP_QUOTATION + ' · '),
+      response.lista
+    );
+  }
+
+  @IsTest
+  static void shouldPutNearestFirst_WhenOrderedByCloseDate() {
+    LOBA_ListarOportunidades.Response response = listDeals(
+      'todas',
+      'data de fecho',
+      null
+    );
+
+    Assert.isTrue(
+      response.lista.split('\n')[1]
+        .startsWith('1. ' + LOBA_TestDataFactory.OPP_CONTROLO + ' · '),
+      response.lista
+    );
+  }
+
+  @IsTest
+  static void shouldKeepDealsClosingThisQuarter_WhenAskedForTheQuarter() {
+    Date quarterEnd = LOBA_ListarOportunidades.periodEnd(
+      LOBA_ListarOportunidades.PERIOD_QUARTER,
+      Date.today()
+    );
+    Integer expected = [
+      SELECT COUNT()
+      FROM Opportunity
+      WHERE
+        IsClosed = FALSE
+        AND OwnerId = :UserInfo.getUserId()
+        AND CloseDate <= :quarterEnd
+    ];
+
+    LOBA_ListarOportunidades.Response response = listDeals(
+      'este trimestre',
+      null,
+      null
+    );
+
+    Assert.isTrue(response.sucesso, 'Listed: ' + response.erro);
+    Assert.areEqual(
+      expected,
+      response.total,
+      'Only deals closing by ' + quarterEnd
+    );
+  }
+
+  @IsTest
+  static void shouldEndPeriodsOnSundayMonthEndAndQuarterEnd() {
+    Date friday = Date.newInstance(2026, 10, 16);
+
+    Assert.areEqual(
+      Date.newInstance(2026, 10, 18),
+      LOBA_ListarOportunidades.periodEnd('semana', friday),
+      'Week'
+    );
+    Assert.areEqual(
+      Date.newInstance(2026, 10, 31),
+      LOBA_ListarOportunidades.periodEnd('mes', friday),
+      'Month'
+    );
+    Assert.areEqual(
+      Date.newInstance(2026, 12, 31),
+      LOBA_ListarOportunidades.periodEnd('trimestre', friday),
+      'Quarter'
+    );
+    Assert.isNull(LOBA_ListarOportunidades.periodEnd('todas', friday), 'All');
+  }
+
+  @IsTest
+  static void shouldCutTheList_WhenLimitIsGiven() {
+    LOBA_ListarOportunidades.Response response = listDeals(null, null, 2);
+
+    List<String> lines = response.lista.split('\n');
+    Assert.areEqual(
+      5,
+      lines.size(),
+      'Header, 2 deals, the rest, totals: ' + response.lista
+    );
+    Assert.areEqual('… e mais 3', lines[3], 'Says how many are left out');
+  }
+
+  @IsTest
+  static void shouldExplain_WhenPeriodIsUnknown() {
+    LOBA_ListarOportunidades.Response response = listDeals(
+      'década',
+      null,
+      null
+    );
+
+    Assert.isFalse(response.sucesso, 'Refused');
+    Assert.isTrue(
+      response.erro.startsWith('Período desconhecido: década.'),
+      response.erro
+    );
+  }
+
+  @IsTest
+  static void shouldSayNone_WhenRepOwnsNoDeals() {
+    User rep = LOBA_TestDataFactory.createUser(
+      'Standard User',
+      'LOBA_Agentes_Vendas'
+    );
+    LOBA_ListarOportunidades.Response response;
+
+    System.runAs(rep) {
+      response = listDeals(null, null, null);
+    }
+
+    Assert.isTrue(response.sucesso, 'Listed: ' + response.erro);
+    Assert.areEqual(0, response.total, 'No deals');
+    Assert.areEqual('Nenhuma oportunidade aberta.', response.lista, 'Message');
+  }
+
+  private static LOBA_ListarOportunidades.Response listDeals(
+    String period,
+    String order,
+    Integer maxLines
+  ) {
+    LOBA_ListarOportunidades.Request request = new LOBA_ListarOportunidades.Request();
+    request.periodo = period;
+    request.ordenar = order;
+    request.limite = maxLines;
+    return LOBA_ListarOportunidades.listar(
+      new List<LOBA_ListarOportunidades.Request>{ request }
+    )[0];
+  }
+}

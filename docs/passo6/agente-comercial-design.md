@@ -59,12 +59,12 @@ The plan JSON travels between actions through an agent variable bound to the act
 
 ### Week plan rules (`LOBA_PlanearSemana`)
 
-- **Week:** Monday to Friday of the current week; from Friday on, the next week. The rep can name another week.
-- **Deals:** the open LOBA opportunities the rep owns, at Alto or Médio, plus Baixo ones closing that week (a "confirmar fecho" task).
+- **Week:** Monday to Friday of the current week (from today); from Friday on, the next week. The rep can ask for the next week or name another week. **Portuguese public holidays** (Business Hours **LOBA Portugal**, read by `LOBA_Feriados`) are not planned and are named in the plan.
+- **Deals:** the open LOBA opportunities the rep owns, at Alto or Médio, plus Baixo ones closing that week (a "confirmar fecho" task). A deal that already has a meeting or an open task that week is left out and named ("já marcadas").
 - **Priority:** 1) Alto with an escalated alert, 2) Alto with an alert Por tratar, 3) other Alto, 4) Médio, 5) Baixo closing this week; inside a group, higher amount, then nearer close date.
-- **Channel** (decision-maker's `LOBA_Canal_Preferido__c`): Presencial → **visit** (1-hour event); Telefone → **call** task; WhatsApp → **message** task; Email, blank or no decision-maker → call task ("identificar o decisor" when there is none). A project in Levantamento técnico is always a visit (site survey). **RA Madeira and RA Açores never get a visit** in a normal week.
-- **Tasks:** groups 1–2 due Monday, group 3 Tuesday, the rest spread Wednesday–Friday, at most 6 per day.
-- **Visits:** grouped by `LOBA_Regiao__c`, one region per day, days in priority order; 3 visits per day, a 4th only when that region has more must-visits; slots 10:00, 11:30, 14:30, 16:30 Lisbon time, skipping slots where the rep already has an event.
+- **Visit or task:** every **Alto** deal gets a **visit** (1-hour event), whatever the channel (Fábio, 2026-10-16); so does a decision-maker who prefers Presencial and a project in Levantamento técnico (site survey). Otherwise the decision-maker's `LOBA_Canal_Preferido__c` decides: WhatsApp → **message** task; Telefone, Email, blank or no decision-maker → **call** task ("identificar o decisor" when there is none). **RA Madeira and RA Açores never get a visit** in a normal week.
+- **Tasks:** groups 1–2 due on the first day, group 3 on the second, the rest spread over the following days, "confirmar fecho" by the close date; at most 6 per day.
+- **Visits:** grouped by `LOBA_Regiao__c`, one region per day, days in priority order; 3 visits per day, a 4th only when that region has more must-visits; slots 10:00, 11:30, 14:30, 16:30 Lisbon time, skipping past slots and slots where the rep already has an event. A visit that doesn't fit becomes a call to book it.
 - **Similar and close:** free visit slots on a day are filled with establishments that have the **same category** as one of that day's visits, **Potencial A or B**, within **50 km** straight line, **no open deal** and **no purchase in the last 12 months**; same type first, then nearest. Each suggestion says why ("Hotel 4★, Potencial A, 8 km de Grande Real, sem compras"). They are visits on the account, not opportunities. A day with no priority visit stays free: the plan doesn't invent prospecting-only days.
 - Same input, same plan: no randomness.
 
