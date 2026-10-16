@@ -7,6 +7,24 @@ Design: `agente-comercial-design.md` (approved by Fábio 2026-10-15). Plan: `age
 - **Tasks 1–3 deployed:** the 6 prospect hotels, probability of success (`LOBA_Probabilidade`), name search (`LOBA_Pesquisa`), and the read actions **LOBA Contexto da oportunidade**, **LOBA Listar oportunidades**, **LOBA Resumo da conta**, **LOBA Sinais de oportunidade**; the daily season batch **LOBA Época diária** (06:00).
 - **The agent, first version, published and active** (Fábio's OK, 2026-10-16): `LOBA_Agente_Comercial`, label **Agente Comercial LOBA**, employee agent, version 1 active. It reads only; the week plan (Task 4) and the calendar writes (Task 5) are added to it later and the agent is published again.
 - `LOBA_Agentes_Vendas` grants the agent (`agentAccesses`), so it shows in the Agentforce panel of the Lobite app for users with that permission set and `CopilotSalesforceUser`.
+- **Task 4 (week plan) built and validated, not yet deployed** (2026-10-16): action **LOBA Planear semana** (`LOBA_PlanearSemana`), rules in `LOBA_PlaneadorSemana`, nearby prospects in `LOBA_ProspectosPerto`, holidays from the new Business Hours **LOBA Portugal** (`LOBA_Feriados`; deployed with `passo6.xml` as `Settings:BusinessHours`). The agent source has `planear_semana` and `ajustar_plano` (the plan JSON kept in `plano_semana`, set only from the action output). `npm run validate:passo6`: 159 tests, 0 failures; coverage of the new classes 87–100 %. Next: `deploy:passo6`, draft preview of the week plan, then Task 5 and one publish for both (Fábio's OK).
+
+## Week plan (Task 4)
+
+Rules: `agente-comercial-design.md`, "Week plan rules". The action reads in user mode and writes nothing; it returns a numbered summary by day for the rep and the plan as JSON for **LOBA Agendar semana** (Task 5). "Tira a 3 e a 7" calls it again with `remover` and the previous JSON: exactly those items go and the rest are renumbered.
+
+| Class                     | Role                                                                                                                                                                          |
+| ------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `LOBA_PlanearSemana`      | Invocable; picks the week, loads the facts once (deals with risk and alert, prospects, events, tasks, holidays)                                                               |
+| `LOBA_PlaneadorSemana`    | Pure rules: groups, visit or task, one region per day, slots, prospects in free slots, tasks per day                                                                          |
+| `LOBA_PlanoSemanaFactos`  | The planner input (deals, prospects, busy periods, holidays)                                                                                                                  |
+| `LOBA_PlanoSemana`        | The plan (items, holidays, "já marcadas", "não cabem"), JSON in and out, remove and renumber                                                                                  |
+| `LOBA_PlanoSemanaMotivos` | Subjects and reasons of each item, from the facts                                                                                                                             |
+| `LOBA_PlanoSemanaTexto`   | The summary the agent shows                                                                                                                                                   |
+| `LOBA_ProspectosPerto`    | Prospects for free slots: same category, Potencial A/B, ≤ 50 km, no open deal, no purchase in 12 months; same type, then signals, then nearest                                |
+| `LOBA_Feriados`           | Holidays of Business Hours **LOBA Portugal** (the 13 national ones: 10 fixed and recurring; Sexta-feira Santa, Páscoa and Corpo de Deus dated for 2026–2027, add later years) |
+
+The selector queries the week plan needs (accounts with geocode, latest alerts, events, open tasks) are in `LOBA_AgentSelector`; `LOBA_ContextoOportunidade` now reads the latest alerts from there too.
 
 ## The agent
 

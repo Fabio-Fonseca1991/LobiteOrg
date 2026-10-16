@@ -10,6 +10,8 @@
         <members>LOBA_AgentSelector</members>
         <members>LOBA_ContextoOportunidade</members>
         <members>LOBA_ContextoOportunidadeTest</members>
+        <members>LOBA_Feriados</members>
+        <members>LOBA_FeriadosTest</members>
         <members>LOBA_HighSeason</members>
         <members>LOBA_HighSeasonTest</members>
         <members>LOBA_ListarOportunidades</members>
@@ -24,8 +26,18 @@
         <members>LOBA_OpportunityContextServiceTest</members>
         <members>LOBA_Pesquisa</members>
         <members>LOBA_PesquisaTest</members>
+        <members>LOBA_PlaneadorSemana</members>
+        <members>LOBA_PlaneadorSemanaTest</members>
+        <members>LOBA_PlanearSemana</members>
+        <members>LOBA_PlanearSemanaTest</members>
+        <members>LOBA_PlanoSemana</members>
+        <members>LOBA_PlanoSemanaFactos</members>
+        <members>LOBA_PlanoSemanaMotivos</members>
+        <members>LOBA_PlanoSemanaTest</members>
+        <members>LOBA_PlanoSemanaTexto</members>
         <members>LOBA_Probabilidade</members>
         <members>LOBA_ProbabilidadeTest</members>
+        <members>LOBA_ProspectosPerto</members>
         <members>LOBA_ResumoConta</members>
         <members>LOBA_ResumoContaTest</members>
         <members>LOBA_SimilarDeals</members>
@@ -39,6 +51,10 @@
     <types>
         <members>LOBA_Agentes_Vendas</members>
         <name>PermissionSet</name>
+    </types>
+    <types>
+        <members>BusinessHours</members>
+        <name>Settings</name>
     </types>
     <version>67.0</version>
 </Package>

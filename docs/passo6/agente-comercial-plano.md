@@ -66,13 +66,13 @@ Also done before Task 3 (Fábio, 2026-10-16): proposals as synced Quotes in the 
 
 - [ ] Tests: each period and order; each signal at and just past its limit; summary includes regional reference with source and "sem dados"; signals list excludes accounts with an open deal and Potencial C. Implement, run, commit.
 
-### Task 4: Week plan
+### Task 4: Week plan — done 2026-10-16 (validated, not yet deployed)
 
-**Files:** `LOBA_PlanoSemana.cls` (DTO + JSON), `LOBA_PlaneadorSemana.cls` (rules), `LOBA_PlanearSemana.cls` (invocable) (+ tests).
+**Files:** `LOBA_PlanoSemana.cls` (DTO + JSON), `LOBA_PlaneadorSemana.cls` (rules), `LOBA_PlanearSemana.cls` (invocable) (+ tests). Also built: `LOBA_PlanoSemanaFactos` (planner input), `LOBA_PlanoSemanaMotivos` / `LOBA_PlanoSemanaTexto` (wording and summary), `LOBA_ProspectosPerto` (nearby prospects), `LOBA_Feriados` + Business Hours **LOBA Portugal** with the national holidays; the agent's `planear_semana` / `ajustar_plano` actions (`plano_semana` variable).
 
 **Interfaces:** "LOBA Planear semana": `Request { Date inicio; String remover; String planoAnterior; }` → `Response { sucesso; erro; String resumo; String plano; }` (`plano` = JSON of `LOBA_PlanoSemana { String semana; List<Item> itens; }`, `Item { Integer numero; String tipo (Visita|Ligar|WhatsApp|Confirmar fecho); Date dia; String hora; Id oportunidadeId; Id contaId; Id contactoId; String assunto; String motivo; Integer grupo; }`).
 
-- [ ] Tests (fixed week and fixed data): priority groups order; channel per preferred channel; Levantamento técnico visit; islands never visited; 3 per day, 4th only when needed; busy slots skipped; one region per day; prospects within 50 km, same category, A/B, no deal, no purchase 12 months, signals first; free days stay free; "remover 3,7" drops exactly those; same input → same JSON; no open deals → message + signals. Implement, run, commit.
+- [x] Tests (fixed week and fixed data): priority groups order; channel per preferred channel; Levantamento técnico visit; islands never visited; 3 per day, 4th only when needed; busy slots skipped; one region per day; prospects within 50 km, same category, A/B, no deal, no purchase 12 months, signals first; free days stay free; "remover 3,7" drops exactly those; same input → same JSON; no open deals → message + signals. Implement, run, commit.
 
 ### Task 5: Calendar writes
 

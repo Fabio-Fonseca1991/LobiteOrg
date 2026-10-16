@@ -123,7 +123,9 @@ public with sharing class LOBA_ContextoOportunidade {
     }
     LOBA_RiskRules rules = LOBA_RiskRules.load();
     Map<String, Decimal> stages = LOBA_Probabilidade.stageProbabilities();
-    Map<Id, LOBA_Alerta__c> alerts = latestAlerts(contexts.keySet());
+    Map<Id, LOBA_Alerta__c> alerts = LOBA_AgentSelector.selectLatestAlerts(
+      contexts.keySet()
+    );
     for (LOBA_OpportunityContext context : contexts.values()) {
       LOBA_RiskScoringService.Result risk = LOBA_RiskScoringService.score(
         context,
@@ -194,30 +196,6 @@ public with sharing class LOBA_ContextoOportunidade {
       );
     }
     return String.join(parts, ', ');
-  }
-
-  /** The most recent alert of each deal. */
-  private static Map<Id, LOBA_Alerta__c> latestAlerts(Set<Id> opportunityIds) {
-    Map<Id, LOBA_Alerta__c> latest = new Map<Id, LOBA_Alerta__c>();
-    for (LOBA_Alerta__c alert : [
-      SELECT
-        LOBA_Oportunidade__c,
-        CreatedDate,
-        LOBA_Estado__c,
-        LOBA_Email_Enviado_Em__c,
-        LOBA_Escalado_Em__c,
-        LOBA_Tratado_Em__c,
-        LOBA_Como_Tratado__c
-      FROM LOBA_Alerta__c
-      WHERE LOBA_Oportunidade__c IN :opportunityIds
-      WITH USER_MODE
-      ORDER BY CreatedDate DESC
-    ]) {
-      if (!latest.containsKey(alert.LOBA_Oportunidade__c)) {
-        latest.put(alert.LOBA_Oportunidade__c, alert);
-      }
-    }
-    return latest;
   }
 
   private static String when(Datetime moment) {

@@ -195,6 +195,122 @@ public inherited sharing class LOBA_AgentSelector {
     ];
   }
 
+  /**
+   * Accounts for the week plan, with their geocode: the establishments a user owns plus other accounts by Id
+   * (the accounts of his deals).
+   * @param ownerId User Id
+   * @param accountIds Other account Ids
+   * @return Accounts with the summary and signal fields and BillingLatitude/BillingLongitude, by name
+   */
+  public static List<Account> selectPlanAccounts(
+    Id ownerId,
+    Set<Id> accountIds
+  ) {
+    return Database.queryWithBinds(
+      'SELECT ' +
+        ACCOUNT_FIELDS +
+        ', BillingLatitude, BillingLongitude FROM Account' +
+        ' WHERE (OwnerId = :ownerId AND RecordType.DeveloperName = :recordType) OR Id IN :accountIds' +
+        ' ORDER BY Name LIMIT :maxRows',
+      new Map<String, Object>{
+        'ownerId' => ownerId,
+        'recordType' => ESTABLISHMENT,
+        'accountIds' => accountIds ?? new Set<Id>(),
+        'maxRows' => MAX_ROWS
+      },
+      AccessLevel.USER_MODE
+    );
+  }
+
+  /**
+   * The most recent risk alert of each deal.
+   * @param opportunityIds Opportunity Ids
+   * @return Alert by opportunity Id, only for deals that have one
+   */
+  public static Map<Id, LOBA_Alerta__c> selectLatestAlerts(
+    Set<Id> opportunityIds
+  ) {
+    Map<Id, LOBA_Alerta__c> latest = new Map<Id, LOBA_Alerta__c>();
+    if (opportunityIds == null || opportunityIds.isEmpty()) {
+      return latest;
+    }
+    for (LOBA_Alerta__c alert : [
+      SELECT
+        LOBA_Oportunidade__c,
+        CreatedDate,
+        LOBA_Estado__c,
+        LOBA_Email_Enviado_Em__c,
+        LOBA_Escalado_Em__c,
+        LOBA_Tratado_Em__c,
+        LOBA_Como_Tratado__c
+      FROM LOBA_Alerta__c
+      WHERE LOBA_Oportunidade__c IN :opportunityIds
+      WITH USER_MODE
+      ORDER BY CreatedDate DESC
+    ]) {
+      if (!latest.containsKey(alert.LOBA_Oportunidade__c)) {
+        latest.put(alert.LOBA_Oportunidade__c, alert);
+      }
+    }
+    return latest;
+  }
+
+  /**
+   * A user's events between two dates (all-day ones included).
+   * @param ownerId User Id
+   * @param fromDate First day
+   * @param toDate Last day
+   * @return Events with their times and what they relate to, by start
+   */
+  public static List<Event> selectEvents(
+    Id ownerId,
+    Date fromDate,
+    Date toDate
+  ) {
+    return [
+      SELECT Id, WhatId, ActivityDate, StartDateTime, EndDateTime, IsAllDayEvent
+      FROM Event
+      WHERE
+        OwnerId = :ownerId
+        AND ActivityDate >= :fromDate
+        AND ActivityDate <= :toDate
+      WITH USER_MODE
+      ORDER BY StartDateTime
+      LIMIT :MAX_ROWS
+    ];
+  }
+
+  /**
+   * A user's open tasks on some records, due between two dates.
+   * @param ownerId User Id
+   * @param whatIds Related record Ids (opportunities)
+   * @param fromDate First due date
+   * @param toDate Last due date
+   * @return Tasks with WhatId and due date
+   */
+  public static List<Task> selectOpenTasks(
+    Id ownerId,
+    Set<Id> whatIds,
+    Date fromDate,
+    Date toDate
+  ) {
+    if (whatIds == null || whatIds.isEmpty()) {
+      return new List<Task>();
+    }
+    return [
+      SELECT Id, WhatId, ActivityDate
+      FROM Task
+      WHERE
+        OwnerId = :ownerId
+        AND IsClosed = FALSE
+        AND WhatId IN :whatIds
+        AND ActivityDate >= :fromDate
+        AND ActivityDate <= :toDate
+      WITH USER_MODE
+      LIMIT :MAX_ROWS
+    ];
+  }
+
   private static void keepLatest(
     Map<Id, Date> lastByAccount,
     Id accountId,
