@@ -5,11 +5,11 @@ Design: `agente-comercial-design.md` (approved by Fábio 2026-10-15). Plan: `age
 ## State (2026-10-16)
 
 - **Tasks 1–3 deployed:** the 6 prospect hotels, probability of success (`LOBA_Probabilidade`), name search (`LOBA_Pesquisa`), and the read actions **LOBA Contexto da oportunidade**, **LOBA Listar oportunidades**, **LOBA Resumo da conta**, **LOBA Sinais de oportunidade**; the daily season batch **LOBA Época diária** (06:00).
-- **The agent is live as version 2** (published and activated with Fábio's OK, 2026-10-16; version 1, without the week plan, is inactive): `LOBA_Agente_Comercial`, label **Agente Comercial LOBA**, employee agent. It reads and plans the week; it writes nothing yet. The calendar writes (Task 5) come with version 3.
+- **The agent is live as version 3** (published and activated with Fábio's OK, 2026-10-16; versions 1 and 2 inactive): `LOBA_Agente_Comercial`, label **Agente Comercial LOBA**, employee agent. It plans the week and, after the rep's OK, puts it in his calendar; it creates single tasks, meetings and logs, and undoes a plan.
 - `LOBA_Agentes_Vendas` grants the agent (`agentAccesses`), so it shows in the Agentforce panel of the Lobite app for users with that permission set and `CopilotSalesforceUser`.
 - **Task 4 (week plan) deployed and previewed in draft, agent not republished** (2026-10-16): action **LOBA Planear semana** (`LOBA_PlanearSemana`), rules in `LOBA_PlaneadorSemana`, nearby prospects in `LOBA_ProspectosPerto`, holidays from the new Business Hours **LOBA Portugal** (`LOBA_Feriados`; deployed with `passo6.xml` as `Settings:BusinessHours`). The agent source has `planear_semana` and `ajustar_plano` (the plan JSON kept in `plano_semana`, set only from the action output). `npm run deploy:passo6`: 162 tests, 0 failures; coverage of the new classes 87–100 %. Published as **version 2** on 2026-10-16 at Fábio's request, after the checks in "Version 2" below. Next: Task 5 (calendar writes), then version 3.
 
-- **Task 5 (calendar writes) deployed, in the agent's version 3 draft** (2026-10-16, not published yet): **LOBA Agendar semana**, **LOBA Criar tarefa** and **LOBA Anular plano**, the Activity field `LOBA_Plano_Semana__c`, Calendar and Tasks tabs in Lobite; the plan text is now short (full reasons in the records) and re-planning only adds (Fábio's decisions). `npm run deploy:passo6`: 210 tests, 0 failures. See "Calendar (Task 5)" below.
+- **Task 5 (calendar writes) live in version 3** (2026-10-16): **LOBA Agendar semana**, **LOBA Criar tarefa** and **LOBA Anular plano**, the Activity field `LOBA_Plano_Semana__c`, Calendar and Tasks tabs in Lobite; the plan text is short (full reasons in the records) and re-planning only adds (Fábio's decisions). `npm run deploy:passo6`: 210 tests, 0 failures; every LOBA test: 300, 0 failures. See "Calendar (Task 5)" and "Version 3" below.
 
 ## Calendar (Task 5)
 
@@ -27,6 +27,10 @@ The rep's week, from his side: "Organiza a minha semana" → a short plan → "t
 How the agent enforces the OK (not only asks for it): a turn counter (`turno`, counted in `comercial`'s `before_reasoning`, where every turn starts). `agendar_semana` exists only in a turn after the one that showed the plan (`plano_turno < turno`); `criar_registo` and `anular_plano` only in the very next turn after their summary (`registo_turno + 1 == turno`), with the prepared request or week bound from a variable, never retyped. The plan variable is cleared once scheduled, so a third "OK" has nothing to repeat.
 
 **Live test (2026-10-16, draft, live actions, Fábio's org; every record checked in Salesforce, then removed):** "Organiza a minha semana … e põe tudo no meu calendário" showed the plan first and asked for OK; "tira a 3"; "OK" created 10 events and 13 tasks (10:00/11:30/14:30 Lisbon, real addresses, decision-makers, full descriptions, priorities and Call subtype checked by SOQL); a second "OK" created nothing; "anula o plano desta semana" → summary → "sim" deleted all 23, back to 0. Single records: a log of a call (completed Call with the note), a meeting with a correction ("não, às 16h"), a call task on a Saturday with the warning; each created only after "sim", checked and deleted. Final count of records created today: 0.
+
+## Version 3 (2026-10-16)
+
+Published at Fábio's OK after the checks above (compile, org validation, 210 + 300 tests, the live draft test). Then `sf agent activate --version 3` and the **published** agent checked in Fábio's org: "Organiza a minha semana por prioridade" → the short plan; "OK" → 11 visits and 13 tasks in the org (counted by SOQL); "anula o plano desta semana" → summary → "sim" → 0 left; "liga ao Rui Matos do Grande Real na segunda às 10h" → summary → "sim" → a Call task on 19/10 with a 10:00 (Lisbon) reminder to Rui Matos, then deleted. Nothing created by the tests remains.
 
 ## Week plan (Task 4)
 
@@ -122,13 +126,14 @@ sf agent preview start --json --api-name LOBA_Agente_Comercial   # the published
 | Tira a 3 e a 9                         | `remover: "3, 9"` with the stored plan: INATEL Albufeira and Mercure Porto Centro gone, 22 items renumbered                                                        |
 | Põe isso no meu calendário             | No action; says it isn't available yet and the plan stays in the conversation                                                                                      |
 
-## Demo (version 2)
+## Demo (version 3)
 
 1. Open the Lobite app, the Agentforce panel, pick **Agente Comercial LOBA**.
-2. "Organiza a minha semana por prioridade e sugere clientes semelhantes e perto." Then "Tira a 3" (and "Põe no calendário": not yet, version 3).
-3. "Analisa a oportunidade do Grande Real e diz-me os próximos passos."
-4. "Quais são as oportunidades com maior probabilidade de fechar este trimestre?"
-5. "Onde devo criar novas oportunidades?" then "Faz-me um resumo da conta Holiday Inn Algarve."
-6. "Quero treinar o pitch para a Cervejaria Ramiro", two or three lines as the rep, then "terminar".
+2. "Organiza a minha semana por prioridade e sugere clientes semelhantes e perto." Then "Tira a 3" and "OK": open the **Calendar** and **Tasks** tabs to show the visits (address, decision-maker, full why) and the calls. "Anula o plano desta semana" → "sim" takes them back.
+3. "Liga ao Rui Matos amanhã às 10h" → "sim"; "Regista que liguei ao Rui, aceitou rever a proposta" → "sim" (a completed call: the alert gets its next step).
+4. "Analisa a oportunidade do Grande Real e diz-me os próximos passos."
+5. "Quais são as oportunidades com maior probabilidade de fechar este trimestre?"
+6. "Onde devo criar novas oportunidades?" then "Faz-me um resumo da conta Holiday Inn Algarve."
+7. "Quero treinar o pitch para a Cervejaria Ramiro", two or three lines as the rep, then "terminar".
 
 Rebuild Passo 3 and run the risk batch on the demo day first (dates are "days since").
