@@ -1,10 +1,13 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <Package xmlns="http://soap.sforce.com/2006/04/metadata">
     <types>
+        <members>LOBA_AgentSelector</members>
         <members>LOBA_ContextoOportunidade</members>
         <members>LOBA_ContextoOportunidadeTest</members>
         <members>LOBA_HighSeason</members>
         <members>LOBA_HighSeasonTest</members>
+        <members>LOBA_ListarOportunidades</members>
+        <members>LOBA_ListarOportunidadesTest</members>
         <members>LOBA_OpportunityContext</members>
         <members>LOBA_OpportunityContextFormatter</members>
         <members>LOBA_OpportunityContextFormatterTest</members>
@@ -17,7 +20,13 @@
         <members>LOBA_PesquisaTest</members>
         <members>LOBA_Probabilidade</members>
         <members>LOBA_ProbabilidadeTest</members>
+        <members>LOBA_ResumoConta</members>
+        <members>LOBA_ResumoContaTest</members>
         <members>LOBA_SimilarDeals</members>
+        <members>LOBA_SinaisConta</members>
+        <members>LOBA_SinaisContaTest</members>
+        <members>LOBA_SinaisOportunidade</members>
+        <members>LOBA_SinaisOportunidadeTest</members>
         <members>LOBA_TestDataFactory</members>
         <name>ApexClass</name>
     </types>

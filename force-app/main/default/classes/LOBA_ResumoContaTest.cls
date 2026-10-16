@@ -1,0 +1,158 @@
+/**
+ * Tests for the agent action "LOBA Resumo da conta" on the showcase accounts.
+ */
+@IsTest
+private class LOBA_ResumoContaTest {
+  private static final String HOTEL = 'Hotel Teste';
+  private static final String ENTITY = 'Entidade Teste';
+
+  @TestSetup
+  static void setup() {
+    LOBA_TestDataFactory.createShowcases();
+  }
+
+  @IsTest
+  static void shouldSummariseEstablishment_WithDealsPurchasesAndRegion() {
+    LOBA_RiskRules.recordsOverride = LOBA_RiskTestData.riskRules();
+
+    Test.startTest();
+    LOBA_ResumoConta.Response response = ask(HOTEL);
+    Test.stopTest();
+
+    Assert.isTrue(response.sucesso, 'Summary: ' + response.erro);
+    String summary = response.resumo;
+    Assert.isTrue(
+      summary.startsWith('CONTA ' + HOTEL + ' · Hotel · '),
+      summary
+    );
+    Assert.isTrue(summary.contains(' · 150 quartos · Potencial A · '), summary);
+    Assert.isTrue(summary.contains('\nSAZONALIDADE '), summary);
+    Assert.isTrue(
+      summary.contains(
+        '\nOPORTUNIDADES ABERTAS 1: ' +
+          LOBA_TestDataFactory.OPP_COMERCIAL +
+          ' · Proposta · 45 000 € · prob. '
+      ),
+      summary
+    );
+    Assert.isTrue(summary.contains(' · risco Alto 60'), summary);
+    Assert.isTrue(summary.contains('\nÚLTIMA INTERAÇÃO há '), summary);
+    Assert.isTrue(
+      summary.contains('\nCOMPRAS 12 meses: 1 ganha, 11 900 €: Confeção'),
+      summary
+    );
+    Assert.isTrue(summary.contains('\nREFERÊNCIA REGIONAL Algarve'), summary);
+    Assert.isTrue(
+      summary.contains(' · Portugal: '),
+      'Compared with the country: ' + summary
+    );
+  }
+
+  @IsTest
+  static void shouldListEstablishmentsAndDeals_WhenAccountIsAnEntity() {
+    LOBA_ResumoConta.Response response = ask(ENTITY);
+
+    Assert.isTrue(response.sucesso, 'Summary: ' + response.erro);
+    Assert.isTrue(
+      response.resumo.startsWith('CONTA ' + ENTITY + ' · Entidade'),
+      response.resumo
+    );
+    Assert.isTrue(
+      response.resumo.contains('\nESTABELECIMENTOS '),
+      response.resumo
+    );
+    Assert.isFalse(
+      response.resumo.contains('\nSAZONALIDADE '),
+      'Seasonality belongs to establishments'
+    );
+    Assert.isTrue(
+      response.resumo.contains(
+        '\nOPORTUNIDADES ABERTAS 1: ' + LOBA_TestDataFactory.OPP_VAZIA
+      ),
+      response.resumo
+    );
+  }
+
+  @IsTest
+  static void shouldListCandidates_WhenSeveralAccountsMatch() {
+    LOBA_ResumoConta.Response response = ask('restaurante');
+
+    Assert.isFalse(response.sucesso, 'Needs a choice');
+    Assert.areEqual(LOBA_ResumoConta.ERROR_SEVERAL, response.erro, 'Message');
+    Assert.areEqual(
+      2,
+      response.candidatos.split('\n').size(),
+      response.candidatos
+    );
+  }
+
+  @IsTest
+  static void shouldSayNotFound_WhenNothingMatches() {
+    LOBA_ResumoConta.Response response = ask('Conta inexistente');
+
+    Assert.isFalse(response.sucesso, 'Not found');
+    Assert.areEqual(
+      'Conta não encontrada ou sem acesso: Conta inexistente.',
+      response.erro,
+      'Message'
+    );
+  }
+
+  @IsTest
+  static void shouldAskForAccount_WhenBlank() {
+    Assert.areEqual(LOBA_ResumoConta.ERROR_BLANK, ask('').erro, 'Message');
+  }
+
+  @IsTest
+  static void shouldListMissingFacts_WhenAccountIsIncomplete() {
+    Account bare = LOBA_TestDataFactory.newEstablishment(
+      'Café Incompleto',
+      'Restauracao e bebidas',
+      'Cafe'
+    );
+    bare.LOBA_Sazonalidade__c = null;
+    insert bare;
+
+    LOBA_ResumoConta.Response response = ask('Café Incompleto');
+
+    Assert.isTrue(response.sucesso, 'Summary: ' + response.erro);
+    String missingLine = response.resumo.substringAfter('\nSEM DADOS ');
+    Assert.isTrue(missingLine.contains('sazonalidade'), missingLine);
+    Assert.isTrue(
+      response.resumo.contains('\nOPORTUNIDADES ABERTAS nenhuma'),
+      response.resumo
+    );
+    Assert.isTrue(
+      response.resumo.contains('\nÚLTIMA INTERAÇÃO sem interações registadas'),
+      response.resumo
+    );
+  }
+
+  @IsTest
+  static void shouldGiveSummary_ToRepWithPermissionSet() {
+    LOBA_RiskRules.recordsOverride = LOBA_RiskTestData.riskRules();
+    User rep = LOBA_TestDataFactory.createUser(
+      'Standard User',
+      'LOBA_Agentes_Vendas'
+    );
+    LOBA_ResumoConta.Response response;
+
+    System.runAs(rep) {
+      response = ask(HOTEL);
+    }
+
+    Assert.isTrue(response.sucesso, 'Summary: ' + response.erro);
+    Assert.isTrue(
+      response.resumo.contains('\nOPORTUNIDADES ABERTAS 1: '),
+      response.resumo
+    );
+  }
+
+  private static LOBA_ResumoConta.Response ask(String term) {
+    LOBA_ResumoConta.Request request = new LOBA_ResumoConta.Request();
+    request.conta = term;
+    return LOBA_ResumoConta.obter(
+      new List<LOBA_ResumoConta.Request>{ request }
+    )[0];
+  }
+}

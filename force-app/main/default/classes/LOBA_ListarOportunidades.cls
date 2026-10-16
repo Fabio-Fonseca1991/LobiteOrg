@@ -1,0 +1,386 @@
+/**
+ * Agent action "LOBA Listar oportunidades" (Passo 6): the rep's open LOBA deals closing by the end of this week,
+ * month or quarter (overdue ones included), or all of them, ordered by probability of success, risk, amount or
+ * close date, with the total and the forecast weighted by probability. Read-only, user mode.
+ *
+ * @example
+ * "Quais são as minhas oportunidades com maior probabilidade de fechar este trimestre?"
+ * → periodo "trimestre", ordenar "probabilidade"
+ */
+public with sharing class LOBA_ListarOportunidades {
+  public static final String PERIOD_WEEK = 'semana';
+  public static final String PERIOD_MONTH = 'mes';
+  public static final String PERIOD_QUARTER = 'trimestre';
+  public static final String PERIOD_ALL = 'todas';
+  public static final String ORDER_PROBABILITY = 'probabilidade';
+  public static final String ORDER_RISK = 'risco';
+  public static final String ORDER_AMOUNT = 'valor';
+  public static final String ORDER_CLOSE = 'fecho';
+
+  @TestVisible
+  private static final Integer DEFAULT_LIMIT = 10;
+  private static final Integer MAX_LIMIT = 50;
+  private static final Map<String, String> PERIOD_TEXT = new Map<String, String>{
+    PERIOD_WEEK => 'esta semana',
+    PERIOD_MONTH => 'este mês',
+    PERIOD_QUARTER => 'este trimestre'
+  };
+  /** 1 January 1900 was a Monday: weekdays are counted from it, whatever the user's locale. */
+  private static final Date A_MONDAY = Date.newInstance(1900, 1, 1);
+
+  /**
+   * Which deals and in which order.
+   */
+  public class Request {
+    @InvocableVariable(
+      label='Período'
+      description='semana, mês, trimestre ou todas (por omissão todas)'
+    )
+    public String periodo;
+    @InvocableVariable(
+      label='Ordenar por'
+      description='probabilidade, risco, valor ou fecho (por omissão probabilidade)'
+    )
+    public String ordenar;
+    @InvocableVariable(
+      label='Limite'
+      description='Quantas oportunidades mostrar (10 por omissão, máximo 50)'
+    )
+    public Integer limite;
+  }
+
+  /**
+   * The deals, one per line.
+   */
+  public class Response {
+    @InvocableVariable(label='Sucesso')
+    public Boolean sucesso;
+    @InvocableVariable(label='Erro')
+    public String erro;
+    @InvocableVariable(
+      label='Lista'
+      description='Uma oportunidade por linha: fase, valor, fecho, probabilidade e risco; no fim o total e a previsão ponderada'
+    )
+    public String lista;
+    @InvocableVariable(
+      label='Total'
+      description='Quantas oportunidades cumprem o período'
+    )
+    public Integer total;
+  }
+
+  /**
+   * Lists the rep's open deals.
+   * @param requests Period, order and limit
+   * @return One response per request, in the same order
+   */
+  @InvocableMethod(
+    label='LOBA Listar oportunidades'
+    description='Lista as oportunidades abertas do comercial (esta semana, este mês, este trimestre ou todas) por probabilidade de sucesso, risco, valor ou data de fecho, com o total e a previsão ponderada.'
+    category='LOBA'
+  )
+  public static List<Response> listar(List<Request> requests) {
+    Date today = Date.today();
+    List<Response> responses = new List<Response>();
+    List<Row> rows;
+    String error;
+    try {
+      rows = rows(latestEnd(requests, today), today);
+    } catch (QueryException e) {
+      error = 'Não foi possível ler as oportunidades: ' + e.getMessage();
+    } catch (LOBA_OpportunityContextService.ContextException e) {
+      error = 'Não foi possível ler as oportunidades: ' + e.getMessage();
+    }
+    for (Request request : requests) {
+      responses.add(respond(request, rows, error, today));
+    }
+    return responses;
+  }
+
+  /**
+   * Last close date a period includes (Monday to Sunday weeks, calendar months and quarters).
+   * @param period PERIOD_WEEK, PERIOD_MONTH, PERIOD_QUARTER or PERIOD_ALL
+   * @param today Reference day
+   * @return The period's last day; null for PERIOD_ALL
+   */
+  @TestVisible
+  private static Date periodEnd(String period, Date today) {
+    if (period == PERIOD_WEEK) {
+      return today.addDays(6 - Math.mod(A_MONDAY.daysBetween(today), 7));
+    }
+    if (period == PERIOD_MONTH) {
+      return today.toStartOfMonth().addMonths(1).addDays(-1);
+    }
+    if (period == PERIOD_QUARTER) {
+      Integer firstMonth = ((today.month() - 1) / 3) * 3 + 1;
+      return Date.newInstance(today.year(), firstMonth, 1)
+        .addMonths(3)
+        .addDays(-1);
+    }
+    return null;
+  }
+
+  // ─── Input ───────────────────────────────────────────────────────────
+
+  private static String periodOf(String text) {
+    String plain = LOBA_Pesquisa.plain(text);
+    if (plain == '' || plain.contains('tod')) {
+      return PERIOD_ALL;
+    }
+    if (plain.contains('seman')) {
+      return PERIOD_WEEK;
+    }
+    if (plain.contains('trimestr')) {
+      return PERIOD_QUARTER;
+    }
+    if (plain.contains('mes')) {
+      return PERIOD_MONTH;
+    }
+    return null;
+  }
+
+  private static String orderOf(String text) {
+    String plain = LOBA_Pesquisa.plain(text);
+    if (plain == '' || plain.contains('prob')) {
+      return ORDER_PROBABILITY;
+    }
+    if (plain.contains('risc')) {
+      return ORDER_RISK;
+    }
+    if (plain.contains('valor') || plain.contains('montante')) {
+      return ORDER_AMOUNT;
+    }
+    if (plain.contains('fech') || plain.contains('data')) {
+      return ORDER_CLOSE;
+    }
+    return null;
+  }
+
+  /** The widest period asked for, so one query serves every request. */
+  private static Date latestEnd(List<Request> requests, Date today) {
+    Date latest = today;
+    for (Request request : requests) {
+      String period = periodOf(request.periodo);
+      if (period == null) {
+        continue;
+      }
+      Date periodEnd = periodEnd(period, today);
+      if (periodEnd == null) {
+        return null;
+      }
+      latest = periodEnd > latest ? periodEnd : latest;
+    }
+    return latest;
+  }
+
+  // ─── Rows ────────────────────────────────────────────────────────────
+
+  private static List<Row> rows(Date closeUntil, Date today) {
+    Set<Id> ids = LOBA_AgentSelector.selectOwnedOpenOpportunityIds(
+      UserInfo.getUserId(),
+      closeUntil
+    );
+    List<Row> rows = new List<Row>();
+    if (ids.isEmpty()) {
+      return rows;
+    }
+    LOBA_RiskRules rules = LOBA_RiskRules.load();
+    Map<String, Decimal> stages = LOBA_Probabilidade.stageProbabilities();
+    for (
+      LOBA_OpportunityContext context : LOBA_OpportunityContextService.getContexts(
+          ids
+        )
+        .values()
+    ) {
+      LOBA_RiskScoringService.Result risk = LOBA_RiskScoringService.score(
+        context,
+        rules
+      );
+      rows.add(
+        new Row(
+          context,
+          risk,
+          LOBA_Probabilidade.estimate(context, risk, stages)
+        )
+      );
+    }
+    return rows;
+  }
+
+  private static Response respond(
+    Request request,
+    List<Row> allRows,
+    String error,
+    Date today
+  ) {
+    Response response = new Response();
+    response.sucesso = false;
+    String period = periodOf(request.periodo);
+    String order = orderOf(request.ordenar);
+    if (error != null) {
+      response.erro = error;
+    } else if (period == null) {
+      response.erro =
+        'Período desconhecido: ' +
+        request.periodo +
+        '. Usa semana, mês, trimestre ou todas.';
+    } else if (order == null) {
+      response.erro =
+        'Ordem desconhecida: ' +
+        request.ordenar +
+        '. Usa probabilidade, risco, valor ou fecho.';
+    } else {
+      Date periodEnd = periodEnd(period, today);
+      List<Row> rows = new List<Row>();
+      for (Row row : allRows) {
+        if (periodEnd == null || row.context.closeDate <= periodEnd) {
+          rows.add(row);
+        }
+      }
+      rows.sort(new RowOrder(order));
+      response.sucesso = true;
+      response.total = rows.size();
+      response.lista = text(rows, period, periodEnd, order, limitOf(request));
+    }
+    return response;
+  }
+
+  private static String text(
+    List<Row> rows,
+    String period,
+    Date periodEnd,
+    String order,
+    Integer maxLines
+  ) {
+    String until = period == PERIOD_ALL
+      ? ''
+      : ' a fechar até ' +
+        LOBA_OpportunityContextFormatter.formatDate(periodEnd) +
+        ' (' +
+        PERIOD_TEXT.get(period) +
+        ', incluindo as atrasadas)';
+    if (rows.isEmpty()) {
+      return 'Nenhuma oportunidade aberta' + until + '.';
+    }
+    List<String> lines = new List<String>{
+      rows.size() +
+      (rows.size() == 1 ? ' oportunidade aberta' : ' oportunidades abertas') +
+      until +
+      ', por ' +
+      order +
+      ':'
+    };
+    Decimal total = 0;
+    Decimal weighted = 0;
+    for (Integer i = 0; i < rows.size(); i++) {
+      Row row = rows[i];
+      Decimal amount = row.context.amount ?? 0;
+      total += amount;
+      weighted += amount * (row.probability.percent ?? 0) / 100;
+      if (i < maxLines) {
+        lines.add((i + 1) + '. ' + line(row));
+      }
+    }
+    if (rows.size() > maxLines) {
+      lines.add('… e mais ' + (rows.size() - maxLines));
+    }
+    lines.add(
+      'Valor total ' +
+        LOBA_OpportunityContextFormatter.formatMoney(total) +
+        '; previsão ponderada pela probabilidade ' +
+        LOBA_OpportunityContextFormatter.formatMoney(weighted)
+    );
+    return String.join(lines, '\n');
+  }
+
+  /** E.g. "Grande Real … · Proposta · 45 000 € · fecho 20/11/2026 · prob. 45 % · risco Alto 60". */
+  private static String line(Row row) {
+    LOBA_OpportunityContext context = row.context;
+    List<String> parts = new List<String>{
+      context.name,
+      context.stage,
+      LOBA_OpportunityContextFormatter.formatMoney(context.amount) ??
+        'valor sem dados',
+      'fecho ' +
+      LOBA_OpportunityContextFormatter.formatDate(context.closeDate) +
+      (context.closeDatePassed == true ? ' (atrasada)' : ''),
+      'prob. ' +
+      row.probability.percent +
+      ' %',
+      'risco ' +
+      LOBA_PicklistLabels.labelOf(
+        Opportunity.LOBA_Risco_Nivel__c,
+        row.risk.level
+      ) +
+      ' ' +
+      row.risk.score
+    };
+    return String.join(parts, ' · ');
+  }
+
+  private static Integer limitOf(Request request) {
+    Integer requested = request.limite;
+    if (requested == null || requested < 1) {
+      return DEFAULT_LIMIT;
+    }
+    return Math.min(requested, MAX_LIMIT);
+  }
+
+  /**
+   * One deal with its risk and probability.
+   */
+  private class Row {
+    LOBA_OpportunityContext context;
+    LOBA_RiskScoringService.Result risk;
+    LOBA_Probabilidade.Result probability;
+
+    Row(
+      LOBA_OpportunityContext context,
+      LOBA_RiskScoringService.Result risk,
+      LOBA_Probabilidade.Result probability
+    ) {
+      this.context = context;
+      this.risk = risk;
+      this.probability = probability;
+    }
+  }
+
+  /**
+   * Orders rows by the chosen key (highest probability, risk and amount first; nearest close date first),
+   * then by name so the order is always the same.
+   */
+  private class RowOrder implements Comparator<Row> {
+    String order;
+
+    RowOrder(String order) {
+      this.order = order;
+    }
+
+    /**
+     * Compares two rows.
+     * @param left One row
+     * @param right Another row
+     * @return Negative when left comes first
+     */
+    public Integer compare(Row left, Row right) {
+      Integer result;
+      if (order == ORDER_RISK) {
+        result = (right.risk.score ?? 0) - (left.risk.score ?? 0);
+      } else if (order == ORDER_AMOUNT) {
+        result = sign((right.context.amount ?? 0) - (left.context.amount ?? 0));
+      } else if (order == ORDER_CLOSE) {
+        result = right.context.closeDate.daysBetween(left.context.closeDate);
+      } else {
+        result =
+          (right.probability.percent ?? 0) - (left.probability.percent ?? 0);
+      }
+      return result != 0
+        ? result
+        : left.context.name.compareTo(right.context.name);
+    }
+
+    private Integer sign(Decimal value) {
+      return value > 0 ? 1 : (value < 0 ? -1 : 0);
+    }
+  }
+}

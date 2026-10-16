@@ -53,7 +53,7 @@ Also done before Task 3 (Fábio, 2026-10-16): proposals as synced Quotes in the 
 
 - [ ] Tests: base by stage; averaged with similar win rate only from 5 closed; each factor; clamp 5/95; Grande Real showcase gives the exact % and factors; lookup one / several / none / no access (Minimum Access user); text contains the four parts. Implement, run, commit.
 
-### Task 3: Pipeline list, account summary, signals
+### Task 3: Pipeline list, account summary, signals — done 2026-10-16
 
 **Files:** `LOBA_ListarOportunidades.cls`, `LOBA_SinaisConta.cls` (pure signal rules), `LOBA_ResumoConta.cls`, `LOBA_SinaisOportunidade.cls` (+ tests).
 
