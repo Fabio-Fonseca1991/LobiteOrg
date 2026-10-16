@@ -23,11 +23,12 @@ public with sharing class LOBA_PlanearSemana {
    * Which week, or which items to take out of the previous plan.
    */
   public class Request {
+    /** Text, not Date: the agent sends "" for "no day", which an Apex Date input refuses. */
     @InvocableVariable(
       label='Dia da semana'
-      description='Um dia da semana a planear; vazio para esta semana (a partir de sexta, a próxima)'
+      description='Um dia da semana a planear (AAAA-MM-DD); vazio para esta semana (a partir de sexta, a próxima)'
     )
-    public Date inicio;
+    public String inicio;
     @InvocableVariable(
       label='Próxima semana'
       description='Verdadeiro para planear a próxima semana (segunda a sexta), sem indicar um dia'
@@ -90,7 +91,7 @@ public with sharing class LOBA_PlanearSemana {
     Date toDate;
     for (Request request : requests) {
       Week week = String.isBlank(request.remover)
-        ? weekOf(request.inicio, request.proximaSemana, today)
+        ? weekFor(request, today)
         : null;
       weeks.add(week);
       if (week != null && week.error == null) {
@@ -132,6 +133,67 @@ public with sharing class LOBA_PlanearSemana {
   }
 
   // ─── Week ────────────────────────────────────────────────────────────
+
+  /** The week of a request, or an error when its day can't be read. */
+  private static Week weekFor(Request request, Date today) {
+    Date requested;
+    try {
+      requested = dayOf(request.inicio);
+    } catch (TypeException e) {
+      Week week = new Week();
+      week.error =
+        'Não percebi o dia "' +
+        request.inicio +
+        '": indica-o como 2026-10-19 ou 19/10/2026.';
+      return week;
+    }
+    return weekOf(requested, request.proximaSemana, today);
+  }
+
+  /**
+   * A day from the agent's text: "2026-10-19" (also with a time after it) or "19/10/2026".
+   * @param text The day as text
+   * @return The day; null when the text is blank
+   * @throws TypeException when the text is not a day
+   */
+  @TestVisible
+  private static Date dayOf(String text) {
+    if (String.isBlank(text)) {
+      return null;
+    }
+    String value = text.trim();
+    Matcher iso = Pattern.compile('^(\\d{4})-(\\d{1,2})-(\\d{1,2})')
+      .matcher(value);
+    if (iso.find()) {
+      return validDay(iso.group(1), iso.group(2), iso.group(3), text);
+    }
+    Matcher portuguese = Pattern.compile('^(\\d{1,2})/(\\d{1,2})/(\\d{4})$')
+      .matcher(value);
+    if (portuguese.find()) {
+      return validDay(
+        portuguese.group(3),
+        portuguese.group(2),
+        portuguese.group(1),
+        text
+      );
+    }
+    throw new TypeException('Not a day: ' + text);
+  }
+
+  private static Date validDay(
+    String year,
+    String month,
+    String day,
+    String text
+  ) {
+    Integer y = Integer.valueOf(year);
+    Integer m = Integer.valueOf(month);
+    Integer d = Integer.valueOf(day);
+    if (m < 1 || m > 12 || d < 1 || d > Date.daysInMonth(y, m)) {
+      throw new TypeException('Not a day: ' + text);
+    }
+    return Date.newInstance(y, m, d);
+  }
 
   /**
    * The days to plan for a requested day.

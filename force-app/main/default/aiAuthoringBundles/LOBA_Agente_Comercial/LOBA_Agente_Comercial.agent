@@ -83,7 +83,7 @@ start_agent comercial:
               Análise de oportunidade: resume a situação (fase, valor, fecho, conta, proposta), o risco e os seus motivos, o alerta se houver, a probabilidade com os fatores e o que mostram as oportunidades semelhantes; depois propõe 1 a 3 próximos passos concretos, cada um ligado a um facto do resultado (por exemplo, o decisor prefere presencial, logo marcar uma visita).
               Lista de oportunidades ou de sinais: mostra as linhas como vêm e, no fim, o total e a previsão ponderada quando existirem.
               Resumo de conta: apresenta os factos por secção e termina com uma recomendação curta baseada nos sinais e nas oportunidades abertas.
-              Plano da semana: mostra o resumo como vem, por dia, com os números, as horas e os motivos, sem tirar, juntar nem reordenar itens. Depois diz numa frase que nada fica no calendário sem o OK dele e que pode tirar itens pelos números.
+              Plano da semana: copia o resumo tal como vem, linha a linha: cada item na sua linha, com o número, a hora e o motivo completo (distâncias e sinais incluídos); não encurtes, não juntes linhas, não tires nem reordenes itens. Depois diz numa frase que nada fica no calendário sem o OK dele e que pode tirar itens pelos números.
               Tirar itens do plano ("tira a 4", "sem a 2 e a 7"): usa ajustar_plano com os números e mostra o novo resumo completo (os números mudam).
               Pôr o plano no calendário ou marcar uma tarefa ou reunião: ainda não está disponível nesta versão; diz isso numa frase e que o plano fica nesta conversa.
               Se o pedido não for claro, faz uma pergunta curta.
@@ -122,9 +122,9 @@ start_agent comercial:
             include_in_progress_indicator: True
             progress_indicator_message: "A preparar o plano da semana..."
             inputs:
-                inicio: date
+                inicio: string
                     label: "Dia da semana"
-                    description: "Um dia da semana a planear; vazio para esta semana (a partir de sexta, a próxima)"
+                    description: "Um dia da semana a planear (AAAA-MM-DD); vazio para esta semana (a partir de sexta, a próxima)"
                     is_required: False
                 proximaSemana: boolean
                     label: "Próxima semana"

@@ -195,7 +195,7 @@ private class LOBA_PlanearSemanaTest {
   @IsTest
   static void shouldRefuseAWeekThatIsOver() {
     LOBA_PlanearSemana.Request request = new LOBA_PlanearSemana.Request();
-    request.inicio = Date.today().addDays(-14);
+    request.inicio = String.valueOf(Date.today().addDays(-14));
 
     LOBA_PlanearSemana.Response response = run(request);
 
@@ -301,6 +301,48 @@ private class LOBA_PlanearSemanaTest {
   }
 
   @IsTest
+  static void shouldReadTheDay_AsTheAgentSendsIt() {
+    Date day = Date.newInstance(2026, 10, 19);
+    Assert.isNull(LOBA_PlanearSemana.dayOf(''), 'Empty: no day');
+    Assert.isNull(LOBA_PlanearSemana.dayOf(null), 'Null: no day');
+    Assert.areEqual(day, LOBA_PlanearSemana.dayOf('2026-10-19'), 'ISO');
+    Assert.areEqual(
+      day,
+      LOBA_PlanearSemana.dayOf(' 2026-10-19T00:00:00Z '),
+      'ISO with a time'
+    );
+    Assert.areEqual(day, LOBA_PlanearSemana.dayOf('19/10/2026'), 'Portuguese');
+  }
+
+  @IsTest
+  static void shouldPlanThisWeek_WhenTheDayIsEmpty() {
+    LOBA_PlanearSemana.Request request = new LOBA_PlanearSemana.Request();
+    request.inicio = '';
+
+    LOBA_PlanearSemana.Response response = run(request);
+
+    Assert.isTrue(response.sucesso, 'Planned: ' + response.erro);
+  }
+
+  @IsTest
+  static void shouldRefuseADayItCannotRead() {
+    for (
+      String text : new List<String>{ 'amanhã', '2026-13-01', '31/02/2026' }
+    ) {
+      LOBA_PlanearSemana.Request request = new LOBA_PlanearSemana.Request();
+      request.inicio = text;
+
+      LOBA_PlanearSemana.Response response = run(request);
+
+      Assert.isFalse(response.sucesso, 'Refused: ' + text);
+      Assert.isTrue(
+        response.erro.startsWith('Não percebi o dia'),
+        response.erro
+      );
+    }
+  }
+
+  @IsTest
   static void shouldReadTheItemNumbers_FromTheRepsWords() {
     Assert.areEqual(
       new Set<Integer>{ 3, 7, 10 },
@@ -316,7 +358,7 @@ private class LOBA_PlanearSemanaTest {
 
   private static LOBA_PlanearSemana.Response planNextWeek() {
     LOBA_PlanearSemana.Request request = new LOBA_PlanearSemana.Request();
-    request.inicio = Date.today().addDays(7);
+    request.inicio = String.valueOf(Date.today().addDays(7));
     return run(request);
   }
 

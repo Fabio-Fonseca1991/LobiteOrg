@@ -66,7 +66,7 @@ Also done before Task 3 (Fábio, 2026-10-16): proposals as synced Quotes in the 
 
 - [ ] Tests: each period and order; each signal at and just past its limit; summary includes regional reference with source and "sem dados"; signals list excludes accounts with an open deal and Potencial C. Implement, run, commit.
 
-### Task 4: Week plan — done 2026-10-16 (validated, not yet deployed)
+### Task 4: Week plan — done 2026-10-16 (deployed, previewed in draft)
 
 **Files:** `LOBA_PlanoSemana.cls` (DTO + JSON), `LOBA_PlaneadorSemana.cls` (rules), `LOBA_PlanearSemana.cls` (invocable) (+ tests). Also built: `LOBA_PlanoSemanaFactos` (planner input), `LOBA_PlanoSemanaMotivos` / `LOBA_PlanoSemanaTexto` (wording and summary), `LOBA_ProspectosPerto` (nearby prospects), `LOBA_Feriados` + Business Hours **LOBA Portugal** with the national holidays; the agent's `planear_semana` / `ajustar_plano` actions (`plano_semana` variable).
 

@@ -1,6 +1,6 @@
 /**
  * The week plan as the rep reads it (pt-PT): a header with the counts and holidays, then each day with its region,
- * its numbered visits by time and its tasks, and at the end the deals left out. The numbers are the ones the rep uses
+ * its numbered visits by time and its tasks (one bullet each), and at the end the deals left out. The numbers are the ones the rep uses
  * to adjust the plan ("tira a 3").
  *
  * @example
@@ -111,9 +111,13 @@ public with sharing class LOBA_PlanoSemanaTexto {
     return header;
   }
 
-  /** "1. 10:00 Visita · Grande Real … — Alto 60, …" or "4. Tarefa · Ligar a … — …". */
+  /**
+   * "- (1) 10:00 Visita · Grande Real … — Alto 60, …" or "- (4) Tarefa · Ligar a … — …". A bullet with the number in
+   * brackets, not "4. ": the agent's answer is Markdown, where a numbered list that doesn't start at 1 runs into the
+   * day line and a rendered list loses its numbers.
+   */
   private static String line(LOBA_PlanoSemana.Item item) {
-    String text = item.numero + '. ';
+    String text = '- (' + item.numero + ') ';
     if (item.isVisit()) {
       text +=
         item.hora +

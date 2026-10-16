@@ -107,18 +107,18 @@ private class LOBA_PlanoSemanaTest {
     );
     Assert.areEqual('Segunda 19/10 · Algarve', lines[2], 'Day with its region');
     Assert.areEqual(
-      '1. 10:00 Visita · Grande Real — Alto 60, alerta escalado',
+      '- (1) 10:00 Visita · Grande Real — Alto 60, alerta escalado',
       lines[3],
       'Deal visit'
     );
     Assert.areEqual(
-      '2. 11:30 Visita · Holiday Inn (prospeção) — Hotel 4 estrelas, Potencial A',
+      '- (2) 11:30 Visita · Holiday Inn (prospeção) — Hotel 4 estrelas, Potencial A',
       lines[4],
       'Prospect visit'
     );
     Assert.areEqual('Terça 20/10', lines[6], 'Day of tasks only');
     Assert.areEqual(
-      '3. Tarefa · Ligar a Rui Matos · Grande Real',
+      '- (3) Tarefa · Ligar a Rui Matos · Grande Real',
       lines[7],
       'Task without reason'
     );

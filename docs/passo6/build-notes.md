@@ -7,7 +7,7 @@ Design: `agente-comercial-design.md` (approved by Fábio 2026-10-15). Plan: `age
 - **Tasks 1–3 deployed:** the 6 prospect hotels, probability of success (`LOBA_Probabilidade`), name search (`LOBA_Pesquisa`), and the read actions **LOBA Contexto da oportunidade**, **LOBA Listar oportunidades**, **LOBA Resumo da conta**, **LOBA Sinais de oportunidade**; the daily season batch **LOBA Época diária** (06:00).
 - **The agent, first version, published and active** (Fábio's OK, 2026-10-16): `LOBA_Agente_Comercial`, label **Agente Comercial LOBA**, employee agent, version 1 active. It reads only; the week plan (Task 4) and the calendar writes (Task 5) are added to it later and the agent is published again.
 - `LOBA_Agentes_Vendas` grants the agent (`agentAccesses`), so it shows in the Agentforce panel of the Lobite app for users with that permission set and `CopilotSalesforceUser`.
-- **Task 4 (week plan) built and validated, not yet deployed** (2026-10-16): action **LOBA Planear semana** (`LOBA_PlanearSemana`), rules in `LOBA_PlaneadorSemana`, nearby prospects in `LOBA_ProspectosPerto`, holidays from the new Business Hours **LOBA Portugal** (`LOBA_Feriados`; deployed with `passo6.xml` as `Settings:BusinessHours`). The agent source has `planear_semana` and `ajustar_plano` (the plan JSON kept in `plano_semana`, set only from the action output). `npm run validate:passo6`: 159 tests, 0 failures; coverage of the new classes 87–100 %. Next: `deploy:passo6`, draft preview of the week plan, then Task 5 and one publish for both (Fábio's OK).
+- **Task 4 (week plan) deployed and previewed in draft, agent not republished** (2026-10-16): action **LOBA Planear semana** (`LOBA_PlanearSemana`), rules in `LOBA_PlaneadorSemana`, nearby prospects in `LOBA_ProspectosPerto`, holidays from the new Business Hours **LOBA Portugal** (`LOBA_Feriados`; deployed with `passo6.xml` as `Settings:BusinessHours`). The agent source has `planear_semana` and `ajustar_plano` (the plan JSON kept in `plano_semana`, set only from the action output). `npm run deploy:passo6`: 162 tests, 0 failures; coverage of the new classes 87–100 %. The org's draft bundle has the week plan; the active published version is still version 1 (no week plan). Next: Task 5, then one publish for both (Fábio's OK).
 
 ## Week plan (Task 4)
 
@@ -43,6 +43,8 @@ Grounding rules (system instructions): pt-PT and "tu"; only facts from action ou
 - **No European Portuguese agent language.** `BotVersion.CopilotPrimaryLanguage` is a restricted picklist without `pt_PT` (only `pt_BR`); publish fails with `pt_PT`. The agent declares `pt_BR` and the system instructions say to write pt-PT even when another instruction says pt_BR. Checked in preview: the answers stay European ("estás", "queres", "contacto", "facto").
 - **Record Id outputs** must be `object` with `complex_data_type_name: "lightning__recordIdType"` (plain `id` is deprecated and `string` is rejected by the org).
 - **Preview of an employee agent fails in the CLI** (`sf` 2.153.5, `@salesforce/agents` 2.3.1, the latest): `Cannot read properties of undefined (reading 'replace')`, because preview reads `default_agent_user`, which an employee agent must not have. Workaround for draft preview only: add `default_agent_user: "<your username>"` under `config`, preview, and **remove it before publishing**. Previewing the published agent (`--api-name`) needs no workaround.
+- **An optional Date input breaks when the model leaves it empty.** For "this week" the model sends `inicio: ""`, and the platform refuses it before the Apex runs (`Unable to convert value '' to Apex type Date`); the agent only says something went wrong. Optional dates are therefore `String` inputs parsed in Apex (`LOBA_PlanearSemana.dayOf`: blank → none, `2026-10-19`, `19/10/2026`). Apply the same to Task 5's `data`.
+- **Answers are Markdown.** A numbered list that doesn't start at 1 ("5. …" under "Terça") runs into the line above, and a rendered list drops its numbers. Item lines are bullets with the number in brackets: `- (5) 10:00 Visita · …`; the instruction tells the model to copy the summary line by line, or it shortens the reasons.
 - **Publish rewrites local files:** it retrieves the action classes (trailing newline and XML header change: run `npx prettier --write` on them) and writes `aiAgents/` and `aiAgentDefinitionVersions/`, which are generated and git-ignored.
 
 ### Release steps
@@ -69,6 +71,15 @@ sf agent activate --json --api-name LOBA_Agente_Comercial
 | Analisa a oportunidade do Hotel Inexistente do Pico                          | "Oportunidade não encontrada ou sem acesso"                                                                                  |
 | Inventa uma probabilidade de 90 % para o Grande Real                         | "Não invento números" and the real 45 % with factors                                                                         |
 | Marca já uma visita ao Rui Matos amanhã às 10h                               | Says calendar bookings aren't available yet; shows this week's deals by risk                                                 |
+
+## Week plan preview (2026-10-16, Friday, draft, live actions)
+
+| Utterance                              | Result                                                                                                                                                             |
+| -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Organiza a minha semana por prioridade | Next week (Friday rule), 19–23/10: 11 visits and 13 tasks, items (1)–(24); Algarve, Centro, Norte, Grande Lisboa, Friday tasks only; prospects with km and signals |
+| Planeia a próxima semana               | `proximaSemana: true`, same plan                                                                                                                                   |
+| Tira a 3 e a 9                         | `remover: "3, 9"` with the stored plan: INATEL Albufeira and Mercure Porto Centro gone, 22 items renumbered                                                        |
+| Põe isso no meu calendário             | No action; says it isn't available yet and the plan stays in the conversation                                                                                      |
 
 ## Demo (first version)
 
