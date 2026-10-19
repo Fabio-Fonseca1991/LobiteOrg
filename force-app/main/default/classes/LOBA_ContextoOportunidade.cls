@@ -2,7 +2,8 @@
  * Agent action "LOBA Contexto da oportunidade" (Passo 6): everything the Agente Comercial may say about one
  * deal, as text. The Passo 4 context (deal, account, activity, decision-maker, purchases, similar deals,
  * "sem dados"), plus the risk and its reasons, the latest risk alert and the probability of success with its
- * factors. Finds the deal by Id or name among those the rep can see; several matches come back as candidates.
+ * factors. A deal in Proposta also gets its pitch (LOBA_Pitch); any open deal gets it when asked. Finds the deal by
+ * Id or name among those the rep can see; several matches come back as candidates.
  */
 public with sharing class LOBA_ContextoOportunidade {
   public static final String ERROR_BLANK = 'Indica a oportunidade.';
@@ -19,6 +20,11 @@ public with sharing class LOBA_ContextoOportunidade {
       required=true
     )
     public String oportunidade;
+    @InvocableVariable(
+      label='Pitch'
+      description='Verdadeiro para juntar o pitch (argumentos, objeções e pedido) em qualquer fase; na fase Proposta vem sempre'
+    )
+    public Boolean pitch;
   }
 
   /**
@@ -65,31 +71,33 @@ public with sharing class LOBA_ContextoOportunidade {
       terms
     );
     Set<Id> found = new Set<Id>();
-    for (LOBA_Pesquisa.Matches match : matches.values()) {
-      if (match.ids.size() == 1) {
+    Set<Id> pitchAsked = new Set<Id>();
+    for (Request request : requests) {
+      LOBA_Pesquisa.Matches match = matches.get(request.oportunidade);
+      if (match != null && match.ids.size() == 1) {
         found.add(match.ids[0]);
+        if (request.pitch == true) {
+          pitchAsked.add(match.ids[0]);
+        }
       }
     }
-    Map<Id, String> textById = contextTexts(found);
+    Map<Id, Facts> factsById = collectFacts(found, pitchAsked);
 
     List<Response> responses = new List<Response>();
     for (Request request : requests) {
       responses.add(
-        respond(
-          request.oportunidade,
-          matches.get(request.oportunidade),
-          textById
-        )
+        respond(request, matches.get(request.oportunidade), factsById)
       );
     }
     return responses;
   }
 
   private static Response respond(
-    String term,
+    Request request,
     LOBA_Pesquisa.Matches match,
-    Map<Id, String> textById
+    Map<Id, Facts> factsById
   ) {
+    String term = request.oportunidade;
     Response response = new Response();
     response.sucesso = false;
     if (String.isBlank(term)) {
@@ -99,52 +107,117 @@ public with sharing class LOBA_ContextoOportunidade {
     } else if (match.ids.size() > 1) {
       response.erro = ERROR_SEVERAL;
       response.candidatos = String.join(match.labels, '\n');
-    } else if (!textById.containsKey(match.ids[0])) {
+    } else if (!factsById.containsKey(match.ids[0])) {
       response.erro = ERROR_NOT_FOUND + term.trim() + '.';
     } else {
+      Facts found = factsById.get(match.ids[0]);
       response.sucesso = true;
       response.opportunityId = match.ids[0];
-      response.contexto = textById.get(match.ids[0]);
+      response.contexto =
+        found.text +
+        (found.pitch != null && (request.pitch == true || found.proposalStage)
+          ? '\n' + found.pitch
+          : '');
     }
     return response;
   }
 
-  /** Context, risk, alert and probability of each deal, as the agent reads them. */
-  private static Map<Id, String> contextTexts(Set<Id> opportunityIds) {
-    Map<Id, String> textById = new Map<Id, String>();
+  /** What the agent reads about one deal. */
+  private class Facts {
+    String text;
+    /** Built only for the deals that need it. */
+    String pitch;
+    /** Open and in Proposta: the pitch comes without being asked. */
+    Boolean proposalStage;
+  }
+
+  /** Context, risk, alert and probability of each deal, as the agent reads them, and the pitch where needed. */
+  private static Map<Id, Facts> collectFacts(
+    Set<Id> opportunityIds,
+    Set<Id> pitchAsked
+  ) {
+    Map<Id, Facts> factsById = new Map<Id, Facts>();
     if (opportunityIds.isEmpty()) {
-      return textById;
+      return factsById;
     }
     Map<Id, LOBA_OpportunityContext> contexts;
     try {
       contexts = LOBA_OpportunityContextService.getContexts(opportunityIds);
     } catch (LOBA_OpportunityContextService.ContextException e) {
-      return textById;
+      return factsById;
     }
     LOBA_RiskRules rules = LOBA_RiskRules.load();
     Map<String, Decimal> stages = LOBA_Probabilidade.stageProbabilities();
     Map<Id, LOBA_Alerta__c> alerts = LOBA_AgentSelector.selectLatestAlerts(
       contexts.keySet()
     );
+    Set<Id> pitchIds = new Set<Id>(pitchAsked);
+    for (LOBA_OpportunityContext context : contexts.values()) {
+      if (isProposalStage(context)) {
+        pitchIds.add(context.opportunityId);
+      }
+    }
+    pitchIds.retainAll(contexts.keySet());
+    Map<Id, Opportunity> pitchRecords = pitchRecords(pitchIds);
     for (LOBA_OpportunityContext context : contexts.values()) {
       LOBA_RiskScoringService.Result risk = LOBA_RiskScoringService.score(
         context,
         rules
       );
-      textById.put(
-        context.opportunityId,
-        String.join(
-          new List<String>{
-            LOBA_OpportunityContextFormatter.format(context),
-            riskLine(context, risk),
-            alertLine(alerts.get(context.opportunityId)),
-            LOBA_Probabilidade.estimate(context, risk, stages).text()
-          },
-          '\n'
-        )
+      Facts found = new Facts();
+      found.proposalStage = isProposalStage(context);
+      found.text = String.join(
+        new List<String>{
+          LOBA_OpportunityContextFormatter.format(context),
+          riskLine(context, risk),
+          alertLine(alerts.get(context.opportunityId)),
+          LOBA_Probabilidade.estimate(context, risk, stages).text()
+        },
+        '\n'
       );
+      if (pitchIds.contains(context.opportunityId)) {
+        Opportunity record = pitchRecords.get(context.opportunityId);
+        found.pitch = LOBA_Pitch.build(
+            context,
+            record,
+            doubtsOf(record, context.proposal),
+            Date.today()
+          )
+          .text();
+      }
+      factsById.put(context.opportunityId, found);
     }
-    return textById;
+    return factsById;
+  }
+
+  private static Boolean isProposalStage(LOBA_OpportunityContext context) {
+    return context.isClosed != true &&
+      context.stage == LOBA_Pitch.STAGE_PROPOSAL;
+  }
+
+  /** Without access to one of the extra fields, the pitch still comes from the context alone. */
+  private static Map<Id, Opportunity> pitchRecords(Set<Id> opportunityIds) {
+    try {
+      return LOBA_AgentSelector.selectPitchFacts(opportunityIds);
+    } catch (QueryException e) {
+      return new Map<Id, Opportunity>();
+    }
+  }
+
+  /** The doubts recorded on the proposal the context shows. */
+  private static String doubtsOf(
+    Opportunity record,
+    LOBA_OpportunityContext.Proposal proposal
+  ) {
+    if (record == null || proposal == null) {
+      return null;
+    }
+    for (Quote version : record.Quotes) {
+      if (version.Id == proposal.quoteId) {
+        return version.LOBA_Duvidas__c;
+      }
+    }
+    return null;
   }
 
   private static String riskLine(

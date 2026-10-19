@@ -1,7 +1,9 @@
 /**
  * Finds the deal or account a sales rep names in a conversation with the Agente Comercial ("a Grande Real",
  * "o Holiday Inn"), among the records the rep can see (user mode). Accepts an Id or part of a name, ignores
- * case and accents, and returns the candidates when the name is not unique so the agent can ask which one.
+ * case and accents, finds the rep's own records also by their words in any order ("Vila Galé Ponte de Lima" finds
+ * "Hotel Vila Galé Collection Ponte de Lima Vineyards"), and returns the candidates when the name is not unique so
+ * the agent can ask which one.
  *
  * @example
  * LOBA_Pesquisa.Matches matches = LOBA_Pesquisa.opportunities(new List<String>{ 'Grande Real' }).get('Grande Real');
@@ -9,6 +11,8 @@
 public with sharing class LOBA_Pesquisa {
   /** Most candidates returned for an ambiguous name. */
   public static final Integer MAX_CANDIDATES = 5;
+  /** Shorter words ("o", "do", "de") are left out of the match by words. */
+  public static final Integer MIN_WORD_LENGTH = 3;
 
   private static final Integer MAX_ROWS = 500;
   private static final Set<String> ACCOUNT_RECORD_TYPES = new Set<String>{
@@ -187,6 +191,7 @@ public with sharing class LOBA_Pesquisa {
       return;
     }
     String wanted = plain(term);
+    List<String> words = significantWords(wanted);
     Id termId = asId(term);
     List<SObject> found = new List<SObject>();
     Set<Id> seen = new Set<Id>();
@@ -200,7 +205,8 @@ public with sharing class LOBA_Pesquisa {
       if (
         row.Id == termId ||
         name.contains(wanted) ||
-        (parentName != '' && parentName.contains(wanted))
+        (parentName != '' && parentName.contains(wanted)) ||
+        containsAll(name + ' ' + parentName, words)
       ) {
         seen.add(row.Id);
         found.add(row);
@@ -219,6 +225,30 @@ public with sharing class LOBA_Pesquisa {
       matches.ids.add(row.Id);
       matches.labels.add(label(row));
     }
+  }
+
+  /** The words of a plain term that carry meaning: letters and digits, at least MIN_WORD_LENGTH long. */
+  private static List<String> significantWords(String wanted) {
+    List<String> words = new List<String>();
+    for (String word : wanted.split('[^a-z0-9]+')) {
+      if (word.length() >= MIN_WORD_LENGTH) {
+        words.add(word);
+      }
+    }
+    return words;
+  }
+
+  /** True when every word is in the text; false without words. */
+  private static Boolean containsAll(String text, List<String> words) {
+    if (words.isEmpty()) {
+      return false;
+    }
+    for (String word : words) {
+      if (!text.contains(word)) {
+        return false;
+      }
+    }
+    return true;
   }
 
   private static String label(SObject row) {

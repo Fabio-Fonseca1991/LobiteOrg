@@ -84,9 +84,9 @@ Built as designed, with Fábio's decisions of 2026-10-16 (re-planning only adds,
 
 - [ ] Tests: events/tasks match the plan (subjects, times Lisbon, WhatId/WhoId, tag); second run refused, replaced with `substituir`; undo deletes only future/open tagged records of that week; single task/meeting/log; past date refused for open tasks; rep with `LOBA_Agentes_Vendas` can create on his deal. Implement, run, commit.
 
-### Task 6: The agent — version 3 live 2026-10-16
+### Task 6: The agent — version 5 live 2026-10-19
 
-Built ahead of Tasks 4–5 at Fábio's request (2026-10-16), published and activated with his OK: version 1 with `comercial` (the four read actions), `roleplay` and agent access in `LOBA_Agentes_Vendas`; **version 2** (same day, Fábio's OK) adds the week plan (`planear_semana`, `planear_proxima_semana`, `ajustar_plano`). **Version 3** (same day, Fábio's OK) adds the calendar: `agendar_semana`, `preparar_registo` / `criar_registo` and `preparar_anulacao` / `anular_plano`, each write gated on a turn counter. What was learned (every turn starts at `comercial`, no pt_PT agent language, the CLI preview workaround) is in `build-notes.md`.
+Built ahead of Tasks 4–5 at Fábio's request (2026-10-16), published and activated with his OK: version 1 with `comercial` (the four read actions), `roleplay` and agent access in `LOBA_Agentes_Vendas`; **version 2** (same day, Fábio's OK) adds the week plan (`planear_semana`, `planear_proxima_semana`, `ajustar_plano`). **Version 3** (same day, Fábio's OK) adds the calendar: `agendar_semana`, `preparar_registo` / `criar_registo` and `preparar_anulacao` / `anular_plano`, each write gated on a turn counter. **Versions 4–5** (asked and approved by Fábio 2026-10-16, activated 2026-10-19) add the sales pitch: `preparar_pitch`, the pitch with the analysis of a deal in Proposta, the practice built on the pitch (`LOBA_Pitch`, `LOBA_PitchArgumentos`; details in `build-notes.md`). What was learned (every turn starts at `comercial`, no pt_PT agent language, the CLI preview workaround) is in `build-notes.md`.
 
 **Files:** `aiAuthoringBundles/LOBA_Agente_Comercial/LOBA_Agente_Comercial.agent` + `.bundle-meta.xml` (scaffold with `sf agent generate authoring-bundle`), `manifest/passo6.xml`, `package.json` scripts, `LOBA_Agentes_Vendas` (class access + agent access + Activity field).
 

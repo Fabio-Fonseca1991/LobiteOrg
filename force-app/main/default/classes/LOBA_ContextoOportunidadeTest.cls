@@ -147,11 +147,99 @@ private class LOBA_ContextoOportunidadeTest {
       response.contexto.contains('\nPROBABILIDADE '),
       response.contexto
     );
+    Assert.isTrue(
+      response.contexto.contains('\nPITCH (fase Proposta)\n'),
+      'The pitch fields are readable: ' + response.contexto
+    );
+  }
+
+  @IsTest
+  static void shouldAddPitch_WhenDealIsInProposta() {
+    LOBA_RiskRules.recordsOverride = LOBA_RiskTestData.riskRules();
+
+    LOBA_ContextoOportunidade.Response response = ask(
+      LOBA_TestDataFactory.OPP_COMERCIAL
+    );
+
+    Assert.isTrue(
+      response.contexto.contains('\nPITCH (fase Proposta)\n'),
+      response.contexto
+    );
+    Assert.isTrue(
+      response.contexto.contains(
+        '\nPEDIDO numa chamada com ' + LOBA_TestDataFactory.DECISOR_COMERCIAL
+      ),
+      response.contexto
+    );
+    Assert.isTrue(
+      response.contexto.contains('\nANTES a proposta expirou a '),
+      'Expired proposal: ' + response.contexto
+    );
+  }
+
+  @IsTest
+  static void shouldLeaveOutPitch_WhenNotAskedBeforeProposta() {
+    LOBA_ContextoOportunidade.Response response = ask(
+      LOBA_TestDataFactory.OPP_QUOTATION
+    );
+
+    Assert.isTrue(response.sucesso, 'Context found: ' + response.erro);
+    Assert.isFalse(response.contexto.contains('PITCH'), response.contexto);
+  }
+
+  @IsTest
+  static void shouldAddPitch_WhenAskedAtAnyStage() {
+    LOBA_ContextoOportunidade.Response response = ask(
+      LOBA_TestDataFactory.OPP_QUOTATION,
+      true
+    );
+
+    Assert.isTrue(
+      response.contexto.contains('\nPITCH (fase Levantamento técnico)\n'),
+      response.contexto
+    );
+    Assert.isTrue(
+      response.contexto.contains(
+        ': validar as necessidades e marcar a apresentação da proposta'
+      ),
+      response.contexto
+    );
+  }
+
+  @IsTest
+  static void shouldRaiseProposalDoubts_AsFirstObjection() {
+    Quote proposal = [
+      SELECT Id
+      FROM Quote
+      WHERE Opportunity.Name = :LOBA_TestDataFactory.OPP_CONTROLO
+      LIMIT 1
+    ];
+    proposal.LOBA_Duvidas__c = 'Prazo de instalação';
+    update proposal;
+
+    LOBA_ContextoOportunidade.Response response = ask(
+      LOBA_TestDataFactory.OPP_CONTROLO
+    );
+
+    Assert.isTrue(
+      response.contexto.contains(
+        '\nOBJEÇÃO 1: dúvida registada na proposta: Prazo de instalação'
+      ),
+      response.contexto
+    );
   }
 
   private static LOBA_ContextoOportunidade.Response ask(String term) {
+    return ask(term, null);
+  }
+
+  private static LOBA_ContextoOportunidade.Response ask(
+    String term,
+    Boolean pitch
+  ) {
     LOBA_ContextoOportunidade.Request request = new LOBA_ContextoOportunidade.Request();
     request.oportunidade = term;
+    request.pitch = pitch;
     return LOBA_ContextoOportunidade.obter(
       new List<LOBA_ContextoOportunidade.Request>{ request }
     )[0];

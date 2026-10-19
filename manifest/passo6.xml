@@ -37,6 +37,10 @@
         <members>LOBA_PedidoRegisto</members>
         <members>LOBA_Pesquisa</members>
         <members>LOBA_PesquisaTest</members>
+        <members>LOBA_Pitch</members>
+        <members>LOBA_PitchArgumentos</members>
+        <members>LOBA_PitchArgumentosTest</members>
+        <members>LOBA_PitchTest</members>
         <members>LOBA_PlaneadorSemana</members>
         <members>LOBA_PlaneadorSemanaTest</members>
         <members>LOBA_PlanearSemana</members>

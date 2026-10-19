@@ -256,6 +256,40 @@ public inherited sharing class LOBA_AgentSelector {
   }
 
   /**
+   * What the pitch reads beyond the deal's context: the validated needs, the account's deadlines (season, closed
+   * months, assistance contract, financial support, also the group's), its kitchen age and warehouse distance, and
+   * the doubts recorded on each proposal.
+   * @param opportunityIds Opportunity Ids
+   * @return Opportunities by Id, with their Quotes (Id and LOBA_Duvidas__c)
+   */
+  public static Map<Id, Opportunity> selectPitchFacts(Set<Id> opportunityIds) {
+    if (opportunityIds == null || opportunityIds.isEmpty()) {
+      return new Map<Id, Opportunity>();
+    }
+    return new Map<Id, Opportunity>(
+      [
+        SELECT
+          Id,
+          LOBA_Necessidades_Validadas__c,
+          Account.LOBA_Meses_Epoca_Alta__c,
+          Account.LOBA_Meses_Fechado__c,
+          Account.LOBA_Fornecedor_Atual__c,
+          Account.LOBA_Fim_Contrato_Assistencia__c,
+          Account.LOBA_Ano_Ultima_Remodelacao__c,
+          Account.LOBA_Apoio_Financeiro__c,
+          Account.LOBA_Prazo_Apoio__c,
+          Account.LOBA_Distancia_Armazem_km__c,
+          Account.Parent.LOBA_Apoio_Financeiro__c,
+          Account.Parent.LOBA_Prazo_Apoio__c,
+          (SELECT Id, LOBA_Duvidas__c FROM Quotes)
+        FROM Opportunity
+        WHERE Id IN :opportunityIds
+        WITH USER_MODE
+      ]
+    );
+  }
+
+  /**
    * A user's events between two dates (all-day ones included).
    * @param ownerId User Id
    * @param fromDate First day
