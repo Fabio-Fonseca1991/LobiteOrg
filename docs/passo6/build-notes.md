@@ -112,6 +112,8 @@ Grounding rules (system instructions): pt-PT and "tu"; only facts from action ou
 - **A formula field can't be set on a test record** (`LOBA_Distancia_Armazem_km__c`): build the record with `JSON.deserialize`.
 - **A proposal without lines totals 0 €**: the pitch uses the proposal's total only when above 0, else the deal amount.
 
+- **Tasks show on the Lightning calendar only through a Task calendar on the due date.** The calendar shows events (the visits) by their time; tasks (calls, WhatsApps) need a calendar on the Task object. Fábio's "Task Calender" used **Created Date**, so the agent's tasks piled up at the minute they were created and none showed on the planned days ("the agent doesn't create tasks", 2026-10-19: they were all there). Fixed by setting its start and end field to **Due Date** (`CalendarView.StartField`/`EndField` = `ActivityDate`). For another rep: Calendar → the gear next to My Calendars → New Calendar → Task → Field for Start: **Due Date** → filter **Open Tasks** (his own open tasks) → Field Name to Display: Subject.
+
 ### Release steps
 
 ```bash
@@ -155,7 +157,7 @@ sf agent preview start --json --api-name LOBA_Agente_Comercial   # the published
 1. Open the Lobite app, the Agentforce panel, pick **Agente Comercial LOBA**.
 2. "Analisa a oportunidade do Grande Real" → the situation and its pitch (the deal is in Proposta). "Sim, vamos treinar" → two or three lines as the rep (greet Rui Matos, use the arguments, ask for the decision) → "terminar" → the feedback.
 3. "Prepara-me o pitch para o Restaurante Fialho" → a deal in Qualificação gets its own ask (book the technical survey).
-4. "Organiza a minha semana por prioridade e sugere clientes semelhantes e perto." Then "Tira a 3" and "OK": open the **Calendar** and **Tasks** tabs to show the visits (address, decision-maker, full why) and the calls. «Anula o plano da semana de <segunda-feira>» → "sim" takes them back.
+4. "Organiza a minha semana por prioridade e sugere clientes semelhantes e perto." Then "Tira a 3" and "OK": open the **Calendar** and **Tasks** tabs to show the visits (address, decision-maker, full why) and the calls (on the calendar too, through the Task calendar on the due date; see the lessons). «Anula o plano da semana de <segunda-feira>» → "sim" takes them back.
 5. "Liga ao Rui Matos amanhã às 10h" → "sim"; "Regista que liguei ao Rui, aceitou rever a proposta" → "sim" (a completed call: the alert gets its next step).
 6. "Quais são as oportunidades com maior probabilidade de fechar este trimestre?"
 7. "Onde devo criar novas oportunidades?" then "Faz-me um resumo da conta Holiday Inn Algarve."
