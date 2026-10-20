@@ -5,7 +5,7 @@ Design: `agente-comercial-design.md` (approved by Fábio 2026-10-15). Plan: `age
 ## State (2026-10-20)
 
 - **Tasks 1–3 deployed:** the 6 prospect hotels, probability of success (`LOBA_Probabilidade`), name search (`LOBA_Pesquisa`), and the read actions **LOBA Contexto da oportunidade**, **LOBA Listar oportunidades**, **LOBA Resumo da conta**, **LOBA Sinais de oportunidade**; the daily season batch **LOBA Época diária** (06:00).
-- **The agent is live as version 7** (activated 2026-10-20 at Fábio's request; versions 1–6 inactive): `LOBA_Agente_Comercial`, label **Agente Comercial LOBA**, employee agent. It plans the week and, after the rep's OK, puts it in his calendar; it creates single tasks, meetings and logs, and undoes a plan; it tells the rep which client emails to answer first; it prepares the sales pitch of a deal (on its own in Proposta) and trains it with the rep; it shows the deals of each answer as record cards and recommends catalogue products with pros and cons.
+- **The agent is live as version 9** (versions 7–9 activated 2026-10-20 at Fábio's request; versions 1–8 inactive): `LOBA_Agente_Comercial`, label **Agente Comercial LOBA**, employee agent. It plans the week and, after the rep's OK, puts it in his calendar; it creates single tasks, meetings and logs, and undoes a plan; it tells the rep which client emails to answer first; it prepares the sales pitch of a deal (on its own in Proposta) and trains it with the rep; it shows the deals of each answer as record cards and recommends catalogue products with pros and cons.
 - `LOBA_Agentes_Vendas` grants the agent (`agentAccesses`), so it shows in the Agentforce panel of the Lobite app for users with that permission set and `CopilotSalesforceUser`.
 - **Task 4 (week plan) deployed and previewed in draft, agent not republished** (2026-10-16): action **LOBA Planear semana** (`LOBA_PlanearSemana`), rules in `LOBA_PlaneadorSemana`, nearby prospects in `LOBA_ProspectosPerto`, holidays from the new Business Hours **LOBA Portugal** (`LOBA_Feriados`; deployed with `passo6.xml` as `Settings:BusinessHours`). The agent source has `planear_semana` and `ajustar_plano` (the plan JSON kept in `plano_semana`, set only from the action output). `npm run deploy:passo6`: 162 tests, 0 failures; coverage of the new classes 87–100 %. Published as **version 2** on 2026-10-16 at Fábio's request, after the checks in "Version 2" below. Next: Task 5 (calendar writes), then version 3.
 
@@ -18,6 +18,15 @@ Design: `agente-comercial-design.md` (approved by Fábio 2026-10-15). Plan: `age
 - **Record cards and products live in version 7** (2026-10-20): Salesforce's standard actions first (Fábio: "give priority to default Salesforce actions or subagents"). `npm run deploy:passo6`: 326 tests, 0 failures. See "Cards and products (version 7)" below.
 
 ## Cards and products (version 7)
+
+**Versions 8–9 (same day, after Fábio's test):** asked after a pitch "Quero uma lista dos nossos produtos que podemos sugerir com prós e contras", version 7 answered "sem dados de produtos" (or, in a rerun, guessed two product names). Root cause in the trace: with no product named, the model wrote a vague Query Records request ("Product2 records for cozinha profissional"), which became `Name LIKE '%cozinha profissional%'` and found nothing. Two more failures showed the two-step chain (Query Records, then the rules action) wasn't reliable: the model skipped the evaluation after a search and wrote its own pros and cons, and it answered a follow-up comparison itself without going to the products subagent. Changes:
+
+- **LOBA Avaliar produtos does the whole job in one call:** with only a deal it **suggests** the catalogue equipment that suits it (the family to replace, or up to 2 per family for a project, up to 8; only products for the establishment's type; no consumables or services); with names it **finds** them by code, family ("Lavagem") or the words of their name in any order, singular or plural, numbers included ("forno combinado 6 GN" isn't the 10 GN); it returns the products as records (cards).
+- **The product tool sits in the start block** (the products subagent is gone): every product question, follow-ups included, calls it; the rule "don't repeat an action" now says a new request asks again.
+- **Query Records stays, for other records:** tool `consultar_registos` answers what the LOBA actions don't cover ("quais são os contactos da conta Cervejaria Ramiro?" → 2 contact cards). The agent's description lists these record questions, else the model refused them as off-topic.
+- **Version 9: the cards made the model drop the lines.** On the published agent (the channel can display results), "lista as minhas oportunidades por valor" came back as the totals only and the product suggestions as one sentence: the model let the cards stand in for the text, but cards don't show probability, risk, pros or cons. The draft preview can't display results, so it never showed this. The instructions now say the cards only open records and the answer is always written in full. Checked on the published version 9: the suggestions with all pros and cons, the list with all its lines, the emails, an analysis and a pitch practice (6 lines, 0 blocked).
+
+**Version 7 (first cut):**
 
 Fábio's requests (2026-10-20): when he asks about an opportunity, a clickable card to open it; the agent should know the products and their specifications and recommend the better one with pros and cons; Salesforce's default actions or subagents first. His choices: recommend without prices (they stay with the Quotation Manager), add a few spec fields, a card for every deal in an answer.
 
@@ -168,6 +177,9 @@ Grounding rules (system instructions): pt-PT and "tu"; only facts from action ou
 - **Query Records only speaks English and only sees the search layout.** Write the request in English with the values as stored ("Name contains 'forno combinado'"); a Portuguese word translated ("combi oven") finds nothing. Fields come from the request (up to 3) and the object's search layout (up to 10).
 - **Get Record Details reads the related lists.** For Product2 that includes the price books, so it isn't used where prices must stay out.
 - **Salesforce's Inappropriate_Content check can misfire.** "Faz-me um resumo da conta Hotel Vila Galé Santa Cruz" was once answered with the platform's pt_BR refusal (trace topic `Inappropriate_Content`); the same line in a fresh session worked. Say it again.
+
+- **Check answers with cards on the published agent.** Only the published channel displays results, and there the model may shorten its text when cards are shown; the draft preview can't reveal it.
+- **A chain of tools is only as reliable as the model's next step.** Search-then-evaluate failed three ways in testing; one action that searches and evaluates did not.
 
 ### Release steps
 

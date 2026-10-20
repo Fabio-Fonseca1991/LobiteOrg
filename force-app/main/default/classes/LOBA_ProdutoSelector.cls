@@ -36,8 +36,8 @@ public inherited sharing class LOBA_ProdutoSelector {
   }
 
   /**
-   * A deal's facts that weigh on a product: the kitchen (energy, power, meals, area, opening) and the account (type,
-   * Potencial, meals per day, days to high season).
+   * A deal's facts that weigh on a product: the kitchen (energy, power, meals, area, opening, family to replace) and
+   * the account (type, Potencial, meals per day, days to high season).
    * @param opportunityId The deal
    * @return The deal with those fields; null when the rep can't see it
    */
@@ -54,6 +54,7 @@ public inherited sharing class LOBA_ProdutoSelector {
         LOBA_Refeicoes_Dia_Previstas__c,
         LOBA_Area_Cozinha_m2__c,
         LOBA_Data_Abertura__c,
+        LOBA_Familia_Substituir__c,
         Account.Name,
         Account.LOBA_Tipo_Estabelecimento__c,
         Account.LOBA_Potencial__c,
