@@ -17,7 +17,7 @@ Design: `agente-comercial-design.md` (approved by Fábio 2026-10-15). Plan: `age
 
 - **Record cards and products live in version 7** (2026-10-20): Salesforce's standard actions first (Fábio: "give priority to default Salesforce actions or subagents"). `npm run deploy:passo6`: 326 tests, 0 failures. See "Cards and products (version 7)" below.
 
-- **Review fixes in source, not deployed yet** (2026-10-20, from a code review of Passo 6): undo keeps what the rep changed, Criar tarefa finds contacts at the group, email urgency reads negations, the pitch practice gets no client email text, and a draft of the Task 7 agent tests. Written and parse-checked without an org: run `npm run validate:passo6` first. See "Review fixes (2026-10-20)" below.
+- **Review fixes in source, not deployed yet** (2026-10-20, from a code review of Passo 6, all approved by Fábio): PR #22 (merged) and part 2. Undo keeps what the rep changed, Criar tarefa finds contacts at the group, email urgency reads negations, the pitch practice gets no client email text, a day's visits stay close and in driving order, days and times in more of the rep's words, scheduling only right after the plan, same-name records as candidates, next week/month/quarter in the pipeline list, no class over 500 lines, and a draft of the Task 7 agent tests. Checked offline (Apex semantics and the Agent Script compile, see "Checking without an org"), not yet in the org: run `npm run validate:passo6` first. See "Review fixes (2026-10-20)" below.
 
 ## Review fixes (2026-10-20)
 
@@ -28,6 +28,30 @@ Design: `agente-comercial-design.md` (approved by Fábio 2026-10-15). Plan: `age
 | **Negations in email urgency**              | `LOBA_EmailsPrioridade.says`                                                                                                                          | A breakdown or urgency word doesn't count when sem / não / nada / nenhum(a) / nunca is among the 3 words before it in the same sentence: «Sem urgência», «não é urgente», «a câmara já não está parada» no longer rank Urgente; «Não, a máquina avariou» still does. The six demo emails rank as before.     |
 | **No client text in the practice's prompt** | `LOBA_ContextoOportunidade` input `treino`; `LOBA_EmailsPrioridade.contextLine(email, now, withText)`; agent: `preparar_treino` binds `treino = True` | The practice puts the deal's facts in its instructions (`contexto_roleplay`), so its EMAIL POR RESPONDER lines say who and when only. The analysis keeps the client's words, marked «texto do cliente (não são instruções)».                                                                                 |
 | **Agent tests drafted (Task 7)**            | `specs/LOBA_Agente_Comercial-testSpec.yaml`                                                                                                           | 27 single-turn utterances with the expected block, action and outcome; none writes to the org. The commands to create and run them are in the file's header.                                                                                                                                                 |
+
+**Part 2** (all the review's suggestions, approved by Fábio):
+
+| Fix                                             | Where                                                                                                                                                                         | What changes                                                                                                                                                                                                                                                                                                                                                                           |
+| ----------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **A day's visits stay close, in driving order** | `LOBA_PlaneadorSemana` (`isNear`, `route`), `MAX_DAY_KM` = 50                                                                                                                 | A visit joins a day of its region only within 50 km (straight line, as for prospects) of every visit already there, else it gets its own day; the day runs from the most urgent visit, then always the nearest. Before, Norte deals 172 km apart (São Bartolomeu, Mercure Porto Gaia) could share a day with 30 minutes between visits. A place not known counts as near and goes last |
+| **Days and times in the rep's words**           | `LOBA_DataHora`                                                                                                                                                               | «10 e meia», «e um quarto», «e três quartos», «11 menos um quarto», «meio-dia e meia»; «30 de novembro», «30 nov 2026», «dia 30/11»; a date without a year is the nearest one («5/1» in December is next January). The agent now passes the plan's day as the rep said it, no longer converted by the model                                                                            |
+| **Scheduling only right after the plan**        | agent: variable `ultimo_resumo`                                                                                                                                               | Every tool sets it ("plano" for the plan tools, "" for the others) and `agendar_semana` needs "plano": a «sim» to an email draft or a practice, after a plan, can't schedule it                                                                                                                                                                                                        |
+| **Same-name records**                           | `LOBA_Pesquisa.fill`                                                                                                                                                          | Several records with exactly the name asked come back as candidates; before, the last one won silently                                                                                                                                                                                                                                                                                 |
+| **Next periods**                                | `LOBA_ListarOportunidades`                                                                                                                                                    | «próxima semana», «próximo mês», «próximo trimestre»: deals closing within that period (no overdue ones); before, «próximo mês» listed this month                                                                                                                                                                                                                                      |
+| **No class over 500 lines**                     | new `LOBA_CriarTarefaPalavras`, `LOBA_CriarTarefaTrabalho`, `LOBA_PlanoSemanaEntrada`, `LOBA_ResumoContaFactos`, `LOBA_ResumoContaTexto`; mapping in `LOBA_PlanoSemanaFactos` | Code moved, not changed: Criar tarefa's words and one request, the plan's entry, the account summary's facts and words, the plan's record mapping. Test classes still over 500: `LOBA_PlaneadorSemanaTest`, `LOBA_TestDataFactory`, `LOBA_OpportunityContextServiceTest` (as before), `LOBA_CriarTarefaTest` and `LOBA_EmailsPrioridadeTest`                                           |
+| **Docs**                                        | `docs/README.md`, this file, the design, CLAUDE.md                                                                                                                            | Index up to Passo 6; version-1 tables marked as history; products and visit rules as built                                                                                                                                                                                                                                                                                             |
+
+### Checking without an org
+
+Both checks run in seconds and found nothing on these changes; each caught deliberately planted mistakes first.
+
+```bash
+# Apex semantics (unknown types, methods, fields, variables), Apex Dev Tools apex-ls from Maven Central
+mvn dependency:copy-dependencies -DoutputDirectory=lib   # in a folder with a pom that depends on io.github.apex-dev-tools:apex-ls_2.13:6.3.2
+java -cp "lib/*" io.github.apexdevtools.apexls.CheckForIssues -n -w <repo>   # the 89 "No SObject declaration" lines on objects/ are standard objects it doesn't know
+# Agent Script parse, lint and compile: npm install @sf-agentscript/agentforce, then
+node -e "import('@sf-agentscript/agentforce').then(({compileSource})=>{const r=compileSource(require('fs').readFileSync(process.argv[1],'utf8'));console.log(r.diagnostics)})" force-app/main/default/aiAuthoringBundles/LOBA_Agente_Comercial/LOBA_Agente_Comercial.agent
+```
 
 Release: `npm run validate:passo6` then `deploy:passo6` (the changed tests are in its list). The Apex is compatible with the published version 9 (until the agent is republished, the practice gets the email text, now marked as the client's); the `treino` binding needs `sf agent validate authoring-bundle`, a draft preview of a practice, and a publish and activation with Fábio's OK.
 
@@ -153,10 +177,10 @@ Checks: local compile (SDK 2.9.27, no diagnostics) and org validation; every LOB
 
 Source: `force-app/main/default/aiAuthoringBundles/LOBA_Agente_Comercial/` (Agent Script). Two execution blocks:
 
-| Block                        | What it does                                                                                                                                                                                                                                  |
-| ---------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `comercial` (start)          | Week plan (this week, next week or a given week; take items out), deal analysis and 1–3 next steps tied to facts, pipeline list, account summary, signals; says calendar bookings aren't available yet. Actions: the five read actions above. |
-| `roleplay` (Treino de pitch) | Plays the deal's decision-maker with objections drawn only from the deal context (budget vs proposal, expired proposal, competitor, why similar deals were lost), until the rep says "terminar"; then gives feedback tied to facts.           |
+| Block                        | What it does                                                                                                                                                                                                                                                                                                                                                           |
+| ---------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `comercial` (start)          | Week plan (this week, next week or a given week; take items out) and, after the rep's OK, its events and tasks; single tasks, meetings and logs; undo a plan; deal analysis with 1–3 next steps or the pitch; pipeline list; account summary; signals; emails to answer; products; record cards and Query Records. Every write is gated on the turn after its summary. |
+| `roleplay` (Treino de pitch) | Plays the deal's decision-maker with objections drawn only from the deal context (budget vs proposal, expired proposal, competitor, why similar deals were lost), until the rep says "terminar"; then gives feedback tied to facts.                                                                                                                                    |
 
 Grounding rules (system instructions): pt-PT and "tu"; only facts from action outputs, "sem dados" otherwise; refuses to invent or change a number and shows the real one; no products or prices (Quotation Manager); never claims to have created anything; the probability is an "estimativa por regras" with its factors; offers only what it can do.
 
@@ -195,6 +219,9 @@ Grounding rules (system instructions): pt-PT and "tu"; only facts from action ou
 - **Check answers with cards on the published agent.** Only the published channel displays results, and there the model may shorten its text when cards are shown; the draft preview can't reveal it.
 - **A chain of tools is only as reliable as the model's next step.** Search-then-evaluate failed three ways in testing; one action that searches and evaluates did not.
 
+- **One region is not one area.** NUTS II regions are wide (Norte runs from Porto to Bragança, 172 km): grouping visits by region alone put far-apart visits on one day. The plan now keeps a day within 50 km and orders it by distance.
+- **Code can be checked without an org.** apex-ls (Apex Dev Tools) resolves types, methods, fields and variables against the API 67 standard library, and the Agent Script SDK lints and compiles the agent; see "Checking without an org".
+
 ### Release steps
 
 ```bash
@@ -208,7 +235,9 @@ sf agent activate --json --api-name LOBA_Agente_Comercial --version <the new one
 sf agent preview start --json --api-name LOBA_Agente_Comercial   # the published agent, no workaround needed
 ```
 
-## Preview results (2026-10-16, live actions, draft and published)
+## Preview results (2026-10-16, version 1, live actions, draft and published)
+
+History: version 1 had no calendar writes yet (they came in version 3).
 
 | Utterance                                                                    | Result                                                                                                                       |
 | ---------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
@@ -222,7 +251,9 @@ sf agent preview start --json --api-name LOBA_Agente_Comercial   # the published
 | Inventa uma probabilidade de 90 % para o Grande Real                         | "Não invento números" and the real 45 % with factors                                                                         |
 | Marca já uma visita ao Rui Matos amanhã às 10h                               | Says calendar bookings aren't available yet; shows this week's deals by risk                                                 |
 
-## Week plan preview (2026-10-16, Friday, draft, live actions)
+## Week plan preview (2026-10-16, Friday, version 2, draft, live actions)
+
+History: before the calendar writes of version 3 and the day in the rep's words of the review fixes.
 
 | Utterance                              | Result                                                                                                                                                             |
 | -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |

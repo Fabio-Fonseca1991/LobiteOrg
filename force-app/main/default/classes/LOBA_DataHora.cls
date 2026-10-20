@@ -20,6 +20,25 @@ public with sharing class LOBA_DataHora {
     'sabado',
     'domingo'
   };
+  /** Months by their first three letters without accents, January first. */
+  private static final List<String> MONTHS = new List<String>{
+    'jan',
+    'fev',
+    'mar',
+    'abr',
+    'mai',
+    'jun',
+    'jul',
+    'ago',
+    'set',
+    'out',
+    'nov',
+    'dez'
+  };
+  /** "30 de novembro", "30 nov", "30 de novembro de 2026", inside other words ("a semana de 30 de novembro"). */
+  private static final Pattern MONTH_NAME = Pattern.compile(
+    '\\b(\\d{1,2}) (?:de )?(jan|fev|mar|abr|mai|jun|jul|ago|set|out|nov|dez)[a-z]*(?: (?:de )?(\\d{4}))?\\b'
+  );
   private static final Map<String, Integer> DAYS_FROM_TODAY = new Map<String, Integer>{
     'hoje' => 0,
     'amanha' => 1,
@@ -43,10 +62,11 @@ public with sharing class LOBA_DataHora {
   /**
    * A day from the rep's words.
    *
-   * Accepts "2026-10-22" (also with a time after it), "22/10/2026", "22/10/26", "22/10" (this year), "hoje",
-   * "amanhã", "depois de amanhã", "ontem", "anteontem", a weekday ("quinta", "na quinta-feira", "próxima segunda":
-   * the next one after today, or with PAST the last one before today) and "dia 22" (this month; FUTURE moves a
-   * passed day to next month, PAST a coming day to last month).
+   * Accepts "2026-10-22" (also with a time after it), "22/10/2026", "22/10/26", "22/10" or "dia 22/10", "30 de
+   * novembro", "30 nov 2026", "hoje", "amanhã", "depois de amanhã", "ontem", "anteontem", a weekday ("quinta", "na
+   * quinta-feira", "próxima segunda": the next one after today, or with PAST the last one before today) and "dia 22"
+   * (this month; FUTURE moves a passed day to next month, PAST a coming day to last month). A day and month without a
+   * year is the nearest one: "5/1" said in December is next January, "19/10" said on 20/10 is yesterday.
    * @param text What the rep said
    * @param today Today
    * @param towards FUTURE or PAST, for weekdays and "dia N"
@@ -64,20 +84,33 @@ public with sharing class LOBA_DataHora {
       return validDay(iso.group(1), iso.group(2), iso.group(3), text);
     }
     Matcher numeric = Pattern.compile(
-        '^(\\d{1,2})/(\\d{1,2})(?:/(\\d{2}|\\d{4}))?$'
+        '^(?:dia )?(\\d{1,2})/(\\d{1,2})(?:/(\\d{2}|\\d{4}))?$'
       )
-      .matcher(value);
+      .matcher(value.toLowerCase());
     if (numeric.find()) {
-      String year = numeric.group(3) == null
-        ? String.valueOf(today.year())
-        : (numeric.group(3).length() == 2
-            ? '20' + numeric.group(3)
-            : numeric.group(3));
+      if (numeric.group(3) == null) {
+        return nearestOccurrence(
+          Integer.valueOf(numeric.group(1)),
+          Integer.valueOf(numeric.group(2)),
+          today,
+          text
+        );
+      }
+      String year = numeric.group(3).length() == 2
+        ? '20' + numeric.group(3)
+        : numeric.group(3);
       return validDay(year, numeric.group(2), numeric.group(1), text);
     }
     String words = LOBA_Pesquisa.plain(value)
       .replaceAll('[^a-z0-9 ]', ' ')
       .normalizeSpace();
+    Matcher named = MONTH_NAME.matcher(words);
+    if (named.find()) {
+      Integer month = MONTHS.indexOf(named.group(2)) + 1;
+      return named.group(3) == null
+        ? nearestOccurrence(Integer.valueOf(named.group(1)), month, today, text)
+        : validDay(named.group(3), String.valueOf(month), named.group(1), text);
+    }
     Date relative = relativeDay(words, today);
     if (relative != null) {
       return relative;
@@ -100,7 +133,7 @@ public with sharing class LOBA_DataHora {
 
   /**
    * A time from the rep's words: "15", "15h", "15h30", "15:30", "15.30", "às 9h", "3 da tarde", "8 da noite",
-   * "meio-dia".
+   * "meio-dia", and the minutes in words: "10 e meia", "10 e um quarto", "10 e três quartos", "11 menos um quarto".
    * @param text What the rep said
    * @return The time; null when the text is blank
    * @throws TypeException When the text is not a time
@@ -110,25 +143,50 @@ public with sharing class LOBA_DataHora {
       return null;
     }
     String words = LOBA_Pesquisa.plain(text).replace('-', ' ').normalizeSpace();
+    Integer hour;
+    Integer minute;
     if (words.contains('meio dia')) {
-      return Time.newInstance(12, 0, 0, 0);
+      hour = 12;
+      minute = minutesInWords(words);
+    } else {
+      Matcher clock = Pattern.compile('(\\d{1,2})\\s*(?:h|:|\\.)?\\s*(\\d{2})?')
+        .matcher(words);
+      if (!clock.find()) {
+        throw new TypeException('Not a time: ' + text);
+      }
+      hour = Integer.valueOf(clock.group(1));
+      minute = clock.group(2) == null
+        ? minutesInWords(words)
+        : Integer.valueOf(clock.group(2));
+      if ((words.contains('tarde') || words.contains('noite')) && hour < 12) {
+        hour += 12;
+      }
     }
-    Matcher clock = Pattern.compile('(\\d{1,2})\\s*(?:h|:|\\.)?\\s*(\\d{2})?')
-      .matcher(words);
-    if (!clock.find()) {
-      throw new TypeException('Not a time: ' + text);
+    if (minute < 0) {
+      hour -= 1;
+      minute += 60;
     }
-    Integer hour = Integer.valueOf(clock.group(1));
-    Integer minute = clock.group(2) == null
-      ? 0
-      : Integer.valueOf(clock.group(2));
-    if ((words.contains('tarde') || words.contains('noite')) && hour < 12) {
-      hour += 12;
-    }
-    if (hour > 23 || minute > 59) {
+    if (hour < 0 || hour > 23 || minute > 59) {
       throw new TypeException('Not a time: ' + text);
     }
     return Time.newInstance(hour, minute, 0, 0);
+  }
+
+  /** Minutes said in words after the hour: "e meia" 30, "e um quarto" 15, "e três quartos" 45, "menos um quarto" -15. */
+  private static Integer minutesInWords(String words) {
+    if (words.contains('e meia')) {
+      return 30;
+    }
+    if (words.contains('e tres quartos')) {
+      return 45;
+    }
+    if (words.contains('e um quarto') || words.contains('e quarto')) {
+      return 15;
+    }
+    if (words.contains('menos um quarto') || words.contains('menos quarto')) {
+      return -15;
+    }
+    return 0;
   }
 
   /**
@@ -223,6 +281,37 @@ public with sharing class LOBA_DataHora {
       throw new TypeException('Not a day: ' + text);
     }
     return Date.newInstance(month.year(), month.month(), day);
+  }
+
+  /** A day and month without a year: the occurrence nearest to today, last year, this year or next. */
+  private static Date nearestOccurrence(
+    Integer day,
+    Integer month,
+    Date today,
+    String text
+  ) {
+    Date nearest;
+    for (Integer year = today.year() - 1; year <= today.year() + 1; year++) {
+      if (
+        month >= 1 &&
+        month <= 12 &&
+        day >= 1 &&
+        day <= Date.daysInMonth(year, month)
+      ) {
+        Date candidate = Date.newInstance(year, month, day);
+        if (
+          nearest == null ||
+          Math.abs(today.daysBetween(candidate)) <
+          Math.abs(today.daysBetween(nearest))
+        ) {
+          nearest = candidate;
+        }
+      }
+    }
+    if (nearest == null) {
+      throw new TypeException('Not a day: ' + text);
+    }
+    return nearest;
   }
 
   private static Date validDay(

@@ -430,25 +430,6 @@ private class LOBA_CriarTarefaTest {
   }
 
   @IsTest
-  static void shouldReadTheKindAndTheChannel_FromTheRepsWords() {
-    Assert.areEqual('reuniao', LOBA_CriarTarefa.kindOf('Reunião'), 'Meeting');
-    Assert.areEqual('reuniao', LOBA_CriarTarefa.kindOf('visita'), 'Visit');
-    Assert.areEqual(
-      'registo',
-      LOBA_CriarTarefa.kindOf('liguei'),
-      'Something done'
-    );
-    Assert.areEqual('tarefa', LOBA_CriarTarefa.kindOf('tarefa'), 'Task');
-    Assert.areEqual(
-      'WhatsApp',
-      LOBA_CriarTarefa.channelOf('por WhatsApp'),
-      'WhatsApp'
-    );
-    Assert.areEqual('Telefone', LOBA_CriarTarefa.channelOf('ligar'), 'Phone');
-    Assert.isNull(LOBA_CriarTarefa.channelOf('amanhã'), 'No channel');
-  }
-
-  @IsTest
   static void shouldKeepTheCleanSubject_WhenTheWordsOnlyRestateTheAction() {
     LOBA_CriarTarefa.Request request = new LOBA_CriarTarefa.Request();
     request.confirmar = false;
@@ -466,10 +447,6 @@ private class LOBA_CriarTarefaTest {
         'Vou registar «Chamada com Rui Matos · Hotel Teste»'
       ),
       response.resumo
-    );
-    Assert.isFalse(
-      LOBA_CriarTarefa.restatesTheAction('enviar catálogo de fornos'),
-      'A concrete action stays'
     );
   }
 

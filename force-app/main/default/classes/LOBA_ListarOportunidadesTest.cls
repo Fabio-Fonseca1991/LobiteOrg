@@ -123,6 +123,71 @@ private class LOBA_ListarOportunidadesTest {
   }
 
   @IsTest
+  static void shouldStartNextPeriods_TheDayAfterTheCurrentOnesEnd() {
+    Date friday = Date.newInstance(2026, 10, 16);
+    Map<String, List<Date>> expected = new Map<String, List<Date>>{
+      LOBA_ListarOportunidades.PERIOD_NEXT_WEEK => new List<Date>{
+        Date.newInstance(2026, 10, 19),
+        Date.newInstance(2026, 10, 25)
+      },
+      LOBA_ListarOportunidades.PERIOD_NEXT_MONTH => new List<Date>{
+        Date.newInstance(2026, 11, 1),
+        Date.newInstance(2026, 11, 30)
+      },
+      LOBA_ListarOportunidades.PERIOD_NEXT_QUARTER => new List<Date>{
+        Date.newInstance(2027, 1, 1),
+        Date.newInstance(2027, 3, 31)
+      }
+    };
+    for (String period : expected.keySet()) {
+      Assert.areEqual(
+        expected.get(period)[0],
+        LOBA_ListarOportunidades.periodStart(period, friday),
+        period + ' start'
+      );
+      Assert.areEqual(
+        expected.get(period)[1],
+        LOBA_ListarOportunidades.periodEnd(period, friday),
+        period + ' end'
+      );
+    }
+    Assert.isNull(
+      LOBA_ListarOportunidades.periodStart('mes', friday),
+      'This month has no start: it includes the overdue deals'
+    );
+  }
+
+  @IsTest
+  static void shouldKeepOnlyDealsClosingNextMonth_WhenAskedForNextMonth() {
+    String nextMonth = LOBA_ListarOportunidades.PERIOD_NEXT_MONTH;
+    Date first = LOBA_ListarOportunidades.periodStart(nextMonth, Date.today());
+    Date last = LOBA_ListarOportunidades.periodEnd(nextMonth, Date.today());
+    Integer expected = [
+      SELECT COUNT()
+      FROM Opportunity
+      WHERE
+        IsClosed = FALSE
+        AND OwnerId = :UserInfo.getUserId()
+        AND CloseDate >= :first
+        AND CloseDate <= :last
+    ];
+
+    LOBA_ListarOportunidades.Response response = listDeals(
+      'próximo mês',
+      null,
+      null
+    );
+
+    Assert.isTrue(response.sucesso, 'Listed: ' + response.erro);
+    Assert.areEqual(
+      expected,
+      response.total,
+      'Only deals closing from ' + first + ' to ' + last
+    );
+    Assert.isTrue(response.lista.contains('(próximo mês)'), response.lista);
+  }
+
+  @IsTest
   static void shouldCutTheList_WhenLimitIsGiven() {
     LOBA_ListarOportunidades.Response response = listDeals(null, null, 2);
 

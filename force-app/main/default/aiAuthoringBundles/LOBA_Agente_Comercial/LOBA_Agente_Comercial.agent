@@ -13,6 +13,9 @@
 # and applies the rules), after the two-step products subagent proved unreliable; Query Records answers other record
 # questions (contacts, proposals…) as cards.
 # The standard actions are copied as Agent Builder declares them (EmployeeCopilot__ sources). Never prices.
+# Review fixes (2026-10-20): the practice reads the deal without the client's email text (treino), the plan is
+# scheduled only while it is the last thing shown (ultimo_resumo), days are passed in the rep's words, and the
+# pipeline list knows next week, month and quarter.
 
 system:
     instructions: |
@@ -94,6 +97,10 @@ variables:
         description: "Semana do plano a anular (ex.: 2026-W43), mostrada ao comercial e à espera do OK."
     anular_turno: mutable number = 0
         description: "Vez em que a anulação foi mostrada."
+    # What the last tool showed the rep: "plano" for a week plan, "" for anything else. The plan is scheduled only
+    # while it is the last thing shown, so a "sim" to another offer (an email draft, a pitch practice) never schedules it.
+    ultimo_resumo: mutable string = ""
+        description: "O que a última ferramenta mostrou ao comercial: plano, ou vazio para outra coisa."
 
 # Agentforce has no pt_PT agent language (restricted picklist); pt_BR is declared and the system
 # instructions keep the answers in European Portuguese.
@@ -116,10 +123,10 @@ start_agent comercial:
     reasoning:
         instructions: ->
             | Responde ao pedido atual do comercial:
-              - Planear a semana ("organiza a minha semana", "o que faço esta semana", "planeia a semana de 30 de novembro"): {!@actions.planear_semana}. Sem dia indicado deixa o dia vazio (a ação escolhe esta semana, ou a próxima a partir de sexta); para outra semana passa um dia dessa semana (AAAA-MM-DD). Só quando o comercial pede a próxima semana: usa a ferramenta planear_proxima_semana.
+              - Planear a semana ("organiza a minha semana", "o que faço esta semana", "planeia a semana de 30 de novembro"): {!@actions.planear_semana}. Sem dia indicado deixa o dia vazio (a ação escolhe esta semana, ou a próxima a partir de sexta); para outra semana passa o dia nas palavras do comercial («30 de novembro», «30/11»), sem o converteres. Só quando o comercial pede a próxima semana: usa a ferramenta planear_proxima_semana.
               - Analisar uma oportunidade (situação, risco, alerta, probabilidade de sucesso, próximos passos): {!@actions.contexto_oportunidade}, com o nome ou o Id da oportunidade ou da conta.
               - Preparar o pitch, sem treinar, ou a conversa com o cliente de uma oportunidade ("prepara-me o pitch para o Grande Real", "o que digo ao cliente?", "prepara-me para a reunião na Pousada de Viseu", "que argumentos uso?"): usa a ferramenta preparar_pitch, com o nome da oportunidade ou da conta.
-              - Ver as oportunidades abertas (desta semana, deste mês, deste trimestre ou todas), por probabilidade, risco, valor ou data de fecho: {!@actions.listar_oportunidades}.
+              - Ver as oportunidades abertas (desta semana, deste mês, deste trimestre, da próxima semana, do próximo mês, do próximo trimestre ou todas), por probabilidade, risco, valor ou data de fecho: {!@actions.listar_oportunidades}.
               - Resumir uma conta (estabelecimento ou entidade): {!@actions.resumo_conta}.
               - Onde criar oportunidades (contas com Potencial A ou B, sem oportunidade aberta e com sinais): {!@actions.sinais_oportunidade}.
               - Emails de clientes por responder ("que emails devo responder primeiro?", "tenho emails por responder?", "quais os emails mais urgentes?"): {!@actions.emails_por_responder}. Para ver todos ou mais ("mostra-me todos", "e os outros?"), chama-a outra vez com limite 20.
@@ -168,6 +175,7 @@ start_agent comercial:
                 with planoAnterior = ""
                 set @variables.plano_semana = @outputs.plano if @outputs.sucesso == True else @variables.plano_semana
                 set @variables.plano_turno = @variables.turno
+                set @variables.ultimo_resumo = "plano" if @outputs.sucesso == True else ""
             planear_proxima_semana: @actions.planear_semana
                 description: "Plano da próxima semana, só quando o comercial pede a próxima semana."
                 with inicio = ""
@@ -176,6 +184,7 @@ start_agent comercial:
                 with planoAnterior = ""
                 set @variables.plano_semana = @outputs.plano if @outputs.sucesso == True else @variables.plano_semana
                 set @variables.plano_turno = @variables.turno
+                set @variables.ultimo_resumo = "plano" if @outputs.sucesso == True else ""
             ajustar_plano: @actions.planear_semana
                 description: "Tira itens do último plano da semana pelos números que o comercial indicou."
                 available when @variables.plano_semana != ""
@@ -185,31 +194,39 @@ start_agent comercial:
                 with planoAnterior = @variables.plano_semana
                 set @variables.plano_semana = @outputs.plano if @outputs.sucesso == True else @variables.plano_semana
                 set @variables.plano_turno = @variables.turno
+                set @variables.ultimo_resumo = "plano" if @outputs.sucesso == True else ""
             # One action, two tools: the analysis (the pitch comes with it in Proposta) and the pitch at any stage.
             contexto_oportunidade: @actions.contexto_oportunidade
                 with oportunidade = ...
                 with pitch = False
                 with treino = False
+                set @variables.ultimo_resumo = ""
             preparar_pitch: @actions.contexto_oportunidade
                 description: "Prepara o pitch para o cliente de uma oportunidade, em qualquer fase: os argumentos mais fortes, as objeções prováveis, o pedido e o que preparar antes. Para treinar o pitch, usa treinar_pitch."
                 with oportunidade = ...
                 with pitch = True
                 with treino = False
+                set @variables.ultimo_resumo = ""
             listar_oportunidades: @actions.listar_oportunidades
                 with periodo = ...
                 with ordenar = ...
                 with limite = ...
+                set @variables.ultimo_resumo = ""
             resumo_conta: @actions.resumo_conta
                 with conta = ...
+                set @variables.ultimo_resumo = ""
             sinais_oportunidade: @actions.sinais_oportunidade
                 with limite = ...
+                set @variables.ultimo_resumo = ""
             emails_por_responder: @actions.emails_por_responder
                 with limite = ...
+                set @variables.ultimo_resumo = ""
             agendar_semana: @actions.agendar_semana
                 description: "Põe no calendário o último plano da semana, depois de o comercial dizer OK."
-                available when @variables.plano_semana != "" and @variables.plano_turno < @variables.turno
+                available when @variables.plano_semana != "" and @variables.plano_turno < @variables.turno and @variables.ultimo_resumo == "plano"
                 with plano = @variables.plano_semana
                 set @variables.plano_semana = "" if @outputs.sucesso == True else @variables.plano_semana
+                set @variables.ultimo_resumo = ""
             preparar_registo: @actions.criar_registo
                 description: "Prepara uma tarefa, uma reunião ou o registo de algo que já aconteceu e devolve o resumo para o comercial confirmar. Não cria nada."
                 with confirmar = False
@@ -224,6 +241,7 @@ start_agent comercial:
                 with nota = ...
                 set @variables.registo_pedido = @outputs.pedido if @outputs.sucesso == True else ""
                 set @variables.registo_turno = @variables.turno
+                set @variables.ultimo_resumo = ""
             criar_registo: @actions.criar_registo
                 description: "Cria a tarefa, reunião ou registo preparado, só depois de um sim explícito do comercial."
                 available when @variables.registo_pedido != "" and @variables.registo_turno + 1 == @variables.turno
@@ -238,29 +256,35 @@ start_agent comercial:
                 with contacto = ""
                 with nota = ""
                 set @variables.registo_pedido = "" if @outputs.sucesso == True else @variables.registo_pedido
+                set @variables.ultimo_resumo = ""
             preparar_anulacao: @actions.anular_plano
                 description: "Diz o que seria apagado ao anular um plano posto no calendário. Não apaga nada."
                 with semana = ...
                 with confirmar = False
                 set @variables.anular_pedido = @outputs.semanaPlano if @outputs.sucesso == True else ""
                 set @variables.anular_turno = @variables.turno
+                set @variables.ultimo_resumo = ""
             anular_plano: @actions.anular_plano
                 description: "Apaga do calendário o plano mostrado, só depois de um sim explícito do comercial."
                 available when @variables.anular_pedido != "" and @variables.anular_turno + 1 == @variables.turno
                 with semana = @variables.anular_pedido
                 with confirmar = True
                 set @variables.anular_pedido = ""
+                set @variables.ultimo_resumo = ""
             abrir_registo: @actions.IdentifyRecordByName
                 description: "Encontra registos do Salesforce pelo nome (oportunidade, conta, contacto, proposta) e mostra-os como cartões para abrir."
                 with recordName = ...
                 with objectApiName = ...
+                set @variables.ultimo_resumo = ""
             avaliar_produtos: @actions.avaliar_produtos
                 with produtos = ...
                 with oportunidade = ...
+                set @variables.ultimo_resumo = ""
             consultar_registos: @actions.QueryRecords
                 description: "Ação padrão do Salesforce: consulta registos que as outras ferramentas não cobrem (contactos, propostas, tarefas, reuniões) e mostra-os como cartões."
                 with query = ...
                 with customizationInstructions = "Never query prices, price books or PricebookEntry."
+                set @variables.ultimo_resumo = ""
             treinar_pitch: @utils.transition to @subagent.roleplay
                 description: "Começa um treino de pitch em que o agente faz de decisor do cliente de uma oportunidade; também quando o comercial aceita treinar o pitch que acabaste de mostrar."
 
@@ -439,7 +463,7 @@ start_agent comercial:
             inputs:
                 inicio: string
                     label: "Dia da semana"
-                    description: "Um dia da semana a planear (AAAA-MM-DD); vazio para esta semana (a partir de sexta, a próxima)"
+                    description: "Um dia da semana a planear, nas palavras do comercial (30 de novembro, 30/11); vazio para esta semana (a partir de sexta, a próxima)"
                     is_required: False
                 proximaSemana: boolean
                     label: "Próxima semana"
@@ -547,7 +571,7 @@ start_agent comercial:
             inputs:
                 periodo: string
                     label: "Período"
-                    description: "semana, mês, trimestre ou todas (por omissão todas)"
+                    description: "semana, mês ou trimestre (este, ou o próximo: próximo mês), ou todas (por omissão todas)"
                     is_required: False
                 ordenar: string
                     label: "Ordenar por"
@@ -845,6 +869,7 @@ subagent roleplay:
                 with treino = True
                 set @variables.contexto_roleplay = @outputs.contexto
                 set @variables.estado_treino = "ativo" if @outputs.sucesso == True else ""
+                set @variables.ultimo_resumo = ""
             sair_treino: @utils.setVariables
                 description: "Termina o treino de pitch quando o comercial diz terminar ou pede outra coisa."
                 available when @variables.estado_treino == "ativo"

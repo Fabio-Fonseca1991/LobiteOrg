@@ -15,10 +15,8 @@
  * "Sim" → pedido = the request returned, confirmar true
  */
 public with sharing class LOBA_CriarTarefa {
-  private static final String KIND_TASK = LOBA_PedidoRegisto.KIND_TASK;
   private static final String KIND_MEETING = LOBA_PedidoRegisto.KIND_MEETING;
   private static final String KIND_LOG = LOBA_PedidoRegisto.KIND_LOG;
-  private static final Integer MAX_CLASHES = 2;
 
   /**
    * What to prepare, or the prepared request to create.
@@ -119,15 +117,15 @@ public with sharing class LOBA_CriarTarefa {
   public static List<Response> criar(List<Request> requests) {
     Date today = Date.today();
     Datetime now = Datetime.now();
-    List<Work> works = new List<Work>();
+    List<LOBA_CriarTarefaTrabalho> works = new List<LOBA_CriarTarefaTrabalho>();
     for (Request request : requests) {
-      works.add(new Work(request, today, now));
+      works.add(new LOBA_CriarTarefaTrabalho(request, today, now));
     }
     resolve(works);
     warn(works);
     create(works);
     List<Response> responses = new List<Response>();
-    for (Work work : works) {
+    for (LOBA_CriarTarefaTrabalho work : works) {
       responses.add(work.response(today));
     }
     return responses;
@@ -135,9 +133,9 @@ public with sharing class LOBA_CriarTarefa {
 
   // ─── Resolve: deal or account, contact, address ─────────────────────
 
-  private static void resolve(List<Work> works) {
+  private static void resolve(List<LOBA_CriarTarefaTrabalho> works) {
     List<String> terms = new List<String>();
-    for (Work work : works) {
+    for (LOBA_CriarTarefaTrabalho work : works) {
       if (work.preparing()) {
         terms.add(work.relatedText);
       }
@@ -149,7 +147,7 @@ public with sharing class LOBA_CriarTarefa {
       terms
     );
     List<String> accountTerms = new List<String>();
-    for (Work work : works) {
+    for (LOBA_CriarTarefaTrabalho work : works) {
       if (work.preparing()) {
         work.pickDeal(deals.get(work.relatedText));
         if (work.preparing() && work.opportunityId == null) {
@@ -161,7 +159,7 @@ public with sharing class LOBA_CriarTarefa {
       ? new Map<String, LOBA_Pesquisa.Matches>()
       : LOBA_Pesquisa.accounts(accountTerms);
     Set<Id> opportunityIds = new Set<Id>();
-    for (Work work : works) {
+    for (LOBA_CriarTarefaTrabalho work : works) {
       if (work.preparing() && work.opportunityId == null) {
         work.pickAccount(accounts.get(work.relatedText));
       }
@@ -173,7 +171,7 @@ public with sharing class LOBA_CriarTarefa {
       opportunityIds
     );
     Set<Id> accountIds = new Set<Id>();
-    for (Work work : works) {
+    for (LOBA_CriarTarefaTrabalho work : works) {
       if (work.preparing()) {
         work.useDeal(opportunities.get(work.opportunityId));
         accountIds.add(work.accountId);
@@ -204,7 +202,7 @@ public with sharing class LOBA_CriarTarefa {
     Map<Id, Contact> decisionMakers = LOBA_CalendarSelector.selectDecisionMakers(
       opportunityIds
     );
-    for (Work work : works) {
+    for (LOBA_CriarTarefaTrabalho work : works) {
       if (work.preparing()) {
         Account account = addresses.get(work.accountId);
         work.build(
@@ -241,12 +239,12 @@ public with sharing class LOBA_CriarTarefa {
 
   // ─── Warn: holidays, weekends, clashes ───────────────────────────────
 
-  private static void warn(List<Work> works) {
+  private static void warn(List<LOBA_CriarTarefaTrabalho> works) {
     Date firstDay;
     Date lastDay;
     Datetime firstStart;
     Datetime lastEnd;
-    for (Work work : works) {
+    for (LOBA_CriarTarefaTrabalho work : works) {
       if (!work.preparing() || work.kind == KIND_LOG) {
         continue;
       }
@@ -274,7 +272,7 @@ public with sharing class LOBA_CriarTarefa {
           firstStart,
           lastEnd
         );
-    for (Work work : works) {
+    for (LOBA_CriarTarefaTrabalho work : works) {
       if (work.preparing() && work.kind != KIND_LOG) {
         work.addWarnings(holidays, events);
       }
@@ -283,10 +281,10 @@ public with sharing class LOBA_CriarTarefa {
 
   // ─── Create ──────────────────────────────────────────────────────────
 
-  private static void create(List<Work> works) {
+  private static void create(List<LOBA_CriarTarefaTrabalho> works) {
     List<SObject> records = new List<SObject>();
-    List<Work> creating = new List<Work>();
-    for (Work work : works) {
+    List<LOBA_CriarTarefaTrabalho> creating = new List<LOBA_CriarTarefaTrabalho>();
+    for (LOBA_CriarTarefaTrabalho work : works) {
       if (work.confirm && work.error == null) {
         records.add(work.pedido.toRecord());
         creating.add(work);
@@ -308,500 +306,5 @@ public with sharing class LOBA_CriarTarefa {
           'Não consegui criar: ' + results[i].getErrors()[0].getMessage();
       }
     }
-  }
-
-  // ─── Reading the rep's words ─────────────────────────────────────────
-
-  /** tarefa, reunião or registo; null when the words say none of them. */
-  @TestVisible
-  private static String kindOf(String text) {
-    String words = LOBA_Pesquisa.plain(text);
-    if (String.isBlank(words)) {
-      return null;
-    }
-    if (
-      containsAny(
-        words,
-        new List<String>{
-          'regist',
-          'liguei',
-          'falei',
-          'estive',
-          'enviei',
-          'visitei',
-          'aconteceu',
-          'feit'
-        }
-      )
-    ) {
-      return KIND_LOG;
-    }
-    if (
-      containsAny(
-        words,
-        new List<String>{ 'reuni', 'visita', 'encontro', 'evento' }
-      )
-    ) {
-      return KIND_MEETING;
-    }
-    if (
-      containsAny(
-        words,
-        new List<String>{
-          'tarefa',
-          'ligar',
-          'chamada',
-          'lembr',
-          'contactar',
-          'enviar',
-          'whatsapp',
-          'email',
-          'mensagem'
-        }
-      )
-    ) {
-      return KIND_TASK;
-    }
-    return null;
-  }
-
-  /** Telefone, WhatsApp, Email or Presencial; null when the words say none. */
-  @TestVisible
-  private static String channelOf(String text) {
-    String words = LOBA_Pesquisa.plain(text);
-    if (containsAny(words, new List<String>{ 'whats' })) {
-      return LOBA_PlaneadorSemana.CHANNEL_WHATSAPP;
-    }
-    if (containsAny(words, new List<String>{ 'mail' })) {
-      return LOBA_PlaneadorSemana.CHANNEL_EMAIL;
-    }
-    if (
-      containsAny(
-        words,
-        new List<String>{ 'telef', 'telem', 'chamada', 'ligar', 'liguei' }
-      )
-    ) {
-      return LOBA_PlaneadorSemana.CHANNEL_PHONE;
-    }
-    if (
-      containsAny(
-        words,
-        new List<String>{ 'presencial', 'visita', 'pessoal', 'estive' }
-      )
-    ) {
-      return LOBA_PlaneadorSemana.CHANNEL_IN_PERSON;
-    }
-    return null;
-  }
-
-  private static Boolean containsAny(String words, List<String> parts) {
-    for (String part : parts) {
-      if (words.contains(part)) {
-        return true;
-      }
-    }
-    return false;
-  }
-
-  /**
-   * Default subject, or the rep's own words with the account: "Ligar a Rui Matos · Grande Real", "Reunião com … · …",
-   * "Visita · …", "Chamada com … · …".
-   */
-  @TestVisible
-  private static String subjectFor(
-    String kind,
-    String channel,
-    String ownWords,
-    String contactName,
-    String accountName
-  ) {
-    if (String.isNotBlank(ownWords) && !restatesTheAction(ownWords)) {
-      String text = ownWords.normalizeSpace();
-      return text.left(1).toUpperCase() +
-        text.substring(1) +
-        ' · ' +
-        accountName;
-    }
-    String what;
-    if (kind == KIND_MEETING) {
-      what = channel == LOBA_PlaneadorSemana.CHANNEL_IN_PERSON
-        ? 'Visita'
-        : 'Reunião';
-    } else if (kind == KIND_LOG) {
-      what = new Map<String, String>{
-          LOBA_PlaneadorSemana.CHANNEL_PHONE => 'Chamada',
-          LOBA_PlaneadorSemana.CHANNEL_WHATSAPP => 'WhatsApp',
-          LOBA_PlaneadorSemana.CHANNEL_EMAIL => 'Email',
-          LOBA_PlaneadorSemana.CHANNEL_IN_PERSON => 'Visita'
-        }
-        .get(channel) ?? 'Contacto';
-    } else {
-      what = new Map<String, String>{
-          LOBA_PlaneadorSemana.CHANNEL_PHONE => 'Ligar',
-          LOBA_PlaneadorSemana.CHANNEL_WHATSAPP => 'WhatsApp',
-          LOBA_PlaneadorSemana.CHANNEL_EMAIL => 'Email',
-          LOBA_PlaneadorSemana.CHANNEL_IN_PERSON => 'Marcar visita'
-        }
-        .get(channel) ?? 'Tarefa';
-    }
-    if (contactName == null || (kind == KIND_MEETING && what == 'Visita')) {
-      return what + ' · ' + accountName;
-    }
-    String link = kind == KIND_TASK &&
-      what != 'Tarefa' &&
-      what != 'Marcar visita'
-      ? ' a '
-      : ' com ';
-    return what + link + contactName + ' · ' + accountName;
-  }
-
-  /**
-   * Whether the rep's (or the model's) subject only restates the action ("ligação ao Rui", "reunião com o Nuno",
-   * "registo da chamada"): then the clean default subject is better. A concrete action ("enviar catálogo") stays.
-   */
-  @TestVisible
-  private static Boolean restatesTheAction(String ownWords) {
-    String words = LOBA_Pesquisa.plain(ownWords);
-    for (
-      String start : new List<String>{
-        'liga',
-        'chamada',
-        'telefonar',
-        'reuni',
-        'visita',
-        'contact',
-        'regist',
-        'whatsapp',
-        'mensagem',
-        'tarefa'
-      }
-    ) {
-      if (words.startsWith(start)) {
-        return true;
-      }
-    }
-    return false;
-  }
-
-  // ─── One request ─────────────────────────────────────────────────────
-
-  /**
-   * One request, from the rep's words to the record.
-   */
-  private class Work {
-    Request request;
-    Boolean confirm;
-    String error;
-    String candidates;
-    String kind;
-    String channel;
-    Date day;
-    Time clock;
-    String relatedText;
-    Id opportunityId;
-    Id accountId;
-    String relatedLabel;
-    String accountName;
-    LOBA_PedidoRegisto pedido;
-    Id createdId;
-
-    Work(Request request, Date today, Datetime now) {
-      this.request = request;
-      this.confirm = request.confirmar == true;
-      if (confirm) {
-        readPrepared(today, now);
-      } else {
-        readWords(today, now);
-      }
-    }
-
-    Boolean preparing() {
-      return !confirm && error == null;
-    }
-
-    void readPrepared(Date today, Datetime now) {
-      if (String.isBlank(request.pedido)) {
-        error = 'Não tenho nada preparado para criar: diz-me primeiro o que queres marcar ou registar.';
-        return;
-      }
-      try {
-        pedido = LOBA_PedidoRegisto.fromJson(request.pedido);
-      } catch (JSONException e) {
-        error = 'O pedido preparado não é válido: diz-me outra vez o que queres criar.';
-        return;
-      }
-      kind = pedido.tipo;
-      if (kind == KIND_MEETING && pedido.starts() < now) {
-        error = 'A hora dessa reunião já passou: escolhe outra.';
-      } else if (kind == KIND_TASK && pedido.dia < today) {
-        error = 'O dia dessa tarefa já passou: escolhe hoje ou um dia à frente.';
-      }
-    }
-
-    void readWords(Date today, Datetime now) {
-      kind = kindOf(request.tipo);
-      if (kind == null) {
-        error = 'Diz se é uma tarefa, uma reunião ou o registo de algo que já fizeste.';
-        return;
-      }
-      channel = channelOf(request.canal) ?? channelOf(request.tipo) ??
-        channelOf(request.assunto);
-      relatedText = (request.relacionado ?? '').trim();
-      if (relatedText == '') {
-        error = 'Com que cliente é? Diz o nome da oportunidade ou da conta.';
-        return;
-      }
-      try {
-        day = LOBA_DataHora.parseDay(
-          request.data,
-          today,
-          kind == KIND_LOG
-            ? LOBA_DataHora.Direction.PAST
-            : LOBA_DataHora.Direction.FUTURE
-        );
-      } catch (TypeException e) {
-        error =
-          'Não percebi o dia «' +
-          request.data +
-          '»: diz por exemplo amanhã, quinta ou 22/10.';
-        return;
-      }
-      try {
-        clock = LOBA_DataHora.parseTime(request.hora);
-      } catch (TypeException e) {
-        error =
-          'Não percebi a hora «' +
-          request.hora +
-          '»: diz por exemplo 15h ou 15:30.';
-        return;
-      }
-      checkWhen(today, now);
-    }
-
-    void checkWhen(Date today, Datetime now) {
-      if (kind == KIND_MEETING && (day == null || clock == null)) {
-        error =
-          'Para marcar a reunião preciso ' +
-          (day == null &&
-            clock == null
-            ? 'do dia e da hora.'
-            : (day == null ? 'do dia.' : 'da hora.'));
-        return;
-      }
-      day = day ?? today;
-      if (kind == KIND_LOG && day > today) {
-        error = 'Um registo é de algo que já aconteceu: diz hoje ou um dia que já passou.';
-      } else if (kind == KIND_TASK && day < today) {
-        error = 'Esse dia já passou: escolhe hoje ou um dia à frente.';
-      } else if (
-        kind == KIND_MEETING &&
-        LOBA_DataHora.lisbon(day, clock) < now
-      ) {
-        error = 'Essa hora já passou: escolhe outra.';
-      }
-    }
-
-    void pickDeal(LOBA_Pesquisa.Matches matches) {
-      if (matches == null || matches.ids.isEmpty()) {
-        return;
-      }
-      if (matches.ids.size() == 1) {
-        opportunityId = matches.ids[0];
-        return;
-      }
-      error =
-        'Há mais do que uma oportunidade para «' +
-        relatedText +
-        '»: diz qual é.';
-      candidates = String.join(matches.labels, '\n');
-    }
-
-    void pickAccount(LOBA_Pesquisa.Matches matches) {
-      if (matches == null || matches.ids.isEmpty()) {
-        error =
-          'Não encontrei «' +
-          relatedText +
-          '» nas tuas oportunidades abertas nem nas tuas contas.';
-        return;
-      }
-      if (matches.ids.size() > 1) {
-        error =
-          'Há mais do que uma conta para «' +
-          relatedText +
-          '»: diz qual é.';
-        candidates = String.join(matches.labels, '\n');
-        return;
-      }
-      accountId = matches.ids[0];
-    }
-
-    void useDeal(Opportunity deal) {
-      if (opportunityId == null) {
-        return;
-      }
-      if (deal == null) {
-        error = 'Não tenho acesso à oportunidade «' + relatedText + '».';
-        return;
-      }
-      accountId = deal.AccountId;
-      relatedLabel = 'oportunidade ' + deal.Name;
-    }
-
-    void build(Account account, List<Contact> contacts, Contact decisionMaker) {
-      if (error != null) {
-        return;
-      }
-      accountName = account?.Name ?? relatedText;
-      if (opportunityId == null) {
-        relatedLabel = 'conta ' + accountName;
-      }
-      Contact person = pickContact(contacts, decisionMaker);
-      if (error != null) {
-        return;
-      }
-      pedido = new LOBA_PedidoRegisto();
-      pedido.tipo = kind;
-      // The contact's preferred channel only shapes a task ("contactar o Rui" → "Ligar a Rui Matos"); a meeting or a
-      // log follows what the rep said ("reunião" stays a meeting even if the contact prefers in person).
-      pedido.canal = channel ??
-        (kind == KIND_TASK &&
-          person != null
-          ? person.LOBA_Canal_Preferido__c
-          : null);
-      pedido.assunto = subjectFor(
-        kind,
-        pedido.canal,
-        request.assunto,
-        person?.Name,
-        accountName
-      );
-      pedido.relacionadoId = opportunityId ?? accountId;
-      pedido.relacionado = relatedLabel;
-      pedido.conta = accountName;
-      pedido.contactoId = person?.Id;
-      pedido.contacto = person?.Name;
-      pedido.dia = day;
-      pedido.hora = clock == null
-        ? null
-        : String.valueOf(clock.hour()).leftPad(2, '0') +
-          ':' +
-          String.valueOf(clock.minute()).leftPad(2, '0');
-      pedido.local = kind == KIND_MEETING
-        ? LOBA_CalendarSelector.addressOf(account)
-        : null;
-      pedido.nota = String.isBlank(request.nota) ? null : request.nota.trim();
-    }
-
-    /** The contact named, among the people of the account and deal (contactsOf); when none is named, the deal's decision-maker. */
-    Contact pickContact(List<Contact> contacts, Contact decisionMaker) {
-      String wanted = LOBA_Pesquisa.plain(request.contacto);
-      if (String.isBlank(wanted)) {
-        return decisionMaker;
-      }
-      List<Contact> found = new List<Contact>();
-      List<String> names = new List<String>();
-      for (Contact person : contacts) {
-        names.add(person.Name);
-        if (matchesName(LOBA_Pesquisa.plain(person.Name), wanted)) {
-          found.add(person);
-        }
-      }
-      if (found.size() == 1) {
-        return found[0];
-      }
-      if (found.isEmpty()) {
-        error =
-          'Não encontrei «' +
-          request.contacto +
-          '» nos contactos de ' +
-          accountName +
-          (names.isEmpty() ? ' (não tem contactos).' : ': diz qual é.');
-        candidates = names.isEmpty() ? null : String.join(names, '\n');
-        return null;
-      }
-      List<String> foundNames = new List<String>();
-      for (Contact person : found) {
-        foundNames.add(person.Name);
-      }
-      error =
-        'Há mais do que um «' +
-        request.contacto +
-        '» em ' +
-        accountName +
-        ': diz qual é.';
-      candidates = String.join(foundNames, '\n');
-      return null;
-    }
-
-    void addWarnings(Map<Date, String> holidays, List<Event> events) {
-      Date onDay = pedido.dia;
-      String dayText = LOBA_OpportunityContextFormatter.formatDate(onDay)
-        .left(5);
-      if (holidays.containsKey(onDay)) {
-        pedido.avisos.add(dayText + ' é feriado (' + holidays.get(onDay) + ')');
-      } else if (LOBA_PlanoSemana.weekdayIndex(onDay) > 4) {
-        pedido.avisos.add(dayText + ' é ' + LOBA_DataHora.weekdayName(onDay));
-      }
-      if (kind != KIND_MEETING) {
-        return;
-      }
-      Datetime starts = pedido.starts();
-      Datetime ends = starts.addMinutes(LOBA_PedidoRegisto.MEETING_MINUTES);
-      Integer clashes = 0;
-      for (Event busy : events) {
-        if (
-          clashes < MAX_CLASHES &&
-          busy.StartDateTime < ends &&
-          busy.EndDateTime > starts
-        ) {
-          pedido.avisos.add(
-            'nessa hora já tens «' +
-              busy.Subject +
-              '» (' +
-              (busy.IsAllDayEvent
-                ? 'dia inteiro'
-                : LOBA_DataHora.lisbonTime(busy.StartDateTime) +
-                  '–' +
-                  LOBA_DataHora.lisbonTime(busy.EndDateTime)) +
-              ')'
-          );
-          clashes++;
-        }
-      }
-    }
-
-    Response response(Date today) {
-      Response response = new Response();
-      if (error != null) {
-        response.sucesso = false;
-        response.erro = error;
-        response.candidatos = candidates;
-        return response;
-      }
-      response.sucesso = true;
-      if (confirm) {
-        response.resumo = pedido.done(today);
-        response.registoId = createdId;
-      } else {
-        response.resumo = pedido.preview(today);
-        response.pedido = pedido.toJson();
-      }
-      return response;
-    }
-  }
-
-  /** Every word the rep said is the start of a word of the name ("rui" → "rui matos", "n valente" → "nuno valente"). */
-  private static Boolean matchesName(String name, String wanted) {
-    List<String> nameWords = name.split(' ');
-    for (String word : wanted.split(' ')) {
-      Boolean hit = false;
-      for (String part : nameWords) {
-        hit = hit || part.startsWith(word);
-      }
-      if (!hit) {
-        return false;
-      }
-    }
-    return true;
   }
 }
