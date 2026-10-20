@@ -175,6 +175,17 @@ private class LOBA_ContextoOportunidadeTest {
       response.contexto.contains('\nANTES a proposta expirou a '),
       'Expired proposal: ' + response.contexto
     );
+    Assert.areEqual(
+      response.opportunityId,
+      response.registo.Id,
+      'The card opens the deal'
+    );
+    Assert.areEqual(
+      LOBA_TestDataFactory.OPP_COMERCIAL,
+      response.registo.Name,
+      'Card name'
+    );
+    Assert.areEqual('Proposta', response.registo.StageName, 'Card stage');
   }
 
   @IsTest

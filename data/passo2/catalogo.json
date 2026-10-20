@@ -12,6 +12,10 @@
     "LOBA_Refeicoes_Dia_Max__c": 150,
     "LOBA_Area_Ocupada_m2__c": 0.7,
     "LOBA_Prazo_Entrega_Dias__c": 21,
+    "LOBA_Capacidade__c": "6 tabuleiros GN 1/1",
+    "LOBA_Eficiencia_Energetica__c": "Alta",
+    "LOBA_Garantia_Anos__c": 2,
+    "LOBA_Ruido_dB__c": 58,
     "Preco": 11900
   },
   {
@@ -27,6 +31,10 @@
     "LOBA_Refeicoes_Dia_Max__c": 400,
     "LOBA_Area_Ocupada_m2__c": 0.8,
     "LOBA_Prazo_Entrega_Dias__c": 30,
+    "LOBA_Capacidade__c": "10 tabuleiros GN 1/1",
+    "LOBA_Eficiencia_Energetica__c": "Alta",
+    "LOBA_Garantia_Anos__c": 3,
+    "LOBA_Ruido_dB__c": 60,
     "Preco": 17800
   },
   {
@@ -42,6 +50,10 @@
     "LOBA_Refeicoes_Dia_Max__c": 400,
     "LOBA_Area_Ocupada_m2__c": 0.8,
     "LOBA_Prazo_Entrega_Dias__c": 30,
+    "LOBA_Capacidade__c": "10 tabuleiros GN 1/1",
+    "LOBA_Eficiencia_Energetica__c": "Media",
+    "LOBA_Garantia_Anos__c": 3,
+    "LOBA_Ruido_dB__c": 62,
     "Preco": 18900
   },
   {
@@ -57,6 +69,10 @@
     "LOBA_Refeicoes_Dia_Max__c": 80,
     "LOBA_Area_Ocupada_m2__c": 0.5,
     "LOBA_Prazo_Entrega_Dias__c": 10,
+    "LOBA_Capacidade__c": "4 tabuleiros 600 × 400",
+    "LOBA_Eficiencia_Energetica__c": "Media",
+    "LOBA_Garantia_Anos__c": 1,
+    "LOBA_Ruido_dB__c": 55,
     "Preco": 2650
   },
   {
@@ -72,6 +88,10 @@
     "LOBA_Refeicoes_Dia_Max__c": 200,
     "LOBA_Area_Ocupada_m2__c": 0.6,
     "LOBA_Prazo_Entrega_Dias__c": 14,
+    "LOBA_Capacidade__c": "4 queimadores e forno estático",
+    "LOBA_Eficiencia_Energetica__c": "Baixa",
+    "LOBA_Garantia_Anos__c": 2,
+    "LOBA_Ruido_dB__c": 52,
     "Preco": 3400
   },
   {
@@ -87,6 +107,10 @@
     "LOBA_Refeicoes_Dia_Max__c": 200,
     "LOBA_Area_Ocupada_m2__c": 0.6,
     "LOBA_Prazo_Entrega_Dias__c": 14,
+    "LOBA_Capacidade__c": "4 zonas de 3,5 kW",
+    "LOBA_Eficiencia_Energetica__c": "Alta",
+    "LOBA_Garantia_Anos__c": 2,
+    "LOBA_Ruido_dB__c": 45,
     "Preco": 5200
   },
   {
@@ -102,6 +126,10 @@
     "LOBA_Refeicoes_Dia_Max__c": 300,
     "LOBA_Area_Ocupada_m2__c": 0.4,
     "LOBA_Prazo_Entrega_Dias__c": 10,
+    "LOBA_Capacidade__c": "2 cubas de 10 L",
+    "LOBA_Eficiencia_Energetica__c": "Media",
+    "LOBA_Garantia_Anos__c": 2,
+    "LOBA_Ruido_dB__c": 50,
     "Preco": 2900
   },
   {
@@ -117,6 +145,10 @@
     "LOBA_Refeicoes_Dia_Max__c": 200,
     "LOBA_Area_Ocupada_m2__c": 0.5,
     "LOBA_Prazo_Entrega_Dias__c": 10,
+    "LOBA_Capacidade__c": "chapa de 80 cm",
+    "LOBA_Eficiencia_Energetica__c": "Baixa",
+    "LOBA_Garantia_Anos__c": 1,
+    "LOBA_Ruido_dB__c": 48,
     "Preco": 1650
   },
   {
@@ -132,6 +164,10 @@
     "LOBA_Refeicoes_Dia_Max__c": 1000,
     "LOBA_Area_Ocupada_m2__c": 1.0,
     "LOBA_Prazo_Entrega_Dias__c": 45,
+    "LOBA_Capacidade__c": "80 L",
+    "LOBA_Eficiencia_Energetica__c": "Media",
+    "LOBA_Garantia_Anos__c": 3,
+    "LOBA_Ruido_dB__c": 52,
     "Preco": 14500
   },
   {
@@ -147,6 +183,10 @@
     "LOBA_Refeicoes_Dia_Max__c": 10,
     "LOBA_Area_Ocupada_m2__c": null,
     "LOBA_Prazo_Entrega_Dias__c": 5,
+    "LOBA_Capacidade__c": "micro-ondas, placa de 2 zonas e chaleira",
+    "LOBA_Eficiencia_Energetica__c": "Media",
+    "LOBA_Garantia_Anos__c": 2,
+    "LOBA_Ruido_dB__c": 45,
     "Preco": 590
   },
   {
@@ -162,6 +202,10 @@
     "LOBA_Refeicoes_Dia_Max__c": 150,
     "LOBA_Area_Ocupada_m2__c": 0.6,
     "LOBA_Prazo_Entrega_Dias__c": 7,
+    "LOBA_Capacidade__c": "600 L",
+    "LOBA_Eficiencia_Energetica__c": "Media",
+    "LOBA_Garantia_Anos__c": 2,
+    "LOBA_Ruido_dB__c": 48,
     "Preco": 1950
   },
   {
@@ -177,6 +221,10 @@
     "LOBA_Refeicoes_Dia_Max__c": 400,
     "LOBA_Area_Ocupada_m2__c": 1.1,
     "LOBA_Prazo_Entrega_Dias__c": 10,
+    "LOBA_Capacidade__c": "1 400 L",
+    "LOBA_Eficiencia_Energetica__c": "Alta",
+    "LOBA_Garantia_Anos__c": 3,
+    "LOBA_Ruido_dB__c": 50,
     "Preco": 3150
   },
   {
@@ -192,6 +240,10 @@
     "LOBA_Refeicoes_Dia_Max__c": 300,
     "LOBA_Area_Ocupada_m2__c": 1.0,
     "LOBA_Prazo_Entrega_Dias__c": 10,
+    "LOBA_Capacidade__c": "3 portas e tampo de saladete",
+    "LOBA_Eficiencia_Energetica__c": "Media",
+    "LOBA_Garantia_Anos__c": 2,
+    "LOBA_Ruido_dB__c": 49,
     "Preco": 2400
   },
   {
@@ -207,6 +259,10 @@
     "LOBA_Refeicoes_Dia_Max__c": 300,
     "LOBA_Area_Ocupada_m2__c": 0.6,
     "LOBA_Prazo_Entrega_Dias__c": 21,
+    "LOBA_Capacidade__c": "5 tabuleiros GN, 20 kg por ciclo",
+    "LOBA_Eficiencia_Energetica__c": "Media",
+    "LOBA_Garantia_Anos__c": 2,
+    "LOBA_Ruido_dB__c": 58,
     "Preco": 6800
   },
   {
@@ -222,6 +278,10 @@
     "LOBA_Refeicoes_Dia_Max__c": 1000,
     "LOBA_Area_Ocupada_m2__c": 3.5,
     "LOBA_Prazo_Entrega_Dias__c": 35,
+    "LOBA_Capacidade__c": "6 m³",
+    "LOBA_Eficiencia_Energetica__c": "Alta",
+    "LOBA_Garantia_Anos__c": 3,
+    "LOBA_Ruido_dB__c": 52,
     "Preco": 11500
   },
   {
@@ -237,6 +297,10 @@
     "LOBA_Refeicoes_Dia_Max__c": null,
     "LOBA_Area_Ocupada_m2__c": 1.0,
     "LOBA_Prazo_Entrega_Dias__c": 21,
+    "LOBA_Capacidade__c": "1,2 m de exposição",
+    "LOBA_Eficiencia_Energetica__c": "Media",
+    "LOBA_Garantia_Anos__c": 2,
+    "LOBA_Ruido_dB__c": 47,
     "Preco": 4300
   },
   {
@@ -252,6 +316,10 @@
     "LOBA_Refeicoes_Dia_Max__c": null,
     "LOBA_Area_Ocupada_m2__c": 0.3,
     "LOBA_Prazo_Entrega_Dias__c": 7,
+    "LOBA_Capacidade__c": "50 kg de gelo por 24 h",
+    "LOBA_Eficiencia_Energetica__c": "Media",
+    "LOBA_Garantia_Anos__c": 1,
+    "LOBA_Ruido_dB__c": 55,
     "Preco": 2150
   },
   {
@@ -267,6 +335,10 @@
     "LOBA_Refeicoes_Dia_Max__c": null,
     "LOBA_Area_Ocupada_m2__c": 0.3,
     "LOBA_Prazo_Entrega_Dias__c": 7,
+    "LOBA_Capacidade__c": "cestos 40 × 40, 30 cestos por hora",
+    "LOBA_Eficiencia_Energetica__c": "Media",
+    "LOBA_Garantia_Anos__c": 1,
+    "LOBA_Ruido_dB__c": 60,
     "Preco": 2250
   },
   {
@@ -282,6 +354,10 @@
     "LOBA_Refeicoes_Dia_Max__c": 150,
     "LOBA_Area_Ocupada_m2__c": 0.4,
     "LOBA_Prazo_Entrega_Dias__c": 7,
+    "LOBA_Capacidade__c": "cestos 50 × 50, 40 cestos por hora",
+    "LOBA_Eficiencia_Energetica__c": "Media",
+    "LOBA_Garantia_Anos__c": 2,
+    "LOBA_Ruido_dB__c": 62,
     "Preco": 2950
   },
   {
@@ -297,6 +373,10 @@
     "LOBA_Refeicoes_Dia_Max__c": 400,
     "LOBA_Area_Ocupada_m2__c": 0.8,
     "LOBA_Prazo_Entrega_Dias__c": 14,
+    "LOBA_Capacidade__c": "cestos 50 × 50, 60 cestos por hora",
+    "LOBA_Eficiencia_Energetica__c": "Alta",
+    "LOBA_Garantia_Anos__c": 3,
+    "LOBA_Ruido_dB__c": 64,
     "Preco": 5900
   },
   {
@@ -312,6 +392,10 @@
     "LOBA_Refeicoes_Dia_Max__c": 1500,
     "LOBA_Area_Ocupada_m2__c": 4.0,
     "LOBA_Prazo_Entrega_Dias__c": 45,
+    "LOBA_Capacidade__c": "1 200 pratos por hora",
+    "LOBA_Eficiencia_Energetica__c": "Alta",
+    "LOBA_Garantia_Anos__c": 3,
+    "LOBA_Ruido_dB__c": 68,
     "Preco": 26000
   },
   {
@@ -327,6 +411,10 @@
     "LOBA_Refeicoes_Dia_Max__c": null,
     "LOBA_Area_Ocupada_m2__c": 0.4,
     "LOBA_Prazo_Entrega_Dias__c": 10,
+    "LOBA_Capacidade__c": "2 grupos, caldeira de 11 L",
+    "LOBA_Eficiencia_Energetica__c": "Media",
+    "LOBA_Garantia_Anos__c": 2,
+    "LOBA_Ruido_dB__c": 62,
     "Preco": 6400
   },
   {
@@ -342,6 +430,10 @@
     "LOBA_Refeicoes_Dia_Max__c": null,
     "LOBA_Area_Ocupada_m2__c": 0.5,
     "LOBA_Prazo_Entrega_Dias__c": 21,
+    "LOBA_Capacidade__c": "3 grupos, uma caldeira por grupo",
+    "LOBA_Eficiencia_Energetica__c": "Alta",
+    "LOBA_Garantia_Anos__c": 3,
+    "LOBA_Ruido_dB__c": 60,
     "Preco": 10900
   },
   {
@@ -357,6 +449,10 @@
     "LOBA_Refeicoes_Dia_Max__c": null,
     "LOBA_Area_Ocupada_m2__c": 0.1,
     "LOBA_Prazo_Entrega_Dias__c": 7,
+    "LOBA_Capacidade__c": "moagem por dose, tremonha de 1,5 kg",
+    "LOBA_Eficiencia_Energetica__c": "Media",
+    "LOBA_Garantia_Anos__c": 2,
+    "LOBA_Ruido_dB__c": 72,
     "Preco": 1150
   },
   {
@@ -372,6 +468,10 @@
     "LOBA_Refeicoes_Dia_Max__c": null,
     "LOBA_Area_Ocupada_m2__c": 0.3,
     "LOBA_Prazo_Entrega_Dias__c": 14,
+    "LOBA_Capacidade__c": "até 200 chávenas por dia",
+    "LOBA_Eficiencia_Energetica__c": "Media",
+    "LOBA_Garantia_Anos__c": 2,
+    "LOBA_Ruido_dB__c": 58,
     "Preco": 7300
   },
   {
@@ -387,6 +487,10 @@
     "LOBA_Refeicoes_Dia_Max__c": null,
     "LOBA_Area_Ocupada_m2__c": null,
     "LOBA_Prazo_Entrega_Dias__c": 3,
+    "LOBA_Capacidade__c": null,
+    "LOBA_Eficiencia_Energetica__c": null,
+    "LOBA_Garantia_Anos__c": null,
+    "LOBA_Ruido_dB__c": null,
     "Preco": 64
   },
   {
@@ -402,6 +506,10 @@
     "LOBA_Refeicoes_Dia_Max__c": null,
     "LOBA_Area_Ocupada_m2__c": null,
     "LOBA_Prazo_Entrega_Dias__c": 3,
+    "LOBA_Capacidade__c": null,
+    "LOBA_Eficiencia_Energetica__c": null,
+    "LOBA_Garantia_Anos__c": null,
+    "LOBA_Ruido_dB__c": null,
     "Preco": 72
   },
   {
@@ -417,6 +525,10 @@
     "LOBA_Refeicoes_Dia_Max__c": null,
     "LOBA_Area_Ocupada_m2__c": null,
     "LOBA_Prazo_Entrega_Dias__c": 3,
+    "LOBA_Capacidade__c": null,
+    "LOBA_Eficiencia_Energetica__c": null,
+    "LOBA_Garantia_Anos__c": null,
+    "LOBA_Ruido_dB__c": null,
     "Preco": 89
   },
   {
@@ -432,6 +544,10 @@
     "LOBA_Refeicoes_Dia_Max__c": null,
     "LOBA_Area_Ocupada_m2__c": null,
     "LOBA_Prazo_Entrega_Dias__c": 3,
+    "LOBA_Capacidade__c": null,
+    "LOBA_Eficiencia_Energetica__c": null,
+    "LOBA_Garantia_Anos__c": null,
+    "LOBA_Ruido_dB__c": null,
     "Preco": 38
   },
   {
@@ -447,6 +563,10 @@
     "LOBA_Refeicoes_Dia_Max__c": null,
     "LOBA_Area_Ocupada_m2__c": null,
     "LOBA_Prazo_Entrega_Dias__c": null,
+    "LOBA_Capacidade__c": null,
+    "LOBA_Eficiencia_Energetica__c": null,
+    "LOBA_Garantia_Anos__c": null,
+    "LOBA_Ruido_dB__c": null,
     "Preco": 690
   },
   {
@@ -462,6 +582,10 @@
     "LOBA_Refeicoes_Dia_Max__c": null,
     "LOBA_Area_Ocupada_m2__c": null,
     "LOBA_Prazo_Entrega_Dias__c": null,
+    "LOBA_Capacidade__c": null,
+    "LOBA_Eficiencia_Energetica__c": null,
+    "LOBA_Garantia_Anos__c": null,
+    "LOBA_Ruido_dB__c": null,
     "Preco": 1650
   },
   {
@@ -477,6 +601,10 @@
     "LOBA_Refeicoes_Dia_Max__c": null,
     "LOBA_Area_Ocupada_m2__c": null,
     "LOBA_Prazo_Entrega_Dias__c": null,
+    "LOBA_Capacidade__c": null,
+    "LOBA_Eficiencia_Energetica__c": null,
+    "LOBA_Garantia_Anos__c": null,
+    "LOBA_Ruido_dB__c": null,
     "Preco": 3900
   },
   {
@@ -492,6 +620,10 @@
     "LOBA_Refeicoes_Dia_Max__c": null,
     "LOBA_Area_Ocupada_m2__c": null,
     "LOBA_Prazo_Entrega_Dias__c": null,
+    "LOBA_Capacidade__c": null,
+    "LOBA_Eficiencia_Energetica__c": null,
+    "LOBA_Garantia_Anos__c": null,
+    "LOBA_Ruido_dB__c": null,
     "Preco": 250
   },
   {
@@ -507,6 +639,10 @@
     "LOBA_Refeicoes_Dia_Max__c": null,
     "LOBA_Area_Ocupada_m2__c": null,
     "LOBA_Prazo_Entrega_Dias__c": 7,
+    "LOBA_Capacidade__c": null,
+    "LOBA_Eficiencia_Energetica__c": null,
+    "LOBA_Garantia_Anos__c": null,
+    "LOBA_Ruido_dB__c": null,
     "Preco": 450
   }
 ]

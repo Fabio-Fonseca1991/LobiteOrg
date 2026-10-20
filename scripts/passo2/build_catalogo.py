@@ -2,6 +2,8 @@
 
 Usage: python -I scripts/passo2/build_catalogo.py data/passo2
 Writes catalogo.json, catalogo.md and apex/*.apex. Prices are simulated (EUR, sem IVA).
+Specs for the Agente Comercial's recommendations (Passo 6: capacity, energy efficiency, warranty, noise) are
+simulated too; the last loader updates them on products already loaded.
 """
 
 import json
@@ -141,8 +143,39 @@ P = [
      "Transporte marítimo e deslocação do técnico para os Açores ou a Madeira, por proposta. Só se aplica a estabelecimentos nas Regiões Autónomas e acrescenta 7 dias ao prazo."),
 ]
 
+# Specs (simulated, plausible): capacity, energy efficiency (Alta/Media/Baixa), warranty (years), noise dB(A).
+# Equipment only; consumables and services have none.
+ESPECS = {
+    "CF-01": ("6 tabuleiros GN 1/1", "Alta", 2, 58),
+    "CF-02": ("10 tabuleiros GN 1/1", "Alta", 3, 60),
+    "CF-03": ("10 tabuleiros GN 1/1", "Media", 3, 62),
+    "CF-04": ("4 tabuleiros 600 × 400", "Media", 1, 55),
+    "CF-05": ("4 queimadores e forno estático", "Baixa", 2, 52),
+    "CF-06": ("4 zonas de 3,5 kW", "Alta", 2, 45),
+    "CF-07": ("2 cubas de 10 L", "Media", 2, 50),
+    "CF-08": ("chapa de 80 cm", "Baixa", 1, 48),
+    "CF-09": ("80 L", "Media", 3, 52),
+    "CF-10": ("micro-ondas, placa de 2 zonas e chaleira", "Media", 2, 45),
+    "FR-01": ("600 L", "Media", 2, 48),
+    "FR-02": ("1 400 L", "Alta", 3, 50),
+    "FR-03": ("3 portas e tampo de saladete", "Media", 2, 49),
+    "FR-04": ("5 tabuleiros GN, 20 kg por ciclo", "Media", 2, 58),
+    "FR-05": ("6 m³", "Alta", 3, 52),
+    "FR-06": ("1,2 m de exposição", "Media", 2, 47),
+    "FR-07": ("50 kg de gelo por 24 h", "Media", 1, 55),
+    "LV-01": ("cestos 40 × 40, 30 cestos por hora", "Media", 1, 60),
+    "LV-02": ("cestos 50 × 50, 40 cestos por hora", "Media", 2, 62),
+    "LV-03": ("cestos 50 × 50, 60 cestos por hora", "Alta", 3, 64),
+    "LV-04": ("1 200 pratos por hora", "Alta", 3, 68),
+    "CB-01": ("2 grupos, caldeira de 11 L", "Media", 2, 62),
+    "CB-02": ("3 grupos, uma caldeira por grupo", "Alta", 3, 60),
+    "CB-03": ("moagem por dose, tremonha de 1,5 kg", "Media", 2, 72),
+    "CB-04": ("até 200 chávenas por dia", "Media", 2, 58),
+}
+
 products = []
 for code, name, gama, energia, kw, ref, area, prazo, preco, tipos, desc in P:
+    capacidade, eficiencia, garantia, ruido = ESPECS.get(code, (None, None, None, None))
     products.append(
         {
             "ProductCode": "LOBA-" + code,
@@ -157,18 +190,26 @@ for code, name, gama, energia, kw, ref, area, prazo, preco, tipos, desc in P:
             "LOBA_Refeicoes_Dia_Max__c": ref[1] if ref else None,
             "LOBA_Area_Ocupada_m2__c": area,
             "LOBA_Prazo_Entrega_Dias__c": prazo,
+            "LOBA_Capacidade__c": capacidade,
+            "LOBA_Eficiencia_Energetica__c": eficiencia,
+            "LOBA_Garantia_Anos__c": garantia,
+            "LOBA_Ruido_dB__c": ruido,
             "Preco": preco,
             "_tipos": tipos,
         }
     )
 assert len(products) == 34, len(products)
 assert len({p["ProductCode"] for p in products}) == 34
+assert set(ESPECS) <= {p["ProductCode"][5:] for p in products}
 
 OUT.mkdir(parents=True, exist_ok=True)
 (OUT / "catalogo.json").write_text(
     json.dumps([{k: v for k, v in p.items() if not k.startswith("_")} for p in products], ensure_ascii=False, indent=2) + "\n",
     encoding="utf-8",
 )
+
+
+EFICIENCIA_LABEL = {"Alta": "Alta", "Media": "Média", "Baixa": "Baixa"}
 
 
 def fmt(v):
@@ -187,8 +228,9 @@ md = [
     "Tipos: H Hotel, P Pousada, HR Hotel rural, TER Turismo no espaço rural, ALM AL Moradia, ALA AL Apartamento, "
     "TA Take-away, C Café, PA Pastelaria, B Bar, R Restaurante.",
     "",
-    "| Código | Produto | Família | Gama | Energia | kW | Refeições/dia | m² | Prazo (dias) | Preço (€) | Tipos |",
-    "| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |",
+    "| Código | Produto | Família | Gama | Energia | kW | Refeições/dia | m² | Prazo (dias) | Preço (€) | Tipos | "
+    "Capacidade | Eficiência | Garantia (anos) | Ruído (dB) |",
+    "| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |",
 ]
 for p in products:
     ref = (
@@ -199,7 +241,9 @@ for p in products:
     md.append(
         f"| {p['ProductCode']} | {p['Name']} | {p['Family']} | {p['LOBA_Gama__c'] or ''} | {p['LOBA_Energia__c']} | "
         f"{fmt(p['LOBA_Potencia_kW__c'])} | {ref} | {fmt(p['LOBA_Area_Ocupada_m2__c'])} | {fmt(p['LOBA_Prazo_Entrega_Dias__c'])} | "
-        f"{fmt(p['Preco'])} | {', '.join(p['_tipos'])} |"
+        f"{fmt(p['Preco'])} | {', '.join(p['_tipos'])} | {p['LOBA_Capacidade__c'] or ''} | "
+        f"{EFICIENCIA_LABEL.get(p['LOBA_Eficiencia_Energetica__c'], '')} | {fmt(p['LOBA_Garantia_Anos__c'])} | "
+        f"{fmt(p['LOBA_Ruido_dB__c'])} |"
     )
 md += ["", "## Produtos plausíveis por tipo", "", "| Tipo | Produtos |", "| --- | --- |"]
 for k, v in TIPO.items():
@@ -247,6 +291,10 @@ FIELDS = [
     "LOBA_Refeicoes_Dia_Max__c",
     "LOBA_Area_Ocupada_m2__c",
     "LOBA_Prazo_Entrega_Dias__c",
+    "LOBA_Capacidade__c",
+    "LOBA_Eficiencia_Energetica__c",
+    "LOBA_Garantia_Anos__c",
+    "LOBA_Ruido_dB__c",
 ]
 for i in range(0, len(products), CHUNK):
     lines = [
@@ -281,6 +329,30 @@ prices = ",\n".join(f"    {apex_str(p['ProductCode'])} => {p['Preco']}" for p in
     "insert stdEntries;\n"
     "insert lobaEntries;\n"
     "System.debug('RESULT inserted ' + lobaEntries.size() + ' precos em cada tabela');\n",
+    encoding="utf-8",
+)
+# Specs on products already loaded (their lines and quotes stay): update by product code.
+specs = [p for p in products if p["LOBA_Capacidade__c"]]
+rows = ",\n".join(
+    f"    {apex_str(p['ProductCode'])} => new List<Object>{{{apex_str(p['LOBA_Capacidade__c'])}, "
+    f"{apex_str(p['LOBA_Eficiencia_Energetica__c'])}, {p['LOBA_Garantia_Anos__c']}, {p['LOBA_Ruido_dB__c']}}}"
+    for p in specs
+)
+(LOADER / f"{n + 1}-especificacoes.apex").write_text(
+    "// Generated by scripts/passo2/build_catalogo.py; do not edit by hand.\n"
+    "// Specs of the equipment (simulated): capacity, energy efficiency, warranty, noise. Updates products already\n"
+    "// loaded, by product code; safe to run again.\n"
+    f"Map<String, List<Object>> especs = new Map<String, List<Object>>{{\n{rows}\n}};\n"
+    "List<Product2> prods = [SELECT Id, ProductCode FROM Product2 WHERE ProductCode IN :especs.keySet()];\n"
+    "for (Product2 p : prods) {\n"
+    "    List<Object> e = especs.get(p.ProductCode);\n"
+    "    p.LOBA_Capacidade__c = (String) e[0];\n"
+    "    p.LOBA_Eficiencia_Energetica__c = (String) e[1];\n"
+    "    p.LOBA_Garantia_Anos__c = (Integer) e[2];\n"
+    "    p.LOBA_Ruido_dB__c = (Integer) e[3];\n"
+    "}\n"
+    "update prods;\n"
+    "System.debug('RESULT updated ' + prods.size() + ' produtos com especificacoes');\n",
     encoding="utf-8",
 )
 print(f"{len(products)} produtos -> {OUT}")

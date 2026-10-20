@@ -62,6 +62,7 @@ The Opportunity layout assignments are also mirrored in `force-app/.../profiles/
 - **Source:** `scripts/passo2/build_catalogo.py` holds the 34 products (codes `LOBA-CF/FR/LV/CB/CS/AT-nn`). `npm run data:passo2` rebuilds `data/passo2/catalogo.json`, `catalogo.md` and the loaders.
 - **Load (after the metadata deploy):** run `data/passo2/apex/1-produtos.apex` to `4-precos.apex` in order with `sf apex run --file`. The last one activates the Standard Price Book if needed, creates `LOBA Tabela 2026` and adds the same list price to both.
 - **Reset:** `0-limpar.apex` deletes the LOBA products and the LOBA price book; it fails once a product is on an opportunity or quote line.
+- **Specs (2026-10-20, Passo 6 version 7):** four fields for the Agente Comercial's product recommendations, **Capacidade**, **Eficiência energética**, **Garantia (anos)** and **Nível de ruído (dB)**, simulated for the 25 pieces of equipment (consumables and services have none). `5-especificacoes.apex` writes them on products already loaded, by product code (safe to run again). The specs are also on Product2's search layout, which the standard Query Records action reads.
 
 ## Checked after deploy (2026-10-15)
 

@@ -50,6 +50,11 @@ public with sharing class LOBA_ResumoConta {
     public String candidatos;
     @InvocableVariable(label='Id da conta')
     public Id accountId;
+    @InvocableVariable(
+      label='Oportunidades'
+      description='As oportunidades abertas da conta (até 5), que o painel mostra como cartões para as abrir'
+    )
+    public List<Opportunity> registos;
   }
 
   /**
@@ -75,9 +80,10 @@ public with sharing class LOBA_ResumoConta {
       }
     }
     Map<Id, String> summaries = new Map<Id, String>();
+    Map<Id, List<Opportunity>> cards = new Map<Id, List<Opportunity>>();
     String error;
     try {
-      summaries = summaries(found, Date.today());
+      summaries = summaries(found, Date.today(), cards);
     } catch (QueryException e) {
       error = 'Não foi possível ler a conta: ' + e.getMessage();
     } catch (LOBA_OpportunityContextService.ContextException e) {
@@ -88,6 +94,10 @@ public with sharing class LOBA_ResumoConta {
       responses.add(
         respond(request.conta, matches.get(request.conta), summaries, error)
       );
+      Response last = responses[responses.size() - 1];
+      if (last.sucesso == true) {
+        last.registos = cards.get(last.accountId);
+      }
     }
     return responses;
   }
@@ -121,7 +131,11 @@ public with sharing class LOBA_ResumoConta {
 
   // ─── Building ────────────────────────────────────────────────────────
 
-  private static Map<Id, String> summaries(Set<Id> accountIds, Date today) {
+  private static Map<Id, String> summaries(
+    Set<Id> accountIds,
+    Date today,
+    Map<Id, List<Opportunity>> cards
+  ) {
     Map<Id, String> summaries = new Map<Id, String>();
     if (accountIds.isEmpty()) {
       return summaries;
@@ -129,8 +143,31 @@ public with sharing class LOBA_ResumoConta {
     Facts facts = new Facts(accountIds, today);
     for (Account record : facts.accounts) {
       summaries.put(record.Id, summary(record, facts, today));
+      cards.put(record.Id, cardsOf(record, facts));
     }
     return summaries;
+  }
+
+  /** The open deals the summary lists (the account's and its establishments'), for their cards. */
+  private static List<Opportunity> cardsOf(Account record, Facts facts) {
+    List<Id> accountIds = new List<Id>{ record.Id };
+    for (
+      Account child : facts.childrenByParent.get(record.Id) ??
+        new List<Account>()
+    ) {
+      accountIds.add(child.Id);
+    }
+    List<Opportunity> deals = new List<Opportunity>();
+    for (Id accountId : accountIds) {
+      for (
+        Id dealId : facts.openDealIdsByAccount.get(accountId) ?? new List<Id>()
+      ) {
+        if (facts.dealCardById.containsKey(dealId)) {
+          deals.add(facts.dealCardById.get(dealId));
+        }
+      }
+    }
+    return LOBA_Cartoes.fromRecords(deals);
   }
 
   private static String summary(Account record, Facts facts, Date today) {
@@ -475,6 +512,7 @@ public with sharing class LOBA_ResumoConta {
     Map<Id, List<Account>> childrenByParent = new Map<Id, List<Account>>();
     Map<Id, List<Id>> openDealIdsByAccount = new Map<Id, List<Id>>();
     Map<Id, String> dealLineById = new Map<Id, String>();
+    Map<Id, Opportunity> dealCardById = new Map<Id, Opportunity>();
     Map<Id, Date> lastInteractionByAccount;
     Map<Id, List<Opportunity>> wonByAccount = new Map<Id, List<Opportunity>>();
 
@@ -531,6 +569,10 @@ public with sharing class LOBA_ResumoConta {
         LOBA_RiskScoringService.Result risk = LOBA_RiskScoringService.score(
           context,
           rules
+        );
+        dealCardById.put(
+          context.opportunityId,
+          LOBA_Cartoes.opportunity(context)
         );
         dealLineById.put(
           context.opportunityId,

@@ -13,7 +13,11 @@
         <members>LOBA_AgentSelector</members>
         <members>LOBA_AnularPlano</members>
         <members>LOBA_AnularPlanoTest</members>
+        <members>LOBA_AvaliarProdutos</members>
+        <members>LOBA_AvaliarProdutosTest</members>
         <members>LOBA_CalendarSelector</members>
+        <members>LOBA_Cartoes</members>
+        <members>LOBA_CartoesTest</members>
         <members>LOBA_ContextoOportunidade</members>
         <members>LOBA_ContextoOportunidadeTest</members>
         <members>LOBA_CriarTarefa</members>
@@ -57,6 +61,9 @@
         <members>LOBA_PlanoSemanaTexto</members>
         <members>LOBA_Probabilidade</members>
         <members>LOBA_ProbabilidadeTest</members>
+        <members>LOBA_ProdutoSelector</members>
+        <members>LOBA_ProdutosRegras</members>
+        <members>LOBA_ProdutosRegrasTest</members>
         <members>LOBA_ProspectosPerto</members>
         <members>LOBA_ResumoConta</members>
         <members>LOBA_ResumoContaTest</members>
@@ -75,8 +82,20 @@
         <name>CustomApplication</name>
     </types>
     <types>
+        <members>Product2</members>
+        <name>CustomObject</name>
+    </types>
+    <types>
         <members>Activity.LOBA_Plano_Semana__c</members>
+        <members>Product2.LOBA_Capacidade__c</members>
+        <members>Product2.LOBA_Eficiencia_Energetica__c</members>
+        <members>Product2.LOBA_Garantia_Anos__c</members>
+        <members>Product2.LOBA_Ruido_dB__c</members>
         <name>CustomField</name>
+    </types>
+    <types>
+        <members>Product2-Product Layout</members>
+        <name>Layout</name>
     </types>
     <types>
         <members>LOBA_Agentes_Vendas</members>

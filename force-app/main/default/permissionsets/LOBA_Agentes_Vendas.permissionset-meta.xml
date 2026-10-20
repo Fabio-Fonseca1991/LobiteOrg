@@ -37,6 +37,10 @@
         <enabled>true</enabled>
     </classAccesses>
     <classAccesses>
+        <apexClass>LOBA_AvaliarProdutos</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
+    <classAccesses>
         <apexClass>LOBA_PlanearSemana</apexClass>
         <enabled>true</enabled>
     </classAccesses>
@@ -415,6 +419,26 @@
     <fieldPermissions>
         <editable>true</editable>
         <field>Product2.LOBA_Area_Ocupada_m2__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Product2.LOBA_Capacidade__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Product2.LOBA_Eficiencia_Energetica__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Product2.LOBA_Garantia_Anos__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Product2.LOBA_Ruido_dB__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>

@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>LOBA_Eficiencia_Energetica__c</fullName>
+    <description
+  >Especificação lida pelo Agente Comercial: alta é um argumento (menos consumo), baixa é um contra. Liga ao motivo de perda Eficiência energética.</description>
+    <externalId>false</externalId>
+    <inlineHelpText
+  >Eficiência energética do equipamento face aos da mesma família.</inlineHelpText>
+    <label>Eficiência energética</label>
+    <required>false</required>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Picklist</type>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>Alta</fullName>
+                <default>false</default>
+                <label>Alta</label>
+            </value>
+            <value>
+                <fullName>Media</fullName>
+                <default>false</default>
+                <label>Média</label>
+            </value>
+            <value>
+                <fullName>Baixa</fullName>
+                <default>false</default>
+                <label>Baixa</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+</CustomField>

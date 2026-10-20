@@ -42,6 +42,12 @@ private class LOBA_ResumoContaTest {
       summary
     );
     Assert.isTrue(summary.contains('\nREFERÊNCIA REGIONAL Algarve'), summary);
+    Assert.areEqual(1, response.registos.size(), 'A card for the open deal');
+    Assert.areEqual(
+      LOBA_TestDataFactory.OPP_COMERCIAL,
+      response.registos[0].Name,
+      'The open deal'
+    );
     Assert.isTrue(
       summary.contains(' · Portugal: '),
       'Compared with the country: ' + summary

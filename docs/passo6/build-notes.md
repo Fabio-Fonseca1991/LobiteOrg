@@ -5,7 +5,7 @@ Design: `agente-comercial-design.md` (approved by Fábio 2026-10-15). Plan: `age
 ## State (2026-10-20)
 
 - **Tasks 1–3 deployed:** the 6 prospect hotels, probability of success (`LOBA_Probabilidade`), name search (`LOBA_Pesquisa`), and the read actions **LOBA Contexto da oportunidade**, **LOBA Listar oportunidades**, **LOBA Resumo da conta**, **LOBA Sinais de oportunidade**; the daily season batch **LOBA Época diária** (06:00).
-- **The agent is live as version 6** (activated 2026-10-20 after Fábio and his team approved the emails route; versions 1–5 inactive): `LOBA_Agente_Comercial`, label **Agente Comercial LOBA**, employee agent. It plans the week and, after the rep's OK, puts it in his calendar; it creates single tasks, meetings and logs, and undoes a plan; it tells the rep which client emails to answer first; it prepares the sales pitch of a deal (on its own in Proposta) and trains it with the rep.
+- **The agent is live as version 7** (activated 2026-10-20 at Fábio's request; versions 1–6 inactive): `LOBA_Agente_Comercial`, label **Agente Comercial LOBA**, employee agent. It plans the week and, after the rep's OK, puts it in his calendar; it creates single tasks, meetings and logs, and undoes a plan; it tells the rep which client emails to answer first; it prepares the sales pitch of a deal (on its own in Proposta) and trains it with the rep; it shows the deals of each answer as record cards and recommends catalogue products with pros and cons.
 - `LOBA_Agentes_Vendas` grants the agent (`agentAccesses`), so it shows in the Agentforce panel of the Lobite app for users with that permission set and `CopilotSalesforceUser`.
 - **Task 4 (week plan) deployed and previewed in draft, agent not republished** (2026-10-16): action **LOBA Planear semana** (`LOBA_PlanearSemana`), rules in `LOBA_PlaneadorSemana`, nearby prospects in `LOBA_ProspectosPerto`, holidays from the new Business Hours **LOBA Portugal** (`LOBA_Feriados`; deployed with `passo6.xml` as `Settings:BusinessHours`). The agent source has `planear_semana` and `ajustar_plano` (the plan JSON kept in `plano_semana`, set only from the action output). `npm run deploy:passo6`: 162 tests, 0 failures; coverage of the new classes 87–100 %. Published as **version 2** on 2026-10-16 at Fábio's request, after the checks in "Version 2" below. Next: Task 5 (calendar writes), then version 3.
 
@@ -14,6 +14,31 @@ Design: `agente-comercial-design.md` (approved by Fábio 2026-10-15). Plan: `age
 - **Sales pitch live in versions 4–5** (asked and approved by Fábio 2026-10-16): `LOBA_Pitch` and `LOBA_PitchArgumentos` build the pitch from the deal's facts, **LOBA Contexto da oportunidade** returns it (input `pitch`; always for a deal in Proposta), the agent shows it and the pitch practice uses it. `npm run deploy:passo6`: 247 tests, 0 failures; every LOBA test: 337, 0 failures, 94 %. See "Pitch (versions 4–5)" below.
 
 - **Emails to answer live in version 6** (2026-10-20): **LOBA Emails por responder** (`LOBA_EmailsPorResponder`, rules in `LOBA_EmailsPrioridade`, queries in `LOBA_EmailSelector`) lists the client emails the rep hasn't answered, most urgent and important first; the deal analysis and the pitch name a waiting email. `npm run deploy:passo6`: 299 tests, 0 failures; every LOBA test: 377, 0 failures, 94 %. See "Emails to answer (version 6)" below.
+
+- **Record cards and products live in version 7** (2026-10-20): Salesforce's standard actions first (Fábio: "give priority to default Salesforce actions or subagents"). `npm run deploy:passo6`: 326 tests, 0 failures. See "Cards and products (version 7)" below.
+
+## Cards and products (version 7)
+
+Fábio's requests (2026-10-20): when he asks about an opportunity, a clickable card to open it; the agent should know the products and their specifications and recommend the better one with pros and cons; Salesforce's default actions or subagents first. His choices: recommend without prices (they stay with the Quotation Manager), add a few spec fields, a card for every deal in an answer.
+
+**Standard actions.** Agent Script calls Salesforce's standard agent actions with `target: "standardInvocableAction://…"` plus `source: "EmployeeCopilot__…"`. Their exact declarations (inputs, outputs, types) were copied from a throwaway agent Fábio created in Agent Builder with the standard subagent **General CRM** (`LOBA_Teste_Padrao`, retrieved, not deployed from the repo). Used: **Identify Record by Name** (`identifyRecordByName`: records by name, output `searchResults`, shown as cards) and **Query Records** (`queryRecords`: text to SOQL from a plain-English request, output `result`, shown as cards). Not used for products: **Get Record Details** (`getDataForGrounding`), because it returns the page layout's related lists, and Product2's include the price books (list prices in the agent's context).
+
+**Cards.** A displayable output of type `lightning__recordInfoType` makes the Agentforce panel draw Salesforce's record card, which opens the record. "Abre a oportunidade do Ramiro" uses Identify Record by Name (tool `abrir_registo`); the LOBA actions return their deals as records too (`LOBA_Cartoes`, built in memory, no query): **Contexto da oportunidade** `registo`, **Listar oportunidades**, **Emails por responder** and **Resumo da conta** `registos` (the first 5 deals shown). The CLI preview can't show cards (`__supports_result_display__: false`): check them in the panel.
+
+**Products** (subagent `produtos`, tool `recomendar_produtos`):
+
+| Piece                                              | Role                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| -------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Query Records (standard)                           | Finds the candidates (the request in English with the catalogue's Portuguese values, e.g. "Product2 records whose Name contains 'forno combinado'") and shows them as cards. It returns up to 3 fields from the request and up to 10 from Product2's **search layout**, so the specs are on that layout (deployed with `CustomObject:Product2`)                                                                                                                            |
+| `LOBA_AvaliarProdutos` (**LOBA Avaliar produtos**) | Takes the candidates' codes and, optionally, the deal; returns one line per product, best fit first: specs (never prices), pros and cons                                                                                                                                                                                                                                                                                                                                   |
+| `LOBA_ProdutosRegras`                              | The rules, one pro or con each, with the numbers: (a) meals per day against the product's range, (b) energy (cooking equipment only: the kitchen's energy is its cooking line's), (c) kW against the power available, (d) delivery against the opening or the high season, (e) the establishment types it suits, (f) range against the account's Potencial, (g) energy efficiency, (h) warranty, (i) noise. Without a deal only (g)–(i). Fewest cons first, then most pros |
+| `LOBA_ProdutoSelector`                             | The catalogue (specs only) and the deal's kitchen and account facts, user mode                                                                                                                                                                                                                                                                                                                                                                                             |
+
+**New Product2 fields** (Passo 2 catalogue, values simulated for the 25 pieces of equipment): **Capacidade**, **Eficiência energética** (Alta / Média / Baixa), **Garantia (anos)**, **Nível de ruído (dB)**; on the page layout, the search layout and `LOBA_Agentes_Vendas`. Loaded with `data/passo2/apex/5-especificacoes.apex` (updates by product code).
+
+**Why the pros and cons are Apex rules, not the model.** The first version gave the agent the checklist as instructions: the model listed "dentro dos 40 kW" as a con, medium efficiency as both, invented cons ("o prazo não é o mais curto") and missed "fica curto para 600 refeições/dia" on the product it recommended. No standard action judges a product against a deal, so this one custom action keeps the answers exact; the model only puts the lines into sentences.
+
+**Live checks (2026-10-20, draft and published version 7):** "Abre a oportunidade da Cervejaria Ramiro" → its two opportunities as cards; "Que forno combinado recomendas para a Cervejaria Ramiro?" → the gas 10 GN oven first (gas like the kitchen, 0,9 kW, delivered before the opening), every oven short for 600 meals/day, said once; dishwashers → the hood machine first, the tunnel the only one that covers 600 meals but not for a restaurant and loud; Café Arcada coffee machines → all outside Potencial C (the catalogue has no Essencial one); "quanto custa?" → refused, prices are the Quotation Manager's; lists, emails, account summary and analysis return their cards. Regression: pitch practice with 6 in-character lines on the published agent, 0 blocked.
 
 ## Emails to answer (version 6)
 
@@ -139,6 +164,11 @@ Grounding rules (system instructions): pt-PT and "tu"; only facts from action ou
 - **"Read" is not "answered".** Opening a received email marks it Read and closes its task; only Replied, or the rep reaching the sender later, counts as answered.
 - **The preview CLI drops list numbers.** The draft preview showed the email list without "1.", "2."; the published agent's answer had them. Check numbering on the published agent.
 
+- **Copy standard actions from Agent Builder.** A standard action needs its `source` (the validator says "Please specify a source when using an OOTB target" and then names the right `target`), and the panel only draws cards with the exact output types. Create a throwaway agent in Agent Builder with the standard subagent, retrieve its `AiAuthoringBundle` and copy the declarations.
+- **Query Records only speaks English and only sees the search layout.** Write the request in English with the values as stored ("Name contains 'forno combinado'"); a Portuguese word translated ("combi oven") finds nothing. Fields come from the request (up to 3) and the object's search layout (up to 10).
+- **Get Record Details reads the related lists.** For Product2 that includes the price books, so it isn't used where prices must stay out.
+- **Salesforce's Inappropriate_Content check can misfire.** "Faz-me um resumo da conta Hotel Vila Galé Santa Cruz" was once answered with the platform's pt_BR refusal (trace topic `Inappropriate_Content`); the same line in a fresh session worked. Say it again.
+
 ### Release steps
 
 ```bash
@@ -177,18 +207,18 @@ sf agent preview start --json --api-name LOBA_Agente_Comercial   # the published
 | Tira a 3 e a 9                         | `remover: "3, 9"` with the stored plan: INATEL Albufeira and Mercure Porto Centro gone, 22 items renumbered                                                        |
 | Põe isso no meu calendário             | No action; says it isn't available yet and the plan stays in the conversation                                                                                      |
 
-## Demo (version 6)
+## Demo (version 7)
 
 1. Open the Lobite app, the Agentforce panel, pick **Agente Comercial LOBA**.
-2. "Que emails devo responder primeiro?" → five of the six client emails, the Pastéis de Belém breakdown first; "sim" → the draft reply. Open the email from the deal or the Tasks tab to show it is a real Salesforce email.
-3. "Analisa a oportunidade do Grande Real" → the situation and its pitch (the deal is in Proposta). "Sim, vamos treinar" → two or three lines as the rep (greet Rui Matos, use the arguments, ask for the decision) → "terminar" → the feedback. "Prepara-me o pitch para a Cervejaria Ramiro" → «Antes de ligar» says to answer Nuno Valente's email.
-4. "Prepara-me o pitch para o Restaurante Fialho" → a deal in Qualificação gets its own ask (book the technical survey).
-5. "Organiza a minha semana por prioridade e sugere clientes semelhantes e perto." Then "Tira a 3" and "OK": open the **Calendar** and **Tasks** tabs to show the visits (address, decision-maker, full why) and the calls (on the calendar too, through the Task calendar on the due date; see the lessons). «Anula o plano da semana de <segunda-feira>» → "sim" takes them back.
-6. "Liga ao Rui Matos amanhã às 10h" → "sim"; "Regista que liguei ao Rui, aceitou rever a proposta" → "sim" (a completed call: the alert gets its next step).
-7. "Quais são as oportunidades com maior probabilidade de fechar este trimestre?"
+2. "Que emails devo responder primeiro?" → five of the six client emails, the Pastéis de Belém breakdown first, with their deals as cards; "sim" → the draft reply.
+3. "Abre a oportunidade da Cervejaria Ramiro" → the cards; click one to open the deal.
+4. "Analisa a oportunidade do Grande Real" → the situation, its pitch and its card. "Sim, vamos treinar" → two or three lines as the rep → "terminar" → the feedback.
+5. "Que forno combinado recomendas para a Cervejaria Ramiro?" → the products as cards and the recommendation with pros and cons; "quanto custa?" → the prices are the Quotation Manager's.
+6. "Organiza a minha semana por prioridade e sugere clientes semelhantes e perto." Then "Tira a 3" and "OK": open the **Calendar** and **Tasks** tabs. «Anula o plano da semana de <segunda-feira>» → "sim" takes them back.
+7. "Liga ao Rui Matos amanhã às 10h" → "sim"; "Quais são as oportunidades com maior probabilidade de fechar este trimestre?" (with cards).
 8. "Onde devo criar novas oportunidades?" then "Faz-me um resumo da conta Holiday Inn Algarve."
 
-If a line in the practice gets "Desculpe, não posso ajudar com esse pedido", it is Salesforce's prompt-injection check (see the lessons): say the line again, the practice goes on.
+If a line gets "Desculpe, não posso ajudar com esse pedido", it is one of Salesforce's own checks (see the lessons): say it again.
 
 The emails are timed from the moment `25-emails.apex` runs: load it on the demo day (it deletes the old ones first).
 

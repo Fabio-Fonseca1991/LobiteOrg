@@ -40,6 +40,11 @@ public with sharing class LOBA_EmailsPorResponder {
       description='Quantos emails estão por responder'
     )
     public Integer total;
+    @InvocableVariable(
+      label='Oportunidades'
+      description='As oportunidades dos emails mostrados (até 5), que o painel mostra como cartões para as abrir'
+    )
+    public List<Opportunity> registos;
   }
 
   /**
@@ -69,6 +74,7 @@ public with sharing class LOBA_EmailsPorResponder {
       if (error == null) {
         response.total = pending.size();
         response.lista = text(pending, limitOf(request), now);
+        response.registos = cards(pending, limitOf(request));
       }
       responses.add(response);
     }
@@ -240,6 +246,29 @@ public with sharing class LOBA_EmailsPorResponder {
       lines.add('… e mais ' + (emails.size() - maxLines));
     }
     return String.join(lines, '\n');
+  }
+
+  /** The deals of the emails the list shows, for their cards. */
+  private static List<Opportunity> cards(
+    List<LOBA_EmailsPrioridade.Email> emails,
+    Integer maxLines
+  ) {
+    List<Opportunity> deals = new List<Opportunity>();
+    for (Integer i = 0; i < Math.min(maxLines, emails.size()); i++) {
+      LOBA_EmailsPrioridade.Email email = emails[i];
+      if (email.opportunityId != null) {
+        deals.add(
+          new Opportunity(
+            Id = email.opportunityId,
+            Name = email.dealName,
+            StageName = email.stage,
+            Amount = email.amount,
+            CloseDate = email.closeDate
+          )
+        );
+      }
+    }
+    return LOBA_Cartoes.fromRecords(deals);
   }
 
   private static Integer limitOf(Request request) {

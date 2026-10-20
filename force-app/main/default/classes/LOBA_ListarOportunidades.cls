@@ -67,6 +67,11 @@ public with sharing class LOBA_ListarOportunidades {
       description='Quantas oportunidades cumprem o período'
     )
     public Integer total;
+    @InvocableVariable(
+      label='Oportunidades'
+      description='As primeiras oportunidades da lista (até 5), que o painel mostra como cartões para as abrir'
+    )
+    public List<Opportunity> registos;
   }
 
   /**
@@ -241,6 +246,7 @@ public with sharing class LOBA_ListarOportunidades {
       response.sucesso = true;
       response.total = rows.size();
       response.lista = text(rows, period, periodEnd, order, limitOf(request));
+      response.registos = cards(rows, limitOf(request));
     }
     return response;
   }
@@ -316,6 +322,15 @@ public with sharing class LOBA_ListarOportunidades {
       row.risk.score
     };
     return String.join(parts, ' · ');
+  }
+
+  /** The deals the list shows first, for their cards. */
+  private static List<Opportunity> cards(List<Row> rows, Integer maxLines) {
+    List<LOBA_OpportunityContext> shown = new List<LOBA_OpportunityContext>();
+    for (Integer i = 0; i < Math.min(maxLines, rows.size()); i++) {
+      shown.add(rows[i].context);
+    }
+    return LOBA_Cartoes.fromContexts(shown);
   }
 
   private static Integer limitOf(Request request) {
