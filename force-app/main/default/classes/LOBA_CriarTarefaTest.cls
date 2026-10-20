@@ -7,6 +7,7 @@
 private class LOBA_CriarTarefaTest {
   private static final String COMERCIAL = LOBA_TestDataFactory.OPP_COMERCIAL;
   private static final String ROLEPLAY = LOBA_TestDataFactory.OPP_ROLEPLAY;
+  private static final String QUOTATION = LOBA_TestDataFactory.OPP_QUOTATION;
 
   @TestSetup
   static void setup() {
@@ -328,6 +329,55 @@ private class LOBA_CriarTarefaTest {
       response.erro
     );
     Assert.areEqual('Rui Matos', response.candidatos, 'The contacts there');
+  }
+
+  @IsTest
+  static void shouldFindTheDealsBuyer_WhenHerContactIsOnTheGroup() {
+    // Patrícia Monteiro buys for the group: her contact is on Entidade Teste, with a Compras role on the deal.
+    LOBA_CriarTarefa.Response response = prepare(
+      'tarefa',
+      'telefone',
+      'amanhã',
+      null,
+      QUOTATION,
+      'Patrícia Monteiro',
+      null
+    );
+
+    Assert.isTrue(response.sucesso, 'Prepared: ' + response.erro);
+    Assert.areEqual(
+      contactId('Monteiro'),
+      LOBA_PedidoRegisto.fromJson(response.pedido).contactoId,
+      'The deal\'s buyer'
+    );
+  }
+
+  @IsTest
+  static void shouldFindAContactOfTheContaMae() {
+    Id entityId = [SELECT Id FROM Account WHERE Name = 'Entidade Teste'].Id;
+    update new Account(
+      Id = [SELECT Id FROM Account WHERE Name = 'Hotel Teste']
+      .Id,
+      ParentId = entityId
+    );
+    insert LOBA_TestDataFactory.newContact(entityId, 'Carla Sousa', 'Telefone');
+
+    LOBA_CriarTarefa.Response response = prepare(
+      'tarefa',
+      'telefone',
+      'amanhã',
+      null,
+      COMERCIAL,
+      'Carla',
+      null
+    );
+
+    Assert.isTrue(response.sucesso, 'Prepared: ' + response.erro);
+    Assert.areEqual(
+      contactId('Sousa'),
+      LOBA_PedidoRegisto.fromJson(response.pedido).contactoId,
+      'The group\'s contact'
+    );
   }
 
   @IsTest

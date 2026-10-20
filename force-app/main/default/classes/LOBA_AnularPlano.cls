@@ -2,7 +2,9 @@
  * Agent action "LOBA Anular plano" (Passo 6, task 5): takes back a week plan the agent put in the rep's calendar —
  * only what is still ahead: its future visits and its tasks not done yet. Done tasks and past visits stay (they are
  * the rep's history), and nothing he created by hand is touched: only records tagged with the plan's week
- * (LOBA_Plano_Semana__c) and owned by him.
+ * (LOBA_Plano_Semana__c) and owned by him. Nor is anything he changed after it was scheduled (a visit moved, notes
+ * added to a task): it is his now, so it stays and the summary says how many (Fábio, 2026-10-16: nothing the rep
+ * created or edited is ever deleted).
  *
  * Two steps, so a wrong word never deletes anything: without confirmar it says what would go; with confirmar (the
  * week the agent showed, in the next turn) it deletes. User mode.
@@ -14,6 +16,8 @@
 public with sharing class LOBA_AnularPlano {
   private static final String ISO_WEEK = '\\d{4}-W\\d{2}';
   private static final String LATEST = 'latest';
+  /** A save this soon after the creation is still the agent's (the same insert or an automation on it). */
+  private static final Integer SAME_SAVE_SECONDS = 60;
 
   /**
    * Which plan, and whether to delete now.
@@ -139,7 +143,20 @@ public with sharing class LOBA_AnularPlano {
     );
   }
 
-  /** The future visits and open tasks of every week asked for, in two queries. */
+  /**
+   * Whether the rep changed a planned record after the agent created it (then it is his and stays).
+   * @param created When it was created
+   * @param lastModified When it was last changed
+   * @return True when it was saved again later than the creation itself
+   */
+  @TestVisible
+  private static Boolean changedByRep(Datetime created, Datetime lastModified) {
+    return created != null &&
+      lastModified != null &&
+      lastModified > created.addSeconds(SAME_SAVE_SECONDS);
+  }
+
+  /** The future visits and open tasks of every week asked for, in two queries; the ones the rep changed are only counted. */
   private static void loadItems(
     List<Job> jobs,
     Set<String> weeks,
@@ -150,29 +167,43 @@ public with sharing class LOBA_AnularPlano {
       return;
     }
     Map<String, List<Event>> eventsByWeek = new Map<String, List<Event>>();
+    Map<String, Integer> changedEventsByWeek = new Map<String, Integer>();
     for (Event planned : LOBA_CalendarSelector.selectPlanEvents(rep, weeks)) {
       String week = planned.LOBA_Plano_Semana__c;
-      if (planned.StartDateTime >= now) {
-        if (!eventsByWeek.containsKey(week)) {
-          eventsByWeek.put(week, new List<Event>());
-        }
-        eventsByWeek.get(week).add(planned);
+      if (planned.StartDateTime < now) {
+        continue;
       }
+      if (changedByRep(planned.CreatedDate, planned.LastModifiedDate)) {
+        changedEventsByWeek.put(week, (changedEventsByWeek.get(week) ?? 0) + 1);
+        continue;
+      }
+      if (!eventsByWeek.containsKey(week)) {
+        eventsByWeek.put(week, new List<Event>());
+      }
+      eventsByWeek.get(week).add(planned);
     }
     Map<String, List<Task>> tasksByWeek = new Map<String, List<Task>>();
+    Map<String, Integer> changedTasksByWeek = new Map<String, Integer>();
     for (Task planned : LOBA_CalendarSelector.selectPlanTasks(rep, weeks)) {
       String week = planned.LOBA_Plano_Semana__c;
-      if (!planned.IsClosed) {
-        if (!tasksByWeek.containsKey(week)) {
-          tasksByWeek.put(week, new List<Task>());
-        }
-        tasksByWeek.get(week).add(planned);
+      if (planned.IsClosed) {
+        continue;
       }
+      if (changedByRep(planned.CreatedDate, planned.LastModifiedDate)) {
+        changedTasksByWeek.put(week, (changedTasksByWeek.get(week) ?? 0) + 1);
+        continue;
+      }
+      if (!tasksByWeek.containsKey(week)) {
+        tasksByWeek.put(week, new List<Task>());
+      }
+      tasksByWeek.get(week).add(planned);
     }
     for (Job job : jobs) {
       if (job.week != null) {
         job.events = eventsByWeek.get(job.week) ?? new List<Event>();
         job.tasks = tasksByWeek.get(job.week) ?? new List<Task>();
+        job.changedEvents = changedEventsByWeek.get(job.week) ?? 0;
+        job.changedTasks = changedTasksByWeek.get(job.week) ?? 0;
       }
     }
   }
@@ -219,6 +250,9 @@ public with sharing class LOBA_AnularPlano {
     String error;
     List<Event> events = new List<Event>();
     List<Task> tasks = new List<Task>();
+    /** Future visits and open tasks of the plan that the rep changed: they stay. */
+    Integer changedEvents = 0;
+    Integer changedTasks = 0;
     Integer deletedEvents = 0;
     Integer deletedTasks = 0;
     String failure;
@@ -258,10 +292,17 @@ public with sharing class LOBA_AnularPlano {
       }
       String label = label(week);
       if (events.isEmpty() && tasks.isEmpty()) {
-        response.resumo =
-          'O plano da ' +
-          label +
-          ' não tem visitas futuras nem tarefas por fazer: nada a anular.';
+        response.resumo = changedEvents + changedTasks == 0
+          ? 'O plano da ' +
+            label +
+            ' não tem visitas futuras nem tarefas por fazer: nada a anular.'
+          : 'O plano da ' +
+            label +
+            ' só tem ' +
+            changedCounts() +
+            ' que alteraste depois de agendar: ' +
+            (changedEvents + changedTasks == 1 ? 'fica' : 'ficam') +
+            ', nada a anular.';
         return response;
       }
       if (request.confirmar != true) {
@@ -273,7 +314,9 @@ public with sharing class LOBA_AnularPlano {
           label +
           ': ' +
           counts(events.size(), tasks.size()) +
-          ' por fazer. As tarefas feitas e as visitas que já passaram ficam, tal como o que criaste à mão. Confirmas?';
+          ' por fazer. As tarefas feitas e as visitas que já passaram ficam, tal como o que criaste à mão.' +
+          changedNote() +
+          ' Confirmas?';
         return response;
       }
       response.visitas = deletedEvents;
@@ -289,10 +332,36 @@ public with sharing class LOBA_AnularPlano {
         ': ' +
         counts(deletedEvents, deletedTasks) +
         '.' +
+        changedNote() +
         (failure == null
           ? ''
           : ' Alguns itens não foram apagados: ' + failure + '.');
       return response;
+    }
+
+    /** " Ficam também 1 visita e 2 tarefas que alteraste depois de agendar."; empty when he changed none. */
+    String changedNote() {
+      Integer changed = changedEvents + changedTasks;
+      if (changed == 0) {
+        return '';
+      }
+      return (changed == 1 ? ' Fica também ' : ' Ficam também ') +
+        changedCounts() +
+        ' que alteraste depois de agendar.';
+    }
+
+    /** "1 visita e 2 tarefas", leaving out a zero. */
+    String changedCounts() {
+      List<String> parts = new List<String>();
+      if (changedEvents > 0) {
+        parts.add(
+          changedEvents + (changedEvents == 1 ? ' visita' : ' visitas')
+        );
+      }
+      if (changedTasks > 0) {
+        parts.add(changedTasks + (changedTasks == 1 ? ' tarefa' : ' tarefas'));
+      }
+      return String.join(parts, ' e ');
     }
   }
 
