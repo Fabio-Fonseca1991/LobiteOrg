@@ -133,6 +133,24 @@ private class LOBA_ListarOportunidadesTest {
       'Header, 2 deals, the rest, totals: ' + response.lista
     );
     Assert.areEqual('… e mais 3', lines[3], 'Says how many are left out');
+    Assert.areEqual(2, response.registos.size(), 'A card per deal shown');
+  }
+
+  @IsTest
+  static void shouldGiveCards_ForTheFirstFiveDealsInListOrder() {
+    LOBA_ListarOportunidades.Response response = listDeals(null, 'valor', null);
+
+    Assert.areEqual(
+      LOBA_Cartoes.MAX_CARDS,
+      response.registos.size(),
+      'Five cards'
+    );
+    Assert.areEqual(
+      LOBA_TestDataFactory.OPP_QUOTATION,
+      response.registos[0].Name,
+      'Biggest deal first, as in the list'
+    );
+    Assert.isNotNull(response.registos[0].Id, 'The card opens the record');
   }
 
   @IsTest

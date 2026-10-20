@@ -122,6 +122,16 @@ private class LOBA_EmailsPorResponderTest {
       lines[3]
     );
     Assert.isTrue(lines[3].contains('dá um prazo: «até dia 31»'), lines[3]);
+    Assert.areEqual(
+      3,
+      response.registos.size(),
+      'A card per deal: ' + response.registos
+    );
+    Assert.areEqual(
+      LOBA_TestDataFactory.OPP_CONTROLO,
+      response.registos[0].Name,
+      'The first email deal first'
+    );
     Assert.isTrue(
       lines[3].contains('quem escreve tem o papel Compras no negócio'),
       lines[3]

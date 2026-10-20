@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>LOBA_Garantia_Anos__c</fullName>
+    <description
+  >Especificação lida pelo Agente Comercial: 3 anos ou mais é um argumento, 1 ano é um contra.</description>
+    <externalId>false</externalId>
+    <inlineHelpText>Anos de garantia do fabricante.</inlineHelpText>
+    <label>Garantia (anos)</label>
+    <precision>2</precision>
+    <scale>0</scale>
+    <trackTrending>false</trackTrending>
+    <required>false</required>
+    <trackHistory>false</trackHistory>
+    <type>Number</type>
+</CustomField>

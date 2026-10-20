@@ -51,6 +51,11 @@ public with sharing class LOBA_ContextoOportunidade {
     public String candidatos;
     @InvocableVariable(label='Id da oportunidade')
     public Id opportunityId;
+    @InvocableVariable(
+      label='Oportunidade'
+      description='O registo da oportunidade, que o painel mostra como cartão para a abrir'
+    )
+    public Opportunity registo;
   }
 
   /**
@@ -114,6 +119,7 @@ public with sharing class LOBA_ContextoOportunidade {
       Facts found = factsById.get(match.ids[0]);
       response.sucesso = true;
       response.opportunityId = match.ids[0];
+      response.registo = found.record;
       response.contexto =
         found.text +
         (found.pitch != null && (request.pitch == true || found.proposalStage)
@@ -130,6 +136,8 @@ public with sharing class LOBA_ContextoOportunidade {
     String pitch;
     /** Open and in Proposta: the pitch comes without being asked. */
     Boolean proposalStage;
+    /** The deal as a record, for its card in the conversation. */
+    Opportunity record;
   }
 
   /** Context, risk, alert and probability of each deal, as the agent reads them, and the pitch where needed. */
@@ -168,6 +176,7 @@ public with sharing class LOBA_ContextoOportunidade {
       );
       Facts found = new Facts();
       found.proposalStage = isProposalStage(context);
+      found.record = LOBA_Cartoes.opportunity(context);
       found.text = String.join(
         new List<String>{
           LOBA_OpportunityContextFormatter.format(context),

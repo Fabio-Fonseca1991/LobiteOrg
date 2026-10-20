@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>LOBA_Capacidade__c</fullName>
+    <description
+  >Especificação lida pelo Agente Comercial para comparar produtos (prós e contras).</description>
+    <externalId>false</externalId>
+    <inlineHelpText
+  >Capacidade do equipamento em palavras simples, por exemplo 6 tabuleiros GN 1/1 ou 600 L.</inlineHelpText>
+    <label>Capacidade</label>
+    <length>80</length>
+    <required>false</required>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Text</type>
+    <unique>false</unique>
+</CustomField>
