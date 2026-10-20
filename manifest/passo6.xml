@@ -20,6 +20,11 @@
         <members>LOBA_CriarTarefaTest</members>
         <members>LOBA_DataHora</members>
         <members>LOBA_DataHoraTest</members>
+        <members>LOBA_EmailSelector</members>
+        <members>LOBA_EmailsPorResponder</members>
+        <members>LOBA_EmailsPorResponderTest</members>
+        <members>LOBA_EmailsPrioridade</members>
+        <members>LOBA_EmailsPrioridadeTest</members>
         <members>LOBA_Feriados</members>
         <members>LOBA_FeriadosTest</members>
         <members>LOBA_HighSeason</members>
@@ -55,6 +60,8 @@
         <members>LOBA_ProspectosPerto</members>
         <members>LOBA_ResumoConta</members>
         <members>LOBA_ResumoContaTest</members>
+        <members>LOBA_RiskAlertCheck</members>
+        <members>LOBA_RiskAlertCheckTest</members>
         <members>LOBA_SimilarDeals</members>
         <members>LOBA_SinaisConta</members>
         <members>LOBA_SinaisContaTest</members>

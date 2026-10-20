@@ -38,6 +38,21 @@ private class LOBA_RiskAlertCheckTest {
   }
 
   @IsTest
+  static void shouldIgnoreClientEmail_WhenReadAfterAlert() {
+    LOBA_Alerta__c alert = openAlert(null);
+    EmailMessage received = LOBA_TestDataFactory.newReceivedEmail(
+      opportunity().Id,
+      'Pedido',
+      'Podem ligar-me?',
+      0
+    );
+    received.Status = '1';
+    insert received;
+
+    assertNotTreated(alert);
+  }
+
+  @IsTest
   static void shouldFindNextStep_WhenTaskDueWithinSevenDays() {
     LOBA_Alerta__c alert = openAlert(null);
     insert openTask(3);

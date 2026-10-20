@@ -7,6 +7,7 @@ The optional date is the reference day (default 2026-10-15). Every open deal and
 rebuild with the load day before a demo: risk signals are "days since", and loaded later they drift.
 
 Writes historico.json, historico.md and apex/*.apex. Deterministic (fixed seed), so a rebuild gives the same files.
+The last loader adds client emails to the rep (Passo 6, emails to answer), timed in hours before the moment it runs.
 Everything is simulated and flagged: opportunities carry MARCA in Description, contacts are fictional people
 with @exemplo.invalid emails. Loading needs the LOBA_Carga_Dados permission set (CreatedDate in the past).
 """
@@ -237,8 +238,49 @@ for nome in CONTAS_ESCOPO:
         f2, c2 = SEGUNDO[tipo(acc)]
         SEG[nome] = novo_contacto(nome, f2, c2, nome=fixo and fixo[2])
 # Vila Galé buys centrally: the group's purchasing manager sits on the Entidade.
-VG_COMPRAS = novo_contacto(ENT["VGALE"]["Name"], "Compras", "Diretora de compras do grupo", canal="Email",
+VG_COMPRAS = novo_contacto(ENT["VGALE"]["Name"], "Compras", "Diretor de compras do grupo", canal="Email",
                            nome=("Patrícia", "Monteiro"), entidade=True)
+
+# ---- client emails to the rep (Passo 6, "emails por responder") --------------------------------------------------
+# Received by whoever runs the loader, timed in hours before it runs. Six wait for an answer and two were already
+# answered (by an email reply, by a call) to show they drop off. Grande Real's decision-maker writes none: he doesn't
+# open emails and prefers the phone (Comercial showcase).
+EMAILS = [
+    {"de": DEC["Pastéis de Belém"], "horas": 3, "estado": "0",
+     "assunto": "Câmara frigorífica avariada outra vez",
+     "texto": "Bom dia,\n\nA câmara frigorífica avariou outra vez esta manhã e estamos a perder produto. Conseguem "
+              "antecipar a substituição que está na vossa proposta? Precisamos de uma resposta hoje.\n\nObrigada"},
+    {"de": DEC["Cervejaria Ramiro"], "horas": 26, "estado": "1",
+     "assunto": "Proposta da cozinha",
+     "texto": "Boa tarde,\n\nRecebemos uma proposta da Frio Atlântico 8% abaixo da vossa. Conseguem rever a proposta "
+              "até sexta? Decidimos na reunião de sócios da próxima semana.\n\nCumprimentos"},
+    {"de": DEC["Pousada Mosteiro de Guimarães"], "horas": 50, "estado": "1",
+     "assunto": "Renovação do contrato de assistência",
+     "texto": "Olá,\n\nO nosso contrato de assistência acaba no fim do mês. Podem enviar a proposta de renovação? Não "
+              "queremos ficar sem cobertura na época de Natal.\n\nObrigada"},
+    {"de": DEC["Hotel Vila Galé Santa Cruz"], "horas": 70, "estado": "0",
+     "assunto": "Levantamento técnico da cozinha",
+     "texto": "Bom dia,\n\nQuando podem vir fazer o levantamento técnico da cozinha? A obra começa em janeiro e o "
+              "arquiteto precisa das vossas medidas.\n\nCumprimentos"},
+    {"de": VG_COMPRAS, "horas": 8, "estado": "0",
+     "assunto": "Proposta para a cozinha de Ponte de Lima",
+     "texto": "Bom dia,\n\nPara avançarmos com a aprovação do grupo, precisamos da vossa proposta até dia 31, com a "
+              "extração de fumos incluída.\n\nCumprimentos"},
+    {"de": SEG["Pousada de São Bartolomeu"], "horas": 100, "estado": "1",
+     "assunto": "Catálogo de fornos",
+     "texto": "Olá,\n\nPor curiosidade, têm catálogo de fornos combinados? Estamos a pensar nisso para o próximo "
+              "ano.\n\nObrigado"},
+    {"de": DEC["A Brasileira"], "horas": 72, "estado": "1",
+     "assunto": "Entrega da máquina de café",
+     "texto": "Olá,\n\nQual é o prazo de entrega da máquina nova, se avançarmos?\n\nObrigado",
+     "resposta": {"tipo": "email", "horas": 48,
+                  "texto": "Olá Duarte,\n\nObrigado pela pergunta. Ligo-lhe amanhã para combinarmos a data de "
+                           "entrega.\n\nCumprimentos"}},
+    {"de": DEC["Pousada Convento de Tavira"], "horas": 96, "estado": "1",
+     "assunto": "Instalação da máquina de lavar",
+     "texto": "Bom dia,\n\nPodem confirmar se a instalação inclui a remoção da máquina antiga?\n\nCumprimentos",
+     "resposta": {"tipo": "chamada", "horas": 72, "assunto": "Chamada: resposta ao email sobre a instalação"}},
+]
 
 # ---------------------------------------------------------------- products and deal fields
 
@@ -973,17 +1015,85 @@ for (Id oid : quoteByOpp.keySet()) { sync.add(new Opportunity(Id = oid, SyncedQu
 update sync;
 System.debug(LoggingLevel.ERROR, 'RESULT inserted ' + os.size() + ' oportunidades, ' + li.size() + ' linhas, ' + pa.size() + ' papeis, ' + ts.size() + ' tarefas, ' + ev.size() + ' reunioes, ' + qs.size() + ' propostas');
 """
-LIMPAR = CABECALHO + f"""// Deletes the Passo 3 history: opportunities flagged '{MARCA}' (their lines, roles, tasks and meetings go
-// with them) and the fictional contacts (@{EMAIL_DOMINIO}). Accounts, products and price books stay.
+LIMPAR = CABECALHO + f"""// Deletes the Passo 3 history: the emails with the fictional contacts, the opportunities flagged '{MARCA}'
+// (their lines, roles, tasks and meetings go with them) and the fictional contacts (@{EMAIL_DOMINIO}). Accounts,
+// products and price books stay.
 List<Opportunity> os = new List<Opportunity>();
 for (Opportunity o : [SELECT Id, Description FROM Opportunity]) {{
     if (o.Description != null && o.Description.startsWith('{MARCA}')) {{ os.add(o); }}
 }}
+delete [SELECT Id FROM EmailMessage WHERE FromAddress LIKE '%@{EMAIL_DOMINIO}' OR ToAddress LIKE '%@{EMAIL_DOMINIO}'];
 delete os;
 List<Contact> cs = [SELECT Id FROM Contact WHERE Email LIKE '%@{EMAIL_DOMINIO}'];
 delete cs;
 System.debug(LoggingLevel.ERROR, 'RESULT deleted ' + os.size() + ' oportunidades e ' + cs.size() + ' contactos');
 """
+LOADER_EMAILS = """// Client emails to whoever runs it, as Enhanced Email stores synced mail: EmailMessage (Incoming) from the
+// contact to the rep, on the contact's open deal; Salesforce adds a task to each. Times are hours before now.
+// Runs again cleanly: it first deletes the emails with the fictional contacts.
+delete [SELECT Id FROM EmailMessage WHERE FromAddress LIKE '%@__DOMINIO__' OR ToAddress LIKE '%@__DOMINIO__'];
+List<Object> rows = (List<Object>) JSON.deserializeUntyped(dados);
+Set<String> enderecos = new Set<String>();
+for (Object x : rows) { enderecos.add((String) ((Map<String, Object>) x).get('de')); }
+Map<String, Contact> pessoas = new Map<String, Contact>();
+for (Contact c : [SELECT Id, Name, Email FROM Contact WHERE Email IN :enderecos]) { pessoas.put(c.Email, c); }
+Map<String, Id> negocios = new Map<String, Id>();
+for (OpportunityContactRole r : [SELECT Contact.Email, OpportunityId FROM OpportunityContactRole
+        WHERE Contact.Email IN :enderecos AND Opportunity.IsClosed = false]) {
+    negocios.put(r.Contact.Email, r.OpportunityId);
+}
+String eu = UserInfo.getUserEmail();
+Datetime agora = Datetime.now();
+List<EmailMessage> recebidos = new List<EmailMessage>();
+for (Object x : rows) {
+    Map<String, Object> m = (Map<String, Object>) x;
+    Contact c = pessoas.get((String) m.get('de'));
+    if (c == null || !negocios.containsKey(c.Email)) { throw new IllegalArgumentException('Contacto sem oportunidade aberta: ' + m.get('de')); }
+    recebidos.add(new EmailMessage(Incoming = true, Status = (String) m.get('estado'), Subject = (String) m.get('assunto'),
+        TextBody = (String) m.get('texto'), FromName = c.Name, FromAddress = c.Email, ToAddress = eu,
+        MessageDate = agora.addHours(-Integer.valueOf(m.get('horas'))), RelatedToId = negocios.get(c.Email)));
+}
+insert recebidos;
+List<EmailMessageRelation> ligacoes = new List<EmailMessageRelation>();
+List<EmailMessage> respostas = new List<EmailMessage>();
+List<Id> respondidos = new List<Id>();
+List<Task> chamadas = new List<Task>();
+for (Integer i = 0; i < rows.size(); i++) {
+    Map<String, Object> m = (Map<String, Object>) rows[i];
+    EmailMessage e = recebidos[i];
+    Contact c = pessoas.get((String) m.get('de'));
+    ligacoes.add(new EmailMessageRelation(EmailMessageId = e.Id, RelationId = c.Id, RelationType = 'FromAddress'));
+    ligacoes.add(new EmailMessageRelation(EmailMessageId = e.Id, RelationId = UserInfo.getUserId(), RelationType = 'ToAddress'));
+    Map<String, Object> r = (Map<String, Object>) m.get('resposta');
+    if (r == null) { continue; }
+    Datetime quando = agora.addHours(-Integer.valueOf(r.get('horas')));
+    if (r.get('tipo') == 'email') {
+        respostas.add(new EmailMessage(Incoming = false, Status = '3', Subject = 'RE: ' + e.Subject, TextBody = (String) r.get('texto'),
+            FromAddress = eu, ToAddress = c.Email, MessageDate = quando, RelatedToId = e.RelatedToId, ReplyToEmailMessageId = e.Id));
+        respondidos.add(c.Id);
+        e.Status = '2';
+    } else {
+        chamadas.add(new Task(WhatId = e.RelatedToId, WhoId = c.Id, Subject = (String) r.get('assunto'), TaskSubtype = 'Call',
+            Status = 'Completed', Priority = 'Normal', ActivityDate = quando.date(), CreatedDate = quando));
+    }
+}
+insert ligacoes;
+insert respostas;
+List<EmailMessageRelation> ligacoesRespostas = new List<EmailMessageRelation>();
+Set<Id> tarefasRespostas = new Set<Id>();
+for (Integer i = 0; i < respostas.size(); i++) {
+    ligacoesRespostas.add(new EmailMessageRelation(EmailMessageId = respostas[i].Id, RelationId = UserInfo.getUserId(), RelationType = 'FromAddress'));
+    ligacoesRespostas.add(new EmailMessageRelation(EmailMessageId = respostas[i].Id, RelationId = respondidos[i], RelationType = 'ToAddress'));
+}
+insert ligacoesRespostas;
+update recebidos;
+// The client opened the rep's replies (the risk engine reads LOBA_Email_Aberto__c on email tasks).
+List<Task> abertas = [SELECT Id FROM Task WHERE Id IN (SELECT ActivityId FROM EmailMessage WHERE Id IN :respostas)];
+for (Task t : abertas) { t.LOBA_Email_Aberto__c = true; }
+update abertas;
+insert chamadas;
+System.debug(LoggingLevel.ERROR, 'RESULT inserted ' + recebidos.size() + ' emails recebidos, ' + respostas.size() + ' respostas e ' + chamadas.size() + ' chamadas');
+""".replace("__DOMINIO__", EMAIL_DOMINIO)
 
 
 def apex_lit(s):
@@ -1020,7 +1130,10 @@ n_contactos = i
 ordem = sorted(opps, key=lambda o: o["_criada"])
 for i, grupo in enumerate(chunks([publico(o) for o in ordem], LOADER_OPPS), start=n_contactos + 1):
     (apex_dir / f"{i}-oportunidades.apex").write_text(script(grupo, LOADER_OPPS), encoding="utf-8")
-n_scripts = i
+n_scripts = i + 1
+(apex_dir / f"{n_scripts}-emails.apex").write_text(
+    CABECALHO + "String dados = " + apex_lit(json.dumps(EMAILS, ensure_ascii=False, separators=(",", ":")))
+    + ";\n" + LOADER_EMAILS, encoding="utf-8")
 
 # ---- review table -----------------------------------------------------------------------------------------------
 
@@ -1115,6 +1228,18 @@ md += ["", "## Contactos (fictícios)", "", "| Conta | Nome | Cargo | Canal pref
 for c in contactos:
     f = c["campos"]
     md.append(f"| {cel(c['conta'])} | {f['FirstName']} {f['LastName']} | {f['Title']} | {f['LOBA_Canal_Preferido__c']} |")
+NOME_CONTACTO = {c["key"]: f'{c["campos"]["FirstName"]} {c["campos"]["LastName"]}' for c in contactos}
+CONTA_CONTACTO = {c["key"]: c["conta"] for c in contactos}
+md += ["", "## Emails de clientes (Passo 6, emails por responder)", "",
+       "Recebidos por quem corre o último script, com a hora contada para trás a partir desse momento. Seis esperam "
+       "resposta; dois já foram respondidos (por email e por chamada) e não aparecem na lista do agente.", "",
+       "| De | Conta | Há (horas) | Estado | Assunto | Resposta |", "| --- | --- | --- | --- | --- | --- |"]
+ESTADO = {"0": "Novo", "1": "Lido"}
+for e in EMAILS:
+    r = e.get("resposta")
+    resposta = "" if not r else (f"email há {r['horas']} h" if r["tipo"] == "email" else f"chamada há {r['horas']} h")
+    md.append(f"| {NOME_CONTACTO[e['de']]} | {cel(CONTA_CONTACTO[e['de']])} | {e['horas']} | {ESTADO[e['estado']]} | "
+              f"{cel(e['assunto'])} | {resposta} |")
 md += ["", f"Carregar: os scripts `data/passo3/apex/1-` a `{n_scripts}-` por ordem (contactos primeiro), "
        "com `sf apex run --file`. Limpar: `0-limpar.apex`.", ""]
 (OUT / "historico.md").write_text("\n".join(md), encoding="utf-8")

@@ -83,54 +83,69 @@ Motivos de perda: Concorrência 19, Preço 18, Sem orçamento 16, Projeto adiado
 
 ## Contactos (fictícios)
 
-| Conta                                                     | Nome               | Cargo                         | Canal preferido |
-| --------------------------------------------------------- | ------------------ | ----------------------------- | --------------- |
-| Grande Real Santa Eulália Resort Hotel Spa                | Rui Matos          | Diretor de F&B                | Telefone        |
-| Grande Real Santa Eulália Resort Hotel Spa                | Marta Seixas       | Chef executivo                | Presencial      |
-| Hotel Mercure Porto Gaia                                  | Raquel Mendes      | Diretora de F&B               | Email           |
-| Hotel Mercure Porto Gaia                                  | Carla Almeida      | Chef executivo                | Email           |
-| Pousada Convento de Tavira                                | Pedro Vieira       | Diretor de F&B                | Email           |
-| Pousada Convento de Tavira                                | Gonçalo Nunes      | Chef de cozinha               | Email           |
-| Pousada de Viseu                                          | Gonçalo Vieira     | Diretor de F&B                | Telefone        |
-| Pousada de Viseu                                          | Nuno Reis          | Chef de cozinha               | WhatsApp        |
-| Pousada Mosteiro de Guimarães                             | Catarina Cunha     | Diretora de F&B               | Email           |
-| Pousada Mosteiro de Guimarães                             | Catarina Reis      | Chef de cozinha               | Telefone        |
-| Casas da Lapa                                             | Sofia Faria        | Diretora-geral                | Email           |
-| Aldeia da Pedralva                                        | Patrícia Valente   | Gerente                       | Telefone        |
-| Casas do Pastor                                           | Ana Neves          | Gerente                       | Email           |
-| Liiiving in Porto \| Bonjardim1079 SB                     | Marta Quintela     | Gestora de alojamento         | Telefone        |
-| Quinta da Barra By Algartur                               | Helena Reis        | Gestora de alojamento         | Email           |
-| A Brasileira                                              | Duarte Reis        | Gerente                       | WhatsApp        |
-| Café Arcada                                               | Catarina Brito     | Gerente                       | WhatsApp        |
-| Fábrica Coffee Roasters - Rua das Flores                  | Raquel Neves       | Gerente                       | Telefone        |
-| Confeitaria Nacional                                      | Jorge Neves        | Gerente                       | WhatsApp        |
-| A Padaria Portuguesa - Sá da Bandeira                     | Rita Monteiro      | Gerente                       | Telefone        |
-| TOPO Martim Moniz                                         | Sérgio Carvalho    | Gerente                       | Email           |
-| Cantinho do Avillez Porto                                 | Sofia Machado      | Chef executivo                | Telefone        |
-| Cantinho do Avillez Porto                                 | Luísa Brito        | Responsável de compras        | Telefone        |
-| Restaurante Ramires                                       | Carla Machado      | Chef executivo                | Email           |
-| Restaurante Ramires                                       | Duarte Valente     | Responsável de compras        | Telefone        |
-| Cervejaria Ramiro                                         | Nuno Valente       | Chef executivo                | Presencial      |
-| Cervejaria Ramiro                                         | Sofia Quintela     | Responsável de compras        | Email           |
-| Hotel Vila Galé Collection Ponte de Lima Vineyards        | Helena Cardoso     | Diretora de F&B               | Email           |
-| Hotel Vila Galé Collection Ponte de Lima Vineyards        | Tiago Barros       | Chef de cozinha               | Email           |
-| Lx Boutique Hotel                                         | Ana Fernandes      | Diretora de F&B               | Telefone        |
-| Lx Boutique Hotel                                         | Vasco Fernandes    | Chef executivo                | Telefone        |
-| Hotel Vila Galé Santa Cruz                                | Miguel Ramos       | Diretor de F&B                | Email           |
-| Hotel Vila Galé Santa Cruz                                | Paulo Vieira       | Chef executivo                | Telefone        |
-| Pousada de São Bartolomeu                                 | Sofia Rocha        | Diretora de F&B               | WhatsApp        |
-| Pousada de São Bartolomeu                                 | Tiago Carvalho     | Chef de cozinha               | WhatsApp        |
-| Pousada do Castelo de Alvito                              | Ana Ribeiro        | Diretora de F&B               | WhatsApp        |
-| Pousada do Castelo de Alvito                              | Vítor Brito        | Chef de cozinha               | Presencial      |
-| Hotel Rural da Barrosinha                                 | Miguel Neves       | Diretor-geral                 | Telefone        |
-| Restaurante Fialho                                        | Raquel Brito       | Chef executivo                | Email           |
-| Restaurante Fialho                                        | Duarte Teixeira    | Responsável de compras        | Telefone        |
-| Zé Manel dos Ossos                                        | Catarina Antunes   | Chef executivo                | Telefone        |
-| Pastéis de Belém                                          | Filipa Rocha       | Gerente                       | WhatsApp        |
-| Telepizza Braga                                           | Beatriz Carvalho   | Gerente de loja               | Email           |
-| Telepizza Braga                                           | Patrícia Fernandes | Responsável de manutenção     | Telefone        |
-| Frangasqueira Nacional                                    | Joana Quintela     | Gerente de loja               | Telefone        |
-| Frangasqueira Nacional                                    | André Reis         | Responsável de manutenção     | WhatsApp        |
-| Vila Galé - Sociedade de Empreendimentos Turísticos, S.A. | Patrícia Monteiro  | Diretoraa de compras do grupo | Email           |
+| Conta                                                     | Nome               | Cargo                        | Canal preferido |
+| --------------------------------------------------------- | ------------------ | ---------------------------- | --------------- |
+| Grande Real Santa Eulália Resort Hotel Spa                | Rui Matos          | Diretor de F&B               | Telefone        |
+| Grande Real Santa Eulália Resort Hotel Spa                | Marta Seixas       | Chef executivo               | Presencial      |
+| Hotel Mercure Porto Gaia                                  | Raquel Mendes      | Diretora de F&B              | Email           |
+| Hotel Mercure Porto Gaia                                  | Carla Almeida      | Chef executivo               | Email           |
+| Pousada Convento de Tavira                                | Pedro Vieira       | Diretor de F&B               | Email           |
+| Pousada Convento de Tavira                                | Gonçalo Nunes      | Chef de cozinha              | Email           |
+| Pousada de Viseu                                          | Gonçalo Vieira     | Diretor de F&B               | Telefone        |
+| Pousada de Viseu                                          | Nuno Reis          | Chef de cozinha              | WhatsApp        |
+| Pousada Mosteiro de Guimarães                             | Catarina Cunha     | Diretora de F&B              | Email           |
+| Pousada Mosteiro de Guimarães                             | Catarina Reis      | Chef de cozinha              | Telefone        |
+| Casas da Lapa                                             | Sofia Faria        | Diretora-geral               | Email           |
+| Aldeia da Pedralva                                        | Patrícia Valente   | Gerente                      | Telefone        |
+| Casas do Pastor                                           | Ana Neves          | Gerente                      | Email           |
+| Liiiving in Porto \| Bonjardim1079 SB                     | Marta Quintela     | Gestora de alojamento        | Telefone        |
+| Quinta da Barra By Algartur                               | Helena Reis        | Gestora de alojamento        | Email           |
+| A Brasileira                                              | Duarte Reis        | Gerente                      | WhatsApp        |
+| Café Arcada                                               | Catarina Brito     | Gerente                      | WhatsApp        |
+| Fábrica Coffee Roasters - Rua das Flores                  | Raquel Neves       | Gerente                      | Telefone        |
+| Confeitaria Nacional                                      | Jorge Neves        | Gerente                      | WhatsApp        |
+| A Padaria Portuguesa - Sá da Bandeira                     | Rita Monteiro      | Gerente                      | Telefone        |
+| TOPO Martim Moniz                                         | Sérgio Carvalho    | Gerente                      | Email           |
+| Cantinho do Avillez Porto                                 | Sofia Machado      | Chef executivo               | Telefone        |
+| Cantinho do Avillez Porto                                 | Luísa Brito        | Responsável de compras       | Telefone        |
+| Restaurante Ramires                                       | Carla Machado      | Chef executivo               | Email           |
+| Restaurante Ramires                                       | Duarte Valente     | Responsável de compras       | Telefone        |
+| Cervejaria Ramiro                                         | Nuno Valente       | Chef executivo               | Presencial      |
+| Cervejaria Ramiro                                         | Sofia Quintela     | Responsável de compras       | Email           |
+| Hotel Vila Galé Collection Ponte de Lima Vineyards        | Helena Cardoso     | Diretora de F&B              | Email           |
+| Hotel Vila Galé Collection Ponte de Lima Vineyards        | Tiago Barros       | Chef de cozinha              | Email           |
+| Lx Boutique Hotel                                         | Ana Fernandes      | Diretora de F&B              | Telefone        |
+| Lx Boutique Hotel                                         | Vasco Fernandes    | Chef executivo               | Telefone        |
+| Hotel Vila Galé Santa Cruz                                | Miguel Ramos       | Diretor de F&B               | Email           |
+| Hotel Vila Galé Santa Cruz                                | Paulo Vieira       | Chef executivo               | Telefone        |
+| Pousada de São Bartolomeu                                 | Sofia Rocha        | Diretora de F&B              | WhatsApp        |
+| Pousada de São Bartolomeu                                 | Tiago Carvalho     | Chef de cozinha              | WhatsApp        |
+| Pousada do Castelo de Alvito                              | Ana Ribeiro        | Diretora de F&B              | WhatsApp        |
+| Pousada do Castelo de Alvito                              | Vítor Brito        | Chef de cozinha              | Presencial      |
+| Hotel Rural da Barrosinha                                 | Miguel Neves       | Diretor-geral                | Telefone        |
+| Restaurante Fialho                                        | Raquel Brito       | Chef executivo               | Email           |
+| Restaurante Fialho                                        | Duarte Teixeira    | Responsável de compras       | Telefone        |
+| Zé Manel dos Ossos                                        | Catarina Antunes   | Chef executivo               | Telefone        |
+| Pastéis de Belém                                          | Filipa Rocha       | Gerente                      | WhatsApp        |
+| Telepizza Braga                                           | Beatriz Carvalho   | Gerente de loja              | Email           |
+| Telepizza Braga                                           | Patrícia Fernandes | Responsável de manutenção    | Telefone        |
+| Frangasqueira Nacional                                    | Joana Quintela     | Gerente de loja              | Telefone        |
+| Frangasqueira Nacional                                    | André Reis         | Responsável de manutenção    | WhatsApp        |
+| Vila Galé - Sociedade de Empreendimentos Turísticos, S.A. | Patrícia Monteiro  | Diretora de compras do grupo | Email           |
 
-Carregar: os scripts `data/passo3/apex/1-` a `24-` por ordem (contactos primeiro), com `sf apex run --file`. Limpar: `0-limpar.apex`.
+## Emails de clientes (Passo 6, emails por responder)
+
+Recebidos por quem corre o último script, com a hora contada para trás a partir desse momento. Seis esperam resposta; dois já foram respondidos (por email e por chamada) e não aparecem na lista do agente.
+
+| De                | Conta                                                     | Há (horas) | Estado | Assunto                                  | Resposta        |
+| ----------------- | --------------------------------------------------------- | ---------- | ------ | ---------------------------------------- | --------------- |
+| Filipa Rocha      | Pastéis de Belém                                          | 3          | Novo   | Câmara frigorífica avariada outra vez    |                 |
+| Nuno Valente      | Cervejaria Ramiro                                         | 26         | Lido   | Proposta da cozinha                      |                 |
+| Catarina Cunha    | Pousada Mosteiro de Guimarães                             | 50         | Lido   | Renovação do contrato de assistência     |                 |
+| Miguel Ramos      | Hotel Vila Galé Santa Cruz                                | 70         | Novo   | Levantamento técnico da cozinha          |                 |
+| Patrícia Monteiro | Vila Galé - Sociedade de Empreendimentos Turísticos, S.A. | 8          | Novo   | Proposta para a cozinha de Ponte de Lima |                 |
+| Tiago Carvalho    | Pousada de São Bartolomeu                                 | 100        | Lido   | Catálogo de fornos                       |                 |
+| Duarte Reis       | A Brasileira                                              | 72         | Lido   | Entrega da máquina de café               | email há 48 h   |
+| Pedro Vieira      | Pousada Convento de Tavira                                | 96         | Lido   | Instalação da máquina de lavar           | chamada há 72 h |
+
+Carregar: os scripts `data/passo3/apex/1-` a `25-` por ordem (contactos primeiro), com `sf apex run --file`. Limpar: `0-limpar.apex`.

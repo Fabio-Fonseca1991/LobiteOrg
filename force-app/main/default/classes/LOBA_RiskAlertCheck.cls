@@ -74,7 +74,14 @@ public inherited sharing class LOBA_RiskAlertCheck {
     for (Task task : [
       SELECT WhatId, CreatedDate, IsClosed, ActivityDate
       FROM Task
-      WHERE WhatId IN :opportunityIds AND CreatedDate >= :since
+      WHERE
+        WhatId IN :opportunityIds
+        AND CreatedDate >= :since
+        AND Id NOT IN (
+          SELECT ActivityId
+          FROM EmailMessage
+          WHERE Incoming = TRUE
+        )
       WITH SYSTEM_MODE
     ]) {
       String how = task.IsClosed

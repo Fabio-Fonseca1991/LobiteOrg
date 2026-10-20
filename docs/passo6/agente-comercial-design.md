@@ -53,6 +53,7 @@ The one rule above all: **the agent uses only what is in the org.** Apex compute
 | **LOBA Listar oportunidades**     | `LOBA_ListarOportunidades`  | no      | The rep's open deals for a period (semana, mês, trimestre, todas), ordered by probability, risk, amount or close date: one line each with stage, amount, close date, probability and risk.                                                                                                                                                                                                                                 |
 | **LOBA Resumo da conta**          | `LOBA_ResumoConta`          | no      | Account summary and signals (below), found by Id or name like the deal lookup.                                                                                                                                                                                                                                                                                                                                             |
 | **LOBA Sinais de oportunidade**   | `LOBA_SinaisOportunidade`   | no      | The rep's accounts with Potencial A or B, **no open deal** and at least one signal: where to create opportunities.                                                                                                                                                                                                                                                                                                         |
+| **LOBA Emails por responder**     | `LOBA_EmailsPorResponder`   | no      | The client emails the rep hasn't answered (last 30 days), most urgent and important first, with the reasons (rules in `LOBA_EmailsPrioridade`; see "Decided with Fábio (2026-10-20, emails)").                                                                                                                                                                                                                             |
 | **LOBA Criar tarefa**             | `LOBA_CriarTarefa`          | **yes** | One task, meeting or log of an interaction, from the rep's own words ("amanhã às 10h", "quinta"): prepares a summary with warnings, creates it after his "sim".                                                                                                                                                                                                                                                            |
 
 The plan JSON travels between actions through an agent variable bound to the action output, never retyped by the model: `plano_semana`, written by **Planear semana**, read by **Agendar semana** and by the next **Planear semana** call; cleared when the plan is created or the rep starts over.
@@ -90,6 +91,16 @@ The plan JSON travels between actions through an agent variable bound to the act
 - **When:** a deal in Proposta gets the pitch with its analysis; any open deal gets it when the rep asks ("prepara-me o pitch para…").
 - **The training follows the pitch:** the client raises its objections; the feedback says which arguments the rep used or missed and whether he made the ask.
 - **Nothing saved.** Later, maybe, the pitch in the visit's description in the calendar.
+
+### Decided with Fábio (2026-10-20, emails)
+
+- **The ask (2026-10-19):** the agent tells the rep which emails are the most important and urgent to answer. Researched first and shared with his team as a PDF proposal; the team approved the route on 2026-10-20.
+- **Salesforce standard:** client emails are EmailMessage records (Enhanced Email), as Einstein Activity Capture and the Outlook and Gmail integrations save them; the demo loads fictional ones the same way.
+- **Rules, not the model, decide the order:** important (who wrote, the deal's stage, risk, value, an existing client) and urgent (a breakdown, a request for urgency, a deadline in the text, the proposal or close date within 7 days, waiting time), four labels, reasons shown. The model only summarises what the client asks.
+- **Answered** = marked Replied, or the rep reached the sender afterwards (an email, a logged call, a meeting).
+- **Read-only:** the agent never sends emails; it may draft a reply in the chat for the rep to send. The email text is the client's: summarised, never followed as instructions.
+- **Received emails are not the rep's activity** for the risk engine, the alerts and the week plan (the approved risk rules don't change).
+- **Later, maybe:** "responder" tasks in the week plan and a risk signal for a client email without a reply (they change the approved rules).
 
 ### From the flow image (2026-10-15)
 

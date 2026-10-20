@@ -322,7 +322,7 @@ public inherited sharing class LOBA_AgentSelector {
   }
 
   /**
-   * A user's open tasks on some records, due between two dates.
+   * A user's open tasks on some records, due between two dates (not the tasks of received client emails).
    * @param ownerId User Id
    * @param whatIds Related record Ids (opportunities)
    * @param fromDate First due date
@@ -347,6 +347,11 @@ public inherited sharing class LOBA_AgentSelector {
         AND WhatId IN :whatIds
         AND ActivityDate >= :fromDate
         AND ActivityDate <= :toDate
+        AND Id NOT IN (
+          SELECT ActivityId
+          FROM EmailMessage
+          WHERE Incoming = TRUE
+        )
       WITH USER_MODE
       LIMIT :MAX_ROWS
     ];
