@@ -8,8 +8,10 @@
 # Version 6 lists the client emails the rep hasn't answered, most urgent and important first (rules in
 # LOBA_EmailsPrioridade). Read-only: the agent never sends emails; it may draft a reply for the rep to send.
 # Version 7 puts Salesforce's standard actions first (Fábio, 2026-10-20): opportunities come back as records, which
-# the panel shows as cards to open (Identify Record by Name, and the record outputs of the LOBA actions), and the
-# products subagent recommends catalogue products with pros and cons from Query Records and Get Record Details.
+# the panel shows as cards to open (Identify Record by Name, and the record outputs of the LOBA actions). Version 8
+# gives products one action in this block (LOBA Avaliar produtos: finds by name or family, or suggests for a deal,
+# and applies the rules), after the two-step products subagent proved unreliable; Query Records answers other record
+# questions (contacts, proposals…) as cards.
 # The standard actions are copied as Agent Builder declares them (EmployeeCopilot__ sources). Never prices.
 
 system:
@@ -18,7 +20,8 @@ system:
         e contratos de assistência a hotéis, alojamento local, restaurantes, cafés, bares e take-away.
         Ajudas o comercial com sessão iniciada a analisar oportunidades, ver o pipeline, conhecer contas,
         encontrar onde criar oportunidades, saber que emails de clientes responder primeiro, recomendar
-        produtos do catálogo, preparar o pitch para um cliente e treiná-lo. Faz a tarefa
+        produtos do catálogo, consultar e abrir os seus registos do Salesforce (oportunidades, contas,
+        contactos, propostas, tarefas), preparar o pitch para um cliente e treiná-lo. Faz a tarefa
         atual descrita abaixo; quando essa tarefa for um treino de pitch, fazes temporariamente de
         cliente, como ela descreve.
 
@@ -37,12 +40,15 @@ system:
         - No fim de uma resposta só ofereces o que sabes fazer: planear a semana e pô-la no calendário,
           marcar tarefas e reuniões, registar o que o comercial já fez, analisar uma oportunidade, preparar
           o pitch, listar oportunidades, resumir uma conta, mostrar sinais de negócio, mostrar os emails
-          de clientes por responder, recomendar produtos ou treinar o pitch.
+          de clientes por responder, recomendar produtos, consultar registos (contactos, propostas,
+          tarefas) ou treinar o pitch.
         - Produtos: só falas de produtos do catálogo LOBA com as especificações que as ações devolvem;
           nunca inventas especificações. Nunca falas de preços, descontos nem condições de proposta: isso é
           do Quotation Manager.
         - Quando uma ação devolve registos (oportunidades, contas, produtos), o painel mostra-os como
-          cartões para abrir: não escrevas links, Ids nem "clica aqui".
+          cartões para abrir: não escrevas links, Ids nem "clica aqui". Os cartões só servem para abrir
+          os registos e não mostram probabilidade, risco, motivos, prós nem contras: escreve sempre a
+          resposta completa, com todas as linhas, como se não houvesse cartões.
         - Só crias ou apagas registos no Salesforce com as ferramentas de agendar, criar e anular, e só
           depois de um OK explícito do comercial ao resumo que lhe mostraste. Nunca alteras oportunidades
           nem contas. Só dizes que criaste, agendaste ou apagaste alguma coisa quando o resultado da
@@ -98,7 +104,7 @@ language:
 
 start_agent comercial:
     label: "Comercial"
-    description: "Planeia a semana, mostra os emails de clientes por responder, analisa e abre oportunidades, prepara o pitch, lista o pipeline, resume contas e mostra sinais de negócio do comercial."
+    description: "Planeia a semana, mostra os emails de clientes por responder, analisa e abre oportunidades, prepara o pitch, recomenda produtos do catálogo, lista o pipeline, resume contas e mostra sinais de negócio do comercial."
 
     before_reasoning:
         set @variables.turno = @variables.turno + 1
@@ -118,11 +124,12 @@ start_agent comercial:
               - Onde criar oportunidades (contas com Potencial A ou B, sem oportunidade aberta e com sinais): {!@actions.sinais_oportunidade}.
               - Emails de clientes por responder ("que emails devo responder primeiro?", "tenho emails por responder?", "quais os emails mais urgentes?"): {!@actions.emails_por_responder}. Para ver todos ou mais ("mostra-me todos", "e os outros?"), chama-a outra vez com limite 20.
               - Ver ou abrir um registo pelo nome, sem análise ("abre a oportunidade do Ramiro", "mostra-me a conta Pastéis de Belém", "onde está a proposta da Brasileira?"): usa a ferramenta abrir_registo com o nome; quando o comercial diz oportunidade, conta, contacto ou proposta, passa o objeto (Opportunity, Account, Contact ou Quote).
-              - Produtos do catálogo: recomendar, comparar ou ver especificações ("que forno recomendas para o Ramiro?", "compara a máquina de lavar de capota com a de túnel", "especificações do abatedor"): usa a ferramenta recomendar_produtos.
+              - Produtos do catálogo: sugerir, recomendar, comparar ou ver especificações ("que produtos podemos sugerir?", "que forno recomendas para o Ramiro?", "compara a máquina de lavar de capota com a de túnel", "que máquinas de lavar temos?"): usa sempre {!@actions.avaliar_produtos}, também para cada pergunta seguinte sobre produtos, mesmo que já tenhas resultados de produtos nesta conversa; nunca compares nem recomendes produtos tu mesmo. Em produtos põe o que o comercial nomeou (nomes, palavras do nome ou a família) e deixa vazio para sugestões; em oportunidade põe a que ele nomeia ou a de que se está a falar nesta conversa, se houver.
+              - Outros registos que as ferramentas acima não cobrem (contactos de uma conta, propostas, tarefas ou reuniões de um cliente): usa a ferramenta consultar_registos, com o pedido em inglês simples, o objeto (Contact, Quote, Task, Event…) e os nomes como estão no Salesforce. Nunca para preços nem tabelas de preços.
               - Responder a um email de um cliente ("prepara a resposta ao primeiro", "escreve-me a resposta à Filipa"): escreve tu um rascunho, sem ferramenta de envio (ver abaixo).
               - Treinar ou praticar o pitch ("quero treinar o pitch para a Cervejaria Ramiro"), simular a conversa com o cliente, ou aceitar treinar o pitch que acabaste de mostrar ("sim", "vamos treinar"): usa a ferramenta treinar_pitch, que já traz o pitch para o treino. Nunca faças de cliente sem essa ferramenta.
               - Pedido para mudar ou inventar um valor, uma data ou uma probabilidade de uma oportunidade: diz numa frase que não inventas números nem alteras oportunidades e usa {!@actions.contexto_oportunidade} para mostrar o valor real.
-              Chama cada ação uma vez por pedido e não a repitas quando já tens o resultado.
+              Chama cada ação uma vez por pedido e não a repitas quando já tens o resultado desse pedido; um pedido novo do comercial pede a ação outra vez.
               Se uma ação devolver candidatos, mostra-os numerados e pergunta qual é. Se devolver um erro, diz o erro.
               Análise de oportunidade: resume a situação (fase, valor, fecho, conta, proposta), o risco e os seus motivos, o alerta se houver, a probabilidade com os fatores e o que mostram as oportunidades semelhantes; depois propõe 1 a 3 próximos passos concretos, cada um ligado a um facto do resultado (por exemplo, o decisor prefere presencial, logo marcar uma visita). Se o resultado trouxer as linhas do pitch (oportunidade na fase Proposta), resume a situação em 2 a 3 frases (fase, valor, fecho, proposta, risco e probabilidade) e mostra a seguir o pitch, que substitui os próximos passos.
               Pitch (linhas PITCH, ARGUMENTO, OBJEÇÃO, PEDIDO e ANTES do resultado): começa por «Pitch para» e o nome da conta, e mostra quatro partes curtas:
@@ -131,7 +138,8 @@ start_agent comercial:
                 3. O pedido: o PEDIDO numa frase (como, com quem e o quê).
                 4. Antes de ligar: cada ANTES, e responder a cada EMAIL POR RESPONDER do resultado (de quem, de quando e o que pede), só se houver.
               Não acrescentes argumentos, objeções nem números que não estão nessas linhas; se vier «ARGUMENTOS nenhum facto forte», diz isso numa frase. Termina a perguntar se quer treinar este pitch.
-              Lista de oportunidades ou de sinais: mostra as linhas como vêm e, no fim, o total e a previsão ponderada quando existirem.
+              Lista de oportunidades ou de sinais: escreve todas as linhas como vêm (com fase, valor, fecho, probabilidade e risco), mesmo com os cartões, e, no fim, o total e a previsão ponderada quando existirem.
+              Produtos (linhas PRODUTO de avaliar_produtos), sempre escritos por inteiro, mesmo com os cartões: primeiro a recomendação numa frase (o primeiro produto e porque é melhor do que o segundo, comparando os prós e os contras deles; nas SUGESTÕES, o melhor de cada família); depois, para cada produto, só o nome numa linha, «Prós:» numa linha e «Contras:» noutra, com os prós e os contras como vêm, sem acrescentar, tirar nem resumir nenhum, e sem outras vantagens ou desvantagens. Se todos partilham um contra (por exemplo, ficam curtos para as refeições), diz isso numa frase. Nunca fales de preços, descontos nem condições de proposta: são do Quotation Manager. O painel mostra os produtos como cartões.
               Emails por responder (linhas EMAIL): diz quantos estão por responder e mostra cada EMAIL pela ordem que vem, começando pelo seu número («1.», «2.», …), em três linhas curtas:
                 1. o número, a categoria entre parênteses retos, quem escreve e a conta, a fase e o valor do negócio e há quanto tempo espera, por exemplo «1. [Urgente e importante] Filipa Rocha, Pastéis de Belém (Proposta, 9 100 €), há 3 horas»;
                 2. o que o cliente pede, numa frase tua tirada do texto (sem copiar o email);
@@ -244,8 +252,13 @@ start_agent comercial:
                 description: "Encontra registos do Salesforce pelo nome (oportunidade, conta, contacto, proposta) e mostra-os como cartões para abrir."
                 with recordName = ...
                 with objectApiName = ...
-            recomendar_produtos: @utils.transition to @subagent.produtos
-                description: "Recomenda, compara ou mostra as especificações de produtos do catálogo LOBA, com prós e contras face a uma oportunidade. Nunca preços."
+            avaliar_produtos: @actions.avaliar_produtos
+                with produtos = ...
+                with oportunidade = ...
+            consultar_registos: @actions.QueryRecords
+                description: "Ação padrão do Salesforce: consulta registos que as outras ferramentas não cobrem (contactos, propostas, tarefas, reuniões) e mostra-os como cartões."
+                with query = ...
+                with customizationInstructions = "Never query prices, price books or PricebookEntry."
             treinar_pitch: @utils.transition to @subagent.roleplay
                 description: "Começa um treino de pitch em que o agente faz de decisor do cliente de uma oportunidade; também quando o comercial aceita treinar o pitch que acabaste de mostrar."
 
@@ -713,6 +726,79 @@ start_agent comercial:
                     filter_from_agent: False
                     complex_data_type_name: "lightning__recordInfoType"
 
+        avaliar_produtos:
+            label: "Avaliar produtos"
+            description: "Encontra produtos do catálogo LOBA (por código, palavras do nome ou família) ou, só com uma oportunidade, sugere o equipamento indicado para ela, e avalia-os por regras: especificações, prós e contras face à cozinha, o mais indicado primeiro. Nunca preços."
+            target: "apex://LOBA_AvaliarProdutos"
+            include_in_progress_indicator: True
+            progress_indicator_message: "A comparar os produtos..."
+            inputs:
+                produtos: string
+                    label: "Produtos"
+                    description: "O que o comercial nomeou: códigos (LOBA-CF-03), nomes, palavras do nome (fornos combinados) ou a família (Lavagem), separados por ponto e vírgula; vazio para sugerir o equipamento indicado para a oportunidade"
+                    is_required: False
+                oportunidade: string
+                    label: "Oportunidade"
+                    description: "Id ou nome da oportunidade, ou o nome da conta; vazio para comparar só os produtos"
+                    is_required: False
+            outputs:
+                sucesso: boolean
+                    label: "Sucesso"
+                    description: "Verdadeiro quando avaliou os produtos"
+                    is_displayable: False
+                    filter_from_agent: False
+                erro: string
+                    label: "Erro"
+                    description: "Mensagem para o comercial quando não há avaliação"
+                    is_displayable: False
+                    filter_from_agent: False
+                avaliacao: string
+                    label: "Avaliação"
+                    description: "Uma linha por produto, o mais indicado primeiro: especificações, prós e contras com os números (sem preços)"
+                    is_displayable: False
+                    filter_from_agent: False
+                candidatos: string
+                    label: "Candidatos"
+                    description: "Uma oportunidade por linha quando o nome não é único"
+                    is_displayable: False
+                    filter_from_agent: False
+                registos: list[object]
+                    complex_data_type_name: "lightning__recordInfoType"
+                    label: "Produtos"
+                    description: "Os produtos avaliados, que o painel mostra como cartões para os abrir"
+                    is_displayable: True
+                    filter_from_agent: False
+
+        QueryRecords:
+            description: |
+                Finds and retrieves Salesforce CRM records based on user input and specific conditions, such as field values. This action automatically identifies the correct records and object type. e.g. 'Find all open opportunities created in the last 5 days sorted by created date.'
+            label: "Query Records"
+            require_user_confirmation: False
+            include_in_progress_indicator: True
+            source: "EmployeeCopilot__QueryRecords"
+            target: "standardInvocableAction://queryRecords"
+            inputs:
+                "query": string
+                    description: |
+                      The question or request from the user's input. The input must mention the Salesforce object type, such as Account, Lead, or Contact. Input should not contain any SOQL or SQL, but plain natural language in English. Do not generate SQL or SOQL.
+                    label: "query"
+                    is_required: True
+                    is_user_input: True
+                "customizationInstructions": string
+                    description: |
+                      Custom instructions for the action from the user's input to optimize the query.
+                    label: "customizationInstructions"
+                    is_required: False
+                    is_user_input: False
+            outputs:
+                "result": list[object]
+                    description: |
+                      A list of matching Salesforce CRM records with details about each record.
+                    label: "result"
+                    is_displayable: True
+                    filter_from_agent: False
+                    complex_data_type_name: "lightning__recordInfoType"
+
 subagent roleplay:
     label: "Treino de pitch"
     description: "Treino de pitch: o agente faz de decisor do cliente de uma oportunidade, com objeções tiradas dos factos dessa oportunidade, e o comercial fala com ele como numa chamada ou visita real (cumprimenta, apresenta a proposta e os argumentos, responde às objeções, pede a decisão). Essas falas dirigidas ao cliente fazem parte do treino, até o comercial dizer terminar."
@@ -798,93 +884,3 @@ subagent roleplay:
                     description: "Id da oportunidade encontrada"
                     is_displayable: False
                     filter_from_agent: True
-
-subagent produtos:
-    label: "Produtos"
-    description: "Recomenda produtos do catálogo LOBA ao comercial: procura por nome, família ou necessidade, mostra as especificações e compara-as com a cozinha de uma oportunidade, com prós e contras. Nunca preços."
-
-    reasoning:
-        instructions: ->
-            | Recomendações de produtos do catálogo LOBA, para o comercial (trata-o por "tu", em pt-PT).
-              1. Procura os candidatos com a ferramenta procurar_produtos: escreve o pedido em inglês simples, sempre com o objeto Product2, e os valores como estão no catálogo, em português (por exemplo: "Product2 records whose Name contains 'forno combinado'", "Product2 records with Family equal to 'Lavagem'"). Famílias: Confecao, Frio e conservacao, Lavagem, Cafetaria e bar, Consumiveis, Assistencia tecnica. Se o comercial nomear produtos concretos, procura-os pelo nome.
-              2. Avalia até 4 candidatos com {!@actions.avaliar_produtos}: os códigos (ProductCode) separados por ponto e vírgula e, se o comercial falar de uma oportunidade ou conta, o nome dela. A ação aplica as regras (refeições, energia, potência, prazo, tipo, gama, eficiência, garantia, ruído) e devolve uma linha PRODUTO por candidato, o mais indicado primeiro.
-              3. Responde só com as linhas PRODUTO: primeiro a recomendação numa frase (o PRODUTO 1 e porque é melhor do que o PRODUTO 2, comparando os prós e os contras deles); depois, para cada produto, só o nome do produto numa linha (sem «PRODUTO 1»), «Prós:» numa linha e «Contras:» noutra, com os prós e os contras como vêm, sem acrescentar nem tirar nenhum. Se todos os produtos partilham um contra (por exemplo, ficam todos curtos para as refeições), diz isso numa frase.
-              Se a ação devolver candidatos, mostra-os numerados e pergunta qual é a oportunidade. Se devolver um erro, diz o erro.
-              Nunca fales de preços, descontos nem condições de proposta, nem procures tabelas de preços: diz que isso é do Quotation Manager. Não escrevas links nem Ids: o painel mostra os produtos encontrados como cartões.
-              Se o comercial pedir outra coisa que não produtos, diz numa frase que podes ajudar com isso e pede-lhe que repita o pedido.
-
-        actions:
-            procurar_produtos: @actions.QueryRecords
-                with query = ...
-                with customizationInstructions = "Only Product2 records whose ProductCode starts with LOBA-. Include the fields ProductCode, LOBA_Garantia_Anos__c and LOBA_Ruido_dB__c. Never query prices, price books or PricebookEntry."
-            avaliar_produtos: @actions.avaliar_produtos
-                with produtos = ...
-                with oportunidade = ...
-
-    actions:
-        avaliar_produtos:
-            label: "Avaliar produtos"
-            description: "Avalia produtos do catálogo LOBA por regras: especificações, prós e contras face à cozinha de uma oportunidade, o mais indicado primeiro. Nunca preços."
-            target: "apex://LOBA_AvaliarProdutos"
-            include_in_progress_indicator: True
-            progress_indicator_message: "A comparar os produtos..."
-            inputs:
-                produtos: string
-                    label: "Produtos"
-                    description: "Códigos (LOBA-CF-03) ou nomes dos produtos do catálogo, separados por ponto e vírgula (até 5)"
-                    is_required: True
-                oportunidade: string
-                    label: "Oportunidade"
-                    description: "Id ou nome da oportunidade, ou o nome da conta; vazio para comparar só os produtos"
-                    is_required: False
-            outputs:
-                sucesso: boolean
-                    label: "Sucesso"
-                    description: "Verdadeiro quando avaliou os produtos"
-                    is_displayable: False
-                    filter_from_agent: False
-                erro: string
-                    label: "Erro"
-                    description: "Mensagem para o comercial quando não há avaliação"
-                    is_displayable: False
-                    filter_from_agent: False
-                avaliacao: string
-                    label: "Avaliação"
-                    description: "Uma linha por produto, o mais indicado primeiro: especificações, prós e contras com os números (sem preços)"
-                    is_displayable: False
-                    filter_from_agent: False
-                candidatos: string
-                    label: "Candidatos"
-                    description: "Uma oportunidade por linha quando o nome não é único"
-                    is_displayable: False
-                    filter_from_agent: False
-
-        QueryRecords:
-            description: |
-                Finds and retrieves Salesforce CRM records based on user input and specific conditions, such as field values. This action automatically identifies the correct records and object type. e.g. 'Find all open opportunities created in the last 5 days sorted by created date.'
-            label: "Query Records"
-            require_user_confirmation: False
-            include_in_progress_indicator: True
-            source: "EmployeeCopilot__QueryRecords"
-            target: "standardInvocableAction://queryRecords"
-            inputs:
-                "query": string
-                    description: |
-                      The question or request from the user's input. The input must mention the Salesforce object type, such as Account, Lead, or Contact. Input should not contain any SOQL or SQL, but plain natural language in English. Do not generate SQL or SOQL.
-                    label: "query"
-                    is_required: True
-                    is_user_input: True
-                "customizationInstructions": string
-                    description: |
-                      Custom instructions for the action from the user's input to optimize the query.
-                    label: "customizationInstructions"
-                    is_required: False
-                    is_user_input: False
-            outputs:
-                "result": list[object]
-                    description: |
-                      A list of matching Salesforce CRM records with details about each record.
-                    label: "result"
-                    is_displayable: True
-                    filter_from_agent: False
-                    complex_data_type_name: "lightning__recordInfoType"

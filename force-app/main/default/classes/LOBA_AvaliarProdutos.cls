@@ -1,16 +1,27 @@
 /**
  * Agent action "LOBA Avaliar produtos" (Passo 6): the pros and cons of catalogue products, by rules
- * (LOBA_ProdutosRegras), for a deal when one is named. The agent finds the candidates with Salesforce's standard
- * Query Records action (which shows them as cards) and passes their codes here; the answer lists each product's
- * specs, pros and cons, best fit first. Never prices: they are the Quotation Manager's. Read-only.
+ * (LOBA_ProdutosRegras), for a deal when one is named. Named products (found by the agent with Salesforce's standard
+ * Query Records action) are evaluated as asked; with only a deal, the action suggests the catalogue equipment that suits
+ * it (the family to replace, or up to 2 per family for a project; only products for the establishment's type). The
+ * answer lists each product's specs, pros and cons, best fit first, and returns the products as records for their
+ * cards. Never prices: they are the Quotation Manager's. Read-only.
  */
 public with sharing class LOBA_AvaliarProdutos {
-  public static final String ERROR_NO_PRODUCTS = 'Indica os produtos a avaliar (códigos ou nomes do catálogo).';
+  public static final String ERROR_NO_PRODUCTS = 'Indica os produtos a avaliar (códigos ou nomes do catálogo) ou a oportunidade.';
+  public static final String ERROR_NO_SUGGESTIONS = 'Nenhum equipamento do catálogo indicado para esta oportunidade: ';
   public static final String ERROR_NOT_FOUND = 'Nenhum produto do catálogo corresponde a: ';
   public static final String ERROR_DEAL_NOT_FOUND = 'Oportunidade não encontrada ou sem acesso: ';
   public static final String ERROR_SEVERAL_DEALS = 'Há várias oportunidades com esse nome. Qual delas?';
   @TestVisible
   private static final Integer MAX_PRODUCTS = 5;
+  @TestVisible
+  private static final Integer MAX_SUGGESTIONS = 8;
+  private static final Integer PER_FAMILY = 2;
+  /** Families that aren't equipment: never suggested on their own. */
+  private static final Set<String> NOT_EQUIPMENT = new Set<String>{
+    'Consumiveis',
+    'Assistencia tecnica'
+  };
 
   /**
    * The products to evaluate and, optionally, the deal.
@@ -18,8 +29,7 @@ public with sharing class LOBA_AvaliarProdutos {
   public class Request {
     @InvocableVariable(
       label='Produtos'
-      description='Códigos (LOBA-CF-03) ou nomes dos produtos do catálogo, separados por ponto e vírgula (até 5)'
-      required=true
+      description='Códigos (LOBA-CF-03) ou nomes dos produtos do catálogo, separados por ponto e vírgula (até 5); vazio para sugerir o equipamento indicado para a oportunidade'
     )
     public String produtos;
     @InvocableVariable(
@@ -47,6 +57,11 @@ public with sharing class LOBA_AvaliarProdutos {
       description='Uma oportunidade por linha quando o nome não é único'
     )
     public String candidatos;
+    @InvocableVariable(
+      label='Produtos'
+      description='Os produtos avaliados, que o painel mostra como cartões para os abrir'
+    )
+    public List<Product2> registos;
   }
 
   /**
@@ -92,14 +107,11 @@ public with sharing class LOBA_AvaliarProdutos {
     List<Product2> catalogue,
     LOBA_Pesquisa.Matches deal
   ) {
-    if (String.isBlank(request.produtos)) {
+    Boolean named = String.isNotBlank(request.produtos);
+    if (!named && String.isBlank(request.oportunidade)) {
       return failure(ERROR_NO_PRODUCTS);
     }
-    List<Product2> products = match(request.produtos, catalogue);
-    if (products.isEmpty()) {
-      return failure(ERROR_NOT_FOUND + request.produtos.trim() + '.');
-    }
-    LOBA_ProdutosRegras.Facts facts;
+    Opportunity record;
     if (String.isNotBlank(request.oportunidade)) {
       if (deal == null || deal.ids.isEmpty()) {
         return failure(
@@ -111,26 +123,112 @@ public with sharing class LOBA_AvaliarProdutos {
         several.candidatos = String.join(deal.labels, '\n');
         return several;
       }
-      facts = factsOf(LOBA_ProdutoSelector.selectFitFacts(deal.ids[0]));
-      if (facts == null) {
+      record = LOBA_ProdutoSelector.selectFitFacts(deal.ids[0]);
+      if (record == null) {
         return failure(
           ERROR_DEAL_NOT_FOUND + request.oportunidade.trim() + '.'
         );
       }
     }
+    LOBA_ProdutosRegras.Facts facts = factsOf(record);
     Date today = Date.today();
+    List<LOBA_ProdutosRegras.Evaluation> evaluations;
+    if (named) {
+      List<Product2> products = match(request.produtos, catalogue);
+      if (products.isEmpty()) {
+        return failure(ERROR_NOT_FOUND + request.produtos.trim() + '.');
+      }
+      evaluations = evaluateAll(products, facts, today);
+    } else {
+      evaluations = suggestions(catalogue, record, facts, today);
+      if (evaluations.isEmpty()) {
+        return failure(ERROR_NO_SUGGESTIONS + facts.dealName + '.');
+      }
+    }
+    Response response = new Response();
+    response.sucesso = true;
+    response.avaliacao = text(evaluations, facts, named ? null : record);
+    response.registos = new List<Product2>();
+    for (LOBA_ProdutosRegras.Evaluation evaluation : evaluations) {
+      response.registos.add(evaluation.product);
+    }
+    return response;
+  }
+
+  private static List<LOBA_ProdutosRegras.Evaluation> evaluateAll(
+    List<Product2> products,
+    LOBA_ProdutosRegras.Facts facts,
+    Date today
+  ) {
     List<LOBA_ProdutosRegras.Evaluation> evaluations = new List<LOBA_ProdutosRegras.Evaluation>();
     for (Product2 product : products) {
       evaluations.add(LOBA_ProdutosRegras.evaluate(product, facts, today));
     }
     evaluations.sort();
-    Response response = new Response();
-    response.sucesso = true;
-    response.avaliacao = text(evaluations, facts);
-    return response;
+    return evaluations;
   }
 
-  /** Products named by code or by name (whole name or words in it), in the order asked, without repeats. */
+  /**
+   * The equipment that suits a deal, best fit first: for a replacement only the family to replace (up to 5), else up
+   * to 2 per family (up to 8); only products for the establishment's type.
+   */
+  private static List<LOBA_ProdutosRegras.Evaluation> suggestions(
+    List<Product2> catalogue,
+    Opportunity record,
+    LOBA_ProdutosRegras.Facts facts,
+    Date today
+  ) {
+    String family = record.LOBA_Familia_Substituir__c;
+    List<Product2> candidates = new List<Product2>();
+    for (Product2 product : catalogue) {
+      if (
+        NOT_EQUIPMENT.contains(product.Family) ||
+        (family != null &&
+        product.Family != family) ||
+        !suits(product, facts.establishmentType)
+      ) {
+        continue;
+      }
+      candidates.add(product);
+    }
+    List<LOBA_ProdutosRegras.Evaluation> picked = new List<LOBA_ProdutosRegras.Evaluation>();
+    Map<String, Integer> countByFamily = new Map<String, Integer>();
+    for (
+      LOBA_ProdutosRegras.Evaluation evaluation : evaluateAll(
+        candidates,
+        facts,
+        today
+      )
+    ) {
+      Integer inFamily = countByFamily.get(evaluation.product.Family) ?? 0;
+      if (family == null && inFamily == PER_FAMILY) {
+        continue;
+      }
+      countByFamily.put(evaluation.product.Family, inFamily + 1);
+      picked.add(evaluation);
+      if (picked.size() == (family == null ? MAX_SUGGESTIONS : MAX_PRODUCTS)) {
+        break;
+      }
+    }
+    return picked;
+  }
+
+  /** True when the product is for this type of establishment, or either is unknown. */
+  private static Boolean suits(Product2 product, String establishmentType) {
+    if (
+      String.isBlank(establishmentType) ||
+      String.isBlank(product.LOBA_Tipos_Plausiveis__c)
+    ) {
+      return true;
+    }
+    return new Set<String>(product.LOBA_Tipos_Plausiveis__c.split(';'))
+      .contains(establishmentType);
+  }
+
+  /**
+   * Products asked for, in the order asked, without repeats (up to MAX_SUGGESTIONS): by code, by family (its name
+   * or label, e.g. "Lavagem") or by the words of their name in any order, singular or plural ("fornos combinados").
+   */
   private static List<Product2> match(String asked, List<Product2> catalogue) {
     List<Product2> found = new List<Product2>();
     Set<Id> seen = new Set<Id>();
@@ -139,13 +237,19 @@ public with sharing class LOBA_AvaliarProdutos {
       if (wanted == '') {
         continue;
       }
+      List<String> words = singularWords(wanted);
       for (Product2 product : catalogue) {
-        if (found.size() == MAX_PRODUCTS) {
+        if (found.size() == MAX_SUGGESTIONS) {
           return found;
         }
         Boolean sameCode = LOBA_Pesquisa.plain(product.ProductCode) == wanted;
-        Boolean inName = LOBA_Pesquisa.plain(product.Name).contains(wanted);
-        if ((sameCode || inName) && !seen.contains(product.Id)) {
+        Boolean sameFamily =
+          LOBA_Pesquisa.plain(product.Family) == wanted ||
+          LOBA_Pesquisa.plain(
+            LOBA_PicklistLabels.labelOf(Product2.Family, product.Family)
+          ) == wanted;
+        Boolean inName = !words.isEmpty() && hasAll(product.Name, words);
+        if ((sameCode || sameFamily || inName) && !seen.contains(product.Id)) {
           found.add(product);
           seen.add(product.Id);
           if (sameCode) {
@@ -155,6 +259,36 @@ public with sharing class LOBA_AvaliarProdutos {
       }
     }
     return found;
+  }
+
+  /**
+   * The words that tell products apart, without a final plural "s": 3 letters or more, or with a digit ("6", "1/1");
+   * "maquinas de lavar" → maquina, lavar; "forno combinado 6 gn" → forno, combinado, 6.
+   */
+  private static List<String> singularWords(String plainText) {
+    List<String> words = new List<String>();
+    for (String word : plainText.split(' ')) {
+      if (word.length() >= 3 || word.containsAny('0123456789')) {
+        words.add(singular(word));
+      }
+    }
+    return words;
+  }
+
+  private static String singular(String word) {
+    return word.length() > 3 && word.endsWith('s') ? word.removeEnd('s') : word;
+  }
+
+  private static Boolean hasAll(String name, List<String> words) {
+    Set<String> nameWords = new Set<String>(
+      singularWords(LOBA_Pesquisa.plain(name))
+    );
+    for (String word : words) {
+      if (!nameWords.contains(word)) {
+        return false;
+      }
+    }
+    return true;
   }
 
   private static LOBA_ProdutosRegras.Facts factsOf(Opportunity deal) {
@@ -174,16 +308,40 @@ public with sharing class LOBA_AvaliarProdutos {
     return facts;
   }
 
+  /** The header says what was evaluated; suggested (a deal without named products) says how they were chosen. */
   private static String text(
     List<LOBA_ProdutosRegras.Evaluation> evaluations,
-    LOBA_ProdutosRegras.Facts facts
+    LOBA_ProdutosRegras.Facts facts,
+    Opportunity suggestedFor
   ) {
+    String what;
+    if (facts == null) {
+      what = 'AVALIAÇÃO dos produtos entre si (sem oportunidade: só eficiência, garantia e ruído)';
+    } else if (suggestedFor == null) {
+      what = 'AVALIAÇÃO para ' + facts.dealName;
+    } else {
+      what =
+        'SUGESTÕES do catálogo para ' +
+        facts.dealName +
+        ': equipamento' +
+        (String.isBlank(facts.establishmentType)
+          ? ''
+          : ' indicado para ' +
+            LOBA_PicklistLabels.labelOf(
+              Account.LOBA_Tipo_Estabelecimento__c,
+              facts.establishmentType
+            )) +
+        (suggestedFor.LOBA_Familia_Substituir__c == null
+          ? ', até ' + PER_FAMILY + ' por família'
+          : ' da família a substituir (' +
+            LOBA_PicklistLabels.labelOf(
+              Opportunity.LOBA_Familia_Substituir__c,
+              suggestedFor.LOBA_Familia_Substituir__c
+            ) +
+            ')');
+    }
     List<String> lines = new List<String>{
-      'AVALIAÇÃO ' +
-      (facts == null
-        ? 'dos produtos entre si (sem oportunidade: só eficiência, garantia e ruído)'
-        : 'para ' + facts.dealName) +
-      '; o mais indicado primeiro; sem preços (são do Quotation Manager)'
+      what + '; o mais indicado primeiro; sem preços (são do Quotation Manager)'
     };
     for (Integer i = 0; i < evaluations.size(); i++) {
       LOBA_ProdutosRegras.Evaluation evaluation = evaluations[i];
