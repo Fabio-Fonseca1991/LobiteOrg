@@ -307,6 +307,46 @@ private class LOBA_CriarTarefaTest {
     );
   }
 
+  @IsTest
+  static void shouldSayItDidNotUnderstandTheDay() {
+    LOBA_CriarTarefa.Response response = prepare(
+      'tarefa',
+      'telefone',
+      'em breve',
+      null,
+      COMERCIAL,
+      null,
+      null
+    );
+
+    Assert.isFalse(response.sucesso, 'Refused');
+    Assert.areEqual(
+      'Não percebi o dia «em breve»: diz por exemplo amanhã, quinta ou 22/10.',
+      response.erro,
+      'Message'
+    );
+  }
+
+  @IsTest
+  static void shouldSayItDidNotUnderstandTheHour() {
+    LOBA_CriarTarefa.Response response = prepare(
+      'tarefa',
+      'telefone',
+      'amanhã',
+      'cedo',
+      COMERCIAL,
+      null,
+      null
+    );
+
+    Assert.isFalse(response.sucesso, 'Refused');
+    Assert.areEqual(
+      'Não percebi a hora «cedo»: diz por exemplo 15h ou 15:30.',
+      response.erro,
+      'Message'
+    );
+  }
+
   // ─── Who and what ────────────────────────────────────────────────────
 
   @IsTest
@@ -377,6 +417,40 @@ private class LOBA_CriarTarefaTest {
       contactId('Sousa'),
       LOBA_PedidoRegisto.fromJson(response.pedido).contactoId,
       'The group\'s contact'
+    );
+  }
+
+  @IsTest
+  static void shouldAskWhichOne_WhenTheNameFitsSomeoneAtTheGroupToo() {
+    // With the group's contacts in, "Rui" is both the hotel's Rui Matos and the group's Rui Costa.
+    Id entityId = [SELECT Id FROM Account WHERE Name = 'Entidade Teste'].Id;
+    update new Account(
+      Id = [SELECT Id FROM Account WHERE Name = 'Hotel Teste']
+      .Id,
+      ParentId = entityId
+    );
+    insert LOBA_TestDataFactory.newContact(entityId, 'Rui Costa', 'Telefone');
+
+    LOBA_CriarTarefa.Response response = prepare(
+      'tarefa',
+      'telefone',
+      'amanhã',
+      null,
+      COMERCIAL,
+      'Rui',
+      null
+    );
+
+    Assert.isFalse(response.sucesso, 'Needs a choice');
+    Assert.areEqual(
+      'Há mais do que um «Rui» em Hotel Teste: diz qual é.',
+      response.erro,
+      'Message'
+    );
+    Assert.areEqual(
+      'Rui Matos\nRui Costa',
+      response.candidatos,
+      'The hotel\'s contact first, then the group\'s'
     );
   }
 
