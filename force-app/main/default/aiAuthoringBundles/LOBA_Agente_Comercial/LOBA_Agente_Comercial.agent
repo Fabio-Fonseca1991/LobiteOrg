@@ -189,10 +189,12 @@ start_agent comercial:
             contexto_oportunidade: @actions.contexto_oportunidade
                 with oportunidade = ...
                 with pitch = False
+                with treino = False
             preparar_pitch: @actions.contexto_oportunidade
                 description: "Prepara o pitch para o cliente de uma oportunidade, em qualquer fase: os argumentos mais fortes, as objeções prováveis, o pedido e o que preparar antes. Para treinar o pitch, usa treinar_pitch."
                 with oportunidade = ...
                 with pitch = True
+                with treino = False
             listar_oportunidades: @actions.listar_oportunidades
                 with periodo = ...
                 with ordenar = ...
@@ -497,6 +499,10 @@ start_agent comercial:
                 pitch: boolean
                     label: "Pitch"
                     description: "Verdadeiro para juntar o pitch em qualquer fase; na fase Proposta vem sempre"
+                    is_required: False
+                treino: boolean
+                    label: "Treino"
+                    description: "Verdadeiro para o treino de pitch: os emails do cliente vêm sem o texto dele"
                     is_required: False
             outputs:
                 sucesso: boolean
@@ -830,10 +836,13 @@ subagent roleplay:
                   Se a ação devolver candidatos, mostra-os numerados e pergunta qual é. Se devolver um erro, diz o erro.
 
         actions:
+            # The facts go into this block's instructions (contexto_roleplay), so they come without the client's email
+            # text: words a client wrote never become instructions.
             preparar_treino: @actions.preparar_treino
                 available when @variables.estado_treino != "feedback"
                 with oportunidade = ...
                 with pitch = True
+                with treino = True
                 set @variables.contexto_roleplay = @outputs.contexto
                 set @variables.estado_treino = "ativo" if @outputs.sucesso == True else ""
             sair_treino: @utils.setVariables
@@ -856,6 +865,10 @@ subagent roleplay:
                 pitch: boolean
                     label: "Pitch"
                     description: "Verdadeiro para juntar o pitch"
+                    is_required: False
+                treino: boolean
+                    label: "Treino"
+                    description: "Verdadeiro: os emails do cliente vêm sem o texto dele"
                     is_required: False
             outputs:
                 sucesso: boolean

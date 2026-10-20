@@ -95,6 +95,8 @@ Built ahead of Tasks 4–5 at Fábio's request (2026-10-16), published and activ
 
 ### Task 7: Agent tests
 
+Draft spec (2026-10-20): `specs/LOBA_Agente_Comercial-testSpec.yaml`, 27 single-turn utterances, read-only; create it, run it and record the pass rate.
+
 - [ ] Use skill **agentforce-test**: 20–30 pt-PT utterances (week plan, adjust, confirm, list by probability this quarter, analyse deal, account summary, signals, create task, log interaction, role-play start/exit, guardrails); run `sf agent test`; record the pass rate in the docs. Commit.
 
 ### Task 8: Docs and release

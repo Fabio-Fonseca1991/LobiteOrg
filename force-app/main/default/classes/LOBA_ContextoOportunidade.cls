@@ -3,8 +3,9 @@
  * deal, as text. The Passo 4 context (deal, account, activity, decision-maker, purchases, similar deals,
  * "sem dados"), plus the risk and its reasons, the latest risk alert and the probability of success with its
  * factors. A deal in Proposta also gets its pitch (LOBA_Pitch); any open deal gets it when asked. The client emails
- * the rep hasn't answered on the deal come last (LOBA_EmailsPorResponder). Finds the deal by Id or name among those
- * the rep can see; several matches come back as candidates.
+ * the rep hasn't answered on the deal come last (LOBA_EmailsPorResponder), with the client's words marked as his; for
+ * the pitch practice (treino), whose facts go into the agent's instructions, without them. Finds the deal by Id or
+ * name among those the rep can see; several matches come back as candidates.
  */
 public with sharing class LOBA_ContextoOportunidade {
   public static final String ERROR_BLANK = 'Indica a oportunidade.';
@@ -26,6 +27,11 @@ public with sharing class LOBA_ContextoOportunidade {
       description='Verdadeiro para juntar o pitch (argumentos, objeções e pedido) em qualquer fase; na fase Proposta vem sempre'
     )
     public Boolean pitch;
+    @InvocableVariable(
+      label='Treino'
+      description='Verdadeiro para o treino de pitch: os emails do cliente por responder vêm sem o texto dele'
+    )
+    public Boolean treino;
   }
 
   /**
@@ -120,8 +126,12 @@ public with sharing class LOBA_ContextoOportunidade {
       response.sucesso = true;
       response.opportunityId = match.ids[0];
       response.registo = found.record;
+      String emails = request.treino == true
+        ? found.emailsWithoutText
+        : found.emails;
       response.contexto =
         found.text +
+        (emails == null ? '' : '\n' + emails) +
         (found.pitch != null && (request.pitch == true || found.proposalStage)
           ? '\n' + found.pitch
           : '');
@@ -132,6 +142,9 @@ public with sharing class LOBA_ContextoOportunidade {
   /** What the agent reads about one deal. */
   private class Facts {
     String text;
+    /** The client emails waiting on the deal: with the client's words for the analysis, without them for the practice. */
+    String emails;
+    String emailsWithoutText;
     /** Built only for the deals that need it. */
     String pitch;
     /** Open and in Proposta: the pitch comes without being asked. */
@@ -168,7 +181,11 @@ public with sharing class LOBA_ContextoOportunidade {
     }
     pitchIds.retainAll(contexts.keySet());
     Map<Id, Opportunity> pitchRecords = pitchRecords(pitchIds);
-    Map<Id, List<String>> emailLines = emailLines(contexts.keySet());
+    Datetime now = Datetime.now();
+    Map<Id, List<LOBA_EmailsPrioridade.Email>> waiting = waitingEmails(
+      contexts.keySet(),
+      now
+    );
     for (LOBA_OpportunityContext context : contexts.values()) {
       LOBA_RiskScoringService.Result risk = LOBA_RiskScoringService.score(
         context,
@@ -186,9 +203,12 @@ public with sharing class LOBA_ContextoOportunidade {
         },
         '\n'
       );
-      if (emailLines.containsKey(context.opportunityId)) {
-        found.text +=
-          '\n' + String.join(emailLines.get(context.opportunityId), '\n');
+      List<LOBA_EmailsPrioridade.Email> emails = waiting.get(
+        context.opportunityId
+      );
+      if (emails != null) {
+        found.emails = emailLines(emails, now, true);
+        found.emailsWithoutText = emailLines(emails, now, false);
       }
       if (pitchIds.contains(context.opportunityId)) {
         Opportunity record = pitchRecords.get(context.opportunityId);
@@ -206,26 +226,43 @@ public with sharing class LOBA_ContextoOportunidade {
   }
 
   /** The rep's unanswered client emails on these deals; without access to emails, none. */
-  private static Map<Id, List<String>> emailLines(Set<Id> opportunityIds) {
-    Map<Id, List<String>> linesByDeal = new Map<Id, List<String>>();
-    Datetime now = Datetime.now();
+  private static Map<Id, List<LOBA_EmailsPrioridade.Email>> waitingEmails(
+    Set<Id> opportunityIds,
+    Datetime now
+  ) {
+    Map<Id, List<LOBA_EmailsPrioridade.Email>> byDeal = new Map<Id, List<LOBA_EmailsPrioridade.Email>>();
     List<LOBA_EmailsPrioridade.Email> pending;
     try {
       pending = LOBA_EmailsPorResponder.pending(UserInfo.getUserId(), now);
     } catch (QueryException e) {
-      return linesByDeal;
+      return byDeal;
     }
     for (LOBA_EmailsPrioridade.Email email : pending) {
       if (!opportunityIds.contains(email.opportunityId)) {
         continue;
       }
-      if (!linesByDeal.containsKey(email.opportunityId)) {
-        linesByDeal.put(email.opportunityId, new List<String>());
+      if (!byDeal.containsKey(email.opportunityId)) {
+        byDeal.put(
+          email.opportunityId,
+          new List<LOBA_EmailsPrioridade.Email>()
+        );
       }
-      linesByDeal.get(email.opportunityId)
-        .add(LOBA_EmailsPrioridade.contextLine(email, now));
+      byDeal.get(email.opportunityId).add(email);
     }
-    return linesByDeal;
+    return byDeal;
+  }
+
+  /** One EMAIL POR RESPONDER line per email, with or without the client's words. */
+  private static String emailLines(
+    List<LOBA_EmailsPrioridade.Email> emails,
+    Datetime now,
+    Boolean withText
+  ) {
+    List<String> lines = new List<String>();
+    for (LOBA_EmailsPrioridade.Email email : emails) {
+      lines.add(LOBA_EmailsPrioridade.contextLine(email, now, withText));
+    }
+    return String.join(lines, '\n');
   }
 
   private static Boolean isProposalStage(LOBA_OpportunityContext context) {

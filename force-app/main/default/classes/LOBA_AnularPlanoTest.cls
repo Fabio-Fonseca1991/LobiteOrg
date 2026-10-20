@@ -83,6 +83,85 @@ private class LOBA_AnularPlanoTest {
   }
 
   @IsTest
+  static void shouldKeepWhatTheRepChanged_WhenUndoingAPlan() {
+    // Created two hours ago and saved again since: the rep moved this visit.
+    markChangedByRep(new List<String>{ 'Visita futura 2' });
+
+    LOBA_AnularPlano.Response preview = run(WEEK, false);
+
+    Assert.areEqual(1, preview.visitas, 'Only the untouched future visit');
+    Assert.areEqual(1, preview.tarefas, 'Open tasks of the week');
+    Assert.isTrue(
+      preview.resumo.contains(
+        'Fica também 1 visita que alteraste depois de agendar.'
+      ),
+      preview.resumo
+    );
+    Assert.isTrue(preview.resumo.endsWith('Confirmas?'), preview.resumo);
+
+    Test.startTest();
+    LOBA_AnularPlano.Response deleted = run(WEEK, true);
+    Test.stopTest();
+
+    Assert.isTrue(deleted.sucesso, 'Deleted: ' + deleted.erro);
+    Assert.areEqual(1, deleted.visitas, 'Visits deleted');
+    Assert.areEqual(
+      1,
+      [SELECT COUNT() FROM Event WHERE Subject = 'Visita futura 2'],
+      'The visit the rep changed stays'
+    );
+    Assert.isTrue(
+      deleted.resumo.contains('que alteraste depois de agendar.'),
+      deleted.resumo
+    );
+  }
+
+  @IsTest
+  static void shouldSayNothingIsLeftToUndo_WhenTheRepChangedEverything() {
+    markChangedByRep(
+      new List<String>{
+        'Visita futura 1',
+        'Visita futura 2',
+        'Ligar por fazer'
+      }
+    );
+
+    LOBA_AnularPlano.Response response = run(WEEK, false);
+
+    Assert.isTrue(response.sucesso, 'Not an error');
+    Assert.areEqual('', response.semanaPlano, 'Nothing to confirm');
+    Assert.isTrue(
+      response.resumo.contains(
+        'só tem 2 visitas e 1 tarefa que alteraste depois de agendar: ficam'
+      ),
+      response.resumo
+    );
+    Assert.isTrue(response.resumo.endsWith('nada a anular.'), response.resumo);
+  }
+
+  @IsTest
+  static void shouldCountOnlyALaterSave_AsTheRepsChange() {
+    Datetime created = Datetime.newInstance(2026, 10, 19, 9, 0, 0);
+
+    Assert.isFalse(
+      LOBA_AnularPlano.changedByRep(created, created),
+      'Never saved again'
+    );
+    Assert.isFalse(
+      LOBA_AnularPlano.changedByRep(created, created.addSeconds(30)),
+      'Saved again in the same moment: still the agent'
+    );
+    Assert.isTrue(
+      LOBA_AnularPlano.changedByRep(created, created.addMinutes(5)),
+      'Saved again later: the rep'
+    );
+    Assert.isFalse(
+      LOBA_AnularPlano.changedByRep(null, created),
+      'Without dates, the agent'
+    );
+  }
+
+  @IsTest
   static void shouldTakeTheLatestPlanWithSomethingLeft_ForThisWeek() {
     LOBA_AnularPlano.Response response = run('esta semana', false);
 
@@ -157,6 +236,17 @@ private class LOBA_AnularPlanoTest {
     return LOBA_AnularPlano.anular(
       new List<LOBA_AnularPlano.Request>{ request }
     )[0];
+  }
+
+  /** Moves the creation of these records two hours back, so their last save (the insert) reads as a later change. */
+  private static void markChangedByRep(List<String> subjects) {
+    Datetime twoHoursAgo = Datetime.now().addHours(-2);
+    for (Event planned : [SELECT Id FROM Event WHERE Subject IN :subjects]) {
+      Test.setCreatedDate(planned.Id, twoHoursAgo);
+    }
+    for (Task planned : [SELECT Id FROM Task WHERE Subject IN :subjects]) {
+      Test.setCreatedDate(planned.Id, twoHoursAgo);
+    }
   }
 
   private static Event event(String subject, Date day, String week) {

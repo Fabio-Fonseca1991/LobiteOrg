@@ -16,7 +16,8 @@ public inherited sharing class LOBA_CalendarSelector {
    * Events a user owns that the week plans created.
    * @param ownerId User Id
    * @param weeks Plan weeks (LOBA_Plano_Semana__c, e.g. 2026-W43)
-   * @return Events with Subject, WhatId, ActivityDate, StartDateTime and the week
+   * @return Events with Subject, WhatId, ActivityDate, StartDateTime, the week, and when each was created and last
+   *   changed
    */
   public static List<Event> selectPlanEvents(Id ownerId, Set<String> weeks) {
     return [
@@ -26,7 +27,9 @@ public inherited sharing class LOBA_CalendarSelector {
         WhatId,
         ActivityDate,
         StartDateTime,
-        LOBA_Plano_Semana__c
+        LOBA_Plano_Semana__c,
+        CreatedDate,
+        LastModifiedDate
       FROM Event
       WHERE OwnerId = :ownerId AND LOBA_Plano_Semana__c IN :weeks
       WITH USER_MODE
@@ -39,11 +42,19 @@ public inherited sharing class LOBA_CalendarSelector {
    * Tasks a user owns that the week plans created.
    * @param ownerId User Id
    * @param weeks Plan weeks
-   * @return Tasks with Subject, WhatId, ActivityDate, IsClosed and the week
+   * @return Tasks with Subject, WhatId, ActivityDate, IsClosed, the week, and when each was created and last changed
    */
   public static List<Task> selectPlanTasks(Id ownerId, Set<String> weeks) {
     return [
-      SELECT Id, Subject, WhatId, ActivityDate, IsClosed, LOBA_Plano_Semana__c
+      SELECT
+        Id,
+        Subject,
+        WhatId,
+        ActivityDate,
+        IsClosed,
+        LOBA_Plano_Semana__c,
+        CreatedDate,
+        LastModifiedDate
       FROM Task
       WHERE OwnerId = :ownerId AND LOBA_Plano_Semana__c IN :weeks
       WITH USER_MODE
@@ -117,14 +128,14 @@ public inherited sharing class LOBA_CalendarSelector {
   }
 
   /**
-   * Accounts with their name and billing address.
+   * Accounts with their name, billing address and Conta-mãe.
    * @param accountIds Account Ids
    * @return Accounts by Id
    */
   public static Map<Id, Account> selectAddresses(Set<Id> accountIds) {
     return new Map<Id, Account>(
       [
-        SELECT Id, Name, BillingStreet, BillingPostalCode, BillingCity
+        SELECT Id, Name, BillingStreet, BillingPostalCode, BillingCity, ParentId
         FROM Account
         WHERE Id IN :accountIds
         WITH USER_MODE
@@ -187,6 +198,40 @@ public inherited sharing class LOBA_CalendarSelector {
       if (!byOpportunity.containsKey(role.OpportunityId)) {
         byOpportunity.put(role.OpportunityId, role.Contact);
       }
+    }
+    return byOpportunity;
+  }
+
+  /**
+   * Everyone with a role on each deal (any role, primary first), wherever their account is: a group's buyer sits on
+   * the Entidade, not on the establishment.
+   * @param opportunityIds Opportunity Ids
+   * @return Contacts by opportunity Id, only for deals that have one
+   */
+  public static Map<Id, List<Contact>> selectDealContacts(
+    Set<Id> opportunityIds
+  ) {
+    Map<Id, List<Contact>> byOpportunity = new Map<Id, List<Contact>>();
+    for (OpportunityContactRole role : [
+      SELECT
+        OpportunityId,
+        ContactId,
+        Contact.Name,
+        Contact.AccountId,
+        Contact.LOBA_Canal_Preferido__c
+      FROM OpportunityContactRole
+      WHERE OpportunityId IN :opportunityIds
+      WITH USER_MODE
+      ORDER BY IsPrimary DESC, CreatedDate
+      LIMIT :MAX_ROWS
+    ]) {
+      if (role.Contact == null) {
+        continue;
+      }
+      if (!byOpportunity.containsKey(role.OpportunityId)) {
+        byOpportunity.put(role.OpportunityId, new List<Contact>());
+      }
+      byOpportunity.get(role.OpportunityId).add(role.Contact);
     }
     return byOpportunity;
   }

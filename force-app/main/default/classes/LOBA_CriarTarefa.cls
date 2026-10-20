@@ -182,25 +182,61 @@ public with sharing class LOBA_CriarTarefa {
     Map<Id, Account> addresses = LOBA_CalendarSelector.selectAddresses(
       accountIds
     );
+    // The rep may name someone at the group: the Conta-mãe's contacts count too.
+    Set<Id> contactAccountIds = new Set<Id>(accountIds);
+    for (Account record : addresses.values()) {
+      if (record.ParentId != null) {
+        contactAccountIds.add(record.ParentId);
+      }
+    }
     Map<Id, List<Contact>> contactsByAccount = new Map<Id, List<Contact>>();
-    for (Contact person : LOBA_CalendarSelector.selectContacts(accountIds)) {
+    for (
+      Contact person : LOBA_CalendarSelector.selectContacts(contactAccountIds)
+    ) {
       if (!contactsByAccount.containsKey(person.AccountId)) {
         contactsByAccount.put(person.AccountId, new List<Contact>());
       }
       contactsByAccount.get(person.AccountId).add(person);
     }
+    Map<Id, List<Contact>> dealContacts = LOBA_CalendarSelector.selectDealContacts(
+      opportunityIds
+    );
     Map<Id, Contact> decisionMakers = LOBA_CalendarSelector.selectDecisionMakers(
       opportunityIds
     );
     for (Work work : works) {
       if (work.preparing()) {
+        Account account = addresses.get(work.accountId);
         work.build(
-          addresses.get(work.accountId),
-          contactsByAccount.get(work.accountId) ?? new List<Contact>(),
+          account,
+          contactsOf(
+            new List<List<Contact>>{
+              contactsByAccount.get(work.accountId),
+              dealContacts.get(work.opportunityId),
+              contactsByAccount.get(account?.ParentId)
+            }
+          ),
           decisionMakers.get(work.opportunityId)
         );
       }
     }
+  }
+
+  /**
+   * The people the rep may name, each once: the account's own contacts, then everyone with a role on the deal
+   * (a group's buyer sits on the Entidade), then the Conta-mãe's contacts.
+   */
+  private static List<Contact> contactsOf(List<List<Contact>> sources) {
+    List<Contact> people = new List<Contact>();
+    Set<Id> seen = new Set<Id>();
+    for (List<Contact> source : sources) {
+      for (Contact person : source ?? new List<Contact>()) {
+        if (seen.add(person.Id)) {
+          people.add(person);
+        }
+      }
+    }
+    return people;
   }
 
   // ─── Warn: holidays, weekends, clashes ───────────────────────────────
@@ -656,7 +692,7 @@ public with sharing class LOBA_CriarTarefa {
       pedido.nota = String.isBlank(request.nota) ? null : request.nota.trim();
     }
 
-    /** The contact named, among the account's contacts; when none is named, the deal's decision-maker. */
+    /** The contact named, among the people of the account and deal (contactsOf); when none is named, the deal's decision-maker. */
     Contact pickContact(List<Contact> contacts, Contact decisionMaker) {
       String wanted = LOBA_Pesquisa.plain(request.contacto);
       if (String.isBlank(wanted)) {
