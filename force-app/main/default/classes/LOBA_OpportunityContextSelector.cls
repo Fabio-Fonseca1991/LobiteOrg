@@ -88,7 +88,8 @@ public inherited sharing class LOBA_OpportunityContextSelector {
   }
 
   /**
-   * Completed tasks (calls, emails…) on the opportunities up to a date, newest first.
+   * Completed tasks (calls, emails…) on the opportunities up to a date, newest first. The tasks Salesforce adds for
+   * received client emails are left out: they are the client's, not the rep's activity.
    * @param opportunityIds Opportunity Ids
    * @param upTo Last activity date to include (today)
    * @return Tasks with their date, subtype, contact and email-opened flag
@@ -107,6 +108,11 @@ public inherited sharing class LOBA_OpportunityContextSelector {
         WhatId IN :opportunityIds
         AND IsClosed = TRUE
         AND ActivityDate <= :upTo
+        AND Id NOT IN (
+          SELECT ActivityId
+          FROM EmailMessage
+          WHERE Incoming = TRUE
+        )
       WITH USER_MODE
       ORDER BY ActivityDate DESC, CreatedDate DESC
     ];

@@ -33,6 +33,10 @@
         <enabled>true</enabled>
     </classAccesses>
     <classAccesses>
+        <apexClass>LOBA_EmailsPorResponder</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
+    <classAccesses>
         <apexClass>LOBA_PlanearSemana</apexClass>
         <enabled>true</enabled>
     </classAccesses>

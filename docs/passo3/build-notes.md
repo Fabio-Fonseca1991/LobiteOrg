@@ -58,6 +58,10 @@ Fábio found 0 Quotes in the org although the history had deals at Proposta, Neg
 - The Quotation showcase (Vila Galé Ponte de Lima, Levantamento técnico, no lines) has none on purpose: the Quotation Manager creates it in the demo.
 - Checked in the org: every synced quote total equals its deal's amount; "Etapa da proposta" reads "4 · Proposta criada" on the 88 replacement and project deals (blank on contracts by design); no stage change recorded. The context now has a PROPOSTA line (Passo 4).
 
+## Client emails (2026-10-20, Passo 6 version 6)
+
+For the Agente Comercial's emails to answer, the last loader (`25-emails.apex`) adds 8 client emails to whoever runs it, as Enhanced Email stores synced mail (EmailMessage, Incoming, from the contact to the rep, on the contact's open deal, linked by EmailMessageRelation; Salesforce adds a task to each). They are timed in hours before the moment it runs, so load it on the demo day; it deletes the previous ones first, and `0-limpar.apex` deletes them too. Six wait for an answer (a breakdown at Pastéis de Belém, Ramiro asking for a revised proposal by Friday, the Guimarães renewal, the Vila Galé Santa Cruz survey, the Vila Galé group buyer's deadline, a São Bartolomeu catalogue question); two were answered (A Brasileira by an email reply, opened; Convento de Tavira by a call) and must not show. Grande Real's decision-maker writes none (he doesn't open emails). List in `data/passo3/historico.md`. Also fixed: the Vila Galé buyer's title read "Diretoraa" (the generator feminised "Diretora"); corrected in the generator and on the contact in the org.
+
 ## Build, load, reset
 
 ```bash

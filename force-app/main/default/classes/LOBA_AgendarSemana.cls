@@ -371,8 +371,13 @@ public with sharing class LOBA_AgendarSemana {
             '.'
         );
       }
+      // The plan's own Monday always finds this plan, even when it is not this week's (on a Friday it is next week's).
       if (visits + taskCount > 0) {
-        parts.add('Para desfazer, diz «anula o plano desta semana».');
+        parts.add(
+          'Para desfazer, diz «anula o plano da semana de ' +
+            LOBA_OpportunityContextFormatter.formatDate(plan.inicio).left(5) +
+            '».'
+        );
       }
       return String.join(parts, ' ');
     }

@@ -605,7 +605,7 @@
       "campos": {
         "FirstName": "Patrícia",
         "LastName": "Monteiro",
-        "Title": "Diretoraa de compras do grupo",
+        "Title": "Diretora de compras do grupo",
         "Email": "patricia.monteiro@exemplo.invalid",
         "LOBA_Funcao_FB__c": "Compras",
         "LOBA_Canal_Preferido__c": "Email"

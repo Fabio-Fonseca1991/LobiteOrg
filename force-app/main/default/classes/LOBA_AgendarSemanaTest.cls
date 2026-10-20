@@ -132,7 +132,10 @@ private class LOBA_AgendarSemanaTest {
     );
     Assert.isTrue(
       response.mensagem.endsWith(
-        'Para desfazer, diz «anula o plano desta semana».'
+        'Para desfazer, diz «anula o plano da semana de ' +
+          LOBA_OpportunityContextFormatter.formatDate(samplePlan().inicio)
+            .left(5) +
+          '».'
       ),
       response.mensagem
     );

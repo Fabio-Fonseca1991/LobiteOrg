@@ -68,6 +68,31 @@ private class LOBA_PesquisaTest {
   }
 
   @IsTest
+  static void shouldFindDeal_ByItsWordsInAnyOrder() {
+    LOBA_Pesquisa.Matches matches = opportunities('comercial do Hotel');
+
+    Assert.areEqual(1, matches.ids.size(), 'Deal and account words');
+    Assert.isTrue(
+      matches.labels[0].startsWith(LOBA_TestDataFactory.OPP_COMERCIAL),
+      matches.labels[0]
+    );
+  }
+
+  @IsTest
+  static void shouldFindAccount_ByItsWordsInAnyOrder() {
+    LOBA_Pesquisa.Matches matches = LOBA_Pesquisa.accounts(
+        new List<String>{ 'Semelhante Restaurante' }
+      )
+      .get('Semelhante Restaurante');
+
+    Assert.areEqual(1, matches.ids.size(), 'Words in another order');
+    Assert.isTrue(
+      matches.labels[0].startsWith('Restaurante Semelhante Teste'),
+      matches.labels[0]
+    );
+  }
+
+  @IsTest
   static void shouldListCandidates_WhenSeveralDealsMatch() {
     LOBA_Pesquisa.Matches matches = opportunities('Teste');
 

@@ -199,6 +199,111 @@ public class LOBA_TestDataFactory {
   }
 
   /**
+   * Unsaved client email received (Incoming, New), as Enhanced Email stores it.
+   * @param relatedToId Related record (an opportunity), or null
+   * @param subject Subject
+   * @param body Text body
+   * @param hoursAgo When it arrived, in hours before now
+   * @return Unsaved email
+   */
+  public static EmailMessage newReceivedEmail(
+    Id relatedToId,
+    String subject,
+    String body,
+    Integer hoursAgo
+  ) {
+    return new EmailMessage(
+      Incoming = true,
+      Status = '0',
+      Subject = subject,
+      TextBody = body,
+      FromAddress = 'cliente@exemplo.invalid',
+      FromName = 'Cliente de teste',
+      ToAddress = 'comercial@exemplo.invalid',
+      MessageDate = Datetime.now().addHours(-hoursAgo),
+      RelatedToId = relatedToId
+    );
+  }
+
+  /**
+   * Unsaved email sent by the rep (Sent).
+   * @param relatedToId Related record (an opportunity), or null
+   * @param hoursAgo When it was sent, in hours before now
+   * @return Unsaved email
+   */
+  public static EmailMessage newSentEmail(Id relatedToId, Integer hoursAgo) {
+    return new EmailMessage(
+      Incoming = false,
+      Status = '3',
+      Subject = 'RE: pedido do cliente',
+      TextBody = 'Resposta do comercial.',
+      FromAddress = 'comercial@exemplo.invalid',
+      ToAddress = 'cliente@exemplo.invalid',
+      MessageDate = Datetime.now().addHours(-hoursAgo),
+      RelatedToId = relatedToId
+    );
+  }
+
+  /**
+   * Inserts emails and links each to its client and to its owner, as synced mail arrives: a received email goes
+   * from the client to the owner, a sent one from the owner to the client. Salesforce links the addresses itself;
+   * a link to a record only takes when the address is that record's, so the emails get the real addresses.
+   * @param emails Unsaved emails
+   * @param clientIds The client (contact) of each email, in the same order; null for none
+   * @param userId The rep (a user), or another recipient (a contact)
+   */
+  public static void insertEmails(
+    List<EmailMessage> emails,
+    List<Id> clientIds,
+    Id userId
+  ) {
+    Set<Id> people = new Set<Id>(clientIds);
+    people.add(userId);
+    Map<Id, String> addresses = new Map<Id, String>();
+    for (Contact person : [SELECT Id, Email FROM Contact WHERE Id IN :people]) {
+      addresses.put(person.Id, person.Email);
+    }
+    for (User person : [SELECT Id, Email FROM User WHERE Id IN :people]) {
+      addresses.put(person.Id, person.Email);
+    }
+    for (Integer i = 0; i < emails.size(); i++) {
+      EmailMessage email = emails[i];
+      String client = addresses.get(clientIds[i]);
+      String owner = addresses.get(userId);
+      if (email.Incoming) {
+        email.FromAddress = client ?? email.FromAddress;
+        email.ToAddress = owner;
+      } else {
+        email.FromAddress = owner;
+        email.ToAddress = client ?? email.ToAddress;
+      }
+    }
+    insert emails;
+    List<EmailMessageRelation> relations = new List<EmailMessageRelation>();
+    for (Integer i = 0; i < emails.size(); i++) {
+      EmailMessage email = emails[i];
+      Id clientId = clientIds[i];
+      relations.add(
+        new EmailMessageRelation(
+          EmailMessageId = email.Id,
+          RelationId = userId,
+          RelationType = email.Incoming ? 'ToAddress' : 'FromAddress'
+        )
+      );
+      if (clientId != null) {
+        relations.add(
+          new EmailMessageRelation(
+            EmailMessageId = email.Id,
+            RelationId = clientId,
+            RelationType = email.Incoming ? 'FromAddress' : 'ToAddress'
+          )
+        );
+      }
+    }
+    insert relations;
+  }
+
+  /**
    * Unsaved contact role.
    * @param opportunityId Opportunity Id
    * @param contactId Contact Id
