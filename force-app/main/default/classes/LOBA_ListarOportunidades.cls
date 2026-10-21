@@ -2,13 +2,14 @@
  * Agent action "LOBA Listar oportunidades" (Passo 6): the rep's open LOBA deals closing by the end of this week,
  * month or quarter (overdue ones included), within next week, month or quarter, or all of them, ordered by
  * probability of success, risk, amount or close date, with the total and the forecast weighted by probability.
- * The deals shown also come as records, one card each (up to LOBA_Cartoes.MAX_LIST_CARDS), unless cartoes is false:
- * the agent asks for the list in text when the rep wants the risk or the probability, which the cards don't show.
- * Read-only, user mode.
+ * The deals shown also come as records, one clickable card each (up to LOBA_Cartoes.MAX_LIST_CARDS), unless cartoes is
+ * false: the agent asks for the list in text, without cards, only when the rep asks for it by risk (Fábio, 2026-10-21:
+ * the cards are a must everywhere else). Read-only, user mode.
  *
  * @example
  * "Quais são as minhas oportunidades com maior probabilidade de fechar este trimestre?"
- * → periodo "trimestre", ordenar "probabilidade", cartoes false
+ * → periodo "trimestre", ordenar "probabilidade", cartoes true
+ * "Dá-me as oportunidades por risco" → ordenar "risco", cartoes false
  */
 public with sharing class LOBA_ListarOportunidades {
   public static final String PERIOD_WEEK = 'semana';
@@ -64,7 +65,7 @@ public with sharing class LOBA_ListarOportunidades {
     public Integer limite;
     @InvocableVariable(
       label='Cartões'
-      description='Falso para a lista só em texto, sem cartões (quando o comercial pede o risco ou a probabilidade); vazio ou verdadeiro para um cartão por oportunidade mostrada'
+      description='Vazio ou verdadeiro para um cartão por oportunidade mostrada; falso para a lista só em texto, sem cartões (quando o comercial a pede por risco)'
     )
     public Boolean cartoes;
   }

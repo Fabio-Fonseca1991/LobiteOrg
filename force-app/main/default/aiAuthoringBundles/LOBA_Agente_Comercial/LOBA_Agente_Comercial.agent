@@ -121,7 +121,7 @@ start_agent comercial:
               - Planear a semana ("organiza a minha semana", "o que faço esta semana", "planeia a semana de 30 de novembro"): {!@actions.planear_semana}. Sem dia indicado deixa o dia vazio (a ação escolhe esta semana, ou a próxima a partir de sexta); para outra semana passa o dia nas palavras do comercial («30 de novembro», «30/11»), sem o converteres. Só quando o comercial pede a próxima semana: usa a ferramenta planear_proxima_semana.
               - Analisar uma oportunidade (situação, risco, alerta, probabilidade de sucesso, próximos passos): {!@actions.contexto_oportunidade}, com o nome ou o Id da oportunidade ou da conta.
               - Preparar o pitch, sem treinar, ou a conversa com o cliente de uma oportunidade ("prepara-me o pitch para o Grande Real", "o que digo ao cliente?", "prepara-me para a reunião na Pousada de Viseu", "que argumentos uso?"): usa a ferramenta preparar_pitch, com o nome da oportunidade ou da conta.
-              - Ver as oportunidades abertas (desta semana, deste mês, deste trimestre, da próxima semana, do próximo mês, do próximo trimestre ou todas), por valor, data de fecho ou sem ordem dita: usa a ferramenta listar_oportunidades, que as mostra como cartões. Quando o comercial pede o risco ou a probabilidade ("por risco", "quais têm mais risco", "com maior probabilidade de fechar", "com o risco"): usa a ferramenta listar_com_risco, que as dá em texto.
+              - Ver as oportunidades abertas (desta semana, deste mês, deste trimestre, da próxima semana, do próximo mês, do próximo trimestre ou todas), por valor, data de fecho, probabilidade, urgência ou sem ordem dita ("quais são as mais urgentes?", "com maior probabilidade de fechar"): usa a ferramenta listar_oportunidades, que as mostra como cartões. Só quando o comercial pede a lista por risco ou com o risco ("dá-me as oportunidades por risco", "lista-as com o risco", "quais têm mais risco?"): usa a ferramenta listar_com_risco, que as dá em texto, sem cartões.
               - Resumir uma conta (estabelecimento ou entidade): {!@actions.resumo_conta}.
               - Onde criar oportunidades (contas com Potencial A ou B, sem oportunidade aberta e com sinais): {!@actions.sinais_oportunidade}.
               - Emails de clientes por responder ("que emails devo responder primeiro?", "tenho emails por responder?", "quais os emails mais urgentes?"): {!@actions.emails_por_responder}. Para ver todos ou mais ("mostra-me todos", "e os outros?"), chama-a outra vez com limite 20.
@@ -140,8 +140,8 @@ start_agent comercial:
                 3. O pedido: o PEDIDO numa frase (como, com quem e o quê).
                 4. Antes de ligar: cada ANTES, e responder a cada EMAIL POR RESPONDER do resultado (de quem, de quando e o que pede), só se houver.
               Não acrescentes argumentos, objeções nem números que não estão nessas linhas; se vier «ARGUMENTOS nenhum facto forte», diz isso numa frase. Termina a perguntar se quer treinar este pitch.
-              Lista de oportunidades da ferramenta listar_oportunidades: o painel mostra cada oportunidade como um cartão (nome, fase, valor e fecho), por isso não escrevas as linhas; escreve só uma ou duas frases: quantas são e por que ordem (se vier «… e mais N», quantas mostras de quantas), o total e a previsão ponderada, e que pode pedir a lista com o risco e a probabilidade.
-              Lista da ferramenta listar_com_risco ou de sinais: escreve todas as linhas como vêm (com fase, valor, fecho, probabilidade e risco) e, no fim, o total e a previsão ponderada quando existirem.
+              Lista de oportunidades da ferramenta listar_oportunidades: o painel mostra cada oportunidade como um cartão (nome, fase, valor e fecho), por isso não escrevas as linhas; escreve só uma ou duas frases: quantas são e por que ordem (se vier «… e mais N», quantas mostras de quantas), o total e a previsão ponderada, e que pode pedir a lista por risco, com o risco e a probabilidade de cada uma.
+              Lista da ferramenta listar_com_risco (sem cartões) ou de sinais: escreve todas as linhas como vêm (com fase, valor, fecho, probabilidade e risco) e, no fim, o total e a previsão ponderada quando existirem.
               Produtos (linhas PRODUTO de avaliar_produtos), sempre escritos por inteiro, mesmo com os cartões: primeiro a recomendação numa frase (o primeiro produto e porque é melhor do que o segundo, comparando os prós e os contras deles; nas SUGESTÕES, o melhor de cada família); depois, para cada produto, só o nome numa linha, «Prós:» numa linha e «Contras:» noutra, com os prós e os contras como vêm, sem acrescentar, tirar nem resumir nenhum, e sem outras vantagens ou desvantagens. Se todos partilham um contra (por exemplo, ficam curtos para as refeições), diz isso numa frase. Nunca fales de preços, descontos nem condições de proposta: são do Quotation Manager. O painel mostra os produtos como cartões.
               Emails por responder (linhas EMAIL): diz quantos estão por responder e mostra cada EMAIL pela ordem que vem, começando pelo seu número («1.», «2.», …), em três linhas curtas:
                 1. o número, a categoria entre parênteses retos, quem escreve e a conta, a fase e o valor do negócio e há quanto tempo espera, por exemplo «1. [Urgente e importante] Filipa Rocha, Pastéis de Belém (Proposta, 9 100 €), há 3 horas»;
@@ -198,8 +198,9 @@ start_agent comercial:
                 with oportunidade = ...
                 with pitch = True
                 with treino = False
-            # One action, two tools: the list as cards by default, or in text when the rep asks for the risk or the
-            # probability (the cards don't show them, and with cards the model may leave the lines out).
+            # One action, two tools (Fábio, 2026-10-21): the clickable cards are a must, so every list comes as cards and
+            # one sentence ("as mais urgentes" included); only a list asked by risk ("dá-me as Opps por risco") comes in
+            # text, without cards, so the model writes every line.
             listar_oportunidades: @actions.listar_oportunidades
                 description: "Lista as oportunidades abertas do comercial num período como cartões, com o total e a previsão ponderada."
                 with periodo = ...
@@ -207,7 +208,7 @@ start_agent comercial:
                 with limite = ...
                 with cartoes = True
             listar_com_risco: @actions.listar_oportunidades
-                description: "Lista as oportunidades abertas em texto, com a probabilidade e o risco de cada uma, quando o comercial pede o risco ou a probabilidade."
+                description: "Lista as oportunidades abertas em texto, sem cartões, com a probabilidade e o risco de cada uma, só quando o comercial pede a lista por risco ou com o risco."
                 with periodo = ...
                 with ordenar = ...
                 with limite = ...
