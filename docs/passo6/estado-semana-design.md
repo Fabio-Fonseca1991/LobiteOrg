@@ -1,6 +1,6 @@
 # Como vai a minha semana? · design (Passo 6, 2026-10-21)
 
-Status: approved by Fábio on 2026-10-21. Asked by Fábio on 2026-10-21; the approach (an outcome field on events, the agent asks about unconfirmed meetings) agreed the same day.
+Status: approved by Fábio on 2026-10-21; built and live in version 15 the same day (see `build-notes.md`). Asked by Fábio on 2026-10-21; the approach (an outcome field on events, the agent asks about unconfirmed meetings) agreed the same day.
 
 ## Intent
 
