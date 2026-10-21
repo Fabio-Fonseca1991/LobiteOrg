@@ -296,36 +296,14 @@ public with sharing class LOBA_EstadoSemana {
 
     /** "1. REUNIÃO POR CONFIRMAR Visita · Hotel X · terça 20/10 às 11:00". */
     String line(LOBA_EstadoSemanaRegras.Item item) {
-      Boolean meeting = item.tipo == LOBA_EstadoSemanaRegras.TIPO_REUNIAO;
-      List<String> parts = new List<String>{
-        item.numero +
+      return item.numero +
         '. ' +
-        (meeting ? 'REUNIÃO ' : 'TAREFA ') +
+        (item.tipo == LOBA_EstadoSemanaRegras.TIPO_REUNIAO
+          ? 'REUNIÃO '
+          : 'TAREFA ') +
         STATE_LABEL.get(item.estado) +
         ' ' +
-        item.assunto
-      };
-      if (String.isNotBlank(item.cliente)) {
-        parts.add(item.cliente);
-      }
-      if (meeting && item.quando != null) {
-        Date day = Date.valueOf(item.quando.format('yyyy-MM-dd', LISBON));
-        parts.add(
-          LOBA_DataHora.weekdayName(day) +
-            ' ' +
-            dayMonth(day) +
-            ' às ' +
-            LOBA_DataHora.lisbonTime(item.quando)
-        );
-      } else if (item.dia != null) {
-        parts.add(
-          'prevista para ' +
-            LOBA_DataHora.weekdayName(item.dia) +
-            ' ' +
-            dayMonth(item.dia)
-        );
-      }
-      return String.join(parts, ' · ');
+        describe(item);
     }
 
     SObject card(LOBA_EstadoSemanaRegras.Item item) {
@@ -342,6 +320,39 @@ public with sharing class LOBA_EstadoSemana {
         ActivityDate = item.dia
       );
     }
+  }
+
+  /**
+   * An item in words: "Visita · Hotel X · terça 20/10 às 11:00", or "Ligar · Hotel X · prevista para terça 20/10".
+   * @param item A task or meeting of the week
+   * @return Its subject, client and when
+   */
+  public static String describe(LOBA_EstadoSemanaRegras.Item item) {
+    List<String> parts = new List<String>{ item.assunto };
+    if (String.isNotBlank(item.cliente)) {
+      parts.add(item.cliente);
+    }
+    if (
+      item.tipo == LOBA_EstadoSemanaRegras.TIPO_REUNIAO &&
+      item.quando != null
+    ) {
+      Date day = Date.valueOf(item.quando.format('yyyy-MM-dd', LISBON));
+      parts.add(
+        LOBA_DataHora.weekdayName(day) +
+          ' ' +
+          dayMonth(day) +
+          ' às ' +
+          LOBA_DataHora.lisbonTime(item.quando)
+      );
+    } else if (item.dia != null) {
+      parts.add(
+        'prevista para ' +
+          LOBA_DataHora.weekdayName(item.dia) +
+          ' ' +
+          dayMonth(item.dia)
+      );
+    }
+    return String.join(parts, ' · ');
   }
 
   private static String dayMonth(Date day) {

@@ -73,6 +73,11 @@ public with sharing class LOBA_RegistarResultado {
       description='Verdadeiro quando a reunião não se realizou: o agente oferece reagendá-la'
     )
     public Boolean reagendar;
+    @InvocableVariable(
+      label='Próxima'
+      description='A próxima reunião por confirmar do estado da semana («2. Visita · Hotel · terça 20/10 às 10:00»), para perguntar por ela; vazia quando não há'
+    )
+    public String proxima;
   }
 
   /**
@@ -97,7 +102,8 @@ public with sharing class LOBA_RegistarResultado {
     Response response = new Response();
     response.sucesso = false;
     response.reagendar = false;
-    LOBA_EstadoSemanaRegras.Item item = itemOf(request);
+    List<LOBA_EstadoSemanaRegras.Item> items = itemsOf(request.estado);
+    LOBA_EstadoSemanaRegras.Item item = numbered(items, request.numero);
     if (item == null || item.tipo != LOBA_EstadoSemanaRegras.TIPO_REUNIAO) {
       response.erro =
         'Não há a reunião do item ' +
@@ -152,6 +158,7 @@ public with sharing class LOBA_RegistarResultado {
     }
     response.sucesso = true;
     response.reagendar = result == NOT_HELD;
+    response.proxima = nextToConfirm(items, item.numero);
     response.resumo =
       'Marquei a reunião «' +
       record.Subject +
@@ -161,22 +168,44 @@ public with sharing class LOBA_RegistarResultado {
     return response;
   }
 
-  private static LOBA_EstadoSemanaRegras.Item itemOf(Request request) {
-    if (String.isBlank(request.estado) || request.numero == null) {
-      return null;
+  private static List<LOBA_EstadoSemanaRegras.Item> itemsOf(String estado) {
+    if (String.isBlank(estado)) {
+      return new List<LOBA_EstadoSemanaRegras.Item>();
     }
-    List<LOBA_EstadoSemanaRegras.Item> items;
     try {
-      items = (List<LOBA_EstadoSemanaRegras.Item>) JSON.deserialize(
-        request.estado,
+      return (List<LOBA_EstadoSemanaRegras.Item>) JSON.deserialize(
+        estado,
         List<LOBA_EstadoSemanaRegras.Item>.class
       );
     } catch (JSONException e) {
-      return null;
+      return new List<LOBA_EstadoSemanaRegras.Item>();
     }
+  }
+
+  private static LOBA_EstadoSemanaRegras.Item numbered(
+    List<LOBA_EstadoSemanaRegras.Item> items,
+    Integer numero
+  ) {
     for (LOBA_EstadoSemanaRegras.Item item : items) {
-      if (item.numero == request.numero) {
+      if (numero != null && item.numero == numero) {
         return item;
+      }
+    }
+    return null;
+  }
+
+  /** The next meeting to confirm after the one answered ("2. Visita · Hotel · terça 20/10 às 10:00"), or null. */
+  private static String nextToConfirm(
+    List<LOBA_EstadoSemanaRegras.Item> items,
+    Integer answered
+  ) {
+    for (LOBA_EstadoSemanaRegras.Item item : items) {
+      if (
+        item.tipo == LOBA_EstadoSemanaRegras.TIPO_REUNIAO &&
+        item.estado == LOBA_EstadoSemanaRegras.POR_CONFIRMAR &&
+        item.numero > answered
+      ) {
+        return item.numero + '. ' + LOBA_EstadoSemana.describe(item);
       }
     }
     return null;

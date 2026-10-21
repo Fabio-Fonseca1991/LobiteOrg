@@ -5,6 +5,7 @@
 @IsTest
 private class LOBA_RegistarResultadoTest {
   private static final String MEETING = 'Visita de teste';
+  private static final String NEXT_MEETING = 'Segunda visita de teste';
 
   @TestSetup
   static void setup() {
@@ -21,6 +22,31 @@ private class LOBA_RegistarResultadoTest {
       EndDateTime = yesterday.addHours(1),
       WhatId = client.Id
     );
+    insert new Event(
+      Subject = NEXT_MEETING,
+      StartDateTime = yesterday.addHours(2),
+      EndDateTime = yesterday.addHours(3),
+      WhatId = client.Id
+    );
+  }
+
+  @IsTest
+  static void shouldPointToTheNextMeetingToConfirm() {
+    LOBA_RegistarResultado.Response response = answer(1, 'sim');
+
+    Assert.isTrue(response.sucesso, 'Saved: ' + response.erro);
+    Assert.isTrue(
+      response.proxima.startsWith('2. ' + NEXT_MEETING + ' · '),
+      response.proxima
+    );
+  }
+
+  @IsTest
+  static void shouldPointToNothing_AfterTheLastMeetingToConfirm() {
+    LOBA_RegistarResultado.Response response = answer(2, 'sim');
+
+    Assert.isTrue(response.sucesso, 'Saved: ' + response.erro);
+    Assert.isNull(response.proxima, 'No other meeting to confirm');
   }
 
   @IsTest
@@ -94,9 +120,16 @@ private class LOBA_RegistarResultadoTest {
     item.estado = LOBA_EstadoSemanaRegras.POR_CONFIRMAR;
     item.recordId = meeting().Id;
     item.assunto = MEETING;
+    LOBA_EstadoSemanaRegras.Item second = new LOBA_EstadoSemanaRegras.Item();
+    second.numero = 2;
+    second.tipo = LOBA_EstadoSemanaRegras.TIPO_REUNIAO;
+    second.estado = LOBA_EstadoSemanaRegras.POR_CONFIRMAR;
+    second.recordId = [SELECT Id FROM Event WHERE Subject = :NEXT_MEETING].Id;
+    second.assunto = NEXT_MEETING;
+    second.quando = Datetime.now().addDays(-1).addHours(2);
     LOBA_RegistarResultado.Request request = new LOBA_RegistarResultado.Request();
     request.estado = JSON.serialize(
-      new List<LOBA_EstadoSemanaRegras.Item>{ item }
+      new List<LOBA_EstadoSemanaRegras.Item>{ item, second }
     );
     request.numero = numero;
     request.resultado = words;
