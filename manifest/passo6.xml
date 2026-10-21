@@ -93,6 +93,7 @@
     </types>
     <types>
         <members>Activity.LOBA_Plano_Semana__c</members>
+        <members>Activity.LOBA_Resultado__c</members>
         <members>Product2.LOBA_Capacidade__c</members>
         <members>Product2.LOBA_Eficiencia_Energetica__c</members>
         <members>Product2.LOBA_Garantia_Anos__c</members>
@@ -100,6 +101,7 @@
         <name>CustomField</name>
     </types>
     <types>
+        <members>Event-Event Layout</members>
         <members>Product2-Product Layout</members>
         <name>Layout</name>
     </types>
