@@ -32,6 +32,12 @@
         <members>LOBA_EmailsPorResponderTest</members>
         <members>LOBA_EmailsPrioridade</members>
         <members>LOBA_EmailsPrioridadeTest</members>
+        <members>LOBA_EstadoSemana</members>
+        <members>LOBA_EstadoSemanaRegras</members>
+        <members>LOBA_EstadoSemanaRegrasTest</members>
+        <members>LOBA_EstadoSemanaSelector</members>
+        <members>LOBA_EstadoSemanaSelectorTest</members>
+        <members>LOBA_EstadoSemanaTest</members>
         <members>LOBA_Feriados</members>
         <members>LOBA_FeriadosTest</members>
         <members>LOBA_HighSeason</members>
