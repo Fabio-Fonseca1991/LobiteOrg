@@ -202,13 +202,13 @@ private class LOBA_ListarOportunidadesTest {
   }
 
   @IsTest
-  static void shouldGiveCards_ForTheFirstFiveDealsInListOrder() {
+  static void shouldGiveACard_ForEveryDealShownInListOrder() {
     LOBA_ListarOportunidades.Response response = listDeals(null, 'valor', null);
 
     Assert.areEqual(
-      LOBA_Cartoes.MAX_CARDS,
+      response.total,
       response.registos.size(),
-      'Five cards'
+      'A card for each of the deals (fewer than ten here)'
     );
     Assert.areEqual(
       LOBA_TestDataFactory.OPP_QUOTATION,
@@ -216,6 +216,26 @@ private class LOBA_ListarOportunidadesTest {
       'Biggest deal first, as in the list'
     );
     Assert.isNotNull(response.registos[0].Id, 'The card opens the record');
+  }
+
+  @IsTest
+  static void shouldGiveNoCards_WhenTheListIsAskedInText() {
+    // The rep asked for the risk: the list comes as text only, so the agent writes every line.
+    LOBA_ListarOportunidades.Request request = new LOBA_ListarOportunidades.Request();
+    request.ordenar = 'risco';
+    request.cartoes = false;
+
+    LOBA_ListarOportunidades.Response response = LOBA_ListarOportunidades.listar(
+      new List<LOBA_ListarOportunidades.Request>{ request }
+    )[0];
+
+    Assert.isTrue(response.sucesso, 'Listed: ' + response.erro);
+    Assert.isTrue(response.registos.isEmpty(), 'No cards');
+    Assert.areEqual(
+      response.total + 2,
+      response.lista.split('\n').size(),
+      'Header, every deal and the totals: ' + response.lista
+    );
   }
 
   @IsTest

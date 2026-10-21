@@ -67,6 +67,28 @@ private class LOBA_CartoesTest {
   }
 
   @IsTest
+  static void shouldStopAtTenCards_ForAList() {
+    List<LOBA_OpportunityContext> contexts = new List<LOBA_OpportunityContext>();
+    for (Integer i = 1; i <= 12; i++) {
+      LOBA_OpportunityContext context = new LOBA_OpportunityContext();
+      context.opportunityId =
+        '0060000000000' +
+        String.valueOf(i).leftPad(2, '0') +
+        'AAA';
+      context.name = 'Negócio ' + i;
+      contexts.add(context);
+    }
+
+    List<Opportunity> cards = LOBA_Cartoes.fromContexts(
+      contexts,
+      LOBA_Cartoes.MAX_LIST_CARDS
+    );
+
+    Assert.areEqual(LOBA_Cartoes.MAX_LIST_CARDS, cards.size(), 'At most ten');
+    Assert.areEqual('Negócio 10', cards[9].Name, 'In the list\'s order');
+  }
+
+  @IsTest
   static void shouldReturnEmpty_WhenNothingIsGiven() {
     Assert.isTrue(LOBA_Cartoes.fromRecords(null).isEmpty(), 'Null records');
     Assert.isTrue(LOBA_Cartoes.fromContexts(null).isEmpty(), 'Null contexts');
