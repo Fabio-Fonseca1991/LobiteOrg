@@ -84,7 +84,7 @@ Built as designed, with Fábio's decisions of 2026-10-16 (re-planning only adds,
 
 - [ ] Tests: events/tasks match the plan (subjects, times Lisbon, WhatId/WhoId, tag); second run refused, replaced with `substituir`; undo deletes only future/open tagged records of that week; single task/meeting/log; past date refused for open tasks; rep with `LOBA_Agentes_Vendas` can create on his deal. Implement, run, commit.
 
-### Task 6: The agent — version 11 live 2026-10-21
+### Task 6: The agent — version 12 live 2026-10-21
 
 Built ahead of Tasks 4–5 at Fábio's request (2026-10-16), published and activated with his OK: version 1 with `comercial` (the four read actions), `roleplay` and agent access in `LOBA_Agentes_Vendas`; **version 2** (same day, Fábio's OK) adds the week plan (`planear_semana`, `planear_proxima_semana`, `ajustar_plano`). **Version 3** (same day, Fábio's OK) adds the calendar: `agendar_semana`, `preparar_registo` / `criar_registo` and `preparar_anulacao` / `anular_plano`, each write gated on a turn counter. **Versions 8–9** (same day) make products one action that suggests from the deal or finds by name and evaluates, keep Query Records for other records, and write answers in full even with cards. **Version 7** (asked by Fábio 2026-10-20) puts Salesforce's standard actions first: record cards for the deals of every answer, and the `produtos` subagent (Query Records + `LOBA_AvaliarProdutos`). **Version 6** (asked by Fábio 2026-10-19, route approved by his team 2026-10-20) adds the emails to answer: `emails_por_responder`, the waiting email in the analysis and the pitch (`LOBA_EmailsPorResponder`, `LOBA_EmailsPrioridade`, `LOBA_EmailSelector`). **Versions 4–5** (asked and approved by Fábio 2026-10-16, activated 2026-10-19) add the sales pitch: `preparar_pitch`, the pitch with the analysis of a deal in Proposta, the practice built on the pitch (`LOBA_Pitch`, `LOBA_PitchArgumentos`; details in `build-notes.md`). What was learned (every turn starts at `comercial`, no pt_PT agent language, the CLI preview workaround) is in `build-notes.md`.
 
@@ -95,7 +95,7 @@ Built ahead of Tasks 4–5 at Fábio's request (2026-10-16), published and activ
 
 ### Task 7: Agent tests
 
-Draft spec (2026-10-20): `specs/LOBA_Agente_Comercial-testSpec.yaml`, 28 single-turn utterances, read-only; create it, run it and record the pass rate.
+Draft spec (2026-10-20): `specs/LOBA_Agente_Comercial-testSpec.yaml`, 29 single-turn utterances, read-only; create it, run it and record the pass rate.
 
 - [ ] Use skill **agentforce-test**: 20–30 pt-PT utterances (week plan, adjust, confirm, list by probability this quarter, analyse deal, account summary, signals, create task, log interaction, role-play start/exit, guardrails); run `sf agent test`; record the pass rate in the docs. Commit.
 
