@@ -202,13 +202,13 @@ private class LOBA_ListarOportunidadesTest {
   }
 
   @IsTest
-  static void shouldGiveACard_ForEveryDealShownInListOrder() {
+  static void shouldGiveCards_ForTheFirstFiveDealsInListOrder() {
     LOBA_ListarOportunidades.Response response = listDeals(null, 'valor', null);
 
     Assert.areEqual(
-      response.total,
+      LOBA_Cartoes.MAX_CARDS,
       response.registos.size(),
-      'A card for each of the deals (fewer than ten here)'
+      'Five cards'
     );
     Assert.areEqual(
       LOBA_TestDataFactory.OPP_QUOTATION,

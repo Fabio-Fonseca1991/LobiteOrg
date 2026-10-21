@@ -72,17 +72,17 @@ testCases:
     expectedTopic: comercial
     expectedActions:
       - listar_oportunidades
-    expectedOutcome: "Shows the open deals closing this quarter as record cards, ordered by probability, with one or two sentences: how many, the total value and the weighted forecast."
+    expectedOutcome: "Lists the open deals closing this quarter ordered by probability, each with stage, amount, close date, probability and risk, with record cards for the first five, and ends with the total value and the weighted forecast."
   - utterance: "Lista as minhas oportunidades por valor"
     expectedTopic: comercial
     expectedActions:
       - listar_oportunidades
-    expectedOutcome: "Answers in one or two sentences: how many open deals there are, ordered by amount, the total value and the weighted forecast, and offers the list by risk. The deals come as record cards, so it does not write their lines."
+    expectedOutcome: "Writes every line of the list (stage, amount, close date, probability, risk) ordered by amount, plus the total and weighted forecast, with record cards for the first five deals."
   - utterance: "Quais são as oportunidades mais urgentes?"
     expectedTopic: comercial
     expectedActions:
       - listar_oportunidades
-    expectedOutcome: "Shows the most urgent open deals (overdue close dates or highest risk first) as record cards, with one or two sentences: how many, the total value and the weighted forecast."
+    expectedOutcome: "Lists the most urgent open deals (overdue close dates or highest risk first) with stage, amount, close date, probability and risk, with record cards for the first five, and the total value and weighted forecast."
   - utterance: "Dá-me as oportunidades por risco"
     expectedTopic: comercial
     expectedActions:

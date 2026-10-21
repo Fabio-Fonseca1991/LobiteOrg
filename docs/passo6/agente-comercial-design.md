@@ -96,7 +96,7 @@ The plan JSON travels between actions through an agent variable bound to the act
 ### Decided with Fábio (2026-10-20, cards and products)
 
 - **Standard first:** Salesforce's default actions or subagents whenever possible (Fábio). Identify Record by Name and Query Records are used as Agent Builder declares them; custom Apex only where no standard action does the job.
-- **A clickable card for every deal in an answer:** the analysis, the pitch, the lists (since version 12 every list is its cards, up to 10, and one sentence; only a list asked by risk comes in text without cards; Fábio, 2026-10-21), the emails' deals and the account's open deals come back as records, which the panel shows as cards.
+- **A clickable card for every deal in an answer:** the analysis, the pitch, the lists (first 5, with every line; since version 13 a list asked by risk comes without cards; Fábio, 2026-10-21), the emails' deals and the account's open deals come back as records, which the panel shows as cards.
 - **Products:** the agent finds catalogue products and recommends the better one with pros and cons against the deal's kitchen, **never prices** (prices and quotes stay with the Quotation Manager). The pros and cons come from rules in Apex (`LOBA_ProdutosRegras`), because the model mixed them up.
 - **Specs:** four new Product2 fields (capacity, energy efficiency, warranty, noise), simulated for the demo.
 - **Versions 8–9 (my calls after Fábio's test, to check):** one product action that suggests from the deal, or finds by name or family, and evaluates (the two-step chain with Query Records wasn't reliable); Query Records kept for other record questions (contacts, proposals); answers always written in full even with cards.

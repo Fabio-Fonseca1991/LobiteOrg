@@ -2,9 +2,9 @@
  * Agent action "LOBA Listar oportunidades" (Passo 6): the rep's open LOBA deals closing by the end of this week,
  * month or quarter (overdue ones included), within next week, month or quarter, or all of them, ordered by
  * probability of success, risk, amount or close date, with the total and the forecast weighted by probability.
- * The deals shown also come as records, one clickable card each (up to LOBA_Cartoes.MAX_LIST_CARDS), unless cartoes is
- * false: the agent asks for the list in text, without cards, only when the rep asks for it by risk (Fábio, 2026-10-21:
- * the cards are a must everywhere else). Read-only, user mode.
+ * The first deals shown also come as records, one clickable card each (the first LOBA_Cartoes.MAX_CARDS, as in version
+ * 9: 10 cards didn't load in the panel), unless cartoes is false: the agent asks for the list without cards only when
+ * the rep asks for it by risk (Fábio, 2026-10-21: the cards are a must everywhere else). Read-only, user mode.
  *
  * @example
  * "Quais são as minhas oportunidades com maior probabilidade de fechar este trimestre?"
@@ -90,7 +90,7 @@ public with sharing class LOBA_ListarOportunidades {
     public Integer total;
     @InvocableVariable(
       label='Oportunidades'
-      description='As oportunidades que a lista mostra (até 10), que o painel mostra como cartões para as abrir; vazio quando a lista é pedida só em texto'
+      description='As primeiras oportunidades da lista (até 5), que o painel mostra como cartões para as abrir; vazio quando a lista é pedida só em texto'
     )
     public List<Opportunity> registos;
   }
@@ -385,13 +385,13 @@ public with sharing class LOBA_ListarOportunidades {
     return String.join(parts, ' · ');
   }
 
-  /** The deals the list shows, for their cards (up to LOBA_Cartoes.MAX_LIST_CARDS). */
+  /** The deals the list shows first, for their cards (the first LOBA_Cartoes.MAX_CARDS, as since version 7). */
   private static List<Opportunity> cards(List<Row> rows, Integer maxLines) {
     List<LOBA_OpportunityContext> shown = new List<LOBA_OpportunityContext>();
     for (Integer i = 0; i < Math.min(maxLines, rows.size()); i++) {
       shown.add(rows[i].context);
     }
-    return LOBA_Cartoes.fromContexts(shown, LOBA_Cartoes.MAX_LIST_CARDS);
+    return LOBA_Cartoes.fromContexts(shown);
   }
 
   private static Integer limitOf(Request request) {
