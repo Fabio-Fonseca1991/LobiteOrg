@@ -75,6 +75,8 @@
         <members>LOBA_ProdutosRegras</members>
         <members>LOBA_ProdutosRegrasTest</members>
         <members>LOBA_ProspectosPerto</members>
+        <members>LOBA_RegistarResultado</members>
+        <members>LOBA_RegistarResultadoTest</members>
         <members>LOBA_ResumoConta</members>
         <members>LOBA_ResumoContaFactos</members>
         <members>LOBA_ResumoContaTest</members>
