@@ -195,7 +195,7 @@ public with sharing class LOBA_Pesquisa {
     Id termId = asId(term);
     List<SObject> found = new List<SObject>();
     Set<Id> seen = new Set<Id>();
-    SObject exact;
+    List<SObject> exact = new List<SObject>();
     for (SObject row : rows) {
       if (seen.contains(row.Id)) {
         continue;
@@ -211,12 +211,13 @@ public with sharing class LOBA_Pesquisa {
         seen.add(row.Id);
         found.add(row);
         if (row.Id == termId || name == wanted) {
-          exact = row;
+          exact.add(row);
         }
       }
     }
-    if (exact != null) {
-      found = new List<SObject>{ exact };
+    // The Id or the exact name wins over partial matches; several records with exactly that name stay candidates.
+    if (!exact.isEmpty()) {
+      found = exact;
     }
     for (SObject row : found) {
       if (matches.ids.size() == MAX_CANDIDATES) {

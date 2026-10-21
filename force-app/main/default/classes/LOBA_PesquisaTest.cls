@@ -106,6 +106,40 @@ private class LOBA_PesquisaTest {
   }
 
   @IsTest
+  static void shouldAskWhichOne_WhenTwoDealsHaveExactlyTheSameName() {
+    Account cafe = [
+      SELECT Id
+      FROM Account
+      WHERE Name = :LOBA_TestDataFactory.ACCOUNT_CAFE
+    ];
+    Account hotel = [SELECT Id FROM Account WHERE Name = 'Hotel Teste'];
+    List<Opportunity> twins = new List<Opportunity>();
+    for (Id accountId : new List<Id>{ cafe.Id, hotel.Id }) {
+      twins.add(
+        LOBA_TestDataFactory.newOpportunity(
+          'Contrato de assistência 2027',
+          accountId,
+          LOBA_TestDataFactory.RT_REPLACEMENT,
+          'Qualificação',
+          Date.today().addDays(30)
+        )
+      );
+    }
+    insert twins;
+
+    LOBA_Pesquisa.Matches matches = opportunities(
+      'Contrato de assistência 2027'
+    );
+
+    Assert.areEqual(2, matches.ids.size(), 'Both, for the rep to pick');
+    Assert.areEqual(
+      new Set<Id>{ twins[0].Id, twins[1].Id },
+      new Set<Id>(matches.ids),
+      'The two deals of that name'
+    );
+  }
+
+  @IsTest
   static void shouldFindNothing_WhenNoDealMatches() {
     Assert.isTrue(opportunities('Inexistente').ids.isEmpty(), 'No match');
     Assert.isTrue(opportunities('  ').ids.isEmpty(), 'Blank');

@@ -21,7 +21,10 @@
         <members>LOBA_ContextoOportunidade</members>
         <members>LOBA_ContextoOportunidadeTest</members>
         <members>LOBA_CriarTarefa</members>
+        <members>LOBA_CriarTarefaPalavras</members>
+        <members>LOBA_CriarTarefaPalavrasTest</members>
         <members>LOBA_CriarTarefaTest</members>
+        <members>LOBA_CriarTarefaTrabalho</members>
         <members>LOBA_DataHora</members>
         <members>LOBA_DataHoraTest</members>
         <members>LOBA_EmailSelector</members>
@@ -29,6 +32,12 @@
         <members>LOBA_EmailsPorResponderTest</members>
         <members>LOBA_EmailsPrioridade</members>
         <members>LOBA_EmailsPrioridadeTest</members>
+        <members>LOBA_EstadoSemana</members>
+        <members>LOBA_EstadoSemanaRegras</members>
+        <members>LOBA_EstadoSemanaRegrasTest</members>
+        <members>LOBA_EstadoSemanaSelector</members>
+        <members>LOBA_EstadoSemanaSelectorTest</members>
+        <members>LOBA_EstadoSemanaTest</members>
         <members>LOBA_Feriados</members>
         <members>LOBA_FeriadosTest</members>
         <members>LOBA_HighSeason</members>
@@ -55,6 +64,7 @@
         <members>LOBA_PlanearSemana</members>
         <members>LOBA_PlanearSemanaTest</members>
         <members>LOBA_PlanoSemana</members>
+        <members>LOBA_PlanoSemanaEntrada</members>
         <members>LOBA_PlanoSemanaFactos</members>
         <members>LOBA_PlanoSemanaMotivos</members>
         <members>LOBA_PlanoSemanaTest</members>
@@ -65,8 +75,14 @@
         <members>LOBA_ProdutosRegras</members>
         <members>LOBA_ProdutosRegrasTest</members>
         <members>LOBA_ProspectosPerto</members>
+        <members>LOBA_Reagendar</members>
+        <members>LOBA_ReagendarTest</members>
+        <members>LOBA_RegistarResultado</members>
+        <members>LOBA_RegistarResultadoTest</members>
         <members>LOBA_ResumoConta</members>
+        <members>LOBA_ResumoContaFactos</members>
         <members>LOBA_ResumoContaTest</members>
+        <members>LOBA_ResumoContaTexto</members>
         <members>LOBA_RiskAlertCheck</members>
         <members>LOBA_RiskAlertCheckTest</members>
         <members>LOBA_SimilarDeals</members>
@@ -87,6 +103,7 @@
     </types>
     <types>
         <members>Activity.LOBA_Plano_Semana__c</members>
+        <members>Activity.LOBA_Resultado__c</members>
         <members>Product2.LOBA_Capacidade__c</members>
         <members>Product2.LOBA_Eficiencia_Energetica__c</members>
         <members>Product2.LOBA_Garantia_Anos__c</members>
@@ -94,6 +111,7 @@
         <name>CustomField</name>
     </types>
     <types>
+        <members>Event-Event Layout</members>
         <members>Product2-Product Layout</members>
         <name>Layout</name>
     </types>

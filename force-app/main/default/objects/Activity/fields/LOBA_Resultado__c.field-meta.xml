@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>LOBA_Resultado__c</fullName>
+    <description
+  >O que aconteceu a uma reunião com um cliente: Realizada, Não realizada ou Reagendada (a reunião passou para outro dia; a nova fica noutro evento). Vazio enquanto o comercial não confirma: o Agente Comercial pergunta no estado da semana. Salesforce não regista presenças em eventos.</description>
+    <externalId>false</externalId>
+    <inlineHelpText
+  >O que aconteceu à reunião. Se ficar vazio, o Agente Comercial pergunta quando vês o estado da semana.</inlineHelpText>
+    <label>Resultado</label>
+    <required>false</required>
+    <trackTrending>false</trackTrending>
+    <type>Picklist</type>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>Realizada</fullName>
+                <default>false</default>
+                <label>Realizada</label>
+            </value>
+            <value>
+                <fullName>Nao realizada</fullName>
+                <default>false</default>
+                <label>Não realizada</label>
+            </value>
+            <value>
+                <fullName>Reagendada</fullName>
+                <default>false</default>
+                <label>Reagendada</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+</CustomField>

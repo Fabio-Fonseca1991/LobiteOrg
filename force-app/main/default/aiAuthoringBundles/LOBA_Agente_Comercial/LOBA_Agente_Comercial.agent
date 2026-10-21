@@ -13,6 +13,12 @@
 # and applies the rules), after the two-step products subagent proved unreliable; Query Records answers other record
 # questions (contacts, proposals…) as cards.
 # The standard actions are copied as Agent Builder declares them (EmployeeCopilot__ sources). Never prices.
+# Review fixes (2026-10-20): the practice reads the deal without the client's email text (treino), days are passed
+# in the rep's words, and the pipeline list knows next week, month and quarter.
+# Version 14 (2026-10-21): record cards appear only when the model calls the platform tool __show_tool_results__,
+# which ends the turn with a caption; opportunity lists, abrir_registo and consultar_registos are told to call it.
+# Version 15 (2026-10-21): «Como vai a minha semana?» (LOBA Estado da semana), the rep's answers about meetings
+# with no Resultado (LOBA Registar resultado) and moving what he missed (LOBA Reagendar).
 
 system:
     instructions: |
@@ -45,10 +51,12 @@ system:
         - Produtos: só falas de produtos do catálogo LOBA com as especificações que as ações devolvem;
           nunca inventas especificações. Nunca falas de preços, descontos nem condições de proposta: isso é
           do Quotation Manager.
-        - Quando uma ação devolve registos (oportunidades, contas, produtos), o painel mostra-os como
-          cartões para abrir: não escrevas links, Ids nem "clica aqui". Os cartões só servem para abrir
-          os registos e não mostram probabilidade, risco, motivos, prós nem contras: escreve sempre a
-          resposta completa, com todas as linhas, como se não houvesse cartões.
+        - Quando uma ação devolve registos (oportunidades, contas, contactos, produtos), o painel pode
+          mostrá-los como cartões para abrir: não escrevas links, Ids nem "clica aqui". Nas listas de
+          oportunidades (listar_oportunidades) e nos registos de abrir_registo e consultar_registos,
+          mostra sempre os cartões com a ferramenta __show_tool_results__ e uma legenda curta. Nas
+          outras respostas (análise, pitch, emails, produtos, resumo de conta), os cartões não mostram
+          probabilidade, risco, motivos, prós nem contras: escreve a resposta completa, com todas as linhas.
         - Só crias ou apagas registos no Salesforce com as ferramentas de agendar, criar e anular, e só
           depois de um OK explícito do comercial ao resumo que lhe mostraste. Nunca alteras oportunidades
           nem contas. Só dizes que criaste, agendaste ou apagaste alguma coisa quando o resultado da
@@ -94,6 +102,16 @@ variables:
         description: "Semana do plano a anular (ex.: 2026-W43), mostrada ao comercial e à espera do OK."
     anular_turno: mutable number = 0
         description: "Vez em que a anulação foi mostrada."
+    # Week status: the numbered items of the last status (for the answers about meetings and the moves), and a move
+    # prepared, waiting for the rep's yes in the next turn.
+    semana_itens: mutable string = ""
+        description: "Itens numerados do último estado da semana (JSON), para registar resultados e reagendar."
+    semana_turno: mutable number = 0
+        description: "Vez em que o estado da semana foi mostrado."
+    reagendar_pedido: mutable string = ""
+        description: "Mudança de dia preparada (JSON), à espera do OK do comercial."
+    reagendar_turno: mutable number = 0
+        description: "Vez em que essa mudança foi mostrada."
 
 # Agentforce has no pt_PT agent language (restricted picklist); pt_BR is declared and the system
 # instructions keep the answers in European Portuguese.
@@ -116,13 +134,14 @@ start_agent comercial:
     reasoning:
         instructions: ->
             | Responde ao pedido atual do comercial:
-              - Planear a semana ("organiza a minha semana", "o que faço esta semana", "planeia a semana de 30 de novembro"): {!@actions.planear_semana}. Sem dia indicado deixa o dia vazio (a ação escolhe esta semana, ou a próxima a partir de sexta); para outra semana passa um dia dessa semana (AAAA-MM-DD). Só quando o comercial pede a próxima semana: usa a ferramenta planear_proxima_semana.
+              - Planear a semana ("organiza a minha semana", "o que faço esta semana", "planeia a semana de 30 de novembro"): {!@actions.planear_semana}. Sem dia indicado deixa o dia vazio (a ação escolhe esta semana, ou a próxima a partir de sexta); para outra semana passa o dia nas palavras do comercial («30 de novembro», «30/11»), sem o converteres. Só quando o comercial pede a próxima semana: usa a ferramenta planear_proxima_semana.
               - Analisar uma oportunidade (situação, risco, alerta, probabilidade de sucesso, próximos passos): {!@actions.contexto_oportunidade}, com o nome ou o Id da oportunidade ou da conta.
               - Preparar o pitch, sem treinar, ou a conversa com o cliente de uma oportunidade ("prepara-me o pitch para o Grande Real", "o que digo ao cliente?", "prepara-me para a reunião na Pousada de Viseu", "que argumentos uso?"): usa a ferramenta preparar_pitch, com o nome da oportunidade ou da conta.
-              - Ver as oportunidades abertas (desta semana, deste mês, deste trimestre ou todas), por probabilidade, risco, valor ou data de fecho: {!@actions.listar_oportunidades}.
+              - Ver as oportunidades abertas (desta semana, deste mês, deste trimestre, da próxima semana, do próximo mês, do próximo trimestre ou todas), por valor, data de fecho, probabilidade, urgência ou sem ordem dita ("quais são as mais urgentes?", "com maior probabilidade de fechar"): usa a ferramenta listar_oportunidades, que as mostra como cartões. Só quando o comercial pede a lista por risco ou com o risco ("dá-me as oportunidades por risco", "lista-as com o risco", "quais têm mais risco?"): usa a ferramenta listar_com_risco, que as dá em texto, sem cartões.
               - Resumir uma conta (estabelecimento ou entidade): {!@actions.resumo_conta}.
               - Onde criar oportunidades (contas com Potencial A ou B, sem oportunidade aberta e com sinais): {!@actions.sinais_oportunidade}.
               - Emails de clientes por responder ("que emails devo responder primeiro?", "tenho emails por responder?", "quais os emails mais urgentes?"): {!@actions.emails_por_responder}. Para ver todos ou mais ("mostra-me todos", "e os outros?"), chama-a outra vez com limite 20.
+              - Estado da semana ("como vai a minha semana?", "como correu a semana?", "o que me falta esta semana?", "o que falhei esta semana?"): {!@actions.estado_semana} com o detalhe vazio. Para ver as tarefas, as reuniões ou os emails da semana ("mostra as tarefas falhadas", "que reuniões tive?"): {!@actions.estado_semana} com o detalhe tarefas, reuniões ou emails.
               - Ver ou abrir um registo pelo nome, sem análise ("abre a oportunidade do Ramiro", "mostra-me a conta Pastéis de Belém", "onde está a proposta da Brasileira?"): usa a ferramenta abrir_registo com o nome; quando o comercial diz oportunidade, conta, contacto ou proposta, passa o objeto (Opportunity, Account, Contact ou Quote).
               - Produtos do catálogo: sugerir, recomendar, comparar ou ver especificações ("que produtos podemos sugerir?", "que forno recomendas para o Ramiro?", "compara a máquina de lavar de capota com a de túnel", "que máquinas de lavar temos?"): usa sempre {!@actions.avaliar_produtos}, também para cada pergunta seguinte sobre produtos, mesmo que já tenhas resultados de produtos nesta conversa; nunca compares nem recomendes produtos tu mesmo. Em produtos põe o que o comercial nomeou (nomes, palavras do nome ou a família) e deixa vazio para sugestões; em oportunidade põe a que ele nomeia ou a de que se está a falar nesta conversa, se houver.
               - Outros registos que as ferramentas acima não cobrem (contactos de uma conta, propostas, tarefas ou reuniões de um cliente): usa a ferramenta consultar_registos, com o pedido em inglês simples, o objeto (Contact, Quote, Task, Event…) e os nomes como estão no Salesforce. Nunca para preços nem tabelas de preços.
@@ -138,7 +157,9 @@ start_agent comercial:
                 3. O pedido: o PEDIDO numa frase (como, com quem e o quê).
                 4. Antes de ligar: cada ANTES, e responder a cada EMAIL POR RESPONDER do resultado (de quem, de quando e o que pede), só se houver.
               Não acrescentes argumentos, objeções nem números que não estão nessas linhas; se vier «ARGUMENTOS nenhum facto forte», diz isso numa frase. Termina a perguntar se quer treinar este pitch.
-              Lista de oportunidades ou de sinais: escreve todas as linhas como vêm (com fase, valor, fecho, probabilidade e risco), mesmo com os cartões, e, no fim, o total e a previsão ponderada quando existirem.
+              Lista de oportunidades da ferramenta listar_oportunidades: mostra as oportunidades como cartões com a ferramenta __show_tool_results__ (os resultados de listar_oportunidades), com uma legenda de uma ou duas frases: quantas são e por que ordem, o total e a previsão ponderada. Não escrevas as linhas.
+              Registos de abrir_registo ou consultar_registos: mostra-os com a ferramenta __show_tool_results__ e uma legenda curta (por exemplo «Encontrei duas oportunidades da Cervejaria Ramiro: abre a que queres.»).
+              Lista da ferramenta listar_com_risco (sem cartões) ou de sinais: escreve todas as linhas como vêm (com fase, valor, fecho, probabilidade e risco) e, no fim, o total e a previsão ponderada quando existirem.
               Produtos (linhas PRODUTO de avaliar_produtos), sempre escritos por inteiro, mesmo com os cartões: primeiro a recomendação numa frase (o primeiro produto e porque é melhor do que o segundo, comparando os prós e os contras deles; nas SUGESTÕES, o melhor de cada família); depois, para cada produto, só o nome numa linha, «Prós:» numa linha e «Contras:» noutra, com os prós e os contras como vêm, sem acrescentar, tirar nem resumir nenhum, e sem outras vantagens ou desvantagens. Se todos partilham um contra (por exemplo, ficam curtos para as refeições), diz isso numa frase. Nunca fales de preços, descontos nem condições de proposta: são do Quotation Manager. O painel mostra os produtos como cartões.
               Emails por responder (linhas EMAIL): diz quantos estão por responder e mostra cada EMAIL pela ordem que vem, começando pelo seu número («1.», «2.», …), em três linhas curtas:
                 1. o número, a categoria entre parênteses retos, quem escreve e a conta, a fase e o valor do negócio e há quanto tempo espera, por exemplo «1. [Urgente e importante] Filipa Rocha, Pastéis de Belém (Proposta, 9 100 €), há 3 horas»;
@@ -154,7 +175,11 @@ start_agent comercial:
               Pôr o plano no calendário ("OK", "agenda", "põe no calendário", "sim" a seguir a um plano): usa agendar_semana e mostra a mensagem dela tal como vem. Se o comercial pedir o plano e o calendário na mesma frase, mostra primeiro o plano e pede o OK.
               Marcar uma tarefa ou uma reunião, ou registar algo que o comercial já fez ("liga ao Rui Matos amanhã às 10h", "marca reunião com o Nuno Valente quinta às 15h", "regista que liguei ao Rui, aceitou rever a proposta"): usa preparar_registo com as palavras dele: tipo, canal, dia, hora, cliente, contacto e nota. Não convertas dias nem horas. Deixa o assunto vazio, a não ser que ele diga uma ação concreta como "enviar o catálogo". Mostra o resumo tal como vem, avisos incluídos. Se ele corrigir alguma coisa, usa preparar_registo outra vez com a correção. Se a ferramenta disser que falta algo ou devolver candidatos, pergunta só isso.
               Anular um plano posto no calendário ("anula o plano desta semana"): usa preparar_anulacao (a semana nas palavras dele, ou vazia) e mostra o resumo.
-              Confirmações: quando o comercial responde "sim", "ok", "confirmo", "avança" ou parecido a um resumo que acabaste de mostrar, a tua única ação é usar a ferramenta desse resumo (criar_registo, anular_plano ou agendar_semana) e depois mostrar a mensagem dela. Os avisos do resumo (feriado, fim de semana, sobreposição) já foram vistos e não mudam isto. Nunca escrevas que criaste, marcaste, registaste ou apagaste alguma coisa sem a mensagem dessa ferramenta. Um "sim" à pergunta se quer treinar o pitch tem uma única ação: a ferramenta treinar_pitch.
+              Estado da semana (linhas SEMANA, TAREFAS, REUNIÕES, EMAILS e itens numerados): escreve a semana numa linha e as três contagens numa lista, um ponto («- ») por contagem, como vêm; depois as tarefas falhadas e as reuniões não realizadas, um ponto por item, com o número. Se houver REUNIÃO POR CONFIRMAR, termina com uma só pergunta sobre a primeira, por exemplo «Estiveste na Visita · Cervejaria Ramiro na terça 20/10 às 10:00?». Sem reuniões por confirmar, oferece o próximo passo: reagendar o que falhou, criar uma tarefa de seguimento, ou preparar as respostas aos emails por responder; e se quer ver o detalhe das tarefas, reuniões ou emails.
+              Resposta à pergunta sobre uma reunião («sim», «estive», «não fui», «faltei»): usa registar_resultado com o número da reunião sobre a qual perguntaste e as palavras dele, e mostra a mensagem. Se a ferramenta devolver reagendar, pergunta se quer reagendar essa reunião e para quando. Senão, se devolver próxima, pergunta só por essa reunião («Estiveste na …?»), e na resposta usa o número dela; até 3 perguntas no total.
+              Reagendar uma tarefa ou reunião do estado da semana ("passa para quinta às 10h", "reagenda para amanhã"): usa preparar_reagendamento com o número do item e o dia e a hora nas palavras dele, sem os converteres, e mostra o resumo tal como vem, avisos incluídos.
+              Detalhe de tarefas ou reuniões do estado da semana: mostra-as como cartões com a ferramenta __show_tool_results__ (os resultados de estado_semana) e uma legenda curta com quantas são e quantas falharam. Detalhe de emails: escreve as linhas EMAIL POR RESPONDER, uma por email, sem copiar o texto do cliente.
+              Confirmações: quando o comercial responde "sim", "ok", "confirmo", "avança" ou parecido a um resumo que acabaste de mostrar, a tua única ação é usar a ferramenta desse resumo (criar_registo, anular_plano, agendar_semana ou reagendar) e depois mostrar a mensagem dela. Os avisos do resumo (feriado, fim de semana, sobreposição) já foram vistos e não mudam isto. Nunca escrevas que criaste, marcaste, registaste ou apagaste alguma coisa sem a mensagem dessa ferramenta. Um "sim" à pergunta se quer treinar o pitch tem uma única ação: a ferramenta treinar_pitch.
               Se o pedido não for claro, faz uma pergunta curta.
 
         actions:
@@ -195,10 +220,22 @@ start_agent comercial:
                 with oportunidade = ...
                 with pitch = True
                 with treino = False
+            # One action, two tools (Fábio, 2026-10-21): the clickable cards are a must, so a list shows the cards of its
+            # first 5 deals through the platform tool __show_tool_results__, with a one-sentence caption (version 14; the
+            # cards appear only when the model calls it, and that ends the turn with the caption); only a list asked by
+            # risk ("dá-me as Opps por risco") comes without cards, as text with every line.
             listar_oportunidades: @actions.listar_oportunidades
+                description: "Lista as oportunidades abertas do comercial num período, com os cartões das primeiras, o total e a previsão ponderada."
                 with periodo = ...
                 with ordenar = ...
                 with limite = ...
+                with cartoes = True
+            listar_com_risco: @actions.listar_oportunidades
+                description: "Lista as oportunidades abertas em texto, sem cartões, com a probabilidade e o risco de cada uma, só quando o comercial pede a lista por risco ou com o risco."
+                with periodo = ...
+                with ordenar = ...
+                with limite = ...
+                with cartoes = False
             resumo_conta: @actions.resumo_conta
                 with conta = ...
             sinais_oportunidade: @actions.sinais_oportunidade
@@ -250,6 +287,39 @@ start_agent comercial:
                 with semana = @variables.anular_pedido
                 with confirmar = True
                 set @variables.anular_pedido = ""
+            # Week status: one read and two writes on its numbered items. The rep's answer about a meeting is its
+            # confirmation (the agent asked); a move is prepared, then done only in the next turn after his yes.
+            estado_semana: @actions.estado_semana
+                with detalhe = ...
+                set @variables.semana_itens = @outputs.estado if @outputs.sucesso == True else @variables.semana_itens
+                set @variables.semana_turno = @variables.turno
+            registar_resultado: @actions.registar_resultado
+                description: "Regista se uma reunião do estado da semana se realizou, com a resposta do comercial à tua pergunta."
+                available when @variables.semana_itens != "" and @variables.semana_turno < @variables.turno
+                with estado = @variables.semana_itens
+                with numero = ...
+                with resultado = ...
+            preparar_reagendamento: @actions.reagendar
+                description: "Prepara a mudança de uma tarefa ou reunião do estado da semana para outro dia e devolve o resumo para o comercial confirmar. Não muda nada."
+                available when @variables.semana_itens != ""
+                with estado = @variables.semana_itens
+                with numero = ...
+                with dia = ...
+                with hora = ...
+                with confirmar = False
+                with pedido = ""
+                set @variables.reagendar_pedido = @outputs.pedido if @outputs.sucesso == True else ""
+                set @variables.reagendar_turno = @variables.turno
+            reagendar: @actions.reagendar
+                description: "Faz a mudança de dia preparada, só depois de um sim explícito do comercial."
+                available when @variables.reagendar_pedido != "" and @variables.reagendar_turno + 1 == @variables.turno
+                with estado = ""
+                with numero = 0
+                with dia = ""
+                with hora = ""
+                with confirmar = True
+                with pedido = @variables.reagendar_pedido
+                set @variables.reagendar_pedido = "" if @outputs.sucesso == True else @variables.reagendar_pedido
             abrir_registo: @actions.IdentifyRecordByName
                 description: "Encontra registos do Salesforce pelo nome (oportunidade, conta, contacto, proposta) e mostra-os como cartões para abrir."
                 with recordName = ...
@@ -439,7 +509,7 @@ start_agent comercial:
             inputs:
                 inicio: string
                     label: "Dia da semana"
-                    description: "Um dia da semana a planear (AAAA-MM-DD); vazio para esta semana (a partir de sexta, a próxima)"
+                    description: "Um dia da semana a planear, nas palavras do comercial (30 de novembro, 30/11); vazio para esta semana (a partir de sexta, a próxima)"
                     is_required: False
                 proximaSemana: boolean
                     label: "Próxima semana"
@@ -547,7 +617,7 @@ start_agent comercial:
             inputs:
                 periodo: string
                     label: "Período"
-                    description: "semana, mês, trimestre ou todas (por omissão todas)"
+                    description: "semana, mês ou trimestre (este, ou o próximo: próximo mês), ou todas (por omissão todas)"
                     is_required: False
                 ordenar: string
                     label: "Ordenar por"
@@ -556,6 +626,10 @@ start_agent comercial:
                 limite: integer
                     label: "Limite"
                     description: "Quantas oportunidades mostrar (10 por omissão, máximo 50)"
+                    is_required: False
+                cartoes: boolean
+                    label: "Cartões"
+                    description: "Falso para a lista só em texto, sem cartões; verdadeiro para os cartões das primeiras oportunidades (até 5)"
                     is_required: False
             outputs:
                 sucesso: boolean
@@ -581,9 +655,147 @@ start_agent comercial:
                 registos: list[object]
                     complex_data_type_name: "lightning__recordInfoType"
                     label: "Oportunidades"
-                    description: "As primeiras oportunidades da lista (até 5), que o painel mostra como cartões para as abrir"
+                    description: "As primeiras oportunidades da lista (até 5), que o painel mostra como cartões para as abrir; vazio na lista por risco"
                     is_displayable: True
                     filter_from_agent: False
+
+        estado_semana:
+            label: "Estado da semana"
+            description: "Como vai a semana do comercial: tarefas feitas e falhadas, reuniões realizadas, não realizadas e por confirmar, emails de clientes respondidos e por responder; ou o detalhe de um desses tipos."
+            target: "apex://LOBA_EstadoSemana"
+            include_in_progress_indicator: True
+            progress_indicator_message: "A ver a tua semana..."
+            inputs:
+                detalhe: string
+                    label: "Detalhe"
+                    description: "Vazio para o estado da semana; tarefas, reuniões ou emails para a lista desse tipo"
+                    is_required: False
+            outputs:
+                sucesso: boolean
+                    label: "Sucesso"
+                    description: "Verdadeiro quando correu bem"
+                    is_displayable: False
+                    filter_from_agent: False
+                erro: string
+                    label: "Erro"
+                    description: "Porque não foi possível"
+                    is_displayable: False
+                    filter_from_agent: False
+                resumo: string
+                    label: "Resumo"
+                    description: "SEMANA, as contagens de TAREFAS, REUNIÕES e EMAILS e os itens numerados por confirmar e falhados"
+                    is_displayable: False
+                    filter_from_agent: False
+                estado: string
+                    label: "Estado"
+                    description: "Os itens numerados da semana, guardados para as respostas e as mudanças"
+                    is_displayable: False
+                    filter_from_agent: True
+                registos: list[object]
+                    complex_data_type_name: "lightning__recordInfoType"
+                    label: "Registos"
+                    description: "As tarefas ou reuniões do detalhe pedido (até 5), que o painel mostra como cartões"
+                    is_displayable: True
+                    filter_from_agent: False
+
+        registar_resultado:
+            label: "Registar resultado"
+            description: "Regista se uma reunião do estado da semana se realizou ou não, com a resposta do comercial."
+            target: "apex://LOBA_RegistarResultado"
+            include_in_progress_indicator: True
+            progress_indicator_message: "A registar..."
+            inputs:
+                estado: string
+                    label: "Estado"
+                    description: "Os itens numerados do último estado da semana"
+                    is_required: False
+                numero: integer
+                    label: "Número"
+                    description: "O número da reunião no estado da semana"
+                    is_required: False
+                resultado: string
+                    label: "Resultado"
+                    description: "A resposta do comercial nas palavras dele (sim, estive, não fui, faltei)"
+                    is_required: False
+            outputs:
+                sucesso: boolean
+                    label: "Sucesso"
+                    description: "Verdadeiro quando correu bem"
+                    is_displayable: False
+                    filter_from_agent: False
+                erro: string
+                    label: "Erro"
+                    description: "Porque não foi possível"
+                    is_displayable: False
+                    filter_from_agent: False
+                resumo: string
+                    label: "Resumo"
+                    description: "O que foi marcado"
+                    is_displayable: False
+                    filter_from_agent: False
+                reagendar: boolean
+                    label: "Reagendar"
+                    description: "Verdadeiro quando a reunião não se realizou: oferece reagendá-la"
+                    is_displayable: False
+                    filter_from_agent: False
+                proxima: string
+                    label: "Próxima"
+                    description: "A próxima reunião por confirmar, com o número, para perguntar por ela; vazia quando não há"
+                    is_displayable: False
+                    filter_from_agent: False
+
+        reagendar:
+            label: "Reagendar"
+            description: "Passa uma tarefa ou reunião falhada do estado da semana para outro dia: primeiro o resumo, depois de o comercial confirmar a mudança."
+            target: "apex://LOBA_Reagendar"
+            include_in_progress_indicator: True
+            progress_indicator_message: "A ver a tua agenda..."
+            inputs:
+                estado: string
+                    label: "Estado"
+                    description: "Os itens numerados do último estado da semana"
+                    is_required: False
+                numero: integer
+                    label: "Número"
+                    description: "O número da tarefa ou reunião no estado da semana"
+                    is_required: False
+                dia: string
+                    label: "Dia"
+                    description: "O novo dia nas palavras do comercial (amanhã, quinta, 30/11)"
+                    is_required: False
+                hora: string
+                    label: "Hora"
+                    description: "A nova hora nas palavras do comercial (10h, 15:30); obrigatória para reuniões"
+                    is_required: False
+                confirmar: boolean
+                    label: "Confirmar"
+                    description: "Falso para preparar e mostrar o resumo; verdadeiro para fazer o pedido preparado"
+                    is_required: False
+                pedido: string
+                    label: "Pedido"
+                    description: "O pedido preparado (só com confirmar)"
+                    is_required: False
+            outputs:
+                sucesso: boolean
+                    label: "Sucesso"
+                    description: "Verdadeiro quando correu bem"
+                    is_displayable: False
+                    filter_from_agent: False
+                erro: string
+                    label: "Erro"
+                    description: "Porque não foi possível"
+                    is_displayable: False
+                    filter_from_agent: False
+                resumo: string
+                    label: "Resumo"
+                    description: "O que vai ser feito (com avisos, para confirmar) ou o que foi feito"
+                    is_displayable: False
+                    filter_from_agent: False
+                pedido: string
+                    label: "Pedido"
+                    description: "O pedido preparado, guardado para a confirmação"
+                    is_displayable: False
+                    filter_from_agent: True
 
         resumo_conta:
             label: "Resumo da conta"

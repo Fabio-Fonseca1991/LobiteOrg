@@ -13,7 +13,6 @@
  */
 public with sharing class LOBA_PlanearSemana {
   private static final String ESTABLISHMENT = 'LOBA_Estabelecimento';
-  private static final String ALERT_OPEN = 'Por tratar';
   private static final Integer PURCHASE_DAYS = 365;
   /** Fridays (index 4) and weekends plan the next week. */
   private static final Integer FIRST_DAY_OF_NEXT_WEEK = 4;
@@ -25,7 +24,7 @@ public with sharing class LOBA_PlanearSemana {
     /** Text, not Date: the agent sends "" for "no day", which an Apex Date input refuses. */
     @InvocableVariable(
       label='Dia da semana'
-      description='Um dia da semana a planear (AAAA-MM-DD); vazio para esta semana (a partir de sexta, a próxima)'
+      description='Um dia da semana a planear, nas palavras do comercial (30 de novembro, 30/11, 2026-11-30); vazio para esta semana (a partir de sexta, a próxima)'
     )
     public String inicio;
     @InvocableVariable(
@@ -143,14 +142,14 @@ public with sharing class LOBA_PlanearSemana {
       week.error =
         'Não percebi o dia "' +
         request.inicio +
-        '": indica-o como 2026-10-19 ou 19/10/2026.';
+        '": indica-o como 30 de novembro ou 30/11.';
       return week;
     }
     return weekOf(requested, request.proximaSemana, today);
   }
 
   /**
-   * A day from the agent's text, in the rep's words ("2026-10-19", "19/10/2026", "amanhã", "segunda", "dia 19"):
+   * A day from the agent's text, in the rep's words ("30 de novembro", "30/11", "2026-11-30", "amanhã", "segunda"):
    * see LOBA_DataHora.parseDay.
    * @param text The day as text
    * @return The day; null when the text is blank
@@ -345,7 +344,14 @@ public with sharing class LOBA_PlanearSemana {
           rules
         );
         LOBA_Alerta__c alert = alerts.get(context.opportunityId);
-        deals.add(deal(context, risk, alert, accounts.get(context.accountId)));
+        deals.add(
+          LOBA_PlanoSemanaFactos.dealOf(
+            context,
+            risk,
+            alert,
+            accounts.get(context.accountId)
+          )
+        );
       }
     }
 
@@ -381,7 +387,9 @@ public with sharing class LOBA_PlanearSemana {
       }
       for (Id accountId : ownedIds) {
         if (!excluded.contains(accountId)) {
-          prospects.add(prospect(accounts.get(accountId), today));
+          prospects.add(
+            LOBA_PlanoSemanaFactos.prospectOf(accounts.get(accountId), today)
+          );
         }
       }
     }
@@ -427,7 +435,7 @@ public with sharing class LOBA_PlanearSemana {
           meeting.ActivityDate >= week.firstDay &&
           meeting.ActivityDate <= week.lastDay
         ) {
-          input.busy.add(busy(meeting));
+          input.busy.add(LOBA_PlanoSemanaFactos.busyOf(meeting));
         }
       }
       input.alreadyPlanned.addAll(plannedThisWeek);
@@ -438,108 +446,5 @@ public with sharing class LOBA_PlanearSemana {
       }
       return input;
     }
-  }
-
-  // ─── Mapping ─────────────────────────────────────────────────────────
-
-  private static LOBA_PlanoSemanaFactos.Deal deal(
-    LOBA_OpportunityContext context,
-    LOBA_RiskScoringService.Result risk,
-    LOBA_Alerta__c alert,
-    Account record
-  ) {
-    LOBA_PlanoSemanaFactos.Deal deal = new LOBA_PlanoSemanaFactos.Deal();
-    deal.opportunityId = context.opportunityId;
-    deal.name = context.name;
-    deal.accountId = context.accountId;
-    deal.accountName = context.accountName;
-    deal.amount = context.amount;
-    deal.closeDate = context.closeDate;
-    deal.stage = context.stage;
-    deal.riskLevel = risk.level;
-    deal.riskLabel = LOBA_PicklistLabels.labelOf(
-      Opportunity.LOBA_Risco_Nivel__c,
-      risk.level
-    );
-    deal.riskScore = risk.score;
-    deal.riskReasons = risk.reasons ?? new List<String>();
-    deal.riskReason = deal.riskReasons.isEmpty() ? null : deal.riskReasons[0];
-    deal.alertOpen = alert != null && alert.LOBA_Estado__c == ALERT_OPEN;
-    deal.alertEscalated = deal.alertOpen && alert.LOBA_Escalado_Em__c != null;
-    if (context.decisionMaker != null) {
-      deal.contactId = context.decisionMaker.contactId;
-      deal.contactName = context.decisionMaker.name;
-      deal.channel = context.decisionMaker.preferredChannel;
-    }
-    if (record != null) {
-      deal.parentId = record.ParentId;
-      deal.region = record.LOBA_Regiao__c;
-      deal.regionLabel = LOBA_PicklistLabels.labelOf(
-        Account.LOBA_Regiao__c,
-        record.LOBA_Regiao__c
-      );
-      deal.category = record.LOBA_Categoria__c;
-      deal.establishmentType = record.LOBA_Tipo_Estabelecimento__c;
-      deal.place = place(record);
-    }
-    return deal;
-  }
-
-  private static LOBA_PlanoSemanaFactos.Prospect prospect(
-    Account record,
-    Date today
-  ) {
-    LOBA_PlanoSemanaFactos.Prospect prospect = new LOBA_PlanoSemanaFactos.Prospect();
-    prospect.accountId = record.Id;
-    prospect.name = record.Name;
-    prospect.parentId = record.ParentId;
-    prospect.regionLabel = LOBA_PicklistLabels.labelOf(
-      Account.LOBA_Regiao__c,
-      record.LOBA_Regiao__c
-    );
-    prospect.category = record.LOBA_Categoria__c;
-    prospect.establishmentType = record.LOBA_Tipo_Estabelecimento__c;
-    prospect.description = description(record);
-    prospect.potential = record.LOBA_Potencial__c;
-    prospect.place = place(record);
-    prospect.signals = LOBA_SinaisConta.signals(record, today);
-    return prospect;
-  }
-
-  /** "Hotel 4 estrelas", or just the type when there are no stars. */
-  private static String description(Account record) {
-    String type = LOBA_PicklistLabels.labelOf(
-      Account.LOBA_Tipo_Estabelecimento__c,
-      record.LOBA_Tipo_Estabelecimento__c
-    );
-    String stars = record.LOBA_Classificacao__c;
-    if (String.isBlank(stars) || stars.startsWith('Sem')) {
-      return type;
-    }
-    return type +
-      ' ' +
-      LOBA_PicklistLabels.labelOf(Account.LOBA_Classificacao__c, stars);
-  }
-
-  private static Location place(Account record) {
-    return record.BillingLatitude == null ||
-      record.BillingLongitude == null
-      ? null
-      : Location.newInstance(record.BillingLatitude, record.BillingLongitude);
-  }
-
-  /** An event as a busy period; an all-day event takes the whole day, Lisbon time. */
-  private static LOBA_PlanoSemanaFactos.Busy busy(Event meeting) {
-    if (meeting.IsAllDayEvent || meeting.StartDateTime == null) {
-      Datetime starts = LOBA_DataHora.lisbon(
-        meeting.ActivityDate,
-        Time.newInstance(0, 0, 0, 0)
-      );
-      return new LOBA_PlanoSemanaFactos.Busy(starts, starts.addDays(1));
-    }
-    return new LOBA_PlanoSemanaFactos.Busy(
-      meeting.StartDateTime,
-      meeting.EndDateTime ?? meeting.StartDateTime.addHours(1)
-    );
   }
 }

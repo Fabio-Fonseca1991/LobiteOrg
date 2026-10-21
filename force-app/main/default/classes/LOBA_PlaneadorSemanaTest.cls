@@ -14,6 +14,10 @@ private class LOBA_PlaneadorSemanaTest {
     -8.2479
   );
   private static final Location PORTO = Location.newInstance(41.1579, -8.6291);
+  private static final Location BRAGANCA = Location.newInstance(
+    41.8061,
+    -6.7567
+  );
   private static final Location FUNCHAL = Location.newInstance(
     32.6669,
     -16.9241
@@ -223,6 +227,54 @@ private class LOBA_PlaneadorSemanaTest {
       hoursOn(plan, MONDAY.addDays(1)),
       'The fifth on Tuesday'
     );
+  }
+
+  @IsTest
+  static void shouldKeepADaysVisitsWithin50Km_AndMoveFarOnesToAnotherDay() {
+    List<LOBA_PlanoSemanaFactos.Deal> deals = altoDeals(3, PORTO);
+    for (LOBA_PlanoSemanaFactos.Deal regional : deals) {
+      regional.region = 'Norte';
+      regional.regionLabel = 'Norte';
+    }
+    deals[1].place = BRAGANCA; // about 170 km from Porto
+    deals[2].place = near(PORTO, 0.1); // about 11 km from Porto
+
+    LOBA_PlanoSemana plan = plan(input(deals));
+
+    Assert.areEqual(MONDAY, itemOf(plan, 'Hotel 1').dia, 'Porto first');
+    Assert.areEqual(
+      MONDAY,
+      itemOf(plan, 'Hotel 3').dia,
+      'Near Porto: the same day'
+    );
+    Assert.areEqual(
+      MONDAY.addDays(1),
+      itemOf(plan, 'Hotel 2').dia,
+      'Bragança: a day of its own'
+    );
+  }
+
+  @IsTest
+  static void shouldOrderADaysVisits_MostUrgentFirstThenNearest() {
+    List<LOBA_PlanoSemanaFactos.Deal> deals = altoDeals(3, ALBUFEIRA);
+    for (LOBA_PlanoSemanaFactos.Deal regional : deals) {
+      regional.region = 'Algarve';
+      regional.regionLabel = 'Algarve';
+    }
+    deals[0].amount = 30000;
+    deals[1].amount = 20000;
+    deals[1].place = near(ALBUFEIRA, 0.3); // about 33 km
+    deals[2].place = near(ALBUFEIRA, 0.05); // about 6 km
+
+    LOBA_PlanoSemana plan = plan(input(deals));
+
+    Assert.areEqual(
+      '10:00',
+      itemOf(plan, 'Hotel 1').hora,
+      'The most urgent first'
+    );
+    Assert.areEqual('11:30', itemOf(plan, 'Hotel 3').hora, 'Then the nearest');
+    Assert.areEqual('14:30', itemOf(plan, 'Hotel 2').hora, 'The farthest last');
   }
 
   @IsTest

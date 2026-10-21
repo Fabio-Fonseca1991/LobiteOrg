@@ -1,17 +1,24 @@
 /**
  * Agent action "LOBA Listar oportunidades" (Passo 6): the rep's open LOBA deals closing by the end of this week,
- * month or quarter (overdue ones included), or all of them, ordered by probability of success, risk, amount or
- * close date, with the total and the forecast weighted by probability. Read-only, user mode.
+ * month or quarter (overdue ones included), within next week, month or quarter, or all of them, ordered by
+ * probability of success, risk, amount or close date, with the total and the forecast weighted by probability.
+ * The first deals shown also come as records, one clickable card each (the first LOBA_Cartoes.MAX_CARDS, as in version
+ * 9: 10 cards didn't load in the panel), unless cartoes is false: the agent asks for the list without cards only when
+ * the rep asks for it by risk (Fábio, 2026-10-21: the cards are a must everywhere else). Read-only, user mode.
  *
  * @example
  * "Quais são as minhas oportunidades com maior probabilidade de fechar este trimestre?"
- * → periodo "trimestre", ordenar "probabilidade"
+ * → periodo "trimestre", ordenar "probabilidade", cartoes true
+ * "Dá-me as oportunidades por risco" → ordenar "risco", cartoes false
  */
 public with sharing class LOBA_ListarOportunidades {
   public static final String PERIOD_WEEK = 'semana';
   public static final String PERIOD_MONTH = 'mes';
   public static final String PERIOD_QUARTER = 'trimestre';
   public static final String PERIOD_ALL = 'todas';
+  public static final String PERIOD_NEXT_WEEK = 'proxima semana';
+  public static final String PERIOD_NEXT_MONTH = 'proximo mes';
+  public static final String PERIOD_NEXT_QUARTER = 'proximo trimestre';
   public static final String ORDER_PROBABILITY = 'probabilidade';
   public static final String ORDER_RISK = 'risco';
   public static final String ORDER_AMOUNT = 'valor';
@@ -23,7 +30,16 @@ public with sharing class LOBA_ListarOportunidades {
   private static final Map<String, String> PERIOD_TEXT = new Map<String, String>{
     PERIOD_WEEK => 'esta semana',
     PERIOD_MONTH => 'este mês',
-    PERIOD_QUARTER => 'este trimestre'
+    PERIOD_QUARTER => 'este trimestre',
+    PERIOD_NEXT_WEEK => 'próxima semana',
+    PERIOD_NEXT_MONTH => 'próximo mês',
+    PERIOD_NEXT_QUARTER => 'próximo trimestre'
+  };
+  /** Each next period and the current one it follows. */
+  private static final Map<String, String> CURRENT_OF_NEXT = new Map<String, String>{
+    PERIOD_NEXT_WEEK => PERIOD_WEEK,
+    PERIOD_NEXT_MONTH => PERIOD_MONTH,
+    PERIOD_NEXT_QUARTER => PERIOD_QUARTER
   };
   /** 1 January 1900 was a Monday: weekdays are counted from it, whatever the user's locale. */
   private static final Date A_MONDAY = Date.newInstance(1900, 1, 1);
@@ -34,7 +50,7 @@ public with sharing class LOBA_ListarOportunidades {
   public class Request {
     @InvocableVariable(
       label='Período'
-      description='semana, mês, trimestre ou todas (por omissão todas)'
+      description='semana, mês ou trimestre (este, ou o próximo: próximo mês), ou todas (por omissão todas)'
     )
     public String periodo;
     @InvocableVariable(
@@ -47,6 +63,11 @@ public with sharing class LOBA_ListarOportunidades {
       description='Quantas oportunidades mostrar (10 por omissão, máximo 50)'
     )
     public Integer limite;
+    @InvocableVariable(
+      label='Cartões'
+      description='Vazio ou verdadeiro para um cartão por oportunidade mostrada; falso para a lista só em texto, sem cartões (quando o comercial a pede por risco)'
+    )
+    public Boolean cartoes;
   }
 
   /**
@@ -69,7 +90,7 @@ public with sharing class LOBA_ListarOportunidades {
     public Integer total;
     @InvocableVariable(
       label='Oportunidades'
-      description='As primeiras oportunidades da lista (até 5), que o painel mostra como cartões para as abrir'
+      description='As primeiras oportunidades da lista (até 5), que o painel mostra como cartões para as abrir; vazio quando a lista é pedida só em texto'
     )
     public List<Opportunity> registos;
   }
@@ -104,12 +125,16 @@ public with sharing class LOBA_ListarOportunidades {
 
   /**
    * Last close date a period includes (Monday to Sunday weeks, calendar months and quarters).
-   * @param period PERIOD_WEEK, PERIOD_MONTH, PERIOD_QUARTER or PERIOD_ALL
+   * @param period A PERIOD_ value
    * @param today Reference day
    * @return The period's last day; null for PERIOD_ALL
    */
   @TestVisible
   private static Date periodEnd(String period, Date today) {
+    if (CURRENT_OF_NEXT.containsKey(period)) {
+      String current = CURRENT_OF_NEXT.get(period);
+      return periodEnd(current, periodEnd(current, today).addDays(1));
+    }
     if (period == PERIOD_WEEK) {
       return today.addDays(6 - Math.mod(A_MONDAY.daysBetween(today), 7));
     }
@@ -125,6 +150,19 @@ public with sharing class LOBA_ListarOportunidades {
     return null;
   }
 
+  /**
+   * First close date a next period includes.
+   * @param period A PERIOD_ value
+   * @param today Reference day
+   * @return The day after this period ends, for a next period; null for the current periods (they include the
+   *   overdue deals) and PERIOD_ALL
+   */
+  @TestVisible
+  private static Date periodStart(String period, Date today) {
+    String current = CURRENT_OF_NEXT.get(period);
+    return current == null ? null : periodEnd(current, today).addDays(1);
+  }
+
   // ─── Input ───────────────────────────────────────────────────────────
 
   private static String periodOf(String text) {
@@ -132,14 +170,15 @@ public with sharing class LOBA_ListarOportunidades {
     if (plain == '' || plain.contains('tod')) {
       return PERIOD_ALL;
     }
+    Boolean following = plain.contains('proxim') || plain.contains('seguinte');
     if (plain.contains('seman')) {
-      return PERIOD_WEEK;
+      return following ? PERIOD_NEXT_WEEK : PERIOD_WEEK;
     }
     if (plain.contains('trimestr')) {
-      return PERIOD_QUARTER;
+      return following ? PERIOD_NEXT_QUARTER : PERIOD_QUARTER;
     }
     if (plain.contains('mes')) {
-      return PERIOD_MONTH;
+      return following ? PERIOD_NEXT_MONTH : PERIOD_MONTH;
     }
     return null;
   }
@@ -228,43 +267,65 @@ public with sharing class LOBA_ListarOportunidades {
       response.erro =
         'Período desconhecido: ' +
         request.periodo +
-        '. Usa semana, mês, trimestre ou todas.';
+        '. Usa semana, mês ou trimestre (este ou o próximo), ou todas.';
     } else if (order == null) {
       response.erro =
         'Ordem desconhecida: ' +
         request.ordenar +
         '. Usa probabilidade, risco, valor ou fecho.';
     } else {
+      Date periodStart = periodStart(period, today);
       Date periodEnd = periodEnd(period, today);
       List<Row> rows = new List<Row>();
       for (Row row : allRows) {
-        if (periodEnd == null || row.context.closeDate <= periodEnd) {
+        if (
+          (periodEnd == null || row.context.closeDate <= periodEnd) &&
+          (periodStart == null ||
+          row.context.closeDate >= periodStart)
+        ) {
           rows.add(row);
         }
       }
       rows.sort(new RowOrder(order));
       response.sucesso = true;
       response.total = rows.size();
-      response.lista = text(rows, period, periodEnd, order, limitOf(request));
-      response.registos = cards(rows, limitOf(request));
+      response.lista = text(
+        rows,
+        period,
+        new List<Date>{ periodStart, periodEnd },
+        order,
+        limitOf(request)
+      );
+      response.registos = request.cartoes == false
+        ? new List<Opportunity>()
+        : cards(rows, limitOf(request));
     }
     return response;
   }
 
+  /** The list; bounds = the period's first close date (null for a current period) and its last (null for all). */
   private static String text(
     List<Row> rows,
     String period,
-    Date periodEnd,
+    List<Date> bounds,
     String order,
     Integer maxLines
   ) {
     String until = period == PERIOD_ALL
       ? ''
-      : ' a fechar até ' +
-        LOBA_OpportunityContextFormatter.formatDate(periodEnd) +
-        ' (' +
-        PERIOD_TEXT.get(period) +
-        ', incluindo as atrasadas)';
+      : bounds[0] == null
+          ? ' a fechar até ' +
+            LOBA_OpportunityContextFormatter.formatDate(bounds[1]) +
+            ' (' +
+            PERIOD_TEXT.get(period) +
+            ', incluindo as atrasadas)'
+          : ' a fechar entre ' +
+            LOBA_OpportunityContextFormatter.formatDate(bounds[0]) +
+            ' e ' +
+            LOBA_OpportunityContextFormatter.formatDate(bounds[1]) +
+            ' (' +
+            PERIOD_TEXT.get(period) +
+            ')';
     if (rows.isEmpty()) {
       return 'Nenhuma oportunidade aberta' + until + '.';
     }
@@ -324,7 +385,7 @@ public with sharing class LOBA_ListarOportunidades {
     return String.join(parts, ' · ');
   }
 
-  /** The deals the list shows first, for their cards. */
+  /** The deals the list shows first, for their cards (the first LOBA_Cartoes.MAX_CARDS, as since version 7). */
   private static List<Opportunity> cards(List<Row> rows, Integer maxLines) {
     List<LOBA_OpportunityContext> shown = new List<LOBA_OpportunityContext>();
     for (Integer i = 0; i < Math.min(maxLines, rows.size()); i++) {

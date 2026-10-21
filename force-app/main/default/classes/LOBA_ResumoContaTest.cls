@@ -80,6 +80,53 @@ private class LOBA_ResumoContaTest {
   }
 
   @IsTest
+  static void shouldShowTheGroupAndTheSeasons_WhenTheEstablishmentHasThem() {
+    LOBA_RiskRules.recordsOverride = LOBA_RiskTestData.riskRules();
+    joinTheGroup();
+
+    LOBA_ResumoConta.Response response = ask(HOTEL);
+
+    Assert.isTrue(response.sucesso, 'Summary: ' + response.erro);
+    Assert.isTrue(
+      response.resumo.contains(
+        '\nGRUPO ' +
+          ENTITY +
+          ' · Cadeia nacional · compras centralizadas · 3 unidades\n'
+      ),
+      response.resumo
+    );
+    Assert.isTrue(
+      response.resumo.contains(
+        '\nSAZONALIDADE Fecha parte do ano · época alta: agosto'
+      ),
+      response.resumo
+    );
+    Assert.isTrue(
+      response.resumo.contains(' · fechado: janeiro\n'),
+      response.resumo
+    );
+  }
+
+  @IsTest
+  static void shouldListItsEstablishments_WhenTheEntityHasSome() {
+    LOBA_RiskRules.recordsOverride = LOBA_RiskTestData.riskRules();
+    joinTheGroup();
+
+    LOBA_ResumoConta.Response response = ask(ENTITY);
+
+    Assert.isTrue(response.sucesso, 'Summary: ' + response.erro);
+    Assert.isTrue(
+      response.resumo.contains('\nESTABELECIMENTOS 1: ' + HOTEL + ' (Hotel · '),
+      response.resumo
+    );
+    Assert.isTrue(response.resumo.contains(' · 1 aberta)\n'), response.resumo);
+    Assert.isTrue(
+      response.resumo.contains('\nOPORTUNIDADES ABERTAS 2: '),
+      'The entity\'s deal and its establishment\'s: ' + response.resumo
+    );
+  }
+
+  @IsTest
   static void shouldListCandidates_WhenSeveralAccountsMatch() {
     LOBA_ResumoConta.Response response = ask('restaurante');
 
@@ -152,6 +199,20 @@ private class LOBA_ResumoContaTest {
       response.resumo.contains('\nOPORTUNIDADES ABERTAS 1: '),
       response.resumo
     );
+  }
+
+  /** Hotel Teste joins Entidade Teste (a national chain that buys centrally) and closes in January, busiest in August. */
+  private static void joinTheGroup() {
+    Account entity = [SELECT Id FROM Account WHERE Name = :ENTITY];
+    entity.LOBA_Gestao__c = 'Cadeia nacional';
+    entity.LOBA_Compras_Centralizadas__c = true;
+    entity.LOBA_Num_Unidades__c = 3;
+    Account hotel = [SELECT Id FROM Account WHERE Name = :HOTEL];
+    hotel.ParentId = entity.Id;
+    hotel.LOBA_Sazonalidade__c = 'Fecha parte do ano';
+    hotel.LOBA_Meses_Epoca_Alta__c = 'Agosto';
+    hotel.LOBA_Meses_Fechado__c = 'Janeiro';
+    update new List<Account>{ entity, hotel };
   }
 
   private static LOBA_ResumoConta.Response ask(String term) {

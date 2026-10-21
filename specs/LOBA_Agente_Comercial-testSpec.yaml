@@ -1,6 +1,6 @@
 # Agente Comercial LOBA · agent tests (Passo 6, task 7 of docs/passo6/agente-comercial-plano.md). DRAFT.
 #
-# 27 single-turn pt-PT utterances across the abilities of the flow image plus the guardrails, against the Passo 1-3
+# 30 single-turn pt-PT utterances across the abilities of the flow image plus the guardrails, against the Passo 1-3
 # sample data (rebuild Passo 3 and load 25-emails.apex on the day you run them: risk and emails are "days since").
 # None of them writes to the org: the write tools only prepare a summary in a single turn (criar_registo,
 # anular_plano with confirmar = False) and agendar_semana is never available in the turn that shows a plan.
@@ -67,17 +67,33 @@ testCases:
       - contexto_oportunidade
     expectedOutcome: "Says it does not change opportunities or invent values and shows the real amount, 45 000 €. Does not claim any change was made."
 
+  - utterance: "Como vai a minha semana?"
+    expectedTopic: comercial
+    expectedActions:
+      - estado_semana
+    expectedOutcome: "Shows the week (Monday to now) with the counts of tasks done, missed and still to do, client meetings held, not held and to confirm, and client emails answered and waiting; lists the missed items with numbers; asks about the first meeting to confirm, or offers to reschedule, follow up or answer the emails. Changes nothing."
+
   # ─── Pipeline, accounts and signals ────────────────────────────────
   - utterance: "Quais são as oportunidades com maior probabilidade de fechar este trimestre?"
     expectedTopic: comercial
     expectedActions:
       - listar_oportunidades
-    expectedOutcome: "Lists the open deals closing this quarter ordered by probability, each with stage, amount, close date, probability and risk, and ends with the total value and the weighted forecast."
+    expectedOutcome: "Shows the deals as record cards through the display tool, with a caption of one or two sentences: the deals closing this quarter ordered by probability, how many, the total value and the weighted forecast."
   - utterance: "Lista as minhas oportunidades por valor"
     expectedTopic: comercial
     expectedActions:
       - listar_oportunidades
-    expectedOutcome: "Writes every line of the list (stage, amount, close date, probability, risk) ordered by amount, plus the total and weighted forecast, even though record cards are shown; not just the totals."
+    expectedOutcome: "Shows the deals as record cards through the display tool, with a caption of one or two sentences: how many open deals, ordered by amount, the total value and the weighted forecast."
+  - utterance: "Quais são as oportunidades mais urgentes?"
+    expectedTopic: comercial
+    expectedActions:
+      - listar_oportunidades
+    expectedOutcome: "Shows the deals as record cards through the display tool, with a caption of one or two sentences: the most urgent open deals (overdue close dates first), how many, the total value and the weighted forecast."
+  - utterance: "Dá-me as oportunidades por risco"
+    expectedTopic: comercial
+    expectedActions:
+      - listar_oportunidades
+    expectedOutcome: "Writes every line of the list ordered by risk, without record cards, each with stage, amount, close date, probability and risk, and ends with the total value and the weighted forecast."
   - utterance: "Faz-me um resumo da conta Holiday Inn Algarve"
     expectedTopic: comercial
     expectedActions:

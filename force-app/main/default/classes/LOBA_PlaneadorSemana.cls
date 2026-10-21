@@ -8,9 +8,11 @@
  * - Visit or task: Alto, a decision-maker who prefers Presencial, or a project in Levantamento técnico → visit, never
  *   on the islands; otherwise a WhatsApp task (WhatsApp) or a call task (Telefone, Email, none); group 5 →
  *   "Confirmar fecho".
- * - Visits: one region per day, days in priority order; 3 per day, a 4th only when the region has more must-visits;
- *   slots 10:00, 11:30, 14:30, 16:30 Lisbon, skipping busy and past slots and holidays. Visits that don't fit
- *   become a call to book them. Free slots (up to 3 visits a day) go to nearby prospects (LOBA_ProspectosPerto).
+ * - Visits: one region per day, days in priority order; a day's visits all within 50 km of each other (straight line,
+ *   as for nearby prospects), in driving order: the most urgent first, then always the nearest left; 3 per day, a 4th
+ *   only when the region has more must-visits; slots 10:00, 11:30, 14:30, 16:30 Lisbon, skipping busy and past slots
+ *   and holidays. Visits that don't fit become a call to book them. Free slots (up to 3 visits a day) go to nearby
+ *   prospects (LOBA_ProspectosPerto).
  * - Tasks: groups 1–2 on the first day, group 3 on the second, the rest spread over the following days; "Confirmar
  *   fecho" by the close date; at most 6 a day.
  *
@@ -28,6 +30,8 @@ public with sharing class LOBA_PlaneadorSemana {
   public static final Integer VISITS_PER_DAY = 3;
   public static final Integer MAX_VISITS_PER_DAY = 4;
   public static final Integer MAX_TASKS_PER_DAY = 6;
+  /** Farthest apart two visits of one day may be, in km in a straight line: the distance used for nearby prospects. */
+  public static final Decimal MAX_DAY_KM = LOBA_ProspectosPerto.MAX_KM;
   public static final Integer GROUP_ESCALATED = 1;
   public static final Integer GROUP_ALERT = 2;
   public static final Integer GROUP_HIGH = 3;
@@ -72,8 +76,8 @@ public with sharing class LOBA_PlaneadorSemana {
       return plan;
     }
     Week week = new Week(input, days, mustVisitsByRegion(input));
-    List<Entry> tasks = new List<Entry>();
-    for (Entry entry : entries(input, plan)) {
+    List<LOBA_PlanoSemanaEntrada> tasks = new List<LOBA_PlanoSemanaEntrada>();
+    for (LOBA_PlanoSemanaEntrada entry : entries(input, plan)) {
       if (entry.visit && !week.placeVisit(entry)) {
         entry.visit = false;
         entry.bookVisit = true;
@@ -114,11 +118,11 @@ public with sharing class LOBA_PlaneadorSemana {
   }
 
   /** The deals in the plan, in priority order. */
-  private static List<Entry> entries(
+  private static List<LOBA_PlanoSemanaEntrada> entries(
     LOBA_PlanoSemanaFactos.Input input,
     LOBA_PlanoSemana plan
   ) {
-    List<Entry> entries = new List<Entry>();
+    List<LOBA_PlanoSemanaEntrada> entries = new List<LOBA_PlanoSemanaEntrada>();
     for (LOBA_PlanoSemanaFactos.Deal deal : input.deals) {
       Integer priority = groupOf(deal, input.lastDay);
       if (priority == null) {
@@ -130,9 +134,17 @@ public with sharing class LOBA_PlaneadorSemana {
         }
         continue;
       }
-      entries.add(new Entry(deal, priority, input.firstDay, plan.geradoEm));
+      entries.add(
+        new LOBA_PlanoSemanaEntrada(
+          deal,
+          priority,
+          needsVisit(deal, priority),
+          input.firstDay,
+          plan.geradoEm
+        )
+      );
     }
-    entries.sort(new EntryOrder());
+    entries.sort(new LOBA_PlanoSemanaEntrada.Ordem());
     return entries;
   }
 
@@ -204,6 +216,14 @@ public with sharing class LOBA_PlaneadorSemana {
     return region ?? '';
   }
 
+  /** Straight-line km between two places; null when either is unknown. */
+  private static Decimal kmBetween(Location origin, Location destination) {
+    if (origin == null || destination == null) {
+      return null;
+    }
+    return Decimal.valueOf(Location.getDistance(origin, destination, 'km'));
+  }
+
   /**
    * Start of a slot on a day, Lisbon time.
    * @param day The day
@@ -221,131 +241,6 @@ public with sharing class LOBA_PlaneadorSemana {
         0
       )
     );
-  }
-
-  // ─── One deal in the plan ────────────────────────────────────────────
-
-  /**
-   * A deal with its group and what it gets.
-   */
-  private class Entry {
-    LOBA_PlanoSemanaFactos.Deal deal;
-    Integer priority;
-    Boolean visit;
-    /** A visit that did not fit: a call to book it. */
-    Boolean bookVisit = false;
-    Date firstDay;
-    /** Day the plan is built. */
-    Date today;
-
-    Entry(
-      LOBA_PlanoSemanaFactos.Deal deal,
-      Integer priority,
-      Date firstDay,
-      Date today
-    ) {
-      this.deal = deal;
-      this.priority = priority;
-      this.visit = needsVisit(deal, priority);
-      this.firstDay = firstDay;
-      this.today = today;
-    }
-
-    String taskType() {
-      if (priority == GROUP_CLOSING) {
-        return LOBA_PlanoSemana.TYPE_CONFIRM_CLOSE;
-      }
-      return deal.channel == CHANNEL_WHATSAPP && !bookVisit
-        ? LOBA_PlanoSemana.TYPE_WHATSAPP
-        : LOBA_PlanoSemana.TYPE_CALL;
-    }
-
-    LOBA_PlanoSemana.Item visitItem(Date day, String slot) {
-      LOBA_PlanoSemana.Item item = baseItem(day);
-      item.tipo = LOBA_PlanoSemana.TYPE_VISIT;
-      item.hora = slot;
-      item.assunto = LOBA_PlanoSemanaMotivos.visitSubject(deal);
-      item.motivo = LOBA_PlanoSemanaMotivos.visitReason(deal, priority);
-      item.detalhe = LOBA_PlanoSemanaMotivos.detail(
-        deal,
-        priority,
-        true,
-        false,
-        firstDay,
-        today
-      );
-      return item;
-    }
-
-    LOBA_PlanoSemana.Item taskItem(Date day) {
-      LOBA_PlanoSemana.Item item = baseItem(day);
-      item.tipo = taskType();
-      item.assunto = LOBA_PlanoSemanaMotivos.taskSubject(
-        deal,
-        item.tipo,
-        bookVisit
-      );
-      item.motivo = LOBA_PlanoSemanaMotivos.taskReason(
-        deal,
-        priority,
-        bookVisit,
-        firstDay,
-        today
-      );
-      item.detalhe = LOBA_PlanoSemanaMotivos.detail(
-        deal,
-        priority,
-        false,
-        bookVisit,
-        firstDay,
-        today
-      );
-      return item;
-    }
-
-    LOBA_PlanoSemana.Item baseItem(Date day) {
-      LOBA_PlanoSemana.Item item = new LOBA_PlanoSemana.Item();
-      item.dia = day;
-      item.grupo = priority;
-      item.prospecao = false;
-      item.oportunidadeId = deal.opportunityId;
-      item.oportunidade = deal.name;
-      item.contaId = deal.accountId;
-      item.conta = deal.accountName;
-      item.regiao = deal.regionLabel;
-      item.contactoId = deal.contactId;
-      item.contacto = deal.contactName;
-      item.alerta = deal.alertOpen == true;
-      return item;
-    }
-  }
-
-  /**
-   * Priority order: group, higher amount, nearer close date, name.
-   */
-  private class EntryOrder implements Comparator<Entry> {
-    /**
-     * @param left One entry
-     * @param right Another entry
-     * @return Negative when left comes first
-     */
-    public Integer compare(Entry left, Entry right) {
-      if (left.priority != right.priority) {
-        return left.priority - right.priority;
-      }
-      Decimal leftAmount = left.deal.amount ?? -1;
-      Decimal rightAmount = right.deal.amount ?? -1;
-      if (leftAmount != rightAmount) {
-        return leftAmount > rightAmount ? -1 : 1;
-      }
-      Date farAway = Date.newInstance(4000, 1, 1);
-      Date leftClose = left.deal.closeDate ?? farAway;
-      Date rightClose = right.deal.closeDate ?? farAway;
-      if (leftClose != rightClose) {
-        return leftClose < rightClose ? -1 : 1;
-      }
-      return (left.deal.name ?? '').compareTo(right.deal.name ?? '');
-    }
   }
 
   // ─── The week ────────────────────────────────────────────────────────
@@ -389,12 +284,12 @@ public with sharing class LOBA_PlaneadorSemana {
       return free;
     }
 
-    /** Puts a deal visit on its region's day, or on the next free day; false when no day can take it. */
-    Boolean placeVisit(Entry entry) {
+    /** Puts a deal visit on a day of its region near its other visits, or on the next free day; false when none can take it. */
+    Boolean placeVisit(LOBA_PlanoSemanaEntrada entry) {
       String region = regionKey(entry.deal.region);
       for (Date workDate : days) {
         WorkDay day = byDate.get(workDate);
-        if (day.region == region && day.hasRoom()) {
+        if (day.region == region && day.hasRoom() && day.isNear(entry.deal)) {
           day.deals.add(entry);
           return true;
         }
@@ -420,7 +315,7 @@ public with sharing class LOBA_PlaneadorSemana {
     void fillProspects(List<LOBA_PlanoSemanaFactos.Prospect> prospects) {
       Set<Id> used = new Set<Id>();
       for (Date workDate : days) {
-        for (Entry entry : byDate.get(workDate).deals) {
+        for (LOBA_PlanoSemanaEntrada entry : byDate.get(workDate).deals) {
           used.add(entry.deal.accountId);
         }
       }
@@ -444,8 +339,11 @@ public with sharing class LOBA_PlaneadorSemana {
     }
 
     /** Tasks in priority order, each on its target day or the nearest day with room. */
-    void placeTasks(List<Entry> tasks, LOBA_PlanoSemana plan) {
-      for (Entry entry : tasks) {
+    void placeTasks(
+      List<LOBA_PlanoSemanaEntrada> tasks,
+      LOBA_PlanoSemana plan
+    ) {
+      for (LOBA_PlanoSemanaEntrada entry : tasks) {
         Date day = dayWithRoom(targetDay(entry));
         if (day == null) {
           plan.naoCabem.add(entry.deal.accountName);
@@ -455,7 +353,7 @@ public with sharing class LOBA_PlaneadorSemana {
       }
     }
 
-    Date targetDay(Entry entry) {
+    Date targetDay(LOBA_PlanoSemanaEntrada entry) {
       Integer last = days.size() - 1;
       if (entry.priority <= GROUP_ALERT) {
         return days[0];
@@ -518,9 +416,9 @@ public with sharing class LOBA_PlaneadorSemana {
     List<String> free;
     String region;
     Integer capacity = 0;
-    List<Entry> deals = new List<Entry>();
+    List<LOBA_PlanoSemanaEntrada> deals = new List<LOBA_PlanoSemanaEntrada>();
     List<LOBA_ProspectosPerto.Candidate> prospects = new List<LOBA_ProspectosPerto.Candidate>();
-    List<Entry> tasks = new List<Entry>();
+    List<LOBA_PlanoSemanaEntrada> tasks = new List<LOBA_PlanoSemanaEntrada>();
 
     WorkDay(Date day, List<String> free) {
       this.day = day;
@@ -531,25 +429,60 @@ public with sharing class LOBA_PlaneadorSemana {
       return deals.size() < capacity;
     }
 
+    /** Whether a deal is within MAX_DAY_KM of every visit already on the day (a place not known counts as near). */
+    Boolean isNear(LOBA_PlanoSemanaFactos.Deal deal) {
+      for (LOBA_PlanoSemanaEntrada visit : deals) {
+        Decimal km = kmBetween(visit.deal.place, deal.place);
+        if (km != null && km > MAX_DAY_KM) {
+          return false;
+        }
+      }
+      return true;
+    }
+
+    /** The day's visits in driving order: the most urgent one first, then always the nearest one left (unknown places last). */
+    List<LOBA_PlanoSemanaEntrada> route() {
+      List<LOBA_PlanoSemanaEntrada> left = new List<LOBA_PlanoSemanaEntrada>(
+        deals
+      );
+      List<LOBA_PlanoSemanaEntrada> ordered = new List<LOBA_PlanoSemanaEntrada>();
+      while (!left.isEmpty()) {
+        Integer nearest = 0;
+        if (!ordered.isEmpty()) {
+          Location here = ordered[ordered.size() - 1].deal.place;
+          Decimal best;
+          for (Integer i = 0; i < left.size(); i++) {
+            Decimal km = kmBetween(here, left[i].deal.place);
+            if (km != null && (best == null || km < best)) {
+              best = km;
+              nearest = i;
+            }
+          }
+        }
+        ordered.add(left.remove(nearest));
+      }
+      return ordered;
+    }
+
     List<LOBA_PlanoSemanaFactos.Deal> visitedDeals() {
       List<LOBA_PlanoSemanaFactos.Deal> visited = new List<LOBA_PlanoSemanaFactos.Deal>();
-      for (Entry entry : deals) {
+      for (LOBA_PlanoSemanaEntrada entry : deals) {
         visited.add(entry.deal);
       }
       return visited;
     }
 
-    /** Deal visits first (priority order), then prospects, in slot order; then the tasks. */
+    /** Deal visits first (driving order), then prospects, in slot order; then the tasks. */
     List<LOBA_PlanoSemana.Item> items() {
       List<LOBA_PlanoSemana.Item> items = new List<LOBA_PlanoSemana.Item>();
       Integer slot = 0;
-      for (Entry entry : deals) {
+      for (LOBA_PlanoSemanaEntrada entry : route()) {
         items.add(entry.visitItem(day, free[slot++]));
       }
       for (LOBA_ProspectosPerto.Candidate candidate : prospects) {
         items.add(candidate.item(day, free[slot++]));
       }
-      for (Entry entry : tasks) {
+      for (LOBA_PlanoSemanaEntrada entry : tasks) {
         items.add(entry.taskItem(day));
       }
       return items;

@@ -58,6 +58,32 @@ public inherited sharing class LOBA_EmailSelector {
   }
 
   /**
+   * How many client emails a user received since a moment, answered or not (the week status counts the answered ones
+   * as these minus those still to answer).
+   * @param userId The rep
+   * @param since Oldest message date to count
+   * @return The number of emails
+   */
+  public static Integer countClientEmailsSince(Id userId, Datetime since) {
+    if (userId == null || since == null) {
+      return 0;
+    }
+    return [
+      SELECT COUNT()
+      FROM EmailMessage
+      WHERE
+        Incoming = TRUE
+        AND MessageDate >= :since
+        AND Id IN (
+          SELECT EmailMessageId
+          FROM EmailMessageRelation
+          WHERE RelationId = :userId AND RelationType IN :TO_USER
+        )
+      WITH USER_MODE
+    ];
+  }
+
+  /**
    * When the rep last reached each contact since a moment: an email to him, a completed task (a call, an email
    * logged as a task; the tasks of received emails don't count) or a meeting that has started.
    * @param contactIds Contacts

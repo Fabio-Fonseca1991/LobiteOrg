@@ -120,13 +120,62 @@ private class LOBA_DataHoraTest {
   }
 
   @IsTest
+  static void shouldReadMonthNames() {
+    Assert.areEqual(
+      Date.newInstance(2026, 11, 30),
+      LOBA_DataHora.parseDay('30 de novembro', WEDNESDAY, FUTURE),
+      'Month name'
+    );
+    Assert.areEqual(
+      Date.newInstance(2026, 11, 30),
+      LOBA_DataHora.parseDay('a semana de 30 de novembro', WEDNESDAY, FUTURE),
+      'Inside other words'
+    );
+    Assert.areEqual(
+      Date.newInstance(2027, 11, 30),
+      LOBA_DataHora.parseDay('dia 30 de novembro de 2027', WEDNESDAY, FUTURE),
+      'With a year'
+    );
+    Assert.areEqual(
+      Date.newInstance(2026, 3, 2),
+      LOBA_DataHora.parseDay('2 de março de 2026', WEDNESDAY, PAST),
+      'Accents'
+    );
+  }
+
+  @IsTest
+  static void shouldTakeTheNearestYear_WhenTheDateHasNone() {
+    Assert.areEqual(
+      Date.newInstance(2027, 1, 5),
+      LOBA_DataHora.parseDay('5/1', WEDNESDAY, FUTURE),
+      'Next January, not last'
+    );
+    Assert.areEqual(
+      Date.newInstance(2027, 1, 5),
+      LOBA_DataHora.parseDay('5 jan', WEDNESDAY, FUTURE),
+      'Short month name'
+    );
+    Assert.areEqual(
+      Date.newInstance(2026, 10, 13),
+      LOBA_DataHora.parseDay('13/10', WEDNESDAY, FUTURE),
+      'Yesterday stays this year'
+    );
+    Assert.areEqual(
+      Date.newInstance(2026, 11, 30),
+      LOBA_DataHora.parseDay('dia 30/11', WEDNESDAY, FUTURE),
+      'dia dd/mm'
+    );
+  }
+
+  @IsTest
   static void shouldRefuseWordsThatAreNotADay() {
     for (
       String text : new List<String>{
         'em breve',
         '31/02/2026',
         '2026-13-01',
-        'dia 32'
+        'dia 32',
+        '30 de fevereiro'
       }
     ) {
       try {
@@ -176,6 +225,21 @@ private class LOBA_DataHoraTest {
       'noon'
     );
     Assert.isNull(LOBA_DataHora.parseTime(null), 'Blank');
+  }
+
+  @IsTest
+  static void shouldReadMinutesSaidInWords() {
+    Map<String, Time> expected = new Map<String, Time>{
+      '10 e meia' => Time.newInstance(10, 30, 0, 0),
+      'às 10 e um quarto' => Time.newInstance(10, 15, 0, 0),
+      '9 e três quartos' => Time.newInstance(9, 45, 0, 0),
+      '11 menos um quarto' => Time.newInstance(10, 45, 0, 0),
+      '3 e meia da tarde' => Time.newInstance(15, 30, 0, 0),
+      'meio-dia e meia' => Time.newInstance(12, 30, 0, 0)
+    };
+    for (String text : expected.keySet()) {
+      Assert.areEqual(expected.get(text), LOBA_DataHora.parseTime(text), text);
+    }
   }
 
   @IsTest
