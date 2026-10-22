@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>LOBA_Ultima_Recusa__c</fullName>
+    <description
+  >Passo 7 · Data de resposta da proposta recusada mais recente.</description>
+    <label>Última recusa</label>
+    <summaryFilterItems>
+        <field>Quote.Status</field>
+        <operation>equals</operation>
+        <value>Denied</value>
+    </summaryFilterItems>
+    <summaryFilterItems>
+        <field>Quote.LOBA_Substituida__c</field>
+        <operation>equals</operation>
+        <value>False</value>
+    </summaryFilterItems>
+    <summaryForeignKey>Quote.OpportunityId</summaryForeignKey>
+    <summaryOperation>max</summaryOperation>
+    <summarizedField>Quote.LOBA_Data_Resposta__c</summarizedField>
+    <type>Summary</type>
+</CustomField>

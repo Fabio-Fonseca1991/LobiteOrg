@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>LOBA_Resumo_Recusas__c</fullName>
+    <description
+  >Passo 7 · Uma linha por proposta recusada: número, data, total, motivo e palavras do cliente. Escrito pelo trigger da Quote.</description>
+    <externalId>false</externalId>
+    <label>Resumo das recusas</label>
+    <length>32768</length>
+    <trackHistory>false</trackHistory>
+    <visibleLines>5</visibleLines>
+    <type>LongTextArea</type>
+</CustomField>

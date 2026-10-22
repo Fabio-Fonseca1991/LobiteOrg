@@ -5,13 +5,69 @@
         <name>CustomApplication</name>
     </types>
     <types>
+        <members>Account.LOBA_Propostas_Recusadas__c</members>
+        <members>Account.LOBA_Resumo_Recusas__c</members>
+        <members>Account.LOBA_Valor_Recusado__c</members>
+        <members>LOBA_Regra_Proposta__mdt.LOBA_Anos_Contrato_Min__c</members>
+        <members>LOBA_Regra_Proposta__mdt.LOBA_Anos_Fidelizacao__c</members>
+        <members>LOBA_Regra_Proposta__mdt.LOBA_Aviso_kW_Pct__c</members>
+        <members>LOBA_Regra_Proposta__mdt.LOBA_Desconto_Contrato__c</members>
+        <members>LOBA_Regra_Proposta__mdt.LOBA_Desconto_Fidelizacao__c</members>
+        <members
+    >LOBA_Regra_Proposta__mdt.LOBA_Desconto_Novo_Cliente_Max__c</members>
+        <members
+    >LOBA_Regra_Proposta__mdt.LOBA_Desconto_Sem_Aprovacao__c</members>
+        <members>LOBA_Regra_Proposta__mdt.LOBA_Limite_Aprovacao__c</members>
+        <members>LOBA_Regra_Proposta__mdt.LOBA_Meses_Atividade__c</members>
+        <members
+    >LOBA_Regra_Proposta__mdt.LOBA_Minimo_Primeira_Compra__c</members>
+        <members>LOBA_Regra_Proposta__mdt.LOBA_Validade_Dias__c</members>
+        <members>Opportunity.LOBA_Duracao_Contrato_Anos__c</members>
+        <members>Opportunity.LOBA_Etapa_Proposta__c</members>
+        <members>Opportunity.LOBA_Propostas_Recusadas__c</members>
+        <members>Opportunity.LOBA_Proxima_Reuniao__c</members>
+        <members>Opportunity.LOBA_Resumo_Recusas__c</members>
+        <members>Opportunity.LOBA_Resumo_Reunioes_Em__c</members>
+        <members>Opportunity.LOBA_Resumo_Reunioes__c</members>
+        <members>Opportunity.LOBA_Reunioes_Realizadas__c</members>
+        <members>Opportunity.LOBA_Ultima_Recusa__c</members>
+        <members>Opportunity.LOBA_Ultimo_Contacto__c</members>
+        <members>Opportunity.LOBA_Valor_Recusado__c</members>
         <members>Product2.LOBA_Classe_Linha__c</members>
         <members>Product2.LOBA_Quimico_Oferta__c</members>
+        <members>Quote.LOBA_Aprovada_Em__c</members>
+        <members>Quote.LOBA_Aprovada__c</members>
+        <members>Quote.LOBA_Data_Resposta__c</members>
+        <members>Quote.LOBA_Desconto_Comercial__c</members>
+        <members>Quote.LOBA_Desconto_Max__c</members>
+        <members>Quote.LOBA_Desconto_Pct__c</members>
+        <members>Quote.LOBA_Desconto_Regra__c</members>
+        <members>Quote.LOBA_Motivo_Recusa__c</members>
+        <members>Quote.LOBA_Palavras_Cliente__c</members>
+        <members>Quote.LOBA_Precisa_Aprovacao__c</members>
+        <members>Quote.LOBA_Substituida__c</members>
+        <members>QuoteLineItem.LOBA_Oferta__c</members>
         <name>CustomField</name>
+    </types>
+    <types>
+        <members>LOBA_Regra_Proposta.Padrao</members>
+        <name>CustomMetadata</name>
+    </types>
+    <types>
+        <members>LOBA_Regra_Proposta__mdt</members>
+        <name>CustomObject</name>
     </types>
     <types>
         <members>LOBA_Agentes_Vendas</members>
         <name>PermissionSet</name>
+    </types>
+    <types>
+        <members>QuoteStatus</members>
+        <name>StandardValueSet</name>
+    </types>
+    <types>
+        <members>Opportunity.LOBA_Contrato_Exige_Duracao</members>
+        <name>ValidationRule</name>
     </types>
     <version>67.0</version>
 </Package>

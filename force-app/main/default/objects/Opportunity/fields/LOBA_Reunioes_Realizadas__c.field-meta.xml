@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>LOBA_Reunioes_Realizadas__c</fullName>
+    <description
+  >Passo 7 · Reuniões passadas com o cliente nesta oportunidade, sem as não realizadas ou reagendadas. Escrito por trigger.</description>
+    <externalId>false</externalId>
+    <label>Reuniões realizadas</label>
+    <precision>4</precision>
+    <required>false</required>
+    <trackHistory>false</trackHistory>
+    <scale>0</scale>
+    <type>Number</type>
+</CustomField>

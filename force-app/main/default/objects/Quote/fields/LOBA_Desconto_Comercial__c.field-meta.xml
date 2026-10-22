@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>LOBA_Desconto_Comercial__c</fullName>
+    <description
+  >Passo 7 · Na primeira compra de um cliente novo, a percentagem que o comercial escolheu (0 a 10).</description>
+    <externalId>false</externalId>
+    <label>Desconto escolhido pelo comercial</label>
+    <precision>3</precision>
+    <required>false</required>
+    <trackHistory>false</trackHistory>
+    <scale>0</scale>
+    <type>Percent</type>
+</CustomField>
