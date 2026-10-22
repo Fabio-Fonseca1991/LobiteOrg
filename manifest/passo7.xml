@@ -5,6 +5,10 @@
         <members>LOBA_CompradorTest</members>
         <members>LOBA_LerProposta</members>
         <members>LOBA_LerPropostaTest</members>
+        <members>LOBA_GuardarNecessidades</members>
+        <members>LOBA_GuardarNecessidadesTest</members>
+        <members>LOBA_Necessidades</members>
+        <members>LOBA_NecessidadesTest</members>
         <members>LOBA_PropostaContexto</members>
         <members>LOBA_PropostaContextoTest</members>
         <members>LOBA_PropostaSelector</members>
