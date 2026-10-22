@@ -1,6 +1,19 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <Package xmlns="http://soap.sforce.com/2006/04/metadata">
     <types>
+        <members>LOBA_AjustesProdutos</members>
+        <members>LOBA_AjustesProdutosTest</members>
+        <members>LOBA_AvaliarProdutos</members>
+        <members>LOBA_CorresponderProdutos</members>
+        <members>LOBA_CorresponderProdutosTest</members>
+        <members>LOBA_CozinhaTotais</members>
+        <members>LOBA_GravarProdutos</members>
+        <members>LOBA_HistoricoPropostas</members>
+        <members>LOBA_ProdutoPesquisa</members>
+        <members>LOBA_ProporProdutos</members>
+        <members>LOBA_ProporProdutosTest</members>
+        <members>LOBA_Quantidades</members>
+        <members>LOBA_QuantidadesTest</members>
         <members>LOBA_Comprador</members>
         <members>LOBA_CompradorTest</members>
         <members>LOBA_LerProposta</members>

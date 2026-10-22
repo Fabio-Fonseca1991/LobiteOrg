@@ -134,7 +134,11 @@ public with sharing class LOBA_AvaliarProdutos {
     Date today = Date.today();
     List<LOBA_ProdutosRegras.Evaluation> evaluations;
     if (named) {
-      List<Product2> products = match(request.produtos, catalogue);
+      List<Product2> products = LOBA_ProdutoPesquisa.find(
+        request.produtos,
+        catalogue,
+        MAX_SUGGESTIONS
+      );
       if (products.isEmpty()) {
         return failure(ERROR_NOT_FOUND + request.produtos.trim() + '.');
       }
@@ -226,72 +230,11 @@ public with sharing class LOBA_AvaliarProdutos {
   }
 
   /**
-   * Products asked for, in the order asked, without repeats (up to MAX_SUGGESTIONS): by code, by family (its name
-   * or label, e.g. "Lavagem") or by the words of their name in any order, singular or plural ("fornos combinados").
+   * The deal facts a product is compared with (also read by the Quotation Manager, Passo 7).
+   * @param deal Deal with the fields of LOBA_ProdutoSelector.selectFitFacts, or null
+   * @return Facts, or null for no deal
    */
-  private static List<Product2> match(String asked, List<Product2> catalogue) {
-    List<Product2> found = new List<Product2>();
-    Set<Id> seen = new Set<Id>();
-    for (String term : asked.split('[;\\n]')) {
-      String wanted = LOBA_Pesquisa.plain(term);
-      if (wanted == '') {
-        continue;
-      }
-      List<String> words = singularWords(wanted);
-      for (Product2 product : catalogue) {
-        if (found.size() == MAX_SUGGESTIONS) {
-          return found;
-        }
-        Boolean sameCode = LOBA_Pesquisa.plain(product.ProductCode) == wanted;
-        Boolean sameFamily =
-          LOBA_Pesquisa.plain(product.Family) == wanted ||
-          LOBA_Pesquisa.plain(
-            LOBA_PicklistLabels.labelOf(Product2.Family, product.Family)
-          ) == wanted;
-        Boolean inName = !words.isEmpty() && hasAll(product.Name, words);
-        if ((sameCode || sameFamily || inName) && !seen.contains(product.Id)) {
-          found.add(product);
-          seen.add(product.Id);
-          if (sameCode) {
-            break;
-          }
-        }
-      }
-    }
-    return found;
-  }
-
-  /**
-   * The words that tell products apart, without a final plural "s": 3 letters or more, or with a digit ("6", "1/1");
-   * "maquinas de lavar" → maquina, lavar; "forno combinado 6 gn" → forno, combinado, 6.
-   */
-  private static List<String> singularWords(String plainText) {
-    List<String> words = new List<String>();
-    for (String word : plainText.split(' ')) {
-      if (word.length() >= 3 || word.containsAny('0123456789')) {
-        words.add(singular(word));
-      }
-    }
-    return words;
-  }
-
-  private static String singular(String word) {
-    return word.length() > 3 && word.endsWith('s') ? word.removeEnd('s') : word;
-  }
-
-  private static Boolean hasAll(String name, List<String> words) {
-    Set<String> nameWords = new Set<String>(
-      singularWords(LOBA_Pesquisa.plain(name))
-    );
-    for (String word : words) {
-      if (!nameWords.contains(word)) {
-        return false;
-      }
-    }
-    return true;
-  }
-
-  private static LOBA_ProdutosRegras.Facts factsOf(Opportunity deal) {
+  public static LOBA_ProdutosRegras.Facts factsOf(Opportunity deal) {
     if (deal == null) {
       return null;
     }
