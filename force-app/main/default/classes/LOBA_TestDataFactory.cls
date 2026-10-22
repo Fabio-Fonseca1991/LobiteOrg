@@ -139,6 +139,7 @@ public class LOBA_TestDataFactory {
     }
     if (recordTypeName == RT_CONTRACT) {
       record.LOBA_Tipo_Contrato__c = 'Assistencia tecnica';
+      record.LOBA_Duracao_Contrato_Anos__c = '1';
     }
     if (stage == 'Perdida') {
       record.LOBA_Motivo_Perda__c = 'Preco';

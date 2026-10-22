@@ -1,6 +1,20 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <Package xmlns="http://soap.sforce.com/2006/04/metadata">
     <types>
+        <members>LOBA_Comprador</members>
+        <members>LOBA_CompradorTest</members>
+        <members>LOBA_LerProposta</members>
+        <members>LOBA_LerPropostaTest</members>
+        <members>LOBA_PropostaContexto</members>
+        <members>LOBA_PropostaContextoTest</members>
+        <members>LOBA_PropostaSelector</members>
+        <members>LOBA_RegrasProposta</members>
+        <members>LOBA_RegrasPropostaTest</members>
+        <members>LOBA_TestDataFactory</members>
+        <members>LOBA_TestDataPropostas</members>
+        <name>ApexClass</name>
+    </types>
+    <types>
         <members>Lobite</members>
         <name>CustomApplication</name>
     </types>
