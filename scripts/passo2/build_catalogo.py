@@ -1,9 +1,10 @@
-"""Build the Passo 2 product catalogue (34 F&B products) and its Apex loaders.
+"""Build the Passo 2 product catalogue (38 F&B products) and its Apex loaders.
 
 Usage: python -I scripts/passo2/build_catalogo.py data/passo2
 Writes catalogo.json, catalogo.md and apex/*.apex. Prices are simulated (EUR, sem IVA).
 Specs for the Agente Comercial's recommendations (Passo 6: capacity, energy efficiency, warranty, noise) are
-simulated too; the last loader updates them on products already loaded.
+simulated too. Passo 7 (Quotation Manager) adds each product's line class, four chemicals and the chemical given
+with Premium equipment; the last loader brings an org loaded before Passo 7 up to date.
 """
 
 import json
@@ -43,7 +44,7 @@ P = [
      ["H", "P", "HR", "R", "TA"],
      "Forno combinado a vapor e convecção para 6 tabuleiros GN 1/1, com limpeza automática e sonda de temperatura. Serve cozinhas de 50 a 150 refeições por dia: assar, cozer a vapor e regenerar no mesmo equipamento."),
     ("CF-02", "Forno combinado 10 GN 1/1 elétrico", "Premium", "Eletrica", 18.9, (150, 400), 0.8, 30, 17800,
-     ["H", "P", "R"],
+     ["H", "P", "HR", "R"],
      "Forno combinado de 10 tabuleiros GN 1/1, com cocção noturna, programas por produto e registo HACCP. Para cozinhas de hotel ou restaurante com 150 a 400 refeições por dia e serviço de banquetes."),
     ("CF-03", "Forno combinado 10 GN 1/1 a gás", "Premium", "Gas", 0.9, (150, 400), 0.8, 30, 18900,
      ["H", "P", "R"],
@@ -79,7 +80,7 @@ P = [
      ["H", "R", "TA", "C", "B"],
      "Mesa refrigerada de 3 portas com tampo para cubetas GN, para a linha de montagem de saladas, pizzas e sandes. Junta frio e bancada de trabalho no mesmo espaço."),
     ("FR-04", "Abatedor de temperatura 5 GN", "Profissional", "Eletrica", 1.4, (50, 300), 0.6, 21, 6800,
-     ["H", "P", "R", "TA", "PA"],
+     ["H", "P", "HR", "R", "TA", "PA"],
      "Abatedor rápido de temperatura para 5 tabuleiros GN, de +70 °C a +3 °C em 90 minutos. Permite cozinhar antes e servir depois com segurança: banquetes, take-away e pastelaria."),
     ("FR-05", "Câmara frigorífica modular 6 m³", "Premium", "Eletrica", 1.8, (200, 1000), 3.5, 35, 11500,
      ["H", "P", "R"],
@@ -126,6 +127,18 @@ P = [
     ("CS-04", "Kit de amenities e consumíveis AL, 10 estadias", None, "Nao aplicavel", None, None, None, 3, 38,
      ["ALM", "ALA", "TER"],
      "Kit para 10 estadias com cápsulas de café, chá, detergente da loiça, esponjas e amenities de casa de banho. Fornecimento recorrente para gestores de alojamento local."),
+    ("CS-05", "Pastilhas de limpeza para máquina de café, 100 unidades", None, "Nao aplicavel", None, None, None, 3, 45,
+     ["H", "P", "HR", "R", "C", "PA", "B"],
+     "Pastilhas para a limpeza diária dos grupos e circuitos das máquinas de café espresso, em embalagem de 100. Mantêm o sabor do café e a garantia da máquina."),
+    ("CS-06", "Descalcificante para máquina de café, 4 × 1 L", None, "Nao aplicavel", None, None, None, 3, 58,
+     ["H", "P", "HR", "R", "C", "PA", "B"],
+     "Descalcificante líquido para caldeiras de máquinas de café profissionais, em caixa de 4 garrafas de 1 litro. Previne o calcário nas caldeiras e nas resistências."),
+    ("CS-07", "Desengordurante para marmita basculante, 4 × 5 L", None, "Nao aplicavel", None, None, None, 3, 69,
+     ["H"],
+     "Desengordurante alcalino para a cuba e a tampa das marmitas basculantes, em caixa de 4 garrafões de 5 litros. Seguro para aço inoxidável."),
+    ("CS-08", "Higienizante para câmaras frigoríficas, 4 × 5 L", None, "Nao aplicavel", None, None, None, 3, 74,
+     ["H", "P", "R"],
+     "Higienizante para paredes, prateleiras e evaporadores de câmaras frigoríficas, sem enxaguamento, em caixa de 4 garrafões de 5 litros."),
     ("AT-01", "Contrato de assistência Essencial, anual: 1 visita preventiva, resposta em 72 h", "Essencial", "Nao aplicavel", None, None, None, None, 690,
      SEM_AL,
      "Contrato anual com uma visita de manutenção preventiva e intervenção em avaria até 72 horas. Mão de obra incluída, peças à parte."),
@@ -173,6 +186,28 @@ ESPECS = {
     "CB-04": ("até 200 chávenas por dia", "Media", 2, 58),
 }
 
+# Passo 7: the line class decides which lines get a discount (equipment, or contract lines on a Contrato deal);
+# installation and transport are services, never discounted.
+def classe(code):
+    if code in ("AT-01", "AT-02", "AT-03"):
+        return "Contrato"
+    if code in ("AT-04", "AT-05"):
+        return "Servico"
+    if code.startswith("CS-"):
+        return "Consumivel"
+    return "Equipamento"
+
+
+# Passo 7: the chemical given, one per unit, with each Premium piece of equipment on a client's replacement.
+QUIMICO_OFERTA = {
+    "CF-02": "CS-03",
+    "CF-03": "CS-03",
+    "CF-09": "CS-07",
+    "FR-05": "CS-08",
+    "LV-04": "CS-01",
+    "CB-02": "CS-05",
+}
+
 products = []
 for code, name, gama, energia, kw, ref, area, prazo, preco, tipos, desc in P:
     capacidade, eficiencia, garantia, ruido = ESPECS.get(code, (None, None, None, None))
@@ -194,12 +229,17 @@ for code, name, gama, energia, kw, ref, area, prazo, preco, tipos, desc in P:
             "LOBA_Eficiencia_Energetica__c": eficiencia,
             "LOBA_Garantia_Anos__c": garantia,
             "LOBA_Ruido_dB__c": ruido,
+            "LOBA_Classe_Linha__c": classe(code),
             "Preco": preco,
+            "QuimicoOferta": "LOBA-" + QUIMICO_OFERTA[code] if code in QUIMICO_OFERTA else None,
             "_tipos": tipos,
         }
     )
-assert len(products) == 34, len(products)
-assert len({p["ProductCode"] for p in products}) == 34
+assert len(products) == 38, len(products)
+assert len({p["ProductCode"] for p in products}) == 38
+CODIGOS = {p["ProductCode"] for p in products}
+assert all(p["QuimicoOferta"] in CODIGOS for p in products if p["QuimicoOferta"])
+assert all(p["LOBA_Gama__c"] == "Premium" for p in products if p["QuimicoOferta"])
 assert set(ESPECS) <= {p["ProductCode"][5:] for p in products}
 
 OUT.mkdir(parents=True, exist_ok=True)
@@ -210,6 +250,7 @@ OUT.mkdir(parents=True, exist_ok=True)
 
 
 EFICIENCIA_LABEL = {"Alta": "Alta", "Media": "Média", "Baixa": "Baixa"}
+CLASSE_LABEL = {"Equipamento": "Equipamento", "Contrato": "Contrato", "Consumivel": "Consumível", "Servico": "Serviço"}
 
 
 def fmt(v):
@@ -229,8 +270,8 @@ md = [
     "TA Take-away, C Café, PA Pastelaria, B Bar, R Restaurante.",
     "",
     "| Código | Produto | Família | Gama | Energia | kW | Refeições/dia | m² | Prazo (dias) | Preço (€) | Tipos | "
-    "Capacidade | Eficiência | Garantia (anos) | Ruído (dB) |",
-    "| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |",
+    "Capacidade | Eficiência | Garantia (anos) | Ruído (dB) | Classe | Oferta |",
+    "| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |",
 ]
 for p in products:
     ref = (
@@ -243,7 +284,7 @@ for p in products:
         f"{fmt(p['LOBA_Potencia_kW__c'])} | {ref} | {fmt(p['LOBA_Area_Ocupada_m2__c'])} | {fmt(p['LOBA_Prazo_Entrega_Dias__c'])} | "
         f"{fmt(p['Preco'])} | {', '.join(p['_tipos'])} | {p['LOBA_Capacidade__c'] or ''} | "
         f"{EFICIENCIA_LABEL.get(p['LOBA_Eficiencia_Energetica__c'], '')} | {fmt(p['LOBA_Garantia_Anos__c'])} | "
-        f"{fmt(p['LOBA_Ruido_dB__c'])} |"
+        f"{fmt(p['LOBA_Ruido_dB__c'])} | {CLASSE_LABEL[p['LOBA_Classe_Linha__c']]} | {p['QuimicoOferta'] or ''} |"
     )
 md += ["", "## Produtos plausíveis por tipo", "", "| Tipo | Produtos |", "| --- | --- |"]
 for k, v in TIPO.items():
@@ -295,6 +336,7 @@ FIELDS = [
     "LOBA_Eficiencia_Energetica__c",
     "LOBA_Garantia_Anos__c",
     "LOBA_Ruido_dB__c",
+    "LOBA_Classe_Linha__c",
 ]
 for i in range(0, len(products), CHUNK):
     lines = [
@@ -353,6 +395,59 @@ rows = ",\n".join(
     "}\n"
     "update prods;\n"
     "System.debug('RESULT updated ' + prods.size() + ' produtos com especificacoes');\n",
+    encoding="utf-8",
+)
+# Passo 7 on an org loaded before it: add the new chemicals with their prices, then set every product's types,
+# line class and gift chemical by product code. Products already on lines and quotes stay; safe to run again.
+NOVOS = ("LOBA-CS-05", "LOBA-CS-06", "LOBA-CS-07", "LOBA-CS-08")
+novos = []
+for p in products:
+    if p["ProductCode"] in NOVOS:
+        parts = [f"{k} = {apex_val(p[k])}" for k in FIELDS if p[k] is not None]
+        novos.append(f"    new Product2(IsActive = true, {', '.join(parts)})")
+dados = ",\n".join(
+    f"    {apex_str(p['ProductCode'])} => new List<String>{{{apex_str(p['LOBA_Tipos_Plausiveis__c'])}, "
+    f"{apex_str(p['LOBA_Classe_Linha__c'])}, {apex_val(p['QuimicoOferta'])}}}"
+    for p in products
+)
+novos_txt = ",\n".join(novos)
+precos_novos = ", ".join(f"{apex_str(p['ProductCode'])} => {p['Preco']}" for p in products if p["ProductCode"] in NOVOS)
+(LOADER / f"{n + 2}-quotation.apex").write_text(
+    "// Generated by scripts/passo2/build_catalogo.py; do not edit by hand.\n"
+    "// Passo 7: adds the chemicals CS-05 to CS-08 (simulated prices, both price books) and sets, by product code,\n"
+    "// the plausible types, the line class and the chemical given with Premium equipment. Safe to run again.\n"
+    f"List<Product2> novos = new List<Product2>{{\n{novos_txt}\n}};\n"
+    "Set<String> existentes = new Set<String>();\n"
+    "for (Product2 p : [SELECT ProductCode FROM Product2 WHERE ProductCode LIKE 'LOBA-%']) { existentes.add(p.ProductCode); }\n"
+    "List<Product2> inserir = new List<Product2>();\n"
+    "for (Product2 p : novos) { if (!existentes.contains(p.ProductCode)) { inserir.add(p); } }\n"
+    "insert inserir;\n"
+    f"Map<String, Decimal> preco = new Map<String, Decimal>{{{precos_novos}}};\n"
+    "Pricebook2 std = [SELECT Id FROM Pricebook2 WHERE IsStandard = true LIMIT 1];\n"
+    "Pricebook2 pb = [SELECT Id FROM Pricebook2 WHERE Name = 'LOBA Tabela 2026' LIMIT 1];\n"
+    "List<PricebookEntry> entradas = new List<PricebookEntry>();\n"
+    "for (Product2 p : [SELECT Id, ProductCode FROM Product2 WHERE ProductCode IN :preco.keySet()\n"
+    "        AND Id NOT IN (SELECT Product2Id FROM PricebookEntry WHERE Pricebook2Id = :pb.Id)]) {\n"
+    "    entradas.add(new PricebookEntry(Pricebook2Id = std.Id, Product2Id = p.Id, UnitPrice = preco.get(p.ProductCode), IsActive = true));\n"
+    "}\n"
+    "insert entradas;\n"
+    "List<PricebookEntry> lobaEntradas = new List<PricebookEntry>();\n"
+    "for (PricebookEntry e : entradas) {\n"
+    "    lobaEntradas.add(new PricebookEntry(Pricebook2Id = pb.Id, Product2Id = e.Product2Id, UnitPrice = e.UnitPrice, IsActive = true));\n"
+    "}\n"
+    "insert lobaEntradas;\n"
+    f"Map<String, List<String>> dados = new Map<String, List<String>>{{\n{dados}\n}};\n"
+    "Map<String, Id> porCodigo = new Map<String, Id>();\n"
+    "List<Product2> prods = [SELECT Id, ProductCode FROM Product2 WHERE ProductCode IN :dados.keySet()];\n"
+    "for (Product2 p : prods) { porCodigo.put(p.ProductCode, p.Id); }\n"
+    "for (Product2 p : prods) {\n"
+    "    List<String> d = dados.get(p.ProductCode);\n"
+    "    p.LOBA_Tipos_Plausiveis__c = d[0];\n"
+    "    p.LOBA_Classe_Linha__c = d[1];\n"
+    "    p.LOBA_Quimico_Oferta__c = d[2] == null ? null : porCodigo.get(d[2]);\n"
+    "}\n"
+    "update prods;\n"
+    "System.debug('RESULT inserted ' + inserir.size() + ' quimicos, ' + lobaEntradas.size() + ' precos; updated ' + prods.size() + ' produtos');\n",
     encoding="utf-8",
 )
 print(f"{len(products)} produtos -> {OUT}")

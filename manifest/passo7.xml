@@ -5,6 +5,11 @@
         <name>CustomApplication</name>
     </types>
     <types>
+        <members>Product2.LOBA_Classe_Linha__c</members>
+        <members>Product2.LOBA_Quimico_Oferta__c</members>
+        <name>CustomField</name>
+    </types>
+    <types>
         <members>LOBA_Agentes_Vendas</members>
         <name>PermissionSet</name>
     </types>

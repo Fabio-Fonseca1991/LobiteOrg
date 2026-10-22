@@ -64,6 +64,8 @@ The Opportunity layout assignments are also mirrored in `force-app/.../profiles/
 - **Reset:** `0-limpar.apex` deletes the LOBA products and the LOBA price book; it fails once a product is on an opportunity or quote line.
 - **Specs (2026-10-20, Passo 6 version 7):** four fields for the Agente Comercial's product recommendations, **Capacidade**, **Eficiência energética**, **Garantia (anos)** and **Nível de ruído (dB)**, simulated for the 25 pieces of equipment (consumables and services have none). `5-especificacoes.apex` writes them on products already loaded, by product code (safe to run again). The specs are also on Product2's search layout, which the standard Query Records action reads.
 
+- **Quotes (2026-10-22, Passo 7):** 38 products. Two Product2 fields, **Classe da linha** (`LOBA_Classe_Linha__c`: Equipamento, Contrato, Consumível, Serviço; decides which lines a discount touches) and **Químico de oferta** (`LOBA_Quimico_Oferta__c`: the chemical given with each Premium piece on a client's replacement); four simulated chemicals, CS-05 to CS-08 (coffee machine tablets and descaler, kettle degreaser, cold room sanitiser); Hotel rural added to the 10 GN electric oven (CF-02) and the blast chiller (FR-04), which the Vila Galé RFP asks for. On an org loaded before Passo 7, `7-quotation.apex` adds the chemicals to both price books and sets types, class and gift by product code (safe to run again). The loaders were renumbered (four product chunks now): `1-…4-produtos`, `5-precos`, `6-especificacoes`, `7-quotation`.
+
 ## Checked after deploy (2026-10-15)
 
 - Org currency switched to EUR by Fábio before the load.
