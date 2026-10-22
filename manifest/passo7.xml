@@ -26,6 +26,9 @@
         <members>LOBA_CriarPropostaTest</members>
         <members>LOBA_PrepararProposta</members>
         <members>LOBA_PropostaResumo</members>
+        <members>LOBA_QuoteHandler</members>
+        <members>LOBA_QuoteLifecycleTest</members>
+        <members>LOBA_ResumoPropostas</members>
         <members>LOBA_Comprador</members>
         <members>LOBA_CompradorTest</members>
         <members>LOBA_LerProposta</members>
@@ -42,6 +45,15 @@
         <members>LOBA_TestDataFactory</members>
         <members>LOBA_TestDataPropostas</members>
         <name>ApexClass</name>
+    </types>
+    <types>
+        <members>LOBA_QuoteLineItemTrigger</members>
+        <members>LOBA_QuoteTrigger</members>
+        <name>ApexTrigger</name>
+    </types>
+    <types>
+        <members>Quote.LOBA_Aprovacao_Proposta</members>
+        <name>ApprovalProcess</name>
     </types>
     <types>
         <members>Lobite</members>
@@ -101,6 +113,10 @@
         <name>CustomObject</name>
     </types>
     <types>
+        <members>Quote-Quote Layout</members>
+        <name>Layout</name>
+    </types>
+    <types>
         <members>LOBA_Agentes_Vendas</members>
         <name>PermissionSet</name>
     </types>
@@ -110,7 +126,16 @@
     </types>
     <types>
         <members>Opportunity.LOBA_Contrato_Exige_Duracao</members>
+        <members>Quote.LOBA_Apresentar_Exige_Validacao</members>
+        <members>Quote.LOBA_Estado_Via_Aprovacao</members>
+        <members>Quote.LOBA_Proposta_Validada</members>
+        <members>Quote.LOBA_Recusa_Exige_Motivo</members>
+        <members>Quote.LOBA_Resposta_Apos_Apresentada</members>
         <name>ValidationRule</name>
+    </types>
+    <types>
+        <members>Quote</members>
+        <name>Workflow</name>
     </types>
     <version>67.0</version>
 </Package>
