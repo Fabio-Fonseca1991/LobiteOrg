@@ -9,6 +9,9 @@ public with sharing class LOBA_Quantidades {
   public static final String INSTALLATION = 'LOBA-AT-04';
   public static final String TRANSPORT = 'LOBA-AT-05';
   private static final String EQUIPMENT = 'Equipamento';
+  private static final Pattern SAVED_DESCRIPTION = Pattern.compile(
+    '^(?:Requisito (\\d+)|Linha derivada) · (.+)$'
+  );
   private static final Set<String> ISLANDS = new Set<String>{
     'RA Madeira',
     'RA Acores'
@@ -89,5 +92,40 @@ public with sharing class LOBA_Quantidades {
     line.quantidade = quantity;
     line.fonte = RULE;
     return line;
+  }
+
+  /**
+   * The deal's saved lines read back as proposed lines: «Requisito N · fonte» in their Description, as
+   * LOBA_GravarProdutos writes it; a derived line has no requirement.
+   * @param items The deal's OpportunityLineItems with PricebookEntryId, Quantity and Description
+   * @param catalogue The price book's entries
+   * @return Lines (items whose entry isn't in the price book are left out)
+   */
+  public static List<Linha> fromItems(
+    List<OpportunityLineItem> items,
+    List<PricebookEntry> catalogue
+  ) {
+    Map<Id, PricebookEntry> byId = new Map<Id, PricebookEntry>(catalogue);
+    List<Linha> lines = new List<Linha>();
+    for (OpportunityLineItem item : items) {
+      PricebookEntry entry = byId.get(item.PricebookEntryId);
+      if (entry == null) {
+        continue;
+      }
+      Linha line = new Linha();
+      line.entrada = entry;
+      line.quantidade = item.Quantity.intValue();
+      Matcher saved = SAVED_DESCRIPTION.matcher(item.Description ?? '');
+      if (saved.matches()) {
+        line.requisito = saved.group(1) == null
+          ? null
+          : Integer.valueOf(saved.group(1));
+        line.fonte = saved.group(2);
+      } else {
+        line.fonte = RULE;
+      }
+      lines.add(line);
+    }
+    return lines;
   }
 }

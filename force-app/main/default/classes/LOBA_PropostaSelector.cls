@@ -24,6 +24,7 @@ public inherited sharing class LOBA_PropostaSelector {
         Pricebook2Id,
         SyncedQuoteId,
         HasOpportunityLineItem,
+        RecordTypeId,
         RecordType.DeveloperName,
         RecordType.Name,
         AccountId,
@@ -32,6 +33,7 @@ public inherited sharing class LOBA_PropostaSelector {
         Account.LOBA_Tipo_Estabelecimento__c,
         Account.LOBA_Regiao__c,
         Account.LOBA_Potencial__c,
+        Account.LOBA_Categoria__c,
         Account.LOBA_Refeicoes_Dia__c,
         Account.LOBA_Dias_Ate_Epoca__c,
         SyncedQuote.Status,
@@ -62,7 +64,8 @@ public inherited sharing class LOBA_PropostaSelector {
             UnitPrice,
             ListPrice,
             Discount,
-            TotalPrice
+            TotalPrice,
+            Description
           FROM OpportunityLineItems
           ORDER BY SortOrder, CreatedDate
         )

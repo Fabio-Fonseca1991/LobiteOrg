@@ -19,6 +19,9 @@
         <members>LOBA_OfertaQuimico</members>
         <members>LOBA_OfertaQuimicoTest</members>
         <members>LOBA_PercentagemComercial</members>
+        <members>LOBA_AceitacaoPropostas</members>
+        <members>LOBA_RiscosProposta</members>
+        <members>LOBA_RiscosPropostaTest</members>
         <members>LOBA_Comprador</members>
         <members>LOBA_CompradorTest</members>
         <members>LOBA_LerProposta</members>
