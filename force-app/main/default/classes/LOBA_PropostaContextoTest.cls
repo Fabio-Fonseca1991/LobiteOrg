@@ -31,7 +31,7 @@ private class LOBA_PropostaContextoTest {
       c.propostasConta.size(),
       'The three denied quotes of the other deals'
     );
-    Assert.areEqual(11, c.catalogo.size(), 'The deal price book');
+    Assert.areEqual(14, c.catalogo.size(), 'The deal price book');
     Assert.isFalse(c.comprador.temGanha, 'New client');
     Assert.isTrue(
       text.contains(

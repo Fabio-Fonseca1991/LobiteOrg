@@ -164,6 +164,48 @@ public class LOBA_TestDataPropostas {
       'Hotel;Pousada;Hotel rural;Restaurante;Take-away',
       'Servico'
     },
+    'LOBA-CB-02' => new List<Object>{
+      'Máquina de café espresso 3 grupos, multicaldeira',
+      'Cafetaria e bar',
+      'Premium',
+      'Eletrica',
+      6.8,
+      null,
+      null,
+      0.5,
+      21,
+      10900,
+      'Hotel;Pousada;Cafe',
+      'Equipamento'
+    },
+    'LOBA-CS-05' => new List<Object>{
+      'Pastilhas de limpeza para máquina de café, 100 unidades',
+      'Consumiveis',
+      null,
+      'Nao aplicavel',
+      null,
+      null,
+      null,
+      null,
+      3,
+      45,
+      'Hotel;Pousada;Cafe',
+      'Consumivel'
+    },
+    'LOBA-AT-03' => new List<Object>{
+      'Contrato de assistência Premium, anual: 4 visitas, resposta em 8 h, peças incluídas',
+      'Assistencia tecnica',
+      'Premium',
+      'Nao aplicavel',
+      null,
+      null,
+      null,
+      null,
+      null,
+      3900,
+      'Hotel;Pousada;Restaurante',
+      'Contrato'
+    },
     'LOBA-CS-03' => new List<Object>{
       'Kit de limpeza para forno combinado (pastilhas e descalcificante)',
       'Consumiveis',
@@ -211,6 +253,10 @@ public class LOBA_TestDataPropostas {
     Id kit = products.get('LOBA-CS-03').Id;
     products.get('LOBA-CF-02').LOBA_Quimico_Oferta__c = kit;
     products.get('LOBA-CF-03').LOBA_Quimico_Oferta__c = kit;
+    products.get('LOBA-CB-02').LOBA_Quimico_Oferta__c = products.get(
+        'LOBA-CS-05'
+      )
+      .Id;
     update products.values();
 
     Map<String, PricebookEntry> entries = new Map<String, PricebookEntry>();

@@ -14,6 +14,11 @@
         <members>LOBA_ProporProdutosTest</members>
         <members>LOBA_Quantidades</members>
         <members>LOBA_QuantidadesTest</members>
+        <members>LOBA_DescontosProposta</members>
+        <members>LOBA_DescontosPropostaTest</members>
+        <members>LOBA_OfertaQuimico</members>
+        <members>LOBA_OfertaQuimicoTest</members>
+        <members>LOBA_PercentagemComercial</members>
         <members>LOBA_Comprador</members>
         <members>LOBA_CompradorTest</members>
         <members>LOBA_LerProposta</members>
