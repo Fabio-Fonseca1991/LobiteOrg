@@ -1,0 +1,136 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<Flow xmlns="http://soap.sforce.com/2006/04/metadata">
+    <actionCalls>
+        <name>Validar</name>
+        <label>Validar</label>
+        <locationX>176</locationX>
+        <locationY>242</locationY>
+        <actionName>LOBA_ValidarProposta</actionName>
+        <actionType>apex</actionType>
+        <connector>
+            <targetReference>Resultado</targetReference>
+        </connector>
+        <flowTransactionModel>CurrentTransaction</flowTransactionModel>
+        <inputParameters>
+            <name>proposta</name>
+            <value>
+                <elementReference>recordId</elementReference>
+            </value>
+        </inputParameters>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </actionCalls>
+    <apiVersion>67.0</apiVersion>
+    <description
+  >Botão «Validar proposta» da Quote (Passo 7): o comercial confirma que reviu preços, riscos e dúvidas; a proposta em Rascunho fica validada por ele e o botão diz se precisa de aprovação do gestor.</description>
+    <environments>Default</environments>
+    <interviewLabel
+  >LOBA Validar proposta {!$Flow.CurrentDateTime}</interviewLabel>
+    <label>LOBA Validar proposta</label>
+    <processMetadataValues>
+        <name>BuilderType</name>
+        <value>
+            <stringValue>LightningFlowBuilder</stringValue>
+        </value>
+    </processMetadataValues>
+    <processMetadataValues>
+        <name>CanvasMode</name>
+        <value>
+            <stringValue>AUTO_LAYOUT_CANVAS</stringValue>
+        </value>
+    </processMetadataValues>
+    <processMetadataValues>
+        <name>OriginBuilderType</name>
+        <value>
+            <stringValue>LightningFlowBuilder</stringValue>
+        </value>
+    </processMetadataValues>
+    <processType>Flow</processType>
+    <screens>
+        <name>Checklist</name>
+        <label>Validar proposta</label>
+        <locationX>176</locationX>
+        <locationY>134</locationY>
+        <allowBack>false</allowBack>
+        <allowFinish>true</allowFinish>
+        <allowPause>false</allowPause>
+        <connector>
+            <targetReference>Validar</targetReference>
+        </connector>
+        <fields>
+            <name>Explicacao</name>
+            <fieldText
+      >&lt;p&gt;Antes de apresentar ao cliente, confirma os três pontos. Se mudares uma linha ou um desconto depois, a validação perde-se.&lt;/p&gt;</fieldText>
+            <fieldType>DisplayText</fieldType>
+        </fields>
+        <fields>
+            <name>Precos_revistos</name>
+            <dataType>Boolean</dataType>
+            <fieldText>Revi os produtos, as quantidades e os preços</fieldText>
+            <fieldType>InputField</fieldType>
+            <isRequired>true</isRequired>
+            <validationRule>
+                <errorMessage
+        >Confirma que reviste os produtos e os preços.</errorMessage>
+                <formulaExpression>{!Precos_revistos}</formulaExpression>
+            </validationRule>
+        </fields>
+        <fields>
+            <name>Riscos_tratados</name>
+            <dataType>Boolean</dataType>
+            <fieldText>Vi os riscos e sei como os tratar</fieldText>
+            <fieldType>InputField</fieldType>
+            <isRequired>true</isRequired>
+            <validationRule>
+                <errorMessage>Confirma que viste os riscos.</errorMessage>
+                <formulaExpression>{!Riscos_tratados}</formulaExpression>
+            </validationRule>
+        </fields>
+        <fields>
+            <name>Duvidas_esclarecidas</name>
+            <dataType>Boolean</dataType>
+            <fieldText
+      >Esclareci as dúvidas com o cliente ou estão escritas na proposta</fieldText>
+            <fieldType>InputField</fieldType>
+            <isRequired>true</isRequired>
+            <validationRule>
+                <errorMessage
+        >Confirma que as dúvidas estão esclarecidas ou escritas.</errorMessage>
+                <formulaExpression>{!Duvidas_esclarecidas}</formulaExpression>
+            </validationRule>
+        </fields>
+        <showFooter>true</showFooter>
+        <showHeader>true</showHeader>
+    </screens>
+    <screens>
+        <name>Resultado</name>
+        <label>Resultado</label>
+        <locationX>176</locationX>
+        <locationY>350</locationY>
+        <allowBack>false</allowBack>
+        <allowFinish>true</allowFinish>
+        <allowPause>false</allowPause>
+        <fields>
+            <name>Mensagem</name>
+            <fieldText
+      >&lt;p&gt;{!Validar.resumo}{!Validar.erro}&lt;/p&gt;</fieldText>
+            <fieldType>DisplayText</fieldType>
+        </fields>
+        <showFooter>true</showFooter>
+        <showHeader>true</showHeader>
+    </screens>
+    <start>
+        <locationX>50</locationX>
+        <locationY>0</locationY>
+        <connector>
+            <targetReference>Checklist</targetReference>
+        </connector>
+    </start>
+    <status>Active</status>
+    <variables>
+        <name>recordId</name>
+        <dataType>String</dataType>
+        <isCollection>false</isCollection>
+        <isInput>true</isInput>
+        <isOutput>false</isOutput>
+    </variables>
+</Flow>

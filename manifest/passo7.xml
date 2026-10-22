@@ -29,6 +29,20 @@
         <members>LOBA_QuoteHandler</members>
         <members>LOBA_QuoteLifecycleTest</members>
         <members>LOBA_ResumoPropostas</members>
+        <members>LOBA_AcoesPropostaTest</members>
+        <members>LOBA_ComentarioAprovacao</members>
+        <members>LOBA_EstadoProposta</members>
+        <members>LOBA_FaseOportunidade</members>
+        <members>LOBA_PropostaPesquisa</members>
+        <members>LOBA_SubmeterAprovacao</members>
+        <members>LOBA_ValidarProposta</members>
+        <members>LOBA_AcoesPropostaTest</members>
+        <members>LOBA_ComentarioAprovacao</members>
+        <members>LOBA_EstadoProposta</members>
+        <members>LOBA_FaseOportunidade</members>
+        <members>LOBA_PropostaPesquisa</members>
+        <members>LOBA_SubmeterAprovacao</members>
+        <members>LOBA_ValidarProposta</members>
         <members>LOBA_Comprador</members>
         <members>LOBA_CompradorTest</members>
         <members>LOBA_LerProposta</members>
@@ -113,8 +127,16 @@
         <name>CustomObject</name>
     </types>
     <types>
+        <members>LOBA_Validar_Proposta</members>
+        <name>Flow</name>
+    </types>
+    <types>
         <members>Quote-Quote Layout</members>
         <name>Layout</name>
+    </types>
+    <types>
+        <members>Quote.LOBA_Validar_Proposta</members>
+        <name>QuickAction</name>
     </types>
     <types>
         <members>LOBA_Agentes_Vendas</members>

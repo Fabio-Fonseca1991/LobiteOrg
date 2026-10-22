@@ -92,6 +92,26 @@
         <apexClass>LOBA_CriarProposta</apexClass>
         <enabled>true</enabled>
     </classAccesses>
+    <classAccesses>
+        <apexClass>LOBA_ValidarProposta</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
+    <classAccesses>
+        <apexClass>LOBA_SubmeterAprovacao</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
+    <classAccesses>
+        <apexClass>LOBA_ComentarioAprovacao</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
+    <classAccesses>
+        <apexClass>LOBA_EstadoProposta</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
+    <classAccesses>
+        <apexClass>LOBA_FaseOportunidade</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
     <customMetadataTypeAccesses>
         <enabled>true</enabled>
         <name>LOBA_Referencia_Regional__mdt</name>
@@ -1339,6 +1359,10 @@
     <flowAccesses>
         <enabled>true</enabled>
         <flow>LOBA_Marcar_Alerta_Tratado</flow>
+    </flowAccesses>
+    <flowAccesses>
+        <enabled>true</enabled>
+        <flow>LOBA_Validar_Proposta</flow>
     </flowAccesses>
     <hasActivationRequired>false</hasActivationRequired>
     <label>LOBA Agentes Vendas</label>

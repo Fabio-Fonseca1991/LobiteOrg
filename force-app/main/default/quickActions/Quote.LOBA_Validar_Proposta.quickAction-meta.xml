@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<QuickAction xmlns="http://soap.sforce.com/2006/04/metadata">
+    <description
+  >Passo 7 · O comercial valida a proposta (preços, riscos e dúvidas revistos) antes de a apresentar ou de pedir aprovação.</description>
+    <flowDefinition>LOBA_Validar_Proposta</flowDefinition>
+    <label>Validar proposta</label>
+    <optionsCreateFeedItem>false</optionsCreateFeedItem>
+    <type>Flow</type>
+</QuickAction>
