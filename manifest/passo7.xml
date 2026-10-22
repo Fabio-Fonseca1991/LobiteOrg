@@ -22,6 +22,10 @@
         <members>LOBA_AceitacaoPropostas</members>
         <members>LOBA_RiscosProposta</members>
         <members>LOBA_RiscosPropostaTest</members>
+        <members>LOBA_CriarProposta</members>
+        <members>LOBA_CriarPropostaTest</members>
+        <members>LOBA_PrepararProposta</members>
+        <members>LOBA_PropostaResumo</members>
         <members>LOBA_Comprador</members>
         <members>LOBA_CompradorTest</members>
         <members>LOBA_LerProposta</members>

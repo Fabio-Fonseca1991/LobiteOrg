@@ -84,6 +84,14 @@
         <apexClass>LOBA_GravarProdutos</apexClass>
         <enabled>true</enabled>
     </classAccesses>
+    <classAccesses>
+        <apexClass>LOBA_PrepararProposta</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
+    <classAccesses>
+        <apexClass>LOBA_CriarProposta</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
     <customMetadataTypeAccesses>
         <enabled>true</enabled>
         <name>LOBA_Referencia_Regional__mdt</name>

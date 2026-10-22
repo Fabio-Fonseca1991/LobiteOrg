@@ -34,6 +34,10 @@ public inherited sharing class LOBA_PropostaSelector {
         Account.LOBA_Regiao__c,
         Account.LOBA_Potencial__c,
         Account.LOBA_Categoria__c,
+        Account.BillingStreet,
+        Account.BillingCity,
+        Account.BillingPostalCode,
+        Account.BillingCountry,
         Account.LOBA_Refeicoes_Dia__c,
         Account.LOBA_Dias_Ate_Epoca__c,
         SyncedQuote.Status,
@@ -151,6 +155,23 @@ public inherited sharing class LOBA_PropostaSelector {
       ORDER BY CreatedDate DESC
       LIMIT :max
     ];
+  }
+
+  /**
+   * The deal's decision-maker (role Decisor), the primary first.
+   * @param opportunityId Deal
+   * @return The contact role with the contact's email, or null
+   */
+  public static OpportunityContactRole selectDecisionMaker(Id opportunityId) {
+    List<OpportunityContactRole> roles = [
+      SELECT ContactId, Contact.Email
+      FROM OpportunityContactRole
+      WHERE OpportunityId = :opportunityId AND Role = 'Decisor'
+      WITH USER_MODE
+      ORDER BY IsPrimary DESC
+      LIMIT 1
+    ];
+    return roles.isEmpty() ? null : roles[0];
   }
 
   /**
