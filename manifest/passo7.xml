@@ -43,6 +43,9 @@
         <members>LOBA_PropostaPesquisa</members>
         <members>LOBA_SubmeterAprovacao</members>
         <members>LOBA_ValidarProposta</members>
+        <members>LOBA_ResumirReunioes</members>
+        <members>LOBA_ResumoReunioes</members>
+        <members>LOBA_ResumoReunioesTest</members>
         <members>LOBA_Comprador</members>
         <members>LOBA_CompradorTest</members>
         <members>LOBA_LerProposta</members>
@@ -61,8 +64,10 @@
         <name>ApexClass</name>
     </types>
     <types>
+        <members>LOBA_EventTrigger</members>
         <members>LOBA_QuoteLineItemTrigger</members>
         <members>LOBA_QuoteTrigger</members>
+        <members>LOBA_TaskTrigger</members>
         <name>ApexTrigger</name>
     </types>
     <types>
@@ -125,6 +130,11 @@
     <types>
         <members>LOBA_Regra_Proposta__mdt</members>
         <name>CustomObject</name>
+    </types>
+    <types>
+        <members>LOBA_Estabelecimento_Record_Page</members>
+        <members>LOBA_Oportunidade_Record_Page</members>
+        <name>FlexiPage</name>
     </types>
     <types>
         <members>LOBA_Validar_Proposta</members>

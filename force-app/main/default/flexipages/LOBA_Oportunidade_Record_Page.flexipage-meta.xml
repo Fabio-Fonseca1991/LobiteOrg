@@ -518,6 +518,17 @@
         >RecordLOBA_Fim_Contrato_Atual__c_contrato_c2f0</identifier>
             </fieldInstance>
         </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.LOBA_Duracao_Contrato_Anos__c</fieldItem>
+                <identifier
+        >RecordLOBA_Duracao_Contrato_Anos__c_contrato_c2f1</identifier>
+            </fieldInstance>
+        </itemInstances>
         <name>Facet-contrato-Column2</name>
         <type>Facet</type>
     </flexiPageRegions>
@@ -761,6 +772,137 @@
     </flexiPageRegions>
     <flexiPageRegions>
         <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>readonly</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.LOBA_Propostas_Recusadas__c</fieldItem>
+                <identifier
+        >RecordLOBA_Propostas_Recusadas__c_propostas_c1f0</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>readonly</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.LOBA_Valor_Recusado__c</fieldItem>
+                <identifier
+        >RecordLOBA_Valor_Recusado__c_propostas_c1f1</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>readonly</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.LOBA_Ultima_Recusa__c</fieldItem>
+                <identifier
+        >RecordLOBA_Ultima_Recusa__c_propostas_c1f2</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>readonly</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.LOBA_Resumo_Recusas__c</fieldItem>
+                <identifier
+        >RecordLOBA_Resumo_Recusas__c_propostas_c1f3</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <name>Facet-propostas-Column1</name>
+        <type>Facet</type>
+    </flexiPageRegions>
+    <flexiPageRegions>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>readonly</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.LOBA_Reunioes_Realizadas__c</fieldItem>
+                <identifier
+        >RecordLOBA_Reunioes_Realizadas__c_propostas_c2f0</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>readonly</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.LOBA_Ultimo_Contacto__c</fieldItem>
+                <identifier
+        >RecordLOBA_Ultimo_Contacto__c_propostas_c2f1</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>readonly</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.LOBA_Proxima_Reuniao__c</fieldItem>
+                <identifier
+        >RecordLOBA_Proxima_Reuniao__c_propostas_c2f2</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>readonly</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.LOBA_Resumo_Reunioes__c</fieldItem>
+                <identifier
+        >RecordLOBA_Resumo_Reunioes__c_propostas_c2f3</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>readonly</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.LOBA_Resumo_Reunioes_Em__c</fieldItem>
+                <identifier
+        >RecordLOBA_Resumo_Reunioes_Em__c_propostas_c2f4</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <name>Facet-propostas-Column2</name>
+        <type>Facet</type>
+    </flexiPageRegions>
+    <flexiPageRegions>
+        <itemInstances>
+            <componentInstance>
+                <componentInstanceProperties>
+                    <name>body</name>
+                    <value>Facet-propostas-Column1</value>
+                </componentInstanceProperties>
+                <componentName>flexipage:column</componentName>
+                <identifier>flexipage_column_propostas_1</identifier>
+            </componentInstance>
+        </itemInstances>
+        <itemInstances>
+            <componentInstance>
+                <componentInstanceProperties>
+                    <name>body</name>
+                    <value>Facet-propostas-Column2</value>
+                </componentInstanceProperties>
+                <componentName>flexipage:column</componentName>
+                <identifier>flexipage_column_propostas_2</identifier>
+            </componentInstance>
+        </itemInstances>
+        <name>Facet-propostas-Columns</name>
+        <type>Facet</type>
+    </flexiPageRegions>
+    <flexiPageRegions>
+        <itemInstances>
             <componentInstance>
                 <componentInstanceProperties>
                     <name>columns</name>
@@ -898,6 +1040,24 @@
                 </componentInstanceProperties>
                 <componentName>flexipage:fieldSection</componentName>
                 <identifier>flexipage_fieldSection_resultado</identifier>
+            </componentInstance>
+        </itemInstances>
+        <itemInstances>
+            <componentInstance>
+                <componentInstanceProperties>
+                    <name>columns</name>
+                    <value>Facet-propostas-Columns</value>
+                </componentInstanceProperties>
+                <componentInstanceProperties>
+                    <name>horizontalAlignment</name>
+                    <value>false</value>
+                </componentInstanceProperties>
+                <componentInstanceProperties>
+                    <name>label</name>
+                    <value>Propostas e reuniões</value>
+                </componentInstanceProperties>
+                <componentName>flexipage:fieldSection</componentName>
+                <identifier>flexipage_fieldSection_propostas</identifier>
             </componentInstance>
         </itemInstances>
         <itemInstances>
