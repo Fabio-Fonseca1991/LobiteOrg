@@ -57,6 +57,32 @@ public with sharing class LOBA_AjustesProdutos {
     return asked;
   }
 
+  /**
+   * The changes in the words parse reads back, without the «porque» (asked once) and what wasn't understood, so the
+   * agent passes them with the rep's next change.
+   * @param asked What he asked for
+   * @return E.g. «tira o 5; requisito 2 com 2; mais barato 1», or blank
+   */
+  public static String texto(Pedido asked) {
+    List<String> parts = new List<String>();
+    for (Integer n : sorted(asked.remover)) {
+      parts.add('tira o ' + n);
+    }
+    for (Integer n : sorted(asked.quantidades.keySet())) {
+      parts.add('requisito ' + n + ' com ' + asked.quantidades.get(n));
+    }
+    for (Integer n : sorted(asked.maisBarato)) {
+      parts.add('mais barato ' + n);
+    }
+    return String.join(parts, '; ');
+  }
+
+  private static List<Integer> sorted(Set<Integer> numbers) {
+    List<Integer> ordered = new List<Integer>(numbers);
+    ordered.sort();
+    return ordered;
+  }
+
   private static Boolean read(
     String part,
     List<LOBA_Necessidades.Requisito> needs,

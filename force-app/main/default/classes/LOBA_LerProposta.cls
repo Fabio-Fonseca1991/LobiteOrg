@@ -37,6 +37,11 @@ public with sharing class LOBA_LerProposta {
     @InvocableVariable(label='Id da oportunidade')
     public Id opportunityId;
     @InvocableVariable(
+      label='Oportunidade (texto)'
+      description='O Id da oportunidade em texto, que o agente passa às ações seguintes'
+    )
+    public String oportunidadeId;
+    @InvocableVariable(
       label='Etapa'
       description='Etapa da proposta: 1 · Necessidades por validar até 8 · Aceite ou Recusada'
     )
@@ -106,6 +111,7 @@ public with sharing class LOBA_LerProposta {
     }
     response.sucesso = true;
     response.opportunityId = c.deal.Id;
+    response.oportunidadeId = c.deal.Id;
     response.etapa = c.deal.LOBA_Etapa_Proposta__c;
     response.contexto = LOBA_PropostaContexto.text(c);
     response.registo = c.deal;

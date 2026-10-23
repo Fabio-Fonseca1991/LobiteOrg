@@ -15,6 +15,8 @@ public with sharing class LOBA_PropostaResumo {
   public String erro;
   /** A new client's first purchase qualifies and the rep hasn't said his %. */
   public Boolean pedePercentagem = false;
+  /** The rep's % as read (0 to 10), or null when he hasn't said one. */
+  public Integer percentagem;
   public LOBA_PropostaContexto.Contexto c;
   public LOBA_DescontosProposta.Decisao decisao;
   /** The quote lines to insert, gifts last (no QuoteId yet). */
@@ -61,6 +63,7 @@ public with sharing class LOBA_PropostaResumo {
         return r;
       }
     }
+    r.percentagem = percent;
     Map<Id, PricebookEntry> byId = new Map<Id, PricebookEntry>(r.c.catalogo);
     Map<Id, PricebookEntry> byProduct = new Map<Id, PricebookEntry>();
     for (PricebookEntry entry : r.c.catalogo) {

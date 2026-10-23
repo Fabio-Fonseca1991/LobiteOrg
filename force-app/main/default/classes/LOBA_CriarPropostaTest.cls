@@ -166,6 +166,12 @@ private class LOBA_CriarPropostaTest {
     );
 
     Assert.isTrue(prepared.precisaAprovacao, '8 % > 5 %');
+    Assert.areEqual('8', prepared.percentagem, 'The % as read');
+    Assert.areEqual(
+      '',
+      prepare(LOBA_TestDataPropostas.OPP_RURAL, '').percentagem,
+      'Not said yet'
+    );
     Assert.isTrue(
       prepared.resumo.contains('TOTAL 38 350 € a preços de tabela'),
       prepared.resumo

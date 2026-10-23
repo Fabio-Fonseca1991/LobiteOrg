@@ -25,6 +25,11 @@ private class LOBA_LerPropostaTest {
       response.opportunityId,
       'Deal'
     );
+    Assert.areEqual(
+      String.valueOf(response.opportunityId),
+      response.oportunidadeId,
+      'The deal as text, for the agent'
+    );
     Assert.areEqual('1 · Necessidades por validar', response.etapa, 'Step');
     Assert.isTrue(
       response.contexto.contains('RFP (texto do cliente'),

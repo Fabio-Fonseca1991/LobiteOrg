@@ -86,6 +86,34 @@ private class LOBA_ProporProdutosTest {
   }
 
   @IsTest
+  static void shouldKeepEarlierChanges_WhenAdjustingAgain() {
+    LOBA_ProporProdutos.Response first = propose(
+      'tira o 5 e requisito 2 com 2'
+    );
+
+    Assert.areEqual(
+      'tira o 5; requisito 2 com 2',
+      first.ajustes,
+      'Changes as read back'
+    );
+
+    LOBA_ProporProdutos.Response again = propose('porque 1', first.ajustes);
+
+    Assert.isFalse(
+      again.proposta.contains('(5) '),
+      'Still removed: ' + again.proposta
+    );
+    Assert.isTrue(
+      again.proposta.contains(
+        '(2) placa de indução 4 zonas → Placa de indução 4 zonas · 2 (comercial)'
+      ),
+      again.proposta
+    );
+    Assert.isTrue(again.proposta.contains('PORQUÊ (1)'), again.proposta);
+    Assert.areEqual(first.ajustes, again.ajustes, 'The why is asked once');
+  }
+
+  @IsTest
   static void shouldExplainALine_WhenAskedWhy() {
     LOBA_ProporProdutos.Response response = propose('porque 1');
 
@@ -268,9 +296,17 @@ private class LOBA_ProporProdutosTest {
   }
 
   private static LOBA_ProporProdutos.Response propose(String adjustments) {
+    return propose(adjustments, null);
+  }
+
+  private static LOBA_ProporProdutos.Response propose(
+    String adjustments,
+    String previous
+  ) {
     LOBA_ProporProdutos.Request request = new LOBA_ProporProdutos.Request();
     request.oportunidade = LOBA_TestDataPropostas.OPP_RURAL;
     request.ajustes = adjustments;
+    request.anteriores = previous;
     return LOBA_ProporProdutos.propor(
       new List<LOBA_ProporProdutos.Request>{ request }
     )[0];

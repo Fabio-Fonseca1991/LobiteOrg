@@ -28,6 +28,11 @@ public with sharing class LOBA_ProporProdutos {
       description='As palavras do comercial, tal como as disse: «tira o 5», «requisito 2 com 2», «2 placas», «mais barato 1», «porque 1»; vazio para a primeira proposta'
     )
     public String ajustes;
+    @InvocableVariable(
+      label='Alterações anteriores'
+      description='As alterações já aplicadas, como esta ação as devolveu (Alterações aplicadas); vazio na primeira proposta'
+    )
+    public String anteriores;
   }
 
   /** The proposal, or why there is none. */
@@ -46,6 +51,11 @@ public with sharing class LOBA_ProporProdutos {
       description='As linhas para LOBA Gravar produtos, sem alterar'
     )
     public String linhasJson;
+    @InvocableVariable(
+      label='Alterações aplicadas'
+      description='As alterações do comercial aplicadas até agora (sem os «porque»), para passar na próxima chamada'
+    )
+    public String ajustes;
     @InvocableVariable(
       label='Candidatos'
       description='Uma oportunidade por linha quando o nome não é único'
@@ -127,15 +137,19 @@ public with sharing class LOBA_ProporProdutos {
       response.erro = 'As necessidades gravadas não se leem: ' + e.getMessage();
       return response;
     }
-    Proposal built = new Proposal(
-      c,
-      needs,
-      LOBA_AjustesProdutos.parse(request.ajustes, needs),
-      today
+    // The earlier changes come first, so a new word on the same requirement wins.
+    LOBA_AjustesProdutos.Pedido asked = LOBA_AjustesProdutos.parse(
+      String.join(
+        new List<String>{ request.anteriores ?? '', request.ajustes ?? '' },
+        '; '
+      ),
+      needs
     );
+    Proposal built = new Proposal(c, needs, asked, today);
     response.sucesso = true;
     response.proposta = built.text();
     response.linhasJson = built.json();
+    response.ajustes = LOBA_AjustesProdutos.texto(asked);
     response.registos = built.cards;
     return response;
   }

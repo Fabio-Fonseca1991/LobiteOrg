@@ -41,6 +41,11 @@ public with sharing class LOBA_PrepararProposta {
       description='Verdadeiro quando o gestor do comercial tem de aprovar'
     )
     public Boolean precisaAprovacao = false;
+    @InvocableVariable(
+      label='Percentagem lida'
+      description='A percentagem do comercial como foi lida (0 a 10), vazia se ainda não disse; o agente passa-a sem mudar a LOBA Criar proposta'
+    )
+    public String percentagem = '';
   }
 
   /**
@@ -84,6 +89,9 @@ public with sharing class LOBA_PrepararProposta {
           response.resumo = built.texto();
           response.precisaPercentagem = built.pedePercentagem;
           response.precisaAprovacao = built.precisaAprovacao;
+          response.percentagem = built.percentagem == null
+            ? ''
+            : String.valueOf(built.percentagem);
         }
       }
       responses.add(response);
