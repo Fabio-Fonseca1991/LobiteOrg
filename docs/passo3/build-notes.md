@@ -62,6 +62,21 @@ Fábio found 0 Quotes in the org although the history had deals at Proposta, Neg
 
 For the Agente Comercial's emails to answer, the last loader (`25-emails.apex`) adds 8 client emails to whoever runs it, as Enhanced Email stores synced mail (EmailMessage, Incoming, from the contact to the rep, on the contact's open deal, linked by EmailMessageRelation; Salesforce adds a task to each). They are timed in hours before the moment it runs, so load it on the demo day; it deletes the previous ones first, and `0-limpar.apex` deletes them too. Six wait for an answer (a breakdown at Pastéis de Belém, Ramiro asking for a revised proposal by Friday, the Guimarães renewal, the Vila Galé Santa Cruz survey, the Vila Galé group buyer's deadline, a São Bartolomeu catalogue question); two were answered (A Brasileira by an email reply, opened; Convento de Tavira by a call) and must not show. Grande Real's decision-maker writes none (he doesn't open emails). List in `data/passo3/historico.md`. Also fixed: the Vila Galé buyer's title read "Diretoraa" (the generator feminised "Diretora"); corrected in the generator and on the contact in the org.
 
+## Ricardo's history and quote answers (2026-10-23, Passo 7 task 3)
+
+For the Quotation Manager (Passo 7) the history moved to the sales rep and the quotes got their answers. Rebuilt and reloaded on 2026-10-23 with Fábio's OK (reference day = load day):
+
+- **Owner:** Ricardo Quaresma (`quaresma@gmail.com`, found by username when the loaders run) owns every deal, quote, task and meeting, and validated every quote (`LOBA_Validada_Por__c`). The client emails are addressed to him (EmailMessageRelation ToAddress = his user), whoever runs the loader.
+- **Answers:** 79 Denied quotes carry the deal's loss reason (`LOBA_Motivo_Recusa__c`, the same value set), the client's words (one fixed sentence per reason, prefixed «(simulado)») and the answer date (the close date); the 44 Accepted ones the answer date.
+- **Approved before Passo 7:** the two quotes above 40 000 € (Ramiro 63 250 €, Grande Real 45 000 €, both open and Presented) have Aprovada and the note «Aprovação anterior ao Passo 7: sem histórico de aprovação.»
+- **Replaced versions:** six lost deals, price refusals first, have a first version 8 % dearer, Presented and `LOBA_Substituida__c` (not synced; left out of counts and rates).
+- **Old wins:** Grande Real (06/2021), A Brasileira (03/2022) and Pousada Convento de Tavira (04/2023) each have a first purchase more than 3 years ago (Substituição at list price, Accepted quote), so the loyalty discount has its cases. Pastéis de Belém is a Prospect and stays one (Fábio, 2026-10-23).
+- **Contracts:** every contract deal has its length (`LOBA_Duracao_Contrato_Anos__c`): 2 years for assistance, 1 for consumables.
+- **Vila Galé Ponte de Lima:** the proposal deadline in the buyer's email and the RFP call is 16 days after the reference day, written out; a lost replacement that drew the gas stove gets the induction hob (the building has no gas; no such deal on this reference day).
+- The additions draw no random numbers before the existing history (the old wins come last), so every earlier deal, task and risk is the same as before for a given reference day: compared field by field with the previous generator for 2026-10-23.
+
+Checked in the org after the load and `Database.executeBatch(new LOBA_RiskScoringBatch(), 200)`: 153 deals, all Ricardo's (120 + 3 closed, 30 open); 148 quotes (19 + 6 Presented, 44 Accepted, 79 Denied), none Denied without reason and words; no task or meeting on a deal owned by someone else (received-email tasks belong to whoever ran the loader); risk 6 Alto, 10 Médio, 14 Baixo, Grande Real Alto 60, A Brasileira (Controlo) 0; Vila Galé Ponte de Lima «1 · Necessidades por validar», no quote, its four lost deals one denied quote each (roll-up 1), the account 4 denied for 69 100 €; 4 alerts opened. The showcases' 12-month numbers equal the previous generator's for this day (Ramiro and Grande Real's purchases as in `docs/passo4/build-notes.md`; the other lines moved with the 8-day window and the Passo 6 prospects since that snapshot).
+
 ## Build, load, reset
 
 ```bash
