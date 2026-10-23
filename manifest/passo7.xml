@@ -1,66 +1,70 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <Package xmlns="http://soap.sforce.com/2006/04/metadata">
     <types>
+        <members>LOBA_AceitacaoPropostas</members>
+        <members>LOBA_AcoesPropostaTest</members>
         <members>LOBA_AjustesProdutos</members>
         <members>LOBA_AjustesProdutosTest</members>
         <members>LOBA_AvaliarProdutos</members>
+        <members>LOBA_ComentarioAprovacao</members>
+        <members>LOBA_Comprador</members>
+        <members>LOBA_CompradorTest</members>
+        <members>LOBA_ContextoOportunidadeTest</members>
         <members>LOBA_CorresponderProdutos</members>
         <members>LOBA_CorresponderProdutosTest</members>
         <members>LOBA_CozinhaTotais</members>
+        <members>LOBA_CriarProposta</members>
+        <members>LOBA_CriarPropostaTest</members>
+        <members>LOBA_DescontosProposta</members>
+        <members>LOBA_DescontosPropostaTest</members>
+        <members>LOBA_EstadoProposta</members>
+        <members>LOBA_FaseOportunidade</members>
         <members>LOBA_GravarProdutos</members>
+        <members>LOBA_GuardarNecessidades</members>
+        <members>LOBA_GuardarNecessidadesTest</members>
         <members>LOBA_HistoricoPropostas</members>
+        <members>LOBA_LerProposta</members>
+        <members>LOBA_LerPropostaTest</members>
+        <members>LOBA_Necessidades</members>
+        <members>LOBA_NecessidadesTest</members>
+        <members>LOBA_OfertaQuimico</members>
+        <members>LOBA_OfertaQuimicoTest</members>
+        <members>LOBA_OpportunityContext</members>
+        <members>LOBA_OpportunityContextFormatter</members>
+        <members>LOBA_OpportunityContextFormatterTest</members>
+        <members>LOBA_OpportunityContextProposalTest</members>
+        <members>LOBA_OpportunityContextSelector</members>
+        <members>LOBA_OpportunityContextService</members>
+        <members>LOBA_OpportunityContextServiceTest</members>
+        <members>LOBA_PercentagemComercial</members>
+        <members>LOBA_Pitch</members>
+        <members>LOBA_PitchArgumentosTest</members>
+        <members>LOBA_PitchTest</members>
+        <members>LOBA_PrepararProposta</members>
         <members>LOBA_ProdutoPesquisa</members>
         <members>LOBA_ProporProdutos</members>
         <members>LOBA_ProporProdutosTest</members>
-        <members>LOBA_Quantidades</members>
-        <members>LOBA_QuantidadesTest</members>
-        <members>LOBA_DescontosProposta</members>
-        <members>LOBA_DescontosPropostaTest</members>
-        <members>LOBA_OfertaQuimico</members>
-        <members>LOBA_OfertaQuimicoTest</members>
-        <members>LOBA_PercentagemComercial</members>
-        <members>LOBA_AceitacaoPropostas</members>
-        <members>LOBA_RiscosProposta</members>
-        <members>LOBA_RiscosPropostaTest</members>
-        <members>LOBA_CriarProposta</members>
-        <members>LOBA_CriarPropostaTest</members>
-        <members>LOBA_PrepararProposta</members>
-        <members>LOBA_PropostaResumo</members>
-        <members>LOBA_QuoteHandler</members>
-        <members>LOBA_QuoteLifecycleTest</members>
-        <members>LOBA_ResumoPropostas</members>
-        <members>LOBA_AcoesPropostaTest</members>
-        <members>LOBA_ComentarioAprovacao</members>
-        <members>LOBA_EstadoProposta</members>
-        <members>LOBA_FaseOportunidade</members>
-        <members>LOBA_PropostaPesquisa</members>
-        <members>LOBA_SubmeterAprovacao</members>
-        <members>LOBA_ValidarProposta</members>
-        <members>LOBA_AcoesPropostaTest</members>
-        <members>LOBA_ComentarioAprovacao</members>
-        <members>LOBA_EstadoProposta</members>
-        <members>LOBA_FaseOportunidade</members>
-        <members>LOBA_PropostaPesquisa</members>
-        <members>LOBA_SubmeterAprovacao</members>
-        <members>LOBA_ValidarProposta</members>
-        <members>LOBA_ResumirReunioes</members>
-        <members>LOBA_ResumoReunioes</members>
-        <members>LOBA_ResumoReunioesTest</members>
-        <members>LOBA_Comprador</members>
-        <members>LOBA_CompradorTest</members>
-        <members>LOBA_LerProposta</members>
-        <members>LOBA_LerPropostaTest</members>
-        <members>LOBA_GuardarNecessidades</members>
-        <members>LOBA_GuardarNecessidadesTest</members>
-        <members>LOBA_Necessidades</members>
-        <members>LOBA_NecessidadesTest</members>
         <members>LOBA_PropostaContexto</members>
         <members>LOBA_PropostaContextoTest</members>
+        <members>LOBA_PropostaPesquisa</members>
+        <members>LOBA_PropostaResumo</members>
         <members>LOBA_PropostaSelector</members>
+        <members>LOBA_Quantidades</members>
+        <members>LOBA_QuantidadesTest</members>
+        <members>LOBA_QuoteHandler</members>
+        <members>LOBA_QuoteLifecycleTest</members>
         <members>LOBA_RegrasProposta</members>
         <members>LOBA_RegrasPropostaTest</members>
+        <members>LOBA_ResumirReunioes</members>
+        <members>LOBA_ResumoPropostas</members>
+        <members>LOBA_ResumoReunioes</members>
+        <members>LOBA_ResumoReunioesTest</members>
+        <members>LOBA_RiscosProposta</members>
+        <members>LOBA_RiscosPropostaTest</members>
+        <members>LOBA_SubmeterAprovacao</members>
         <members>LOBA_TestDataFactory</members>
         <members>LOBA_TestDataPropostas</members>
+        <members>LOBA_ValidarProposta</members>
         <name>ApexClass</name>
     </types>
     <types>

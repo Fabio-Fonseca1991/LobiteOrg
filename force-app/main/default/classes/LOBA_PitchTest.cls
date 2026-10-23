@@ -188,6 +188,59 @@ private class LOBA_PitchTest {
   }
 
   @IsTest
+  static void shouldAskToPresentIt_WhenTheProposalIsNotSentYet() {
+    LOBA_OpportunityContext context = proposalDeal(9000, 10);
+    context.proposal.statusValue = 'Draft';
+    context.proposal.status = 'Rascunho';
+
+    LOBA_Pitch pitch = LOBA_Pitch.build(context, null, null, REFERENCE_DAY);
+
+    Assert.isTrue(
+      pitch.ask.endsWith(
+        ': apresentar a proposta e pedir a decisão até ' +
+          formatted(context.closeDate) +
+          ', a data de fecho prevista'
+      ),
+      pitch.ask
+    );
+    Assert.areEqual(
+      new List<String>{
+        'a proposta ainda não foi enviada ao cliente (rascunho): valida-a no Quotation Manager antes de a apresentar'
+      },
+      pitch.preparation,
+      'Validate first'
+    );
+    context.proposal.statusValue = 'In Review';
+    context.proposal.status = 'Em aprovação';
+    Assert.areEqual(
+      new List<String>{
+        'a proposta ainda não foi enviada ao cliente (em aprovação): espera pela aprovação do teu gestor antes de a apresentar'
+      },
+      LOBA_Pitch.build(context, null, null, REFERENCE_DAY).preparation,
+      'Wait for the approval'
+    );
+  }
+
+  @IsTest
+  static void shouldNotCallItExpired_WhenAnApprovedProposalIsNotSent() {
+    LOBA_OpportunityContext context = proposalDeal(9000, -8);
+    context.proposal.statusValue = 'Approved';
+    context.proposal.status = 'Aprovada';
+
+    LOBA_Pitch pitch = LOBA_Pitch.build(context, null, null, REFERENCE_DAY);
+
+    Assert.isTrue(pitch.ask.contains(': apresentar a proposta '), pitch.ask);
+    Assert.isFalse(pitch.ask.contains('nova versão'), pitch.ask);
+    Assert.areEqual(
+      new List<String>{
+        'a proposta ainda não foi enviada ao cliente (aprovada): apresenta-a e regista a entrega no Quotation Manager'
+      },
+      pitch.preparation,
+      'Present it'
+    );
+  }
+
+  @IsTest
   static void shouldCloseTerms_InNegotiation() {
     LOBA_OpportunityContext context = proposalDeal(9000, 10);
     context.stage = LOBA_Pitch.STAGE_NEGOTIATION;

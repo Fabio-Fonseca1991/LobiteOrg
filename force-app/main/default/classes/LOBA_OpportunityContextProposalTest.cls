@@ -63,6 +63,81 @@ private class LOBA_OpportunityContextProposalTest {
   }
 
   @IsTest
+  static void shouldSayApprovedAndNotSent_WhenTheClientHasNotReceivedIt() {
+    Id comercialId = opportunityId(LOBA_TestDataFactory.OPP_COMERCIAL);
+    Quote first = [SELECT Id FROM Quote WHERE OpportunityId = :comercialId];
+    Test.setCreatedDate(first.Id, Datetime.now().addDays(-30));
+    Quote approved = LOBA_TestDataFactory.newProposal(
+      comercialId,
+      LOBA_TestDataFactory.PROPOSAL_DAYS_LEFT
+    );
+    approved.Name = 'Proposta aprovada';
+    approved.Status = 'Approved';
+    insert approved;
+
+    LOBA_OpportunityContext context = context(
+      LOBA_TestDataFactory.OPP_COMERCIAL
+    );
+
+    Assert.areEqual(
+      approved.Id,
+      context.proposal.quoteId,
+      'The newest version'
+    );
+    Assert.areEqual('Aprovada', context.proposal.status, 'pt-PT status');
+    Assert.isNull(context.proposal.sentDate, 'Not sent');
+    String text = LOBA_OpportunityContextFormatter.format(context);
+    Assert.isTrue(text.contains(' · Aprovada · '), text);
+    Assert.isTrue(text.contains(' · ainda não enviada ao cliente'), text);
+    Assert.isFalse(
+      text.contains('válida até'),
+      'The validity starts when it is presented'
+    );
+  }
+
+  @IsTest
+  static void shouldSkipReplacedVersion_WhenTheNewestIsReplaced() {
+    Id comercialId = opportunityId(LOBA_TestDataFactory.OPP_COMERCIAL);
+    Quote first = [SELECT Id FROM Quote WHERE OpportunityId = :comercialId];
+    Test.setCreatedDate(first.Id, Datetime.now().addDays(-30));
+    Quote replaced = LOBA_TestDataFactory.newProposal(
+      comercialId,
+      LOBA_TestDataFactory.PROPOSAL_DAYS_LEFT
+    );
+    replaced.Name = 'Proposta substituída';
+    replaced.LOBA_Substituida__c = true;
+    insert replaced;
+
+    LOBA_OpportunityContext context = context(
+      LOBA_TestDataFactory.OPP_COMERCIAL
+    );
+
+    Assert.areEqual(first.Id, context.proposal.quoteId, 'The version standing');
+    Assert.areEqual('Apresentada', context.proposal.status, 'Not replaced');
+    Assert.areEqual(2, context.proposalCount, 'Both versions counted');
+  }
+
+  @IsTest
+  static void shouldSayReplaced_WhenEveryVersionIsReplaced() {
+    Id comercialId = opportunityId(LOBA_TestDataFactory.OPP_COMERCIAL);
+    update new Quote(
+      Id = [SELECT Id FROM Quote WHERE OpportunityId = :comercialId]
+      .Id,
+      LOBA_Substituida__c = true
+    );
+
+    LOBA_OpportunityContext context = context(
+      LOBA_TestDataFactory.OPP_COMERCIAL
+    );
+
+    Assert.areEqual(
+      'Apresentada, substituída',
+      context.proposal.status,
+      'Says it was replaced'
+    );
+  }
+
+  @IsTest
   static void shouldListProposalAsMissing_WhenDealAtProposalStageHasNone() {
     Id controloId = opportunityId(LOBA_TestDataFactory.OPP_CONTROLO);
     delete [SELECT Id FROM Quote WHERE OpportunityId = :controloId];
