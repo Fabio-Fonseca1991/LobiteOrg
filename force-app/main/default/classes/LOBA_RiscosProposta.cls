@@ -6,6 +6,7 @@
  * date after the deadline. Saved in Quote.LOBA_Riscos__c and LOBA_Duvidas__c. Nothing is inferred.
  */
 public with sharing class LOBA_RiscosProposta {
+  public static final String DOUBT_NO_NEEDS = 'Necessidades por confirmar: os produtos não foram comparados com um pedido do cliente.';
   private static final String STATUS_DENIED = 'Denied';
   private static final String RT_CONTRACT = 'LOBA_Contrato';
 
@@ -33,11 +34,18 @@ public with sharing class LOBA_RiscosProposta {
     Opportunity deal = c.deal;
     List<LOBA_Necessidades.Requisito> needs = new List<LOBA_Necessidades.Requisito>();
     Date deadline;
-    try {
-      needs = LOBA_Necessidades.parse(deal.LOBA_Necessidades_Validadas__c);
-      deadline = LOBA_Necessidades.prazo(deal.LOBA_Necessidades_Validadas__c);
-    } catch (LOBA_Necessidades.FormatoException e) {
-      out.duvidas.add('Necessidades por validar: ' + e.getMessage());
+    if (String.isBlank(deal.LOBA_Necessidades_Validadas__c)) {
+      // A deal whose products came before the Quotation Manager (e.g. a new version of an older quote).
+      out.duvidas.add(DOUBT_NO_NEEDS);
+    } else {
+      try {
+        needs = LOBA_Necessidades.parse(deal.LOBA_Necessidades_Validadas__c);
+        deadline = LOBA_Necessidades.prazo(deal.LOBA_Necessidades_Validadas__c);
+      } catch (LOBA_Necessidades.FormatoException e) {
+        out.duvidas.add(
+          'Necessidades gravadas que não se leem: ' + e.getMessage()
+        );
+      }
     }
     requirements(out, c, needs, lines, today);
     budget(out, deal.LOBA_Orcamento_Indicado__c, total);

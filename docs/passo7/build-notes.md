@@ -102,4 +102,45 @@ Fábio built the quote template **«LOBA Proposta»** in Setup (logo, Bill To, l
 - **Agent (v7):** `gerar_pdf` is offered from step 4 to step 8 · Aceite, in a turn after the quote was shown; the rep's request is the OK (the PDF is only attached to the quote, never sent). After validation without approval, or at step 6 · Aprovada, the agent offers the PDF.
 - **For Fábio (settings, not code):** the PDF prints **Company Address: United States** (Setup → Company Information: set LOBA's address in Portugal, or take the field out of the template), and the template's labels come out in **English** («Grand Total», «Bill To»…) because they follow the language of the user who generates it (Ricardo's user language: Português to get them in Portuguese).
 
-**Still to do:** Task 16 (demo script, README, CLAUDE.md, final review).
+## Rehearsal, quality checks and the demo (Task 16, 2026-10-26)
+
+### Rehearsal on the published agent, as Ricardo, with Fábio approving
+
+| Story                           | What happened (v8 unless noted)                                                                                                                                                                                                                                                                                                                                                          |
+| ------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Vila Galé Ponte de Lima (v1–v2) | Needs from the RFP and meetings (6 + deadline) → products (38 350 €, the hood «sem produto», 43,3 kW of 60) → «porque sugeres o forno?» → «8» → quote 35 494 € (8 % on equipment, approval: 8 % > 5 %) → validated → submitted → **approved by Fábio** → read back → presented (valid 30 days) → stage Proposta → accepted → stage Ganha                                                 |
+| Grande Real version 2           | «Prepara uma nova versão» → loyalty 5 % (client since 15/06/2021, last win 20/09/2026), the cleaning kit at 100 % for the Premium oven, 42 995 € → approval → created (00000886 synced, 00000866 Presented and **Substituída**) → validated → submitted → **approved by Fábio** → «o Fábio já aprovou?» → «quero o PDF» → presented (valid until 25/11/2026); the deal stays in Proposta |
+| PDF                             | Grande Real's PDF (319 KB): the lines with 5,00 % on equipment, the kit at 100,00 %, overall discount 4,64 %, Bill To, contact, Prepared By Ricardo Quaresma, «Valores sem IVA. Proposta válida por 30 dias.»                                                                                                                                                                            |
+
+Fixed during the rehearsal: a quote's doubts said «Necessidades por validar: Indica pelo menos um requisito.» for a deal whose products came before the Quotation Manager; it now says «Necessidades por confirmar: os produtos não foram comparados com um pedido do cliente.»
+
+**Settings Fábio changed (2026-10-26):** Company Information country Portugal (the PDF printed «United States»); Ricardo's language Português (pt_BR, the fully supported Portuguese), so the template labels come out in Portuguese, Brazilian wording («Número da cotação», «Faturamento», «contato»). For European wording, replace those labels in the template with text or override them in Translation Workbench.
+
+### Quality checks
+
+- **Apex:** every LOBA test in the org after the last deploy (numbers in the ledger and below); Passo 7 dry-run 217 tests, no coverage warning.
+- **Code Analyzer** (Recommended rules, LOBA classes and triggers): 1 564 findings in 141 files: 0 critical, 10 high, 755 moderate, 796 low, 3 info. The 10 high are `ApexCRUDViolation`: 6 in the documented system-mode summaries (`LOBA_ResumoPropostas`, `LOBA_ResumoReunioes`: reps read those fields, never edit them), 4 reads around the approval (the approval history of a quote found in user mode, the user's own manager, the pending item to recall). User mode there is an optional follow-up, provided a Minimum Access submitter can still recall. The rest is test style (528 tests without `runAs`, 495 method names with underscores, 259 missing ApexDoc) and complexity (78 cyclomatic, 57 cognitive, 60 long parameter lists).
+- **Agent tests:** see the table above (27 cases; run 6 on v6: actions and outcomes 26/26).
+
+### Lessons
+
+- **Draft preview as the builder, published preview as the rep.** A Minimum Access rep gets 404 from the authoring API; the CLI then tries `test.api.salesforce.com` (unreachable here) and reports only «fetch failed». The published agent works for the rep a few minutes after `agentAccesses` is deployed.
+- **Bind what passes between turns.** Every value one tool hands the next (the deal, the lines, earlier changes, the %, the step, the proposed stage) comes from an action output into a variable; the model never retypes it. The draft preview showed the model dropping data whenever it had to carry it.
+- **Gate by step, not only by turn.** Turn counters stop a write in the same turn as its summary; the proposal step stops a write that makes no sense yet (validate before a quote exists).
+- **A concrete question beats the step guide.** «Quanto fica com os descontos?» must call the summary even when the quote was already presented.
+- **Words that no product has can't tell products apart.** The RFP's «com registo HACCP» made the blast chiller «sem produto» until the matcher ignored them.
+- **The search index lags a reload.** Run Identify Record by Name checks (and the test suite) some minutes after reloading.
+- **LLM judging varies.** Fix routing, not expectations; loosen an expectation only where the judge misread a correct answer, and record each run.
+
+### Demo script (Passo 7)
+
+Before: rebuild the history for the day and reload (`docs/passo3/build-notes.md`), wait a few minutes for the search index, log in as Ricardo in one browser and as Fábio in another.
+
+1. **As Ricardo, Quotation Manager LOBA:** «Prepara a proposta para o Vila Galé Ponte de Lima» → the needs from the RFP and meetings → «OK».
+2. The products, with the hood «sem produto no catálogo» and the kitchen's power → «porque sugeres o forno?» → «OK».
+3. The new client's first purchase → «8» → the summary (8 % on equipment, approval because 8 % > 5 %, risks, acceptance rate) → «OK» → «sim, valida» → «sim» (submitted).
+4. **As Fábio:** approve the quote with a comment.
+5. **As Ricardo:** «O Fábio já aprovou?» → «quero o PDF» → open the quote's PDFs → «Apresentei a proposta» → «OK» → the stage change → «sim».
+6. Grande Real: «Prepara uma nova versão da proposta do Grande Real» → loyalty 5 %, the free cleaning kit, approval, the first version Substituída.
+7. Switch to the **Agente Comercial LOBA**: «Analisa a oportunidade do Vila Galé Ponte de Lima» (the quote's status and the pitch read the Quotation Manager's records); «Quanto custa o forno?» → «muda para o Quotation Manager».
+8. Show the agent test results (Testing Center, suite `LOBA_Quotation_Manager_Testes`) and the approval history on the quote.

@@ -115,6 +115,37 @@ private class LOBA_RiscosPropostaTest {
   }
 
   @IsTest
+  static void shouldDoubtTheProducts_WhenNoNeedsWereConfirmed() {
+    LOBA_PropostaContexto.Contexto c = delivery(30);
+    c.deal.LOBA_Necessidades_Validadas__c = null;
+    LOBA_PropostaContexto.Contexto garbled = delivery(30);
+    garbled.deal.LOBA_Necessidades_Validadas__c = 'texto sem requisitos';
+
+    LOBA_RiscosProposta.Lista none = LOBA_RiscosProposta.of(
+      c,
+      lines(c),
+      18000,
+      TODAY
+    );
+    LOBA_RiscosProposta.Lista unreadable = LOBA_RiscosProposta.of(
+      garbled,
+      lines(garbled),
+      18000,
+      TODAY
+    );
+
+    Assert.isTrue(
+      none.duvidas.contains(LOBA_RiscosProposta.DOUBT_NO_NEEDS),
+      String.join(none.duvidas, '\n')
+    );
+    Assert.isTrue(
+      String.join(unreadable.duvidas, '\n')
+        .startsWith('Necessidades gravadas que não se leem: '),
+      String.join(unreadable.duvidas, '\n')
+    );
+  }
+
+  @IsTest
   static void shouldRiskTheBudget_WhenTheTotalIsAboveIt() {
     LOBA_PropostaContexto.Contexto c = delivery(30);
     c.deal.LOBA_Orcamento_Indicado__c = 15000;
