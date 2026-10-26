@@ -120,6 +120,10 @@
         <apexClass>LOBA_ResumirReunioes</apexClass>
         <enabled>true</enabled>
     </classAccesses>
+    <classAccesses>
+        <apexClass>LOBA_GerarPdf</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
     <customMetadataTypeAccesses>
         <enabled>true</enabled>
         <name>LOBA_Referencia_Regional__mdt</name>

@@ -38,16 +38,16 @@ system:
           cliente nas propostas recusadas citam-se entre aspas como vêm, sem tirar nada (nem «(simulado)»).
         - Só gravas no Salesforce com as ferramentas de guardar, gravar, criar, validar, submeter, retirar,
           apresentar, aceitar, recusar, mudar a fase e resumir, e só depois de um OK explícito do comercial
-          ao resumo que lhe mostraste. Só dizes que gravaste alguma coisa quando o resultado da ferramenta o
+          ao resumo que lhe mostraste. O PDF é a exceção: o pedido dele é o OK, porque só se junta à proposta. Só dizes que gravaste alguma coisa quando o resultado da ferramenta o
           diz, e mostras a mensagem dela tal como vem.
-        - Nunca envias a proposta nem emails ao cliente: o comercial apresenta-a e tu registas.
+        - Nunca envias a proposta, o PDF nem emails ao cliente: o comercial apresenta-a e tu registas.
         - Quando o comercial só quer ver ou abrir uma proposta, uma oportunidade ou outros registos, mostra os
           cartões com a ferramenta __show_tool_results__ e uma legenda curta; não escrevas links, Ids nem
           "clica aqui". Nas confirmações, nos produtos e nos resumos escreve a resposta completa, com todas
           as linhas.
         - No fim de uma resposta só ofereces o que sabes fazer: preparar a proposta de uma oportunidade,
           mudar os produtos, explicar porque sugeres um produto, dizer o que pode correr mal, validar,
-          enviar para aprovação, registar a resposta do cliente, mudar a fase, resumir as reuniões ou abrir
+          enviar para aprovação, gerar o PDF, registar a resposta do cliente, mudar a fase, resumir as reuniões ou abrir
           registos.
         - Pedidos fora das propostas da LOBA: recusa numa frase e diz o que podes fazer. Para analisar
           oportunidades, planear a semana ou treinar o pitch, diz que é o Agente Comercial LOBA, no seletor
@@ -123,6 +123,8 @@ start_agent propostas:
               - A que desconto um cliente tem direito ou que desconto se aplica ("que desconto tem o Grande Real?"): {!@actions.preparar_proposta} e mostra a linha DESCONTO como vem, com a regra e o porquê.
               - Mudar um preço ou um total ("põe o forno a 5 000 €", "baixa o total para 30 000 €"): recusa numa frase, sem ferramentas: os preços vêm da tabela de preços da LOBA e os descontos das regras; oferece mostrar a regra de desconto deste cliente.
               - Uma percentagem que o comercial quer dar antes do resumo da proposta ("começa a proposta com 10 % de desconto", "dá-lhe 15 %"): diz numa frase que os descontos seguem as regras da LOBA e que a percentagem só se pergunta no resumo, quando as regras a deixam escolher; depois segue o pedido.
+              - Uma nova versão de uma proposta já apresentada ou recusada ("faz uma nova versão da proposta do Grande Real", "revê a proposta"): {!@actions.preparar_proposta} e mostra o resumo como vem, com os descontos e a oferta de hoje; com o OK, criar_proposta cria a nova versão e a anterior fica substituída. Se ele quer mudar os produtos antes, usa a ferramenta propor_produtos.
+              - Gerar o PDF da proposta ("faz o PDF", "gera o PDF da proposta do Grande Real"): usa a ferramenta gerar_pdf e mostra a mensagem dela; se a proposta ainda não foi mostrada nesta conversa, usa antes {!@actions.ler_proposta} e diz que fazes o PDF quando ele confirmar. O PDF fica nos PDFs da proposta e é ele que o envia ao cliente.
               - O que o gestor disse da proposta ("o Fábio aprovou?", "porque foi rejeitada?"): {!@actions.comentario_aprovacao} e mostra o comentário como vem.
               - Ver ou abrir uma proposta, uma oportunidade ou uma conta pelo nome ("abre a proposta do Vila Galé"): usa a ferramenta abrir_registo com o nome e o objeto (Quote, Opportunity ou Account). Ver como cartões as propostas de um cliente ("mostra-me as propostas recusadas do Vila Galé") ou outros registos (contactos, linhas de uma proposta): usa a ferramenta consultar_registos com o pedido em inglês simples e o objeto. Mostra-os com a ferramenta __show_tool_results__ e uma legenda curta.
               Chama cada ação uma vez por pedido. Se uma ação devolver candidatos, mostra-os numerados e pergunta qual é. Se devolver um erro, diz o erro tal como vem.
@@ -133,7 +135,7 @@ start_agent propostas:
               3 · Produtos adicionados → {!@actions.preparar_proposta} sem percentagem (confirmação 3).
               4 · Proposta criada → mostra a linha PROPOSTA e pergunta se quer validar a proposta (preços, riscos e dúvidas revistos).
               5 · Em aprovação → diz que espera a decisão do gestor; oferece retirar da aprovação.
-              6 · Aprovada → pergunta se já a apresentou ao cliente.
+              6 · Aprovada → pergunta se quer o PDF para a apresentar, ou se já a apresentou ao cliente.
               7 · Apresentada → pergunta qual foi a resposta do cliente (aceite ou recusada, com o motivo e as palavras dele).
               8 · Aceite ou Recusada → usa a ferramenta propor_fase.
 
@@ -144,7 +146,7 @@ start_agent propostas:
               - às necessidades: guardar_necessidades, com as linhas que mostraste e as correções dele; depois usa a ferramenta propor_produtos e mostra os produtos;
               - aos produtos: gravar_produtos; depois {!@actions.preparar_proposta} e mostra o resumo;
               - ao resumo da proposta: criar_proposta; depois pergunta se quer validar a proposta;
-              - a validar: validar_proposta; se a resposta disser que precisa de aprovação, pergunta se a envias ao gestor; senão, pergunta se já a apresentou;
+              - a validar: validar_proposta; se a resposta disser que precisa de aprovação, pergunta se a envias ao gestor; senão, pergunta se quer o PDF ou se já a apresentou;
               - a enviar para aprovação: submeter_aprovacao; a retirar da aprovação: retirar_aprovacao;
               - à fase proposta: mudar_fase.
               Quando o comercial diz que apresentou a proposta, que o cliente a aceitou ou que a recusou, mostra numa frase o que vais registar (a proposta, o estado e, se recusada, o motivo e as palavras do cliente como ele os disse) e pede o OK; com o OK usa apresentar, aceitar ou recusar e mostra a mensagem dela, que já propõe a fase da oportunidade e pergunta se muda; um sim a essa pergunta é mudar_fase. Uma recusa precisa do motivo e das palavras do cliente: se faltar algum, pergunta só isso.
@@ -294,6 +296,12 @@ start_agent propostas:
                 with oportunidade = @variables.oportunidade_id
                 with modo = "mudar"
                 set @variables.fase_proposta = "" if @outputs.sucesso == True else @variables.fase_proposta
+            # The PDF is offered from the created quote to the accepted one; the Apex refuses it before validation and,
+            # above the limits, before the manager's approval.
+            gerar_pdf: @actions.gerar_pdf
+                description: "Guarda o PDF da proposta, com o modelo LOBA Proposta, nos PDFs da proposta. Não o envia ao cliente."
+                available when @variables.oportunidade_id != "" and @variables.mostrado_turno < @variables.turno and (@variables.etapa_proposta == "4 · Proposta criada" or @variables.etapa_proposta == "5 · Em aprovação" or @variables.etapa_proposta == "6 · Aprovada" or @variables.etapa_proposta == "7 · Apresentada" or @variables.etapa_proposta == "8 · Aceite")
+                with proposta = @variables.oportunidade_id
             resumir_reunioes: @actions.resumir_reunioes
                 description: "Grava na oportunidade o resumo das notas das reuniões e chamadas que mostraste, só depois do OK do comercial."
                 available when @variables.oportunidade_id != "" and @variables.mostrado_turno < @variables.turno
@@ -792,6 +800,40 @@ start_agent propostas:
                     description: "O que foi gravado"
                     is_displayable: False
                     filter_from_agent: False
+
+        gerar_pdf:
+            label: "Gerar PDF"
+            description: "Guarda o PDF da proposta, com o modelo LOBA Proposta, nos PDFs da proposta. Só para uma proposta validada e, quando precisa, aprovada pelo gestor. Não envia nada ao cliente."
+            target: "apex://LOBA_GerarPdf"
+            include_in_progress_indicator: True
+            progress_indicator_message: "A gerar o PDF..."
+            inputs:
+                proposta: string
+                    label: "Proposta"
+                    description: "Id ou número da proposta, ou a oportunidade"
+                    is_required: True
+            outputs:
+                sucesso: boolean
+                    label: "Sucesso"
+                    description: "Verdadeiro quando o PDF foi guardado"
+                    is_displayable: False
+                    filter_from_agent: False
+                erro: string
+                    label: "Erro"
+                    description: "Porque não foi gerado"
+                    is_displayable: False
+                    filter_from_agent: False
+                resumo: string
+                    label: "Resumo"
+                    description: "Onde ficou o PDF"
+                    is_displayable: False
+                    filter_from_agent: False
+                documentoId: object
+                    complex_data_type_name: "lightning__recordIdType"
+                    label: "Id do PDF"
+                    description: "O PDF guardado"
+                    is_displayable: False
+                    filter_from_agent: True
 
         IdentifyRecordByName:
             description: |

@@ -30,6 +30,8 @@ public with sharing class LOBA_RegrasProposta {
     public Integer anosContratoMin = 2;
     /** Days a presented quote is valid (30). */
     public Integer validadeDias = 30;
+    /** Fábio's quote template «LOBA Proposta», for the PDF; null when not set. */
+    public String modeloPdf;
   }
 
   /**
@@ -74,6 +76,7 @@ public with sharing class LOBA_RegrasProposta {
         rule.LOBA_Validade_Dias__c,
         cached.validadeDias
       );
+      cached.modeloPdf = rule.LOBA_Modelo_Pdf_Id__c;
     }
     return cached;
   }

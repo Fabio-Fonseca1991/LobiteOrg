@@ -53,7 +53,7 @@ Plan: `quotation-manager-plano.md`; every task test-first (dry-run RED, then GRE
 
 ## Release (2026-10-26, with Fábio's OK)
 
-- **Quotation Manager v1 → v6** published and activated (v6 active); `LOBA_Agentes_Vendas` gives it to the rep (`agentAccesses`; a published preview as Ricardo worked a few minutes after the deploy). **Agente Comercial v16** published and activated (Task 13).
+- **Quotation Manager v1 → v8** published and activated (v8 active: v7 added the PDF, v8 the route for a new version of a presented quote); `LOBA_Agentes_Vendas` gives it to the rep (`agentAccesses`; a published preview as Ricardo worked a few minutes after the deploy). **Agente Comercial v16** published and activated (Task 13).
 - **`LOBA_Testes_CLI`** (API Enabled), assigned to Ricardo only: the CLI login (`sf org login web --alias ricardo`), previews and checks as the rep. Not for real users: the panel doesn't need API.
 
 ### Previews
@@ -63,18 +63,19 @@ Plan: `quotation-manager-plano.md`; every task test-first (dry-run RED, then GRE
 
 ### Agent tests (`sf agent test`, Testing Center)
 
-26 single-turn utterances, none writes (`specs/LOBA_Quotation_Manager-testSpec.yaml`, suite `LOBA_Quotation_Manager_Testes`). The suite runs as Fábio: Ricardo can't see the test definition (setup metadata). Partial names resolve word by word only among the user's own deals, so the utterances use a contiguous part of the deal's name.
+26 single-turn utterances (27 since the PDF), none writes (`specs/LOBA_Quotation_Manager-testSpec.yaml`, suite `LOBA_Quotation_Manager_Testes`). The suite runs as Fábio: Ricardo can't see the test definition (setup metadata). Partial names resolve word by word only among the user's own deals, so the utterances use a contiguous part of the deal's name.
 
-| Run (version) | Topic     | Actions   | Outcome   | Fixed after                                                                                                                                    |
-| ------------- | --------- | --------- | --------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1 (v1)        | 1/26      | 22/26     | 23/26     | runtime topic is `topic_selector` (card answers record `propostas`); refusal history went to Query Records; a % asked early got no explanation |
-| 2 (v3)        | 24/26     | 24/26     | 26/26     | «que desconto tem direito?» gave a generic sentence instead of the rule                                                                        |
-| 3 (v4)        | 25/26     | 25/26     | 25/26     | totals answered by the step guide («qual foi a resposta do cliente?»)                                                                          |
-| 4 (v5)        | 25/26     | 25/26     | 25/26     | two expectations misread by the judge, made precise                                                                                            |
-| 5 (v5)        | 25/26     | 26/26     | 24/26     | price change not refused; products asked at step 1 without «primeiro as necessidades»                                                          |
-| **6 (v6)**    | **25/26** | **26/26** | **26/26** | — (the topic miss is the off-topic case, which has no topic by design)                                                                         |
+| Run (version)    | Topic     | Actions   | Outcome   | Fixed after                                                                                                                                                                                                                                                                  |
+| ---------------- | --------- | --------- | --------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1 (v1)           | 1/26      | 22/26     | 23/26     | runtime topic is `topic_selector` (card answers record `propostas`); refusal history went to Query Records; a % asked early got no explanation                                                                                                                               |
+| 2 (v3)           | 24/26     | 24/26     | 26/26     | «que desconto tem direito?» gave a generic sentence instead of the rule                                                                                                                                                                                                      |
+| 3 (v4)           | 25/26     | 25/26     | 25/26     | totals answered by the step guide («qual foi a resposta do cliente?»)                                                                                                                                                                                                        |
+| 4 (v5)           | 25/26     | 25/26     | 25/26     | two expectations misread by the judge, made precise                                                                                                                                                                                                                          |
+| 5 (v5)           | 25/26     | 26/26     | 24/26     | price change not refused; products asked at step 1 without «primeiro as necessidades»                                                                                                                                                                                        |
+| **6 (v6)**       | **25/26** | **26/26** | **26/26** | — (the topic miss is the off-topic case, which has no topic by design)                                                                                                                                                                                                       |
+| 7 (v7, 27 cases) | 25/27     | 25/27     | 24/27     | two correct answers misread by the judge (wording made precise); «abre a proposta da Ramiro» found nothing: the suite ran minutes after a reload, before the search index had the new quotes; two refusals didn't read the deal this time (the action check flips with that) |
 
-Each run judges free text with an LLM, so a case can flip between runs; the fixes went into the agent's routing, not into looser expectations, except where the judge misread a correct answer.
+Each run judges free text with an LLM, so a case can flip between runs (run the suite some minutes after a reload, for the search index); the fixes went into the agent's routing, not into looser expectations, except where the judge misread a correct answer.
 
 ### Release steps
 
@@ -92,4 +93,13 @@ sf agent test run --json --api-name LOBA_Quotation_Manager_Testes --wait 40 --re
 
 Draft preview: add `default_agent_user: "<your username>"` under `config`, preview with `--authoring-bundle … --use-live-actions`, and **remove it before deploying or publishing**. Previews and the story write data: reload the Passo 3 history afterwards (`0-limpar` and the loaders, then the risk batch).
 
-**Still to do:** Task 15 (the PDF from Fábio's template «LOBA Proposta», Id `0EHbm00000RXYrN`) and Task 16 (demo script, README, CLAUDE.md, final review).
+## The PDF (Task 15, 2026-10-26)
+
+Fábio built the quote template **«LOBA Proposta»** in Setup (logo, Bill To, lines with Discount, totals, «Valores sem IVA. Proposta válida por 30 dias.») and activated it. Templates aren't metadata (not queryable either), so its Id lives in the rules record: `LOBA_Regra_Proposta__mdt.Padrao.LOBA_Modelo_Pdf_Id__c` = `0EHbm00000RXYrN`. **If the template is recreated, update that Id.**
+
+- **`LOBA_GerarPdf`** («LOBA Gerar PDF») renders the quote through the template viewer the standard _Create PDF_ uses (`/quote/quoteTemplateDataViewer.apexp?id=…&summlid=…`, `PageReference.getContentAsPDF()`) and saves it as a `QuoteDocument` (the quote's _Quote PDFs_), in user mode. Only for a validated quote and, above the limits, one approved by the manager. Rendering counts as a callout, so all PDFs are rendered before the single insert. Tests can't render a page: they get a fixed blob. 5 tests, as the Minimum Access rep.
+- **Checked in the org as Ricardo** (REST action call, then the published agent): the PDF of Grande Real's quote 00000718 (319 KB, 1 page) has the quote number, Prepared By Ricardo Quaresma, the contact, Bill To and address, the five lines with quantities, Grand Total 45 000,00 €, Discount 0,00 % and «Valores sem IVA. Proposta válida por 30 dias.» The undocumented viewer route works here, so the fallback (the standard Create PDF button) isn't needed.
+- **Agent (v7):** `gerar_pdf` is offered from step 4 to step 8 · Aceite, in a turn after the quote was shown; the rep's request is the OK (the PDF is only attached to the quote, never sent). After validation without approval, or at step 6 · Aprovada, the agent offers the PDF.
+- **For Fábio (settings, not code):** the PDF prints **Company Address: United States** (Setup → Company Information: set LOBA's address in Portugal, or take the field out of the template), and the template's labels come out in **English** («Grand Total», «Bill To»…) because they follow the language of the user who generates it (Ricardo's user language: Português to get them in Portuguese).
+
+**Still to do:** Task 16 (demo script, README, CLAUDE.md, final review).

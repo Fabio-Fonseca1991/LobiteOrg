@@ -23,6 +23,8 @@
         <members>LOBA_DescontosPropostaTest</members>
         <members>LOBA_EstadoProposta</members>
         <members>LOBA_FaseOportunidade</members>
+        <members>LOBA_GerarPdf</members>
+        <members>LOBA_GerarPdfTest</members>
         <members>LOBA_GravarProdutos</members>
         <members>LOBA_GuardarNecessidades</members>
         <members>LOBA_GuardarNecessidadesTest</members>
@@ -129,6 +131,7 @@
         <members>Quote.LOBA_Precisa_Aprovacao__c</members>
         <members>Quote.LOBA_Substituida__c</members>
         <members>QuoteLineItem.LOBA_Oferta__c</members>
+        <members>LOBA_Regra_Proposta__mdt.LOBA_Modelo_Pdf_Id__c</members>
         <name>CustomField</name>
     </types>
     <types>
