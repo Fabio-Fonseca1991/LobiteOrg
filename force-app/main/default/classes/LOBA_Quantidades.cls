@@ -6,9 +6,12 @@
  */
 public with sharing class LOBA_Quantidades {
   public static final String RULE = 'regra';
+  public static final String CONTRACT_YEARS = 'duração do contrato';
   public static final String INSTALLATION = 'LOBA-AT-04';
   public static final String TRANSPORT = 'LOBA-AT-05';
   private static final String EQUIPMENT = 'Equipamento';
+  private static final String CONTRACT = 'Contrato';
+  private static final String REP = 'comercial';
   private static final Pattern SAVED_DESCRIPTION = Pattern.compile(
     '^(?:Requisito (\\d+)|Linha derivada) · (.+)$'
   );
@@ -25,6 +28,37 @@ public with sharing class LOBA_Quantidades {
     public Integer quantidade;
     /** RFP, reunião, comercial or regra. */
     public String fonte;
+  }
+
+  /**
+   * The line for a requirement's product on a deal with a contract length.
+   * @param r Requirement
+   * @param entry The product's price book entry
+   * @param mealsPerDay The kitchen's planned meals per day, or null
+   * @param contractYears The contract deal's length in years, or null
+   * @return The line
+   */
+  public static Linha of(
+    LOBA_Necessidades.Requisito r,
+    PricebookEntry entry,
+    Decimal mealsPerDay,
+    Integer contractYears
+  ) {
+    // Design: a contract line's quantity is the number of years, unless the rep said otherwise.
+    if (
+      contractYears != null &&
+      contractYears > 0 &&
+      entry.Product2.LOBA_Classe_Linha__c == CONTRACT &&
+      r.fonte != REP
+    ) {
+      Linha line = new Linha();
+      line.requisito = r.numero;
+      line.entrada = entry;
+      line.quantidade = contractYears;
+      line.fonte = CONTRACT_YEARS;
+      return line;
+    }
+    return of(r, entry, mealsPerDay);
   }
 
   /**

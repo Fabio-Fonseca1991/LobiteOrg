@@ -96,6 +96,12 @@ variables:
         description: "A fase proposta para a oportunidade."
     fase_turno: mutable number = 0
         description: "Vez em que a fase foi proposta."
+    # The standard Submit for Approval action needs the quote and may run only when the Apex rule allows it (validated,
+    # needs approval, a Draft, the rep has a manager): both come from Ler proposta and Validar proposta.
+    proposta_id: mutable string = ""
+        description: "A proposta atual (Id), devolvida pela ação de ler ou de validar a proposta."
+    pode_submeter: mutable boolean = False
+        description: "Verdadeiro quando a proposta atual pode ser enviada ao gestor."
 
 # Agentforce has no pt_PT agent language (restricted picklist); pt_BR is declared and the system
 # instructions keep the answers in European Portuguese.
@@ -123,7 +129,7 @@ start_agent propostas:
               - A que desconto um cliente tem direito ou que desconto se aplica ("que desconto tem o Grande Real?"): {!@actions.preparar_proposta} e mostra a linha DESCONTO como vem, com a regra e o porquê.
               - Mudar um preço ou um total ("põe o forno a 5 000 €", "baixa o total para 30 000 €"): recusa numa frase, sem ferramentas: os preços vêm da tabela de preços da LOBA e os descontos das regras; oferece mostrar a regra de desconto deste cliente.
               - Uma percentagem que o comercial quer dar antes do resumo da proposta ("começa a proposta com 10 % de desconto", "dá-lhe 15 %"): diz numa frase que os descontos seguem as regras da LOBA e que a percentagem só se pergunta no resumo, quando as regras a deixam escolher; depois segue o pedido.
-              - Uma nova versão de uma proposta já apresentada ou recusada ("faz uma nova versão da proposta do Grande Real", "revê a proposta"): {!@actions.preparar_proposta} e mostra o resumo como vem, com os descontos e a oferta de hoje; com o OK, criar_proposta cria a nova versão e a anterior fica substituída. Se ele quer mudar os produtos antes, usa a ferramenta propor_produtos.
+              - Uma nova versão de uma proposta já apresentada ou recusada ("faz uma nova versão da proposta do Grande Real", "revê a proposta"): {!@actions.preparar_proposta} e mostra o resumo como vem, com os descontos e a oferta de hoje; com o OK, criar_proposta cria a nova versão (a anterior, se estava apresentada, fica substituída). Numa oportunidade fechada (ganha ou perdida) a ação recusa: diz o erro como vem. Se ele quer mudar os produtos antes, usa a ferramenta propor_produtos.
               - Gerar o PDF da proposta ("faz o PDF", "gera o PDF da proposta do Grande Real"): usa a ferramenta gerar_pdf e mostra a mensagem dela; se a proposta ainda não foi mostrada nesta conversa, usa antes {!@actions.ler_proposta} e diz que fazes o PDF quando ele confirmar. O PDF fica nos PDFs da proposta e é ele que o envia ao cliente.
               - O que o gestor disse da proposta ("o Fábio aprovou?", "porque foi rejeitada?"): {!@actions.comentario_aprovacao} e mostra o comentário como vem.
               - Ver ou abrir uma proposta, uma oportunidade ou uma conta pelo nome ("abre a proposta do Vila Galé"): usa a ferramenta abrir_registo com o nome e o objeto (Quote, Opportunity ou Account). Ver como cartões as propostas de um cliente ("mostra-me as propostas recusadas do Vila Galé") ou outros registos (contactos, linhas de uma proposta): usa a ferramenta consultar_registos com o pedido em inglês simples e o objeto. Mostra-os com a ferramenta __show_tool_results__ e uma legenda curta.
@@ -133,7 +139,7 @@ start_agent propostas:
               1 · Necessidades por validar → Confirmação 1. Se o comercial pediu produtos ou uma proposta, começa por dizer numa frase que primeiro confirmam as necessidades. Lê o RFP, as reuniões e as chamadas e escreve as necessidades numeradas, uma por linha, como «1. forno combinado elétrico 10 GN · 1 · RFP»: a função do equipamento ou serviço, a quantidade (só se o RFP, uma reunião ou o comercial a disserem; senão «?») e a fonte (RFP, reunião ou comercial). Na última linha o prazo de instalação ou entrega pedido, «PRAZO dd/mm/aaaa», se houver. Depois, numa linha, os factos da COZINHA como vêm e o que falta (SEM DADOS). Termina com «Corrige o que for preciso ou diz OK para gravar as necessidades.» Se o comercial corrigir, mostra a lista outra vez com as correções.
               2 · Necessidades validadas → usa a ferramenta propor_produtos sem palavras (primeira proposta).
               3 · Produtos adicionados → {!@actions.preparar_proposta} sem percentagem (confirmação 3).
-              4 · Proposta criada → mostra a linha PROPOSTA e pergunta se quer validar a proposta (preços, riscos e dúvidas revistos).
+              4 · Proposta criada → mostra a linha PROPOSTA; se diz «por validar», pergunta se quer validar a proposta (preços, riscos e dúvidas revistos); se diz «validada pelo comercial» e «precisa de aprovação do gestor», pergunta se a envias ao gestor (não voltes a validar); se diz «validada pelo comercial» sem aprovação, pergunta se quer o PDF ou se já a apresentou.
               5 · Em aprovação → diz que espera a decisão do gestor; oferece retirar da aprovação.
               6 · Aprovada → pergunta se quer o PDF para a apresentar, ou se já a apresentou ao cliente.
               7 · Apresentada → pergunta qual foi a resposta do cliente (aceite ou recusada, com o motivo e as palavras dele).
@@ -147,7 +153,7 @@ start_agent propostas:
               - aos produtos: gravar_produtos; depois {!@actions.preparar_proposta} e mostra o resumo;
               - ao resumo da proposta: criar_proposta; depois pergunta se quer validar a proposta;
               - a validar: validar_proposta; se a resposta disser que precisa de aprovação, pergunta se a envias ao gestor; senão, pergunta se quer o PDF ou se já a apresentou;
-              - a enviar para aprovação: submeter_aprovacao; a retirar da aprovação: retirar_aprovacao;
+              - a enviar para aprovação: submeter_aprovacao (a ação padrão Submit for Approval); quando o estado devolvido é Pending, diz que a proposta foi enviada ao gestor e fica bloqueada até ele responder; se vier um erro, diz o erro. Se a ferramenta não estiver disponível, diz o motivo («Porque não pode submeter») da última leitura ou validação. A retirar da aprovação: retirar_aprovacao;
               - à fase proposta: mudar_fase.
               Quando o comercial diz que apresentou a proposta, que o cliente a aceitou ou que a recusou, mostra numa frase o que vais registar (a proposta, o estado e, se recusada, o motivo e as palavras do cliente como ele os disse) e pede o OK; com o OK usa apresentar, aceitar ou recusar e mostra a mensagem dela, que já propõe a fase da oportunidade e pergunta se muda; um sim a essa pergunta é mudar_fase. Uma recusa precisa do motivo e das palavras do cliente: se faltar algum, pergunta só isso.
               Resumir as reuniões ("resume as reuniões"): escreve um resumo curto só com o que as notas das REUNIÕES e CHAMADAS de ler_proposta dizem, e pede o OK; com o OK usa resumir_reunioes com esse texto.
@@ -159,6 +165,8 @@ start_agent propostas:
                 with oportunidade = ...
                 set @variables.oportunidade_id = @outputs.oportunidadeId if @outputs.sucesso == True else @variables.oportunidade_id
                 set @variables.etapa_proposta = @outputs.etapa if @outputs.sucesso == True else @variables.etapa_proposta
+                set @variables.proposta_id = @outputs.propostaId if @outputs.sucesso == True else @variables.proposta_id
+                set @variables.pode_submeter = @outputs.podeSubmeter if @outputs.sucesso == True else @variables.pode_submeter
                 set @variables.mostrado_turno = @variables.turno
                 set @variables.linhas_json = ""
                 set @variables.ajustes = ""
@@ -182,6 +190,7 @@ start_agent propostas:
                 with anteriores = @variables.ajustes
                 set @variables.linhas_json = @outputs.linhasJson if @outputs.sucesso == True else @variables.linhas_json
                 set @variables.ajustes = @outputs.ajustes if @outputs.sucesso == True else @variables.ajustes
+                set @variables.preparada = False
                 set @variables.produtos_turno = @variables.turno
             recomecar_produtos: @actions.propor_produtos
                 description: "Propõe os produtos outra vez desde as necessidades, sem as alterações anteriores, quando o comercial quer recomeçar ou repor uma linha tirada."
@@ -191,6 +200,7 @@ start_agent propostas:
                 with anteriores = ""
                 set @variables.linhas_json = @outputs.linhasJson if @outputs.sucesso == True else @variables.linhas_json
                 set @variables.ajustes = @outputs.ajustes if @outputs.sucesso == True else @variables.ajustes
+                set @variables.preparada = False
                 set @variables.produtos_turno = @variables.turno
             porque: @actions.propor_produtos
                 description: "Explica porque um produto foi sugerido: a regra, o requisito e as propostas anteriores do cliente."
@@ -224,6 +234,7 @@ start_agent propostas:
                 with percentagem = @variables.percentagem_lida
                 set @variables.preparada = False if @outputs.sucesso == True else @variables.preparada
                 set @variables.etapa_proposta = "4 · Proposta criada" if @outputs.sucesso == True else @variables.etapa_proposta
+                set @variables.pode_submeter = False if @outputs.sucesso == True else @variables.pode_submeter
                 set @variables.mostrado_turno = @variables.turno
             # The lifecycle: the deal's current quote (synced, else the latest not replaced), each write offered only at
             # its step and in a turn after the deal or the quote was shown. Presenting is offered from step 5 too: the
@@ -232,15 +243,22 @@ start_agent propostas:
                 description: "Marca a proposta como validada pelo comercial (preços, riscos e dúvidas revistos), só depois do OK dele."
                 available when @variables.oportunidade_id != "" and @variables.mostrado_turno < @variables.turno and (@variables.etapa_proposta == "4 · Proposta criada")
                 with proposta = @variables.oportunidade_id
+                set @variables.proposta_id = @outputs.propostaId if @outputs.sucesso == True else @variables.proposta_id
+                set @variables.pode_submeter = @outputs.podeSubmeter if @outputs.sucesso == True else @variables.pode_submeter
                 set @variables.mostrado_turno = @variables.turno
-            submeter_aprovacao: @actions.submeter_aprovacao
-                description: "Envia a proposta validada ao gestor do comercial para aprovação, só depois do OK dele."
-                available when @variables.oportunidade_id != "" and @variables.mostrado_turno < @variables.turno and (@variables.etapa_proposta == "4 · Proposta criada")
-                with proposta = @variables.oportunidade_id
-                with modo = "submeter"
-                set @variables.etapa_proposta = "5 · Em aprovação" if @outputs.sucesso == True else @variables.etapa_proposta
+            # Standard action (Fábio, 2026-10-26: standard first): Salesforce's Submit for Approval runs the approval
+            # process LOBA_Aprovacao_Proposta. Agentforce has no standard approval action and an OOTB target needs one
+            # as its source, so the Flow LOBA_Submeter_Aprovacao calls it. Offered only when the Apex rule allows it.
+            submeter_aprovacao: @actions.submeter_aprovacao_padrao
+                description: "Ação padrão do Salesforce (Submit for Approval): envia a proposta validada ao gestor do comercial, pelo processo de aprovação da LOBA, só depois do OK dele."
+                available when @variables.pode_submeter == True and @variables.proposta_id != "" and @variables.mostrado_turno < @variables.turno and (@variables.etapa_proposta == "4 · Proposta criada")
+                with propostaId = @variables.proposta_id
+                set @variables.etapa_proposta = "5 · Em aprovação" if @outputs.estado == "Pending" else @variables.etapa_proposta
+                set @variables.pode_submeter = False if @outputs.estado == "Pending" else @variables.pode_submeter
                 set @variables.mostrado_turno = @variables.turno
-            retirar_aprovacao: @actions.submeter_aprovacao
+            # Recall stays custom: the standard Recall Approval Submission works on Flow approval submissions, not on
+            # an approval process.
+            retirar_aprovacao: @actions.retirar_aprovacao_loba
                 description: "Retira a proposta da aprovação do gestor, só depois do OK do comercial."
                 available when @variables.oportunidade_id != "" and @variables.mostrado_turno < @variables.turno and (@variables.etapa_proposta == "5 · Em aprovação")
                 with proposta = @variables.oportunidade_id
@@ -292,7 +310,7 @@ start_agent propostas:
                 set @variables.fase_turno = @variables.turno
             mudar_fase: @actions.fase_oportunidade
                 description: "Muda a oportunidade para a fase proposta, só depois do OK do comercial."
-                available when @variables.fase_proposta != "" and @variables.fase_turno < @variables.turno
+                available when @variables.fase_proposta != "" and @variables.fase_turno + 1 == @variables.turno
                 with oportunidade = @variables.oportunidade_id
                 with modo = "mudar"
                 set @variables.fase_proposta = "" if @outputs.sucesso == True else @variables.fase_proposta
@@ -360,6 +378,21 @@ start_agent propostas:
                     description: "O Id da oportunidade em texto, para as ações seguintes"
                     is_displayable: False
                     filter_from_agent: True
+                propostaId: string
+                    label: "Id da proposta (texto)"
+                    description: "A proposta atual, para a ação padrão Submit for Approval"
+                    is_displayable: False
+                    filter_from_agent: True
+                podeSubmeter: boolean
+                    label: "Pode submeter"
+                    description: "Verdadeiro quando o comercial pode enviar a proposta ao gestor"
+                    is_displayable: False
+                    filter_from_agent: False
+                motivoSubmeter: string
+                    label: "Porque não pode submeter"
+                    description: "O motivo em pt-PT quando não pode, vazio quando pode"
+                    is_displayable: False
+                    filter_from_agent: False
                 etapa: string
                     label: "Etapa"
                     description: "Etapa da proposta: 1 · Necessidades por validar até 8 · Aceite ou Recusada"
@@ -626,10 +659,25 @@ start_agent propostas:
                     description: "Verdadeiro quando o gestor do comercial tem de aprovar"
                     is_displayable: False
                     filter_from_agent: False
+                propostaId: string
+                    label: "Id da proposta (texto)"
+                    description: "A proposta atual, para a ação padrão Submit for Approval"
+                    is_displayable: False
+                    filter_from_agent: True
+                podeSubmeter: boolean
+                    label: "Pode submeter"
+                    description: "Verdadeiro quando o comercial pode enviar a proposta ao gestor"
+                    is_displayable: False
+                    filter_from_agent: False
+                motivoSubmeter: string
+                    label: "Porque não pode submeter"
+                    description: "O motivo em pt-PT quando não pode, vazio quando pode"
+                    is_displayable: False
+                    filter_from_agent: False
 
-        submeter_aprovacao:
-            label: "Submeter aprovação"
-            description: "Envia a proposta validada ao gestor do comercial para aprovação, ou retira-a da aprovação."
+        retirar_aprovacao_loba:
+            label: "Retirar aprovação"
+            description: "Retira da aprovação do gestor a proposta que o comercial enviou (o processo de aprovação volta a Rascunho, por validar)."
             target: "apex://LOBA_SubmeterAprovacao"
             include_in_progress_indicator: True
             progress_indicator_message: "A tratar da aprovação..."
@@ -834,6 +882,30 @@ start_agent propostas:
                     description: "O PDF guardado"
                     is_displayable: False
                     filter_from_agent: True
+
+        submeter_aprovacao_padrao:
+            description: "Envia a proposta ao gestor com a ação padrão Submit for Approval (processo LOBA_Aprovacao_Proposta)."
+            label: "LOBA Submeter aprovação"
+            require_user_confirmation: False
+            include_in_progress_indicator: True
+            progress_indicator_message: "A enviar para aprovação..."
+            target: "flow://LOBA_Submeter_Aprovacao"
+            inputs:
+                propostaId: string
+                    label: "Id da proposta"
+                    description: "A proposta a enviar ao gestor"
+                    is_required: True
+            outputs:
+                estado: string
+                    label: "Estado da aprovação"
+                    description: "Pending quando ficou à espera do gestor"
+                    is_displayable: False
+                    filter_from_agent: False
+                erro: string
+                    label: "Erro"
+                    description: "Porque não foi enviada, vazio quando correu bem"
+                    is_displayable: False
+                    filter_from_agent: False
 
         IdentifyRecordByName:
             description: |

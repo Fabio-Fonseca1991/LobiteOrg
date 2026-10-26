@@ -42,6 +42,21 @@ public with sharing class LOBA_LerProposta {
     )
     public String oportunidadeId;
     @InvocableVariable(
+      label='Id da proposta (texto)'
+      description='A proposta atual da oportunidade (sincronizada, senão a última não substituída); vazio sem proposta'
+    )
+    public String propostaId = '';
+    @InvocableVariable(
+      label='Pode submeter'
+      description='Verdadeiro quando o comercial pode enviar a proposta atual ao gestor (ação padrão Submit for Approval)'
+    )
+    public Boolean podeSubmeter = false;
+    @InvocableVariable(
+      label='Porque não pode submeter'
+      description='O motivo em pt-PT quando não pode, vazio quando pode ou sem proposta'
+    )
+    public String motivoSubmeter = '';
+    @InvocableVariable(
       label='Etapa'
       description='Etapa da proposta: 1 · Necessidades por validar até 8 · Aceite ou Recusada'
     )
@@ -115,6 +130,14 @@ public with sharing class LOBA_LerProposta {
     response.etapa = c.deal.LOBA_Etapa_Proposta__c;
     response.contexto = LOBA_PropostaContexto.text(c);
     response.registo = c.deal;
+    Quote current = LOBA_PropostaPesquisa.find(String.valueOf(c.deal.Id))
+      .proposta;
+    if (current != null) {
+      String reason = LOBA_SubmeterAprovacao.motivoParaNaoSubmeter(current);
+      response.propostaId = current.Id;
+      response.podeSubmeter = reason == null;
+      response.motivoSubmeter = reason ?? '';
+    }
     return response;
   }
 }

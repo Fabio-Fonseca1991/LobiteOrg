@@ -29,6 +29,43 @@ private class LOBA_AcoesPropostaTest {
     Assert.isTrue(small.resumo.contains('podes apresentá-la'), small.resumo);
     Assert.isTrue(big.precisaAprovacao, '53 400 €');
     Assert.isTrue(read(bigQuote.Id).LOBA_Validada__c, 'Validated by the rep');
+    // The agent's gate for the standard Submit for Approval action.
+    Assert.isTrue(big.podeSubmeter, 'Validated, needs approval, has a manager');
+    Assert.areEqual(String.valueOf(bigQuote.Id), big.propostaId, 'Its Id');
+    Assert.isFalse(small.podeSubmeter, 'No approval needed');
+    Assert.areEqual(
+      LOBA_SubmeterAprovacao.ERROR_NOT_NEEDED,
+      small.motivoSubmeter,
+      'Why not'
+    );
+  }
+
+  @IsTest
+  static void shouldSayWhySubmittingIsNotAllowed_WhenReadingTheDeal() {
+    User rep = rep(false);
+    Quote big;
+    LOBA_LerProposta.Response unvalidated;
+    LOBA_LerProposta.Response noManager;
+    System.runAs(rep) {
+      big = newQuote(3);
+      unvalidated = readDeal(LOBA_TestDataPropostas.OPP_RURAL);
+      validate(big.Id);
+      noManager = readDeal(LOBA_TestDataPropostas.OPP_RURAL);
+    }
+
+    Assert.areEqual(String.valueOf(big.Id), unvalidated.propostaId, 'Current');
+    Assert.isFalse(unvalidated.podeSubmeter, 'Not validated');
+    Assert.areEqual(
+      LOBA_SubmeterAprovacao.ERROR_NOT_VALIDATED,
+      unvalidated.motivoSubmeter,
+      'Why not'
+    );
+    Assert.isFalse(noManager.podeSubmeter, 'The rep has no manager');
+    Assert.areEqual(
+      LOBA_SubmeterAprovacao.ERROR_NO_MANAGER,
+      noManager.motivoSubmeter,
+      'Why not'
+    );
   }
 
   @IsTest
@@ -84,6 +121,25 @@ private class LOBA_AcoesPropostaTest {
         'No manager'
       );
     }
+  }
+
+  @IsTest
+  static void shouldSubmitWithTheStandardAction_WhenTheAgentAllowsIt() {
+    User rep = rep(true);
+    Quote big;
+    Flow.Interview.LOBA_Submeter_Aprovacao run;
+    System.runAs(rep) {
+      big = newQuote(3);
+      Assert.isTrue(validate(big.Id).podeSubmeter, 'The agent offers it');
+      run = new Flow.Interview.LOBA_Submeter_Aprovacao(
+        new Map<String, Object>{ 'propostaId' => String.valueOf(big.Id) }
+      );
+      run.start();
+    }
+
+    Assert.isNull(run.getVariableValue('erro'), 'No error');
+    Assert.areEqual('Pending', run.getVariableValue('estado'), 'Sent');
+    Assert.areEqual('In Review', read(big.Id).Status, 'In approval');
   }
 
   @IsTest
@@ -356,6 +412,14 @@ private class LOBA_AcoesPropostaTest {
       UnitPrice = oven.UnitPrice
     );
     return [SELECT Id, QuoteNumber FROM Quote WHERE Id = :q.Id];
+  }
+
+  private static LOBA_LerProposta.Response readDeal(String deal) {
+    LOBA_LerProposta.Request request = new LOBA_LerProposta.Request();
+    request.oportunidade = deal;
+    return LOBA_LerProposta.ler(
+      new List<LOBA_LerProposta.Request>{ request }
+    )[0];
   }
 
   private static Quote read(Id quoteId) {

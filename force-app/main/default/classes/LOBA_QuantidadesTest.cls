@@ -34,6 +34,33 @@ private class LOBA_QuantidadesTest {
   }
 
   @IsTest
+  static void shouldBeOnePerYear_WhenAContractLineOnAContractDeal() {
+    LOBA_Quantidades.Linha years = LOBA_Quantidades.of(
+      need('contrato de assistência · 1 · RFP'),
+      entry('LOBA-AT-02'),
+      220,
+      3
+    );
+    LOBA_Quantidades.Linha said = LOBA_Quantidades.of(
+      need('contrato de assistência · 1 · comercial'),
+      entry('LOBA-AT-02'),
+      220,
+      3
+    );
+    LOBA_Quantidades.Linha oven = LOBA_Quantidades.of(
+      need('forno · 1 · RFP'),
+      entry('LOBA-CF-02'),
+      220,
+      3
+    );
+
+    Assert.areEqual(3, years.quantidade, 'A 3-year contract: 3 years');
+    Assert.areEqual(LOBA_Quantidades.CONTRACT_YEARS, years.fonte, 'Source');
+    Assert.areEqual(1, said.quantidade, 'The rep said one');
+    Assert.areEqual(1, oven.quantidade, 'Not a contract line');
+  }
+
+  @IsTest
   static void shouldBeOne_WhenQuantityUnknownAndOneUnitServes() {
     LOBA_Quantidades.Linha line = LOBA_Quantidades.of(
       need('abatedor · ? · RFP'),

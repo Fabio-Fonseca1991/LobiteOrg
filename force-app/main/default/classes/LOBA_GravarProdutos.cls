@@ -159,6 +159,14 @@ public with sharing class LOBA_GravarProdutos {
         AccessLevel.USER_MODE
       );
     }
+    // Quote sync would carry the new lines into the synced quote (one the client may already have): stop it first;
+    // LOBA Criar proposta makes and syncs the next version.
+    if (deal.SyncedQuoteId != null) {
+      Database.update(
+        new Opportunity(Id = deal.Id, SyncedQuoteId = null),
+        AccessLevel.USER_MODE
+      );
+    }
     Database.delete(deal.OpportunityLineItems, AccessLevel.USER_MODE);
     Database.insert(items, AccessLevel.USER_MODE);
     response.sucesso = true;

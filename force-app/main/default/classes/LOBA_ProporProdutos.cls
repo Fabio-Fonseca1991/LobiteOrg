@@ -9,6 +9,7 @@ public with sharing class LOBA_ProporProdutos {
   public static final String ERROR_NO_NEEDS = 'Primeiro confirma as necessidades (confirmação 1).';
   private static final String PRICE = 'Preco';
   private static final String DENIED = 'Denied';
+  private static final String RT_CONTRACT = 'LOBA_Contrato';
   private static final Map<String, String> ASKED_BY = new Map<String, String>{
     'RFP' => 'o RFP pede',
     'reunião' => 'numa reunião pediram',
@@ -230,7 +231,8 @@ public with sharing class LOBA_ProporProdutos {
       LOBA_Quantidades.Linha line = LOBA_Quantidades.of(
         need,
         found.entrada,
-        facts?.mealsPerDay
+        facts?.mealsPerDay,
+        contractYears()
       );
       lines.add(line);
       cards.add(found.produto);
@@ -381,6 +383,14 @@ public with sharing class LOBA_ProporProdutos {
 
     String text() {
       return String.join(out, '\n');
+    }
+
+    /** A contract deal's length in years (its contract line is one per year), else null. */
+    Integer contractYears() {
+      return c.deal.RecordType?.DeveloperName == RT_CONTRACT &&
+        c.deal.LOBA_Duracao_Contrato_Anos__c != null
+        ? Integer.valueOf(c.deal.LOBA_Duracao_Contrato_Anos__c)
+        : null;
     }
 
     String json() {

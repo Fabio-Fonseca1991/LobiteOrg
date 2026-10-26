@@ -148,6 +148,7 @@
         <name>FlexiPage</name>
     </types>
     <types>
+        <members>LOBA_Submeter_Aprovacao</members>
         <members>LOBA_Validar_Proposta</members>
         <name>Flow</name>
     </types>
@@ -175,6 +176,7 @@
         <members>Quote.LOBA_Proposta_Validada</members>
         <members>Quote.LOBA_Recusa_Exige_Motivo</members>
         <members>Quote.LOBA_Resposta_Apos_Apresentada</members>
+        <members>QuoteLineItem.LOBA_Oferta_So_Consumivel</members>
         <name>ValidationRule</name>
     </types>
     <types>

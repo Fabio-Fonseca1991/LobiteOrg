@@ -27,6 +27,33 @@ public with sharing class LOBA_ValidarProposta {
     public String resumo;
     @InvocableVariable(label='Precisa de aprovação')
     public Boolean precisaAprovacao = false;
+    @InvocableVariable(
+      label='Id da proposta (texto)'
+      description='A proposta, para a ação padrão Submit for Approval'
+    )
+    public String propostaId = '';
+    @InvocableVariable(
+      label='Pode submeter'
+      description='Verdadeiro quando o comercial pode enviar a proposta ao gestor (ação padrão Submit for Approval)'
+    )
+    public Boolean podeSubmeter = false;
+    @InvocableVariable(
+      label='Porque não pode submeter'
+      description='O motivo em pt-PT quando não pode, vazio quando pode'
+    )
+    public String motivoSubmeter = '';
+  }
+
+  /**
+   * Fills the agent's gate for the standard Submit for Approval action (the rule is LOBA_SubmeterAprovacao's).
+   * @param response The response to fill
+   * @param q The quote as it is now
+   */
+  public static void gate(Response response, Quote q) {
+    String reason = LOBA_SubmeterAprovacao.motivoParaNaoSubmeter(q);
+    response.propostaId = q.Id;
+    response.podeSubmeter = reason == null;
+    response.motivoSubmeter = reason ?? '';
   }
 
   /**
@@ -63,13 +90,13 @@ public with sharing class LOBA_ValidarProposta {
             AccessLevel.USER_MODE
           );
           response.sucesso = true;
-          response.precisaAprovacao = [
-            SELECT LOBA_Precisa_Aprovacao__c
+          Quote validated = [
+            SELECT Id, Status, LOBA_Validada__c, LOBA_Precisa_Aprovacao__c
             FROM Quote
             WHERE Id = :q.Id
             WITH USER_MODE
-          ]
-          .LOBA_Precisa_Aprovacao__c;
+          ];
+          response.precisaAprovacao = validated.LOBA_Precisa_Aprovacao__c;
           response.resumo =
             'Proposta nº ' +
             q.QuoteNumber +
@@ -77,6 +104,7 @@ public with sharing class LOBA_ValidarProposta {
             (response.precisaAprovacao
               ? 'Precisa de aprovação do teu gestor antes de a apresentares: queres que a submeta?'
               : 'Não precisa de aprovação: podes apresentá-la ao cliente.');
+          gate(response, validated);
         } catch (DmlException e) {
           response.erro = e.getDmlMessage(0);
         }

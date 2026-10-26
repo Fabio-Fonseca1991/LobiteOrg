@@ -1,6 +1,6 @@
 # Passo 3 · histórico e registos de demonstração
 
-Gerado por `scripts/passo3/build_historico.py` (data de referência 2026-10-23). **Tudo é simulado** e marcado: as oportunidades começam a descrição por “Histórico simulado (Passo 3)”, os contactos são pessoas fictícias com email `@exemplo.invalid`. As contas, os produtos e os preços vêm dos Passos 1 e 2. Desde o Passo 7, as oportunidades, as propostas, as tarefas e as reuniões são do comercial Ricardo Quaresma.
+Gerado por `scripts/passo3/build_historico.py` (data de referência 2026-10-26). **Tudo é simulado** e marcado: as oportunidades começam a descrição por “Histórico simulado (Passo 3)”, os contactos são pessoas fictícias com email `@exemplo.invalid`. As contas, os produtos e os preços vêm dos Passos 1 e 2. Desde o Passo 7, as oportunidades, as propostas, as tarefas e as reuniões são do comercial Ricardo Quaresma.
 
 | Registo                                                      | Quantidade                                                                                                   |
 | ------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------ |
@@ -9,8 +9,8 @@ Gerado por `scripts/passo3/build_historico.py` (data de referência 2026-10-23).
 | Oportunidades fechadas (10/2025 a 10/2026)                   | 120: 41 ganhas, 79 perdidas                                                                                  |
 | Primeiras compras antigas (Passo 7, desconto de fidelização) | Grande Real Santa Eulália Resort Hotel Spa 06/2021, A Brasileira 03/2022, Pousada Convento de Tavira 04/2023 |
 | Oportunidades abertas                                        | 30                                                                                                           |
-| Linhas de produto                                            | 310                                                                                                          |
-| Tarefas (chamadas e emails)                                  | 426                                                                                                          |
+| Linhas de produto                                            | 314                                                                                                          |
+| Tarefas (chamadas e emails)                                  | 425                                                                                                          |
 | Reuniões com resumo                                          | 18                                                                                                           |
 | Papéis de contacto                                           | 169                                                                                                          |
 | Propostas (Quotes sincronizadas com a oportunidade)          | 142: 19 apresentadas, 44 aceites, 79 recusadas (com o motivo e as palavras do cliente)                       |
@@ -21,7 +21,7 @@ Gerado por `scripts/passo3/build_historico.py` (data de referência 2026-10-23).
 | Herói     | Oportunidade                                                                      | Fase                 | Valor    | O que tem                                                                                         |
 | --------- | --------------------------------------------------------------------------------- | -------------------- | -------- | ------------------------------------------------------------------------------------------------- |
 | Comercial | Grande Real Santa Eulália Resort Hotel Spa · Substituição de confeção · 2026-08   | Proposta             | 45 000 € | última atividade há 23 dias; 2 últimos emails por abrir; 1 reunião(ões); risco esperado Alto (60) |
-| Role-play | Cervejaria Ramiro · Projeto de cozinha · 2026-06                                  | Negociação           | 63 250 € | última atividade há 6 dias; emails abertos; 1 reunião(ões); risco esperado Baixo (0)              |
+| Role-play | Cervejaria Ramiro · Projeto de cozinha · 2026-07                                  | Negociação           | 63 250 € | última atividade há 6 dias; emails abertos; 1 reunião(ões); risco esperado Baixo (0)              |
 | Quotation | Hotel Vila Galé Collection Ponte de Lima Vineyards · Projeto de cozinha · 2026-09 | Levantamento técnico | 75 000 € | última atividade há 5 dias; emails abertos; 2 reunião(ões); risco esperado Baixo (0)              |
 | Controlo  | A Brasileira · Substituição de cafetaria · 2026-10                                | Proposta             | 12 050 € | última atividade há 3 dias; emails abertos; 0 reunião(ões); risco esperado Baixo (0)              |
 
@@ -31,57 +31,57 @@ Pesos da Fase 2.1 do roadmap: sem atividade há 21+ dias 35 (14+ dias 17,5), 2 �
 
 | Conta                                              | Tipo               | Fase                 | Valor    | Fecho               | Sem atividade (dias) | Emails por abrir | Sem decisor | Risco        |
 | -------------------------------------------------- | ------------------ | -------------------- | -------- | ------------------- | -------------------- | ---------------- | ----------- | ------------ |
-| Lx Boutique Hotel                                  | Substituição       | Proposta             | 2 650 €  | 2026-10-15 (passou) | 28                   | sim              |             | Alto (80)    |
-| Hotel Mercure Porto Gaia                           | Contrato           | Negociação           | 1 650 €  | 2026-10-08 (passou) | 26                   |                  | sim         | Alto (65)    |
-| Telepizza Braga                                    | Substituição       | Qualificação         | 12 000 € | 2026-10-18 (passou) | 30                   |                  | sim         | Alto (65)    |
-| Hotel Vila Galé Santa Cruz                         | Projeto de cozinha | Levantamento técnico | 71 000 € | 2026-10-20 (passou) | 16                   | sim              |             | Alto (62.5)  |
-| Grande Real Santa Eulália Resort Hotel Spa         | Substituição       | Proposta             | 45 000 € | 2026-11-28          | 23                   | sim              |             | Alto (60)    |
-| Pousada de Viseu                                   | Projeto de cozinha | Proposta             | 16 650 € | 2026-11-12          | 24                   | sim              |             | Alto (60)    |
-| TOPO Martim Moniz                                  | Contrato           | Renovação            | 1 248 €  | 2026-11-22          | 22                   |                  | sim         | Médio (45)   |
-| Pastéis de Belém                                   | Substituição       | Proposta             | 4 300 €  | 2026-10-13 (passou) | 4                    | sim              |             | Médio (45)   |
-| Hotel Rural da Barrosinha                          | Projeto de cozinha | Proposta             | 30 800 € | 2026-11-17          | 17                   | sim              |             | Médio (42.5) |
-| Casas da Lapa                                      | Substituição       | Proposta             | 4 600 €  | 2026-10-17 (passou) | 15                   |                  |             | Médio (37.5) |
-| Pousada Mosteiro de Guimarães                      | Contrato           | Renovação            | 1 650 €  | 2026-12-03          | 25                   |                  |             | Médio (35)   |
-| Restaurante Fialho                                 | Projeto de cozinha | Qualificação         | 31 000 € | 2027-01-06          | 9                    | sim              | sim         | Médio (35)   |
-| Confeitaria Nacional                               | Substituição       | Qualificação         | 5 000 €  | 2026-11-22          | 25                   |                  |             | Médio (35)   |
-| Aldeia da Pedralva                                 | Contrato           | Renovação            | 690 €    | 2026-10-19 (passou) | 6                    |                  | sim         | Médio (30)   |
-| Casas do Pastor                                    | Substituição       | Proposta             | 2 900 €  | 2026-11-22          | 10                   | sim              |             | Baixo (25)   |
-| Pousada de São Bartolomeu                          | Projeto de cozinha | Qualificação         | 15 000 € | 2026-10-11 (passou) | 9                    |                  |             | Baixo (20)   |
-| Fábrica Coffee Roasters - Rua das Flores           | Substituição       | Qualificação         | 12 000 € | 2026-12-02          | 15                   |                  |             | Baixo (17.5) |
-| Zé Manel dos Ossos                                 | Substituição       | Proposta             | 8 350 €  | 2026-11-12          | 16                   |                  |             | Baixo (17.5) |
-| Liiiving in Porto \| Bonjardim1079 SB              | Contrato           | Renovação            | 456 €    | 2026-11-17          | 8                    |                  | sim         | Baixo (10)   |
-| Restaurante Ramires                                | Substituição       | Qualificação         | 8 000 €  | 2026-12-02          | 3                    |                  | sim         | Baixo (10)   |
-| Cervejaria Ramiro                                  | Projeto de cozinha | Negociação           | 63 250 € | 2026-12-08          | 6                    |                  |             | Baixo (0)    |
-| Hotel Vila Galé Collection Ponte de Lima Vineyards | Projeto de cozinha | Levantamento técnico | 75 000 € | 2026-12-23          | 5                    |                  |             | Baixo (0)    |
-| A Brasileira                                       | Substituição       | Proposta             | 12 050 € | 2026-11-13          | 3                    |                  |             | Baixo (0)    |
-| Pousada Convento de Tavira                         | Substituição       | Proposta             | 6 150 €  | 2026-11-27          | 5                    |                  |             | Baixo (0)    |
-| Cantinho do Avillez Porto                          | Contrato           | Negociação           | 3 900 €  | 2026-12-07          | 2                    |                  |             | Baixo (0)    |
-| A Padaria Portuguesa - Sá da Bandeira              | Substituição       | Proposta             | 2 900 €  | 2026-11-22          | 7                    |                  |             | Baixo (0)    |
-| Quinta da Barra By Algartur                        | Substituição       | Qualificação         | 5 000 €  | 2026-12-12          | 4                    |                  |             | Baixo (0)    |
-| Pousada do Castelo de Alvito                       | Substituição       | Proposta             | 2 150 €  | 2026-11-20          | 6                    |                  |             | Baixo (0)    |
-| Frangasqueira Nacional                             | Projeto de cozinha | Levantamento técnico | 40 000 € | 2026-12-22          | 10                   |                  |             | Baixo (0)    |
-| Café Arcada                                        | Substituição       | Qualificação         | 12 000 € | 2026-12-07          | 5                    |                  |             | Baixo (0)    |
+| Lx Boutique Hotel                                  | Substituição       | Proposta             | 5 300 €  | 2026-10-18 (passou) | 28                   | sim              |             | Alto (80)    |
+| Hotel Mercure Porto Gaia                           | Contrato           | Negociação           | 1 650 €  | 2026-10-11 (passou) | 26                   |                  | sim         | Alto (65)    |
+| Telepizza Braga                                    | Substituição       | Qualificação         | 3 000 €  | 2026-10-21 (passou) | 30                   |                  | sim         | Alto (65)    |
+| Hotel Vila Galé Santa Cruz                         | Projeto de cozinha | Levantamento técnico | 71 000 € | 2026-10-23 (passou) | 16                   | sim              |             | Alto (62.5)  |
+| Grande Real Santa Eulália Resort Hotel Spa         | Substituição       | Proposta             | 45 000 € | 2026-12-01          | 23                   | sim              |             | Alto (60)    |
+| Pousada de Viseu                                   | Projeto de cozinha | Proposta             | 35 700 € | 2026-11-15          | 24                   | sim              |             | Alto (60)    |
+| TOPO Martim Moniz                                  | Contrato           | Renovação            | 1 650 €  | 2026-11-25          | 22                   |                  | sim         | Médio (45)   |
+| Pastéis de Belém                                   | Substituição       | Proposta             | 4 300 €  | 2026-10-16 (passou) | 4                    | sim              |             | Médio (45)   |
+| Hotel Rural da Barrosinha                          | Projeto de cozinha | Proposta             | 10 150 € | 2026-11-20          | 17                   | sim              |             | Médio (42.5) |
+| Casas da Lapa                                      | Substituição       | Proposta             | 4 100 €  | 2026-10-20 (passou) | 15                   |                  |             | Médio (37.5) |
+| Pousada Mosteiro de Guimarães                      | Contrato           | Renovação            | 1 650 €  | 2026-12-06          | 25                   |                  |             | Médio (35)   |
+| Restaurante Fialho                                 | Projeto de cozinha | Qualificação         | 31 000 € | 2027-01-09          | 9                    | sim              | sim         | Médio (35)   |
+| Confeitaria Nacional                               | Substituição       | Qualificação         | 8 000 €  | 2026-11-25          | 25                   |                  |             | Médio (35)   |
+| Aldeia da Pedralva                                 | Contrato           | Renovação            | 690 €    | 2026-10-22 (passou) | 6                    |                  | sim         | Médio (30)   |
+| Casas do Pastor                                    | Substituição       | Proposta             | 2 650 €  | 2026-11-25          | 10                   | sim              |             | Baixo (25)   |
+| Pousada de São Bartolomeu                          | Projeto de cozinha | Qualificação         | 15 000 € | 2026-10-14 (passou) | 9                    |                  |             | Baixo (20)   |
+| Fábrica Coffee Roasters - Rua das Flores           | Substituição       | Qualificação         | 8 000 €  | 2026-12-05          | 15                   |                  |             | Baixo (17.5) |
+| Zé Manel dos Ossos                                 | Substituição       | Proposta             | 3 400 €  | 2026-11-15          | 16                   |                  |             | Baixo (17.5) |
+| Liiiving in Porto \| Bonjardim1079 SB              | Contrato           | Renovação            | 1 140 €  | 2026-11-20          | 8                    |                  | sim         | Baixo (10)   |
+| Restaurante Ramires                                | Substituição       | Qualificação         | 3 000 €  | 2026-12-05          | 3                    |                  | sim         | Baixo (10)   |
+| Cervejaria Ramiro                                  | Projeto de cozinha | Negociação           | 63 250 € | 2026-12-11          | 6                    |                  |             | Baixo (0)    |
+| Hotel Vila Galé Collection Ponte de Lima Vineyards | Projeto de cozinha | Levantamento técnico | 75 000 € | 2026-12-26          | 5                    |                  |             | Baixo (0)    |
+| A Brasileira                                       | Substituição       | Proposta             | 12 050 € | 2026-11-16          | 3                    |                  |             | Baixo (0)    |
+| Pousada Convento de Tavira                         | Substituição       | Proposta             | 5 900 €  | 2026-11-30          | 5                    |                  |             | Baixo (0)    |
+| Cantinho do Avillez Porto                          | Contrato           | Negociação           | 3 900 €  | 2026-12-10          | 2                    |                  |             | Baixo (0)    |
+| A Padaria Portuguesa - Sá da Bandeira              | Substituição       | Proposta             | 2 900 €  | 2026-11-25          | 7                    |                  |             | Baixo (0)    |
+| Quinta da Barra By Algartur                        | Substituição       | Qualificação         | 12 000 € | 2026-12-15          | 4                    |                  |             | Baixo (0)    |
+| Pousada do Castelo de Alvito                       | Substituição       | Proposta             | 8 950 €  | 2026-11-23          | 6                    |                  |             | Baixo (0)    |
+| Frangasqueira Nacional                             | Projeto de cozinha | Levantamento técnico | 40 000 € | 2026-12-25          | 10                   |                  |             | Baixo (0)    |
+| Café Arcada                                        | Substituição       | Qualificação         | 12 000 € | 2026-12-10          | 5                    |                  |             | Baixo (0)    |
 
 ## Histórico fechado por mês
 
 | Mês     | Ganhas | Valor ganho | Perdidas |
 | ------- | ------ | ----------- | -------- |
 | 2025-09 | 1      | 14 250 €    | 0        |
-| 2025-10 | 2      | 7 740 €     | 1        |
-| 2025-11 | 6      | 27 162 €    | 10       |
-| 2025-12 | 4      | 31 840 €    | 9        |
-| 2026-01 | 1      | 456 €       | 8        |
-| 2026-02 | 2      | 21 000 €    | 4        |
-| 2026-03 | 0      | 0 €         | 7        |
+| 2025-10 | 1      | 7 050 €     | 1        |
+| 2025-11 | 6      | 25 902 €    | 6        |
+| 2025-12 | 4      | 25 140 €    | 8        |
+| 2026-01 | 2      | 9 106 €     | 9        |
+| 2026-02 | 2      | 21 000 €    | 6        |
+| 2026-03 | 0      | 0 €         | 9        |
 | 2026-04 | 5      | 32 240 €    | 3        |
-| 2026-05 | 4      | 10 908 €    | 7        |
+| 2026-05 | 4      | 10 908 €    | 9        |
 | 2026-06 | 2      | 24 400 €    | 4        |
-| 2026-07 | 3      | 31 600 €    | 12       |
-| 2026-08 | 3      | 30 350 €    | 8        |
+| 2026-07 | 3      | 31 600 €    | 11       |
+| 2026-08 | 3      | 30 350 €    | 7        |
 | 2026-09 | 5      | 9 240 €     | 3        |
 | 2026-10 | 3      | 31 098 €    | 3        |
 
-Motivos de perda: Concorrência 20, Preço 19, Projeto adiado 15, Sem orçamento 13, Prazo de entrega 7, Eficiência energética 5.
+Motivos de perda: Preço 22, Concorrência 19, Sem orçamento 13, Projeto adiado 12, Prazo de entrega 7, Eficiência energética 6.
 
 ## Contactos (fictícios)
 
@@ -150,4 +150,4 @@ Recebidos pelo comercial Ricardo Quaresma, com a hora contada para trás a parti
 | Duarte Reis       | A Brasileira                                              | 72         | Lido   | Entrega da máquina de café               | email há 48 h   |
 | Pedro Vieira      | Pousada Convento de Tavira                                | 96         | Lido   | Instalação da máquina de lavar           | chamada há 72 h |
 
-Carregar: os scripts `data/passo3/apex/1-` a `31-` por ordem (contactos primeiro), com `sf apex run --file`. Limpar: `0-limpar.apex`.
+Carregar: os scripts `data/passo3/apex/1-` a `32-` por ordem (contactos primeiro), com `sf apex run --file`. Limpar: `0-limpar.apex`.

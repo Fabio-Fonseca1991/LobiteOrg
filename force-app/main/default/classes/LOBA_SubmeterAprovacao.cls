@@ -67,23 +67,42 @@ public with sharing class LOBA_SubmeterAprovacao {
     return responses;
   }
 
-  private static void submit(Quote q, Response response) {
-    User me = [
+  /**
+   * Why the current user may not submit this quote for approval: the rule the approval process can't check (it can't
+   * read the limits). The Quotation Manager offers the standard Submit for Approval action only when this is null.
+   * @param q The quote, with Status, LOBA_Validada__c and LOBA_Precisa_Aprovacao__c
+   * @return The reason in pt-PT, or null when it may be submitted
+   */
+  public static String motivoParaNaoSubmeter(Quote q) {
+    if (q.Status == IN_REVIEW) {
+      return ERROR_PENDING;
+    }
+    if (q.Status != DRAFT) {
+      return ERROR_NOT_DRAFT;
+    }
+    if (q.LOBA_Validada__c != true) {
+      return ERROR_NOT_VALIDATED;
+    }
+    if (q.LOBA_Precisa_Aprovacao__c != true) {
+      return ERROR_NOT_NEEDED;
+    }
+    return manager()?.ManagerId == null ? ERROR_NO_MANAGER : null;
+  }
+
+  private static User manager() {
+    return [
       SELECT ManagerId, Manager.Name
       FROM User
       WHERE Id = :UserInfo.getUserId()
     ];
-    if (q.Status == IN_REVIEW) {
-      response.erro = ERROR_PENDING;
-    } else if (q.Status != DRAFT) {
-      response.erro = ERROR_NOT_DRAFT;
-    } else if (!q.LOBA_Validada__c) {
-      response.erro = ERROR_NOT_VALIDATED;
-    } else if (!q.LOBA_Precisa_Aprovacao__c) {
-      response.erro = ERROR_NOT_NEEDED;
-    } else if (me.ManagerId == null) {
-      response.erro = ERROR_NO_MANAGER;
+  }
+
+  private static void submit(Quote q, Response response) {
+    String reason = motivoParaNaoSubmeter(q);
+    if (reason != null) {
+      response.erro = reason;
     } else {
+      User me = manager();
       Approval.ProcessSubmitRequest submission = new Approval.ProcessSubmitRequest();
       submission.setObjectId(q.Id);
       submission.setComments('Submetida pelo Quotation Manager LOBA.');

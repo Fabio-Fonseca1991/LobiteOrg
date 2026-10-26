@@ -1374,6 +1374,10 @@
     </flowAccesses>
     <flowAccesses>
         <enabled>true</enabled>
+        <flow>LOBA_Submeter_Aprovacao</flow>
+    </flowAccesses>
+    <flowAccesses>
+        <enabled>true</enabled>
         <flow>LOBA_Validar_Proposta</flow>
     </flowAccesses>
     <hasActivationRequired>false</hasActivationRequired>

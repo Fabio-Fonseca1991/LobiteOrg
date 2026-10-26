@@ -48,12 +48,12 @@ Plan: `quotation-manager-plano.md`; every task test-first (dry-run RED, then GRE
 `LOBA_Quotation_Manager`, label **Quotation Manager LOBA**, employee agent, one start block (`propostas`). Apex picks products, quantities, prices, discounts, the gift, risks and rates; the model reads the RFP and the notes, talks with the rep and copies Apex's lines. Tools:
 
 - **Read:** `ler_proposta`, `propor_produtos` (also `recomecar_produtos` and `porque`), `preparar_proposta`, `comentario_aprovacao`, `propor_fase`, standard `abrir_registo` (Identify Record by Name) and `consultar_registos` (Query Records), cards through `__show_tool_results__`.
-- **Write, each offered only in a turn after its summary:** `guardar_necessidades` (1), `gravar_produtos` (2), `criar_proposta` (3), `validar_proposta`, `submeter_aprovacao` / `retirar_aprovacao`, `apresentar` / `aceitar` / `recusar`, `mudar_fase`, `resumir_reunioes`.
+- **Write, each offered only in a turn after its summary:** `guardar_necessidades` (1), `gravar_produtos` (2), `criar_proposta` (3), `validar_proposta`, `submeter_aprovacao` (Salesforce's standard **Submit for Approval**, through the Flow `LOBA_Submeter_Aprovacao`; see "Final review") / `retirar_aprovacao`, `apresentar` / `aceitar` / `recusar`, `mudar_fase`, `resumir_reunioes`.
 - **Bound from action outputs, never retyped by the model:** the deal (`oportunidadeId` of Ler proposta), the product lines and the rep's earlier changes (`linhasJson`, `ajustes` → input `anteriores`, so «requisito 2 com 2» keeps an earlier «tira o 5»), the percentage as read (`percentagem` of Preparar proposta → Criar proposta), the proposal step (`etapa_proposta`: each lifecycle tool exists only at its step) and the stage an answer proposes (`fase` of Estado da proposta → `mudar_fase`).
 
 ## Release (2026-10-26, with Fábio's OK)
 
-- **Quotation Manager v1 → v8** published and activated (v8 active: v7 added the PDF, v8 the route for a new version of a presented quote); `LOBA_Agentes_Vendas` gives it to the rep (`agentAccesses`; a published preview as Ricardo worked a few minutes after the deploy). **Agente Comercial v16** published and activated (Task 13).
+- **Quotation Manager v1 → v10** published and activated (**v10 active**: v7 added the PDF, v8 the route for a new version of a presented quote, v9 the final review's fixes and the standard Submit for Approval, v10 a validated quote offered for sending, not for validating again); `LOBA_Agentes_Vendas` gives it to the rep (`agentAccesses`; a published preview as Ricardo worked a few minutes after the deploy). **Agente Comercial v16** published and activated (Task 13).
 - **`LOBA_Testes_CLI`** (API Enabled), assigned to Ricardo only: the CLI login (`sf org login web --alias ricardo`), previews and checks as the rep. Not for real users: the panel doesn't need API.
 
 ### Previews
@@ -144,3 +144,52 @@ Before: rebuild the history for the day and reload (`docs/passo3/build-notes.md`
 6. Grande Real: «Prepara uma nova versão da proposta do Grande Real» → loyalty 5 %, the free cleaning kit, approval, the first version Substituída.
 7. Switch to the **Agente Comercial LOBA**: «Analisa a oportunidade do Vila Galé Ponte de Lima» (the quote's status and the pitch read the Quotation Manager's records); «Quanto custa o forno?» → «muda para o Quotation Manager».
 8. Show the agent test results (Testing Center, suite `LOBA_Quotation_Manager_Testes`) and the approval history on the quote.
+
+## Final review and fixes (2026-10-26)
+
+A whole-branch review (every Passo 7 commit, against the plan and the design) found six Important points and fourteen Minor ones. The six, and one Minor re-graded Important, were fixed test-first (RED, then GREEN) and deployed after a green `validate:passo7` (223 tests):
+
+| Fix                                                                                                 | How                                                                                                                                                                     |
+| --------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Gravar produtos rewrote the synced quote's lines (a Presented quote went from 1 line to 6)          | It stops the sync before replacing the deal's lines (`LOBA_GravarProdutos`)                                                                                             |
+| A quote could be prepared and created on a won or lost deal                                         | Preparar and Criar refuse a closed deal («A oportunidade está fechada…»)                                                                                                |
+| A rep could mark any line as a gift (out of the highest discount) and skip approval                 | Validation rule `QuoteLineItem.LOBA_Oferta_So_Consumivel`: a gift is a consumable at 100 % (in a formula, 100 % is 1)                                                   |
+| A contract line ignored the contract's length                                                       | On a Contrato deal, one per year unless the rep said otherwise (source «duração do contrato», `LOBA_Quantidades`)                                                       |
+| `criar_proposta` stayed offered after new products were proposed (it would use the old lines)       | `propor_produtos` and `recomecar_produtos` reset `preparada` (`porque` changes no product, so the summary stays valid)                                                  |
+| The sample history shifted (20 deals replaced) because Passo 7 added Hotel rural to two products    | The generator hides those additions from the history (`TIPOS_PASSO7`); checked against the pre-Passo 7 generator and catalogue; regenerated for 2026-10-26 and reloaded |
+| A declined stage proposal stayed open, so a later «sim» could move the stage (re-graded from Minor) | `mudar_fase` only in the turn right after the proposal (`fase_turno + 1 == turno`)                                                                                      |
+
+After the fixes, every LOBA test passes in the org: 602 tests in 60 classes, 94 % coverage on the run, 90 % org-wide.
+
+### Standard actions (Fábio's choice, 2026-10-26)
+
+Asked whether the agent used standard configuration wherever possible, Fábio chose to switch the approval to the standard action and keep the rest custom, with reasons:
+
+- **Submit for Approval: standard.** Agentforce has no standard agent action for approvals, and an agent can't call a standard invocable action without one («Please specify a source when using an OOTB target» at publish). So the declarative Flow **`LOBA_Submeter_Aprovacao`** calls Salesforce's core action `submit` (process `LOBA_Aprovacao_Proposta`, comment «Submetida pelo Quotation Manager LOBA.»), and the agent calls the Flow. The rule the approval process can't read (the limits are custom metadata) stays in Apex as the agent's gate: `LOBA_SubmeterAprovacao.motivoParaNaoSubmeter`, returned by Validar proposta and Ler proposta as `podeSubmeter`, `propostaId` and `motivoSubmeter` («Porque não pode submeter»). Checked on the published v9 as Ricardo: quote 00001331 In Review, process Pending, submitted by Ricardo, approver Fábio.
+- **Recall: custom** (`LOBA_SubmeterAprovacao`, modo retirar). The standard Recall Approval Submission works on Flow approval submissions, not on an Approval Process.
+- **Update Record: custom** for the quote's status and the deal's stage. The standard action would lose the refusal reason read from the rep's words, the never-backwards stage rule and the quote lifecycle rules (Substituída, validation reset).
+- **Summarize Record: custom** for the meetings. The standard action only drafts a summary; ours saves the labelled summary the rep approved.
+
+**Flows a rep runs need flow access that counts.** Ricardo has no Run Flows (Minimum Access, and none of his five permission sets). A `flowAccesses` entry in `LOBA_Agentes_Vendas` only counts when the Flow sets `isAdditionalPermissionRequiredToRun` («Override default behavior and restrict access to enabled profiles or permission sets»). Without it, the agent silently dropped the Flow tool for him (the trace's enabled tools didn't list it, and the model answered with Query Records), and the Quote's «Validar proposta» button couldn't start. Both Passo 7 Flows now set it. The Passo 5 Flow **«Marcar como tratado»** has the same gap for Ricardo and waits for Fábio's OK (it is outside the Passo 7 manifest).
+
+### Deferred (Minor, for Fábio to decide)
+
+1. Refusal reasons are matched by substring in row order («prazo de pagamento» → Prazo de entrega) and written at once; ask back when two match, and match whole words (`LOBA_EstadoProposta`).
+2. The «a change clears the validation» rule is tested only for a quantity change (not a line added or removed, a discount or price change, or the header discount).
+3. A corrected needs list, the meeting summary, and presented/accepted/refused can be saved in the same turn their text is written, without the one-line confirmation.
+4. Read tools bound to the current deal answer for it when the rep names another deal; a failed `ler_proposta` keeps the previous deal.
+5. «Quanto fica a proposta» on a presented quote recomputes with today's rules without saying so; while In Review, every summary is refused.
+6. Meeting numbers on the deal are updated by triggers only and go stale («Próxima reunião» in the past); refresh them in the 06:00 batch.
+7. Misleading messages: `LOBA_Estado_Via_Aprovacao` names «Validar proposta» as a way to request approval, and the button's result asks «queres que a submeta?», which the button can't do.
+8. Uneven error handling: Guardar necessidades and Gravar produtos don't catch DML errors (the rep sees the generic agent error, not the rule's pt-PT text), recall appends raw platform text, Gerar PDF doesn't catch a render failure, and the template Id record is org-specific.
+9. Input edge cases: quantity 0 is accepted, then refused by Gravar; very large numbers throw; an impossible PRAZO date may roll over; `LOBA_PercentagemComercial.MAX = 10` is hardcoded.
+10. Rep-editable control fields: `Quote.LOBA_Substituida__c` (takes a refusal out of the rates) and `LOBA_Validada_Por__c`.
+11. The standard Create PDF and Email Quote buttons on the rep's Quote layout skip the validation and approval checks.
+12. The RFP enters the context raw and multi-line without an end marker; fake «PROPOSTA nº …» lines in it could be relayed as history.
+13. `validate:passo7` / `deploy:passo7` list two test classes twice and omit the Passo 5/6 tests that exercise the new Event and Task triggers.
+14. The invocables query and write per request: fine for the agent, not for bulk callers.
+
+### More lessons
+
+- **A standard invocable action needs a standard agent action as its `source`.** Where Agentforce has none (approvals), call the standard core action from a small autolaunched Flow.
+- **Check a rep's tools in the published trace.** A tool the rep can't run is dropped without an error; the enabled-tools step is the only sign.

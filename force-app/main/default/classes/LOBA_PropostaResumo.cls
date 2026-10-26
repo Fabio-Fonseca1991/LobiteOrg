@@ -8,6 +8,7 @@
 public with sharing class LOBA_PropostaResumo {
   public static final String ERROR_NO_LINES = 'A oportunidade não tem produtos: confirma-os primeiro (confirmação 2).';
   public static final String ERROR_IN_REVIEW = 'Há uma proposta desta oportunidade em aprovação: retira-a da aprovação antes de criar outra.';
+  public static final String ERROR_CLOSED = 'A oportunidade está fechada: uma proposta nova precisa de uma oportunidade aberta.';
   private static final String GIFT = LOBA_OfertaQuimico.GIFT;
   private static final String STATUS_IN_REVIEW = 'In Review';
 
@@ -46,6 +47,11 @@ public with sharing class LOBA_PropostaResumo {
     r.c = LOBA_PropostaContexto.build(opportunityId, today);
     if (r.c == null) {
       r.erro = LOBA_LerProposta.ERROR_NOT_FOUND + opportunityId + '.';
+      return r;
+    }
+    // A won or lost deal keeps the products and amount it closed with (the purchases and similar deals read them).
+    if (r.c.deal.IsClosed == true) {
+      r.erro = ERROR_CLOSED;
       return r;
     }
     for (Quote proposal : r.c.propostasDeal) {

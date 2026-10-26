@@ -186,6 +186,54 @@ private class LOBA_ProporProdutosTest {
   }
 
   @IsTest
+  static void shouldLeaveASentQuoteAlone_WhenSavingNewProducts() {
+    Opportunity deal = [
+      SELECT Id
+      FROM Opportunity
+      WHERE Name = :LOBA_TestDataPropostas.OPP_RURAL
+    ];
+    PricebookEntry oven = [
+      SELECT Id, Product2Id, UnitPrice
+      FROM PricebookEntry
+      WHERE Product2.ProductCode = 'LOBA-CF-02'
+    ];
+    Quote sent = new Quote(
+      Name = 'Apresentada',
+      OpportunityId = deal.Id,
+      Pricebook2Id = Test.getStandardPricebookId(),
+      Status = 'Presented',
+      LOBA_Validada__c = true
+    );
+    insert sent;
+    insert new QuoteLineItem(
+      QuoteId = sent.Id,
+      PricebookEntryId = oven.Id,
+      Product2Id = oven.Product2Id,
+      Quantity = 1,
+      UnitPrice = oven.UnitPrice
+    );
+    update new Opportunity(Id = deal.Id, SyncedQuoteId = sent.Id);
+
+    LOBA_GravarProdutos.Response saved = save(propose(null).linhasJson);
+
+    Assert.isTrue(saved.sucesso, 'Erro: ' + saved.erro);
+    Assert.areEqual(
+      1,
+      [SELECT COUNT() FROM QuoteLineItem WHERE QuoteId = :sent.Id],
+      'The quote the client has keeps its line'
+    );
+    Assert.isNull(
+      [SELECT SyncedQuoteId FROM Opportunity WHERE Id = :deal.Id].SyncedQuoteId,
+      'No longer synced: the next version will be'
+    );
+    Assert.areEqual(
+      6,
+      [SELECT COUNT() FROM OpportunityLineItem WHERE OpportunityId = :deal.Id],
+      'The deal has the new lines'
+    );
+  }
+
+  @IsTest
   static void shouldRefuseAnUnknownCode_WhenSaving() {
     LOBA_GravarProdutos.Response saved = save(
       '[{"requisito":1,"codigo":"LOBA-XX-99","quantidade":1,"fonte":"RFP"}]'

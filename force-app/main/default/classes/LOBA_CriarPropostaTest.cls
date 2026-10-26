@@ -183,6 +183,77 @@ private class LOBA_CriarPropostaTest {
   }
 
   @IsTest
+  static void shouldRefuse_WhenTheDealIsClosed() {
+    Opportunity rural = [
+      SELECT Id
+      FROM Opportunity
+      WHERE Name = :LOBA_TestDataPropostas.OPP_RURAL
+    ];
+    update new Opportunity(
+      Id = rural.Id,
+      StageName = 'Perdida',
+      LOBA_Motivo_Perda__c = 'Projeto adiado'
+    );
+
+    LOBA_PrepararProposta.Response prepared = prepare(rural.Id, '8');
+    LOBA_CriarProposta.Response created = create(rural.Id, '8');
+
+    Assert.areEqual(LOBA_PropostaResumo.ERROR_CLOSED, prepared.erro, 'Prepare');
+    Assert.areEqual(LOBA_PropostaResumo.ERROR_CLOSED, created.erro, 'Create');
+    Assert.areEqual(
+      0,
+      [SELECT COUNT() FROM Quote WHERE OpportunityId = :rural.Id],
+      'No quote on a closed deal'
+    );
+  }
+
+  @IsTest
+  static void shouldRefuseAGift_UnlessAConsumableAt100Percent() {
+    Opportunity rural = [
+      SELECT Id
+      FROM Opportunity
+      WHERE Name = :LOBA_TestDataPropostas.OPP_RURAL
+    ];
+    Map<String, PricebookEntry> byCode = new Map<String, PricebookEntry>();
+    for (PricebookEntry e : [
+      SELECT Id, Product2Id, UnitPrice, Product2.ProductCode
+      FROM PricebookEntry
+      WHERE Pricebook2Id = :Test.getStandardPricebookId()
+    ]) {
+      byCode.put(e.Product2.ProductCode, e);
+    }
+    Quote q = new Quote(
+      Name = 'Teste oferta',
+      OpportunityId = rural.Id,
+      Pricebook2Id = Test.getStandardPricebookId(),
+      Status = 'Draft'
+    );
+    insert q;
+
+    Database.SaveResult oven = Database.insert(
+      gift(q.Id, byCode.get('LOBA-CF-02'), 100),
+      false
+    );
+    Database.SaveResult cheaper = Database.insert(
+      gift(q.Id, byCode.get('LOBA-CS-03'), 50),
+      false
+    );
+    Database.SaveResult kit = Database.insert(
+      gift(q.Id, byCode.get('LOBA-CS-03'), 100),
+      false
+    );
+
+    Assert.isFalse(oven.isSuccess(), 'An oven is no gift: no approval bypass');
+    Assert.areEqual(
+      'Só um consumível a 100 % pode ser oferta.',
+      oven.getErrors()[0].getMessage(),
+      'Message'
+    );
+    Assert.isFalse(cheaper.isSuccess(), 'A gift is free');
+    Assert.isTrue(kit.isSuccess(), 'The chemical at 100 % is a gift');
+  }
+
+  @IsTest
   static void shouldRefuse_WhenTheDealHasNoLinesOrTheWordsAreNotAPercent() {
     Opportunity rural = [
       SELECT Id
@@ -258,6 +329,22 @@ private class LOBA_CriarPropostaTest {
       FROM Quote
       WHERE Id = :quoteId
     ];
+  }
+
+  private static QuoteLineItem gift(
+    Id quoteId,
+    PricebookEntry entry,
+    Decimal discount
+  ) {
+    return new QuoteLineItem(
+      QuoteId = quoteId,
+      PricebookEntryId = entry.Id,
+      Product2Id = entry.Product2Id,
+      Quantity = 1,
+      UnitPrice = entry.UnitPrice,
+      Discount = discount,
+      LOBA_Oferta__c = true
+    );
   }
 
   private static LOBA_CriarProposta.Response create(

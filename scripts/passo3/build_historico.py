@@ -103,11 +103,17 @@ def regiao_autonoma(acc):
     return acc.get("LOBA_Regiao__c") in ("RA Madeira", "RA Acores")
 
 
+# Passo 7 added Hotel rural to the 10 GN oven and the blast chiller (an RFP may ask for them). The history samples the
+# catalogue as it was before, so the random draws, and with them the deals of Passos 3 to 6, stay where they were.
+TIPOS_PASSO7 = {"LOBA-CF-02": {"Hotel rural"}, "LOBA-FR-04": {"Hotel rural"}}
+
+
 def plausiveis(acc, familia=None, codigos=None):
     t, cap = tipo(acc), capacidade(acc)
     out = []
     for p in CAT.values():
-        if t not in p["LOBA_Tipos_Plausiveis__c"].split(";"):
+        tipos = set(p["LOBA_Tipos_Plausiveis__c"].split(";")) - TIPOS_PASSO7.get(p["ProductCode"], set())
+        if t not in tipos:
             continue
         if familia and p["Family"] != familia:
             continue
