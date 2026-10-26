@@ -10,6 +10,61 @@ private class LOBA_PropostaContextoTest {
   }
 
   @IsTest
+  static void shouldSayWhetherADraftIsValidated_AndNeedsApproval() {
+    Opportunity deal = [
+      SELECT Id
+      FROM Opportunity
+      WHERE Name = :LOBA_TestDataPropostas.OPP_RURAL
+    ];
+    PricebookEntry entry = [
+      SELECT Id, Pricebook2Id, UnitPrice
+      FROM PricebookEntry
+      WHERE Pricebook2Id = :Test.getStandardPricebookId()
+      LIMIT 1
+    ];
+    Quote validated = new Quote(
+      Name = 'Validada',
+      OpportunityId = deal.Id,
+      Status = 'Draft',
+      Pricebook2Id = entry.Pricebook2Id
+    );
+    insert new List<Quote>{
+      new Quote(
+        Name = 'Por validar',
+        OpportunityId = deal.Id,
+        Status = 'Draft'
+      ),
+      validated
+    };
+    // 8 % on a line needs the manager; the line goes first, since a line change clears the validation.
+    insert new QuoteLineItem(
+      QuoteId = validated.Id,
+      PricebookEntryId = entry.Id,
+      Quantity = 1,
+      UnitPrice = entry.UnitPrice,
+      Discount = 8
+    );
+    update new Quote(
+      Id = validated.Id,
+      LOBA_Validada__c = true,
+      LOBA_Validada_Por__c = UserInfo.getUserId(),
+      LOBA_Validada_Em__c = Datetime.now()
+    );
+
+    String text = LOBA_PropostaContexto.text(
+      LOBA_PropostaContexto.build(deal.Id, Date.today())
+    );
+
+    Assert.isTrue(text.contains(' · Rascunho · por validar · '), text);
+    Assert.isTrue(
+      text.contains(
+        ' · Rascunho · validada pelo comercial · precisa de aprovação do gestor · '
+      ),
+      text
+    );
+  }
+
+  @IsTest
   static void shouldListRfpMeetingsCallAndDeniedQuotes_WhenRuralProject() {
     Opportunity deal = [
       SELECT Id

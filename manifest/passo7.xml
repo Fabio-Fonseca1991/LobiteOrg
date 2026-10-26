@@ -158,6 +158,7 @@
     </types>
     <types>
         <members>LOBA_Agentes_Vendas</members>
+        <members>LOBA_Testes_CLI</members>
         <name>PermissionSet</name>
     </types>
     <types>

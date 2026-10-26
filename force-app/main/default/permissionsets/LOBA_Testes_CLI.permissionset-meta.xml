@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<PermissionSet xmlns="http://soap.sforce.com/2006/04/metadata">
+    <description
+  >Só para testar os agentes como o comercial pela Salesforce CLI (login, sf agent preview e sf agent test). Não é para utilizadores reais: o painel do Agentforce não precisa de API.</description>
+    <hasActivationRequired>false</hasActivationRequired>
+    <label>LOBA Testes por CLI</label>
+    <userPermissions>
+        <enabled>true</enabled>
+        <name>ApiEnabled</name>
+    </userPermissions>
+</PermissionSet>

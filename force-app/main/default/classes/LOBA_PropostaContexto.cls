@@ -23,6 +23,7 @@ public with sharing class LOBA_PropostaContexto {
   private static final String RT_CONTRACT = 'LOBA_Contrato';
   private static final String RT_PROJECT = 'LOBA_Projeto_Cozinha';
   private static final String SEP = ' · ';
+  private static final String QUOTE_DRAFT = 'Draft';
 
   /** The facts, typed, for the actions that build on them. */
   public class Contexto {
@@ -301,6 +302,15 @@ public with sharing class LOBA_PropostaContexto {
         new List<String>{
           proposal.QuoteNumber,
           ESTADO.get(proposal.Status) ?? proposal.Status,
+          // A draft says whether the rep validated it and whether his manager must approve it: the next step.
+          proposal.Status != QUOTE_DRAFT
+            ? null
+            : proposal.LOBA_Validada__c
+                ? 'validada pelo comercial'
+                : 'por validar',
+          proposal.Status == QUOTE_DRAFT && proposal.LOBA_Precisa_Aprovacao__c
+            ? 'precisa de aprovação do gestor'
+            : null,
           LOBA_OpportunityContextFormatter.formatMoney(proposal.TotalPrice),
           LOBA_OpportunityContextFormatter.formatDate(answered),
           proposal.LOBA_Motivo_Recusa__c == null

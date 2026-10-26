@@ -45,6 +45,34 @@ private class LOBA_CorresponderProdutosTest {
   }
 
   @IsTest
+  static void shouldMatchTheRfpWording_WhenItAddsWordsNoProductHas() {
+    List<PricebookEntry> catalogue = catalogue();
+    LOBA_ProdutosRegras.Facts kitchen = kitchen('Eletrica', 220);
+    // As the published agent wrote the Vila Galé needs (2026-10-26): the blast chiller was «sem produto».
+    Map<String, String> expected = new Map<String, String>{
+      'abatedor de temperatura, com registo HACCP' => 'LOBA-FR-04',
+      'placa de indução de 4 zonas para a linha quente' => 'LOBA-CF-06',
+      'contrato de assistência técnica (24h, 2 visitas/ano)' => 'LOBA-AT-02',
+      'sistema de extração e tratamento de fumos (hotte 3 m, filtros e motor, instalação)' => null
+    };
+
+    for (String function : expected.keySet()) {
+      Assert.areEqual(
+        expected.get(function),
+        LOBA_CorresponderProdutos.match(
+            need(function),
+            catalogue,
+            kitchen,
+            Date.today()
+          )
+          .produto
+          ?.ProductCode,
+        function
+      );
+    }
+  }
+
+  @IsTest
   static void shouldIgnoreTheTipoFilter_WhenRequirementIsExplicit() {
     Product2 oven = [SELECT Id FROM Product2 WHERE ProductCode = 'LOBA-CF-02'];
     oven.LOBA_Tipos_Plausiveis__c = 'Hotel;Pousada;Restaurante';

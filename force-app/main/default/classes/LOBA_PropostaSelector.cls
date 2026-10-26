@@ -144,6 +144,8 @@ public inherited sharing class LOBA_PropostaSelector {
         LOBA_Motivo_Recusa__c,
         LOBA_Palavras_Cliente__c,
         LOBA_Substituida__c,
+        LOBA_Validada__c,
+        LOBA_Precisa_Aprovacao__c,
         (
           SELECT Product2.ProductCode, Product2.Name, Quantity
           FROM QuoteLineItems

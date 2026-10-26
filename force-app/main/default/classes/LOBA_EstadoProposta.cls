@@ -10,6 +10,7 @@ public with sharing class LOBA_EstadoProposta {
     'Não percebi o motivo: escolhe entre Preço, Concorrência, Prazo de entrega, Eficiência energética, ' +
     'Projeto adiado ou Sem orçamento.';
   private static final String DENIED = 'Denied';
+  private static final String PROPOSE = 'propor';
   private static final Map<String, String> STATE_WORDS = new Map<String, String>{
     'apresentada' => 'Presented',
     'apresentar' => 'Presented',
@@ -106,6 +107,11 @@ public with sharing class LOBA_EstadoProposta {
     public String erro;
     @InvocableVariable(label='Resumo')
     public String resumo;
+    @InvocableVariable(
+      label='Fase proposta'
+      description='A fase que a resposta pede para a oportunidade (LOBA Fase da oportunidade, modo propor); vazia quando fica'
+    )
+    public String fase = '';
   }
 
   /**
@@ -211,6 +217,27 @@ public with sharing class LOBA_EstadoProposta {
         after.QuoteNumber +
         ' aceite pelo cliente.';
     }
+    proposeStage(response, found.proposta.OpportunityId);
     return response;
+  }
+
+  /** The stage the answer asks for comes with it, so the agent proposes it in the same reply (moved after an OK). */
+  private static void proposeStage(Response response, Id opportunityId) {
+    LOBA_FaseOportunidade.Request request = new LOBA_FaseOportunidade.Request();
+    request.oportunidade = opportunityId;
+    request.modo = PROPOSE;
+    LOBA_FaseOportunidade.Response proposed = LOBA_FaseOportunidade.fase(
+      new List<LOBA_FaseOportunidade.Request>{ request }
+    )[0];
+    if (proposed.sucesso != true || String.isBlank(proposed.fase)) {
+      return;
+    }
+    response.fase = proposed.fase;
+    Integer cut = proposed.resumo.indexOf(': proponho ');
+    response.resumo +=
+      ' ' +
+      (cut < 0
+        ? proposed.resumo
+        : proposed.resumo.substring(cut + 2).capitalize());
   }
 }

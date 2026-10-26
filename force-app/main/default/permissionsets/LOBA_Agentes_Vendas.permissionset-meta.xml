@@ -4,6 +4,10 @@
         <agentName>LOBA_Agente_Comercial</agentName>
         <enabled>true</enabled>
     </agentAccesses>
+    <agentAccesses>
+        <agentName>LOBA_Quotation_Manager</agentName>
+        <enabled>true</enabled>
+    </agentAccesses>
     <applicationVisibilities>
         <application>Lobite</application>
         <visible>true</visible>

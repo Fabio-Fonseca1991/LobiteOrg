@@ -17,6 +17,22 @@ public with sharing class LOBA_CorresponderProdutos {
     'eletrico' => ELECTRIC,
     'eletrica' => ELECTRIC
   };
+  /** Words that link others («com», «para») and name nothing, even when a product name has them. */
+  private static final Set<String> LINK_WORDS = new Set<String>{
+    'com',
+    'sem',
+    'para',
+    'por',
+    'pelo',
+    'pela',
+    'dos',
+    'das',
+    'nos',
+    'nas',
+    'uma',
+    'que',
+    'ate'
+  };
 
   /** The product for a requirement, or why there is none. */
   public class Resultado {
@@ -145,6 +161,11 @@ public with sharing class LOBA_CorresponderProdutos {
       : words[0] + ' ' + words[1];
   }
 
+  /**
+   * The first word names the function and must be in the product's name («sistema de extração…, instalação» never
+   * becomes the installation). Of the other words only those some product name has count, since words no name has
+   * («com registo HACCP») can't tell products apart: all of them, else half.
+   */
   private static List<PricebookEntry> candidates(
     List<String> words,
     List<PricebookEntry> catalogue
@@ -154,20 +175,36 @@ public with sharing class LOBA_CorresponderProdutos {
     if (words.isEmpty()) {
       return all;
     }
-    Integer needed = (words.size() + 1) / 2;
+    Map<Id, Set<String>> names = new Map<Id, Set<String>>();
+    Set<String> known = new Set<String>();
     for (PricebookEntry entry : catalogue) {
       Set<String> name = new Set<String>(
         LOBA_ProdutoPesquisa.tokens(entry.Product2.Name)
       );
+      names.put(entry.Id, name);
+      known.addAll(name);
+    }
+    List<String> telling = new List<String>();
+    for (Integer i = 1; i < words.size(); i++) {
+      if (known.contains(words[i]) && !LINK_WORDS.contains(words[i])) {
+        telling.add(words[i]);
+      }
+    }
+    Integer needed = (telling.size() + 1) / 2;
+    for (PricebookEntry entry : catalogue) {
+      Set<String> name = names.get(entry.Id);
+      if (!name.contains(words[0])) {
+        continue;
+      }
       Integer found = 0;
-      for (String word : words) {
+      for (String word : telling) {
         if (name.contains(word)) {
           found++;
         }
       }
-      if (found == words.size()) {
+      if (found == telling.size()) {
         all.add(entry);
-      } else if (name.contains(words[0]) && found >= needed) {
+      } else if (found >= needed) {
         some.add(entry);
       }
     }

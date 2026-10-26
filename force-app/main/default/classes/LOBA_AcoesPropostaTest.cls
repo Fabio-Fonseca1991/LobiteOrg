@@ -171,6 +171,18 @@ private class LOBA_AcoesPropostaTest {
 
     Assert.isTrue(presented.sucesso, 'Erro: ' + presented.erro);
     Assert.isTrue(presented.resumo.contains('válida até'), presented.resumo);
+    Assert.areEqual('Proposta', presented.fase, 'The stage it proposes');
+    Assert.isTrue(
+      presented.resumo.endsWith(
+        ' Proponho mudar a oportunidade de Levantamento técnico para Proposta. Mudo?'
+      ),
+      presented.resumo
+    );
+    Assert.areEqual('Perdida', denied.fase, 'Denied proposes Perdida');
+    Assert.isTrue(
+      denied.resumo.contains('para Perdida (motivo: Preço). Mudo?'),
+      denied.resumo
+    );
     Assert.isFalse(unclear.sucesso, 'Unknown reason');
     Assert.isTrue(
       unclear.erro.startsWith('Não percebi o motivo'),
