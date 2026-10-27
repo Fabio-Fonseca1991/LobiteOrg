@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>LOBA_Estado_Via_Aprovacao</fullName>
+    <active>true</active>
+    <description
+  >Passo 7 · Em aprovação e Aprovada só pelo processo de aprovação (as atualizações do processo não passam pelas regras).</description>
+    <errorConditionFormula>AND(
+  ISCHANGED(Status),
+  NOT(ISNEW()),
+  OR(ISPICKVAL(Status, &quot;In Review&quot;), ISPICKVAL(Status, &quot;Approved&quot;))
+)</errorConditionFormula>
+    <errorMessage
+  >A aprovação é pedida pelo Quotation Manager ou pelo botão Validar proposta.</errorMessage>
+</ValidationRule>

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>LOBA_Palavras_Cliente__c</fullName>
+    <description
+  >Passo 7 · Obrigatório em Denied. O que o cliente disse, nas palavras dele; o agente cita-as, nunca as inventa.</description>
+    <externalId>false</externalId>
+    <inlineHelpText>O que o cliente disse ao recusar.</inlineHelpText>
+    <label>Palavras do cliente</label>
+    <length>255</length>
+    <required>false</required>
+    <trackHistory>false</trackHistory>
+    <type>Text</type>
+</CustomField>

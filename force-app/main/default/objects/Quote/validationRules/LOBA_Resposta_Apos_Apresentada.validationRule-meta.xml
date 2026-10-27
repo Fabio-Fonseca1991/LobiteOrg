@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>LOBA_Resposta_Apos_Apresentada</fullName>
+    <active>true</active>
+    <description
+  >Passo 7 · O cliente só aceita ou recusa uma proposta apresentada.</description>
+    <errorConditionFormula>AND(
+  ISCHANGED(Status),
+  NOT(ISNEW()),
+  OR(ISPICKVAL(Status, &quot;Accepted&quot;), ISPICKVAL(Status, &quot;Denied&quot;)),
+  NOT(ISPICKVAL(PRIORVALUE(Status), &quot;Presented&quot;))
+)</errorConditionFormula>
+    <errorMessage
+  >Só uma proposta apresentada pode ser aceite ou recusada.</errorMessage>
+</ValidationRule>

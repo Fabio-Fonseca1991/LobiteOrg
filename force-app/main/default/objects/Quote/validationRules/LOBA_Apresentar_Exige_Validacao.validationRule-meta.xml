@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>LOBA_Apresentar_Exige_Validacao</fullName>
+    <active>true</active>
+    <description
+  >Passo 7 · Apresentada ou Aceite exige a validação do comercial e, acima dos limites, a aprovação do gestor.</description>
+    <errorConditionFormula>AND(
+  ISCHANGED(Status),
+  NOT(ISNEW()),
+  OR(ISPICKVAL(Status, &quot;Presented&quot;), ISPICKVAL(Status, &quot;Accepted&quot;)),
+  OR(NOT(LOBA_Validada__c), AND(LOBA_Precisa_Aprovacao__c, NOT(LOBA_Aprovada__c)))
+)</errorConditionFormula>
+    <errorMessage
+  >Valida a proposta e, acima dos limites, pede aprovação antes de a apresentar.</errorMessage>
+</ValidationRule>

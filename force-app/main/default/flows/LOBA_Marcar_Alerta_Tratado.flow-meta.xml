@@ -31,6 +31,8 @@
     <environments>Default</environments>
     <interviewLabel
   >LOBA Marcar alerta como tratado {!$Flow.CurrentDateTime}</interviewLabel>
+    <isAdditionalPermissionRequiredToRun
+  >true</isAdditionalPermissionRequiredToRun>
     <label>LOBA Marcar alerta como tratado</label>
     <processMetadataValues>
         <name>BuilderType</name>

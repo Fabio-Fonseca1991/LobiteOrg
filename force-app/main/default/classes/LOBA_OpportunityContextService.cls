@@ -24,17 +24,7 @@ public with sharing class LOBA_OpportunityContextService {
   private static final Integer LAST_EMAILS = 2;
   private static final String ROLE_DECISION_MAKER = 'Decisor';
   private static final String SUBTYPE_EMAIL = 'Email';
-  /** Quote statuses in pt-PT (the org shows the standard English labels). */
-  private static final Map<String, String> QUOTE_STATUS_LABELS = new Map<String, String>{
-    'Draft' => 'Rascunho',
-    'Needs Review' => 'Precisa de revisão',
-    'In Review' => 'Em revisão',
-    'Approved' => 'Aprovada',
-    'Rejected' => 'Rejeitada',
-    'Presented' => 'Apresentada',
-    'Accepted' => 'Aceite',
-    'Denied' => 'Recusada'
-  };
+  private static final String REPLACED = ', substituída';
   private static final String ERROR_NO_ID = 'Indica a oportunidade.';
   private static final String ERROR_NOT_FOUND = 'Oportunidade não encontrada ou sem acesso: ';
   private static final String ERROR_QUERY = 'Não foi possível ler os dados da oportunidade: ';
@@ -414,7 +404,10 @@ public with sharing class LOBA_OpportunityContextService {
     return purchase;
   }
 
-  /** The synced proposal, else the latest (the selector sorts them that way). */
+  /**
+   * The synced proposal, else the latest (the selector sorts them that way), skipping versions the Quotation Manager
+   * replaced; when every version was replaced, the first one, saying so. Statuses read as in the Quotation Manager.
+   */
   private static void setProposal(
     LOBA_OpportunityContext context,
     List<Quote> quotes,
@@ -424,12 +417,22 @@ public with sharing class LOBA_OpportunityContextService {
       return;
     }
     Quote current = quotes[0];
+    for (Quote version : quotes) {
+      if (version.LOBA_Substituida__c != true) {
+        current = version;
+        break;
+      }
+    }
     LOBA_OpportunityContext.Proposal proposal = new LOBA_OpportunityContext.Proposal();
     proposal.quoteId = current.Id;
     proposal.quoteNumber = current.QuoteNumber;
     proposal.statusValue = current.Status;
-    proposal.status = QUOTE_STATUS_LABELS.get(current.Status) ?? current.Status;
-    proposal.sentDate = current.CreatedDate?.date();
+    proposal.status =
+      (LOBA_PropostaContexto.ESTADO.get(current.Status) ?? current.Status) +
+      (current.LOBA_Substituida__c == true ? REPLACED : '');
+    proposal.sentDate = proposal.notYetSent()
+      ? null
+      : current.CreatedDate?.date();
     proposal.expirationDate = current.ExpirationDate;
     proposal.daysToExpiry = current.ExpirationDate == null
       ? null

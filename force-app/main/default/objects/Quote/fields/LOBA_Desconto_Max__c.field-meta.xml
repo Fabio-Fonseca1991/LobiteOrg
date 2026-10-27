@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>LOBA_Desconto_Max__c</fullName>
+    <description
+  >Passo 7 · Maior desconto das linhas que não são oferta; decide a aprovação mesmo quando alguém muda um desconto à mão.</description>
+    <label>Maior desconto nas linhas</label>
+    <summaryFilterItems>
+        <field>QuoteLineItem.LOBA_Oferta__c</field>
+        <operation>equals</operation>
+        <value>False</value>
+    </summaryFilterItems>
+    <summaryForeignKey>QuoteLineItem.QuoteId</summaryForeignKey>
+    <summaryOperation>max</summaryOperation>
+    <summarizedField>QuoteLineItem.Discount</summarizedField>
+    <type>Summary</type>
+</CustomField>

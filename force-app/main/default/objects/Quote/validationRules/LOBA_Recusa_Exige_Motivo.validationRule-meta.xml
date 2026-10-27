@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>LOBA_Recusa_Exige_Motivo</fullName>
+    <active>true</active>
+    <description
+  >Passo 7 · Recusada exige o motivo e as palavras do cliente, que os resumos e o agente citam.</description>
+    <errorConditionFormula>AND(
+  ISCHANGED(Status),
+  NOT(ISNEW()),
+  ISPICKVAL(Status, &quot;Denied&quot;),
+  OR(ISBLANK(TEXT(LOBA_Motivo_Recusa__c)), ISBLANK(LOBA_Palavras_Cliente__c))
+)</errorConditionFormula>
+    <errorMessage
+  >Indica o motivo da recusa e as palavras do cliente.</errorMessage>
+</ValidationRule>

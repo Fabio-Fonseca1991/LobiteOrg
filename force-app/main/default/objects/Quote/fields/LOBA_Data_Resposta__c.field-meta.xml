@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>LOBA_Data_Resposta__c</fullName>
+    <description
+  >Passo 7 · Escrita pelo trigger quando a proposta passa a Accepted ou Denied.</description>
+    <externalId>false</externalId>
+    <inlineHelpText>Dia em que o cliente aceitou ou recusou.</inlineHelpText>
+    <label>Data de resposta</label>
+    <required>false</required>
+    <trackHistory>false</trackHistory>
+    <type>Date</type>
+</CustomField>

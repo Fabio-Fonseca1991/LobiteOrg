@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>LOBA_Quimico_Oferta__c</fullName>
+    <deleteConstraint>SetNull</deleteConstraint>
+    <description
+  >Passo 7 · O químico oferecido, um por unidade, com este equipamento Premium numa substituição para um cliente.</description>
+    <externalId>false</externalId>
+    <inlineHelpText
+  >Químico que a LOBA oferece com este equipamento Premium a um cliente que substitui equipamento.</inlineHelpText>
+    <label>Químico de oferta</label>
+    <referenceTo>Product2</referenceTo>
+    <relationshipLabel
+  >Equipamentos com este químico de oferta</relationshipLabel>
+    <relationshipName>LOBA_Quimico_Oferta</relationshipName>
+    <required>false</required>
+    <trackHistory>false</trackHistory>
+    <type>Lookup</type>
+</CustomField>

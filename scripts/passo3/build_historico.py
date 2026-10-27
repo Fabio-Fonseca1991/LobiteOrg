@@ -16,7 +16,7 @@ import json
 import random
 import sys
 import unicodedata
-from datetime import date, datetime, timedelta
+from datetime import date, datetime, time, timedelta
 from pathlib import Path
 
 CONTAS, CATALOGO, OUT = (Path(a) for a in sys.argv[1:4])
@@ -33,6 +33,8 @@ def ha(dias):
 def por_extenso(d):
     return f"{d.day} de {MESES[d.month]}"
 MARCA = "Histórico simulado (Passo 3)"
+# The Vila Galé group asked for the proposal by this day (31 October on the first reference day, 15 October).
+PRAZO_PROPOSTA_VGPL = HOJE + timedelta(days=16)
 EMAIL_DOMINIO = "exemplo.invalid"  # reserved TLD: nothing can ever be sent
 ALVO_FECHADAS = 120
 MAX_CHUNK = 19000  # anonymous Apex fails to compile somewhere between 20 and 40 KB
@@ -51,6 +53,21 @@ FAMILIA_LABEL = {
 }
 MOTIVOS = [("Preco", 30), ("Concorrencia", 25), ("Projeto adiado", 15), ("Sem orcamento", 15),
            ("Prazo de entrega", 10), ("Eficiencia energetica", 5)]
+# Passo 7: Ricardo Quaresma, the sales rep, owns every deal, quote, task and meeting (found by username on load).
+REP = "quaresma@gmail.com"
+# A denied quote keeps the client's words: one fixed sentence per reason, marked as simulated.
+PALAVRAS_RECUSA = {
+    "Preco": "(simulado) A proposta ficou acima do nosso orçamento.",
+    "Concorrencia": "(simulado) Fechámos com outro fornecedor, que apresentou melhores condições.",
+    "Projeto adiado": "(simulado) O projeto foi adiado; voltamos a falar mais tarde.",
+    "Sem orcamento": "(simulado) Este ano não temos orçamento para este investimento.",
+    "Prazo de entrega": "(simulado) O prazo de entrega não serve para a nossa abertura.",
+    "Eficiencia energetica": "(simulado) Preferimos equipamento com menor consumo de energia.",
+}
+# Contract length in years: assistance contracts for 2, consumables for 1 (no random draw, so the rest stays put).
+DURACAO_CONTRATO = {"Assistencia tecnica": "2"}
+LIMITE_APROVACAO = 40000  # LOBA_Regra_Proposta__mdt.Padrao: above it the manager approves
+NOTA_APROVACAO = "Aprovação anterior ao Passo 7: sem histórico de aprovação."
 
 # ---------------------------------------------------------------- inputs
 
@@ -86,11 +103,17 @@ def regiao_autonoma(acc):
     return acc.get("LOBA_Regiao__c") in ("RA Madeira", "RA Acores")
 
 
+# Passo 7 added Hotel rural to the 10 GN oven and the blast chiller (an RFP may ask for them). The history samples the
+# catalogue as it was before, so the random draws, and with them the deals of Passos 3 to 6, stay where they were.
+TIPOS_PASSO7 = {"LOBA-CF-02": {"Hotel rural"}, "LOBA-FR-04": {"Hotel rural"}}
+
+
 def plausiveis(acc, familia=None, codigos=None):
     t, cap = tipo(acc), capacidade(acc)
     out = []
     for p in CAT.values():
-        if t not in p["LOBA_Tipos_Plausiveis__c"].split(";"):
+        tipos = set(p["LOBA_Tipos_Plausiveis__c"].split(";")) - TIPOS_PASSO7.get(p["ProductCode"], set())
+        if t not in tipos:
             continue
         if familia and p["Family"] != familia:
             continue
@@ -264,8 +287,8 @@ EMAILS = [
               "arquiteto precisa das vossas medidas.\n\nCumprimentos"},
     {"de": VG_COMPRAS, "horas": 8, "estado": "0",
      "assunto": "Proposta para a cozinha de Ponte de Lima",
-     "texto": "Bom dia,\n\nPara avançarmos com a aprovação do grupo, precisamos da vossa proposta até dia 31, com a "
-              "extração de fumos incluída.\n\nCumprimentos"},
+     "texto": f"Bom dia,\n\nPara avançarmos com a aprovação do grupo, precisamos da vossa proposta até "
+              f"{por_extenso(PRAZO_PROPOSTA_VGPL)}, com a extração de fumos incluída.\n\nCumprimentos"},
     {"de": SEG["Pousada de São Bartolomeu"], "horas": 100, "estado": "1",
      "assunto": "Catálogo de fornos",
      "texto": "Olá,\n\nPor curiosidade, têm catálogo de fornos combinados? Estamos a pensar nisso para o próximo "
@@ -406,6 +429,7 @@ def nova_opp(acc_nome, rt, fase, fecho, criada, linhas=None, familia=None, tipo_
             else f"Equipamento de {FAMILIA_LABEL[familia]} com {anos} anos")
     if rt == RT_CONT:
         campos["LOBA_Tipo_Contrato__c"] = tipo_contrato
+        campos["LOBA_Duracao_Contrato_Anos__c"] = DURACAO_CONTRATO.get(tipo_contrato, "1")
     if rt == RT_PROJ and acc:
         kw = sum((CAT[c].get("LOBA_Potencia_kW__c") or 0) * q for c, q in linhas)
         m2 = sum((CAT[c].get("LOBA_Area_Ocupada_m2__c") or 0) * q for c, q in linhas)
@@ -629,6 +653,18 @@ while len(fixadas) + len(genericas) < ALVO_FECHADAS:
 for o in genericas:
     o["tarefas"] = tarefas_fechada(o)
 
+# Passo 7: Vila Galé Ponte de Lima's building has no gas, so its lost replacement offered the induction hob, not the
+# gas stove the random pick gave.
+GAS, INDUCAO = "LOBA-CF-05", "LOBA-CF-06"
+for o in genericas:
+    if o["conta"] == VGPL and o["rt"] == RT_SUB and any(c == GAS for c, _ in o["linhas"]):
+        o["linhas"] = [[INDUCAO if c == GAS else c, q] for c, q in o["linhas"]]
+        o["_valor"] = valor(o["linhas"])
+        antigo = nome_produto(GAS).split(",")[0]
+        texto = o["campos"].get("LOBA_Equipamento_Substituir__c", "")
+        if texto.startswith(antigo):
+            o["campos"]["LOBA_Equipamento_Substituir__c"] = nome_produto(INDUCAO).split(",")[0] + texto[len(antigo):]
+
 # ---------------------------------------------------------------- open pipeline (30) with designed risk
 # Risk weights from the roadmap (Fase 2.1): no activity >= 21 d 35 (>= 14 d 17.5), last 2 emails unopened 25,
 # close date passed 20, no Decisor 10. "Fase parada" (20) is left out: stage history can't be backdated.
@@ -752,7 +788,8 @@ heroi_quotation = aberta(
                 "a funcionar antes da formação da equipa, em fevereiro.", "Ponte de Lima"),
     ],
     extra_tarefas=[tarefa(DEC[VGPL], ha(5), "Call", "Chamada: confirmar a receção do RFP",
-                          desc="A Diretora de F&B enviou o RFP por email e pediu proposta até 31 de outubro.")],
+                          desc="A Diretora de F&B enviou o RFP por email e pediu proposta até "
+                               f"{por_extenso(PRAZO_PROPOSTA_VGPL)}.")],
 )
 heroi_controlo = aberta(
     BRAS, RT_SUB, "Proposta", criada_ha=17, fecho_em=21, ultima=3, familia="Cafetaria e bar", heroi="Controlo",
@@ -846,38 +883,101 @@ def envio_da_proposta(o):
     return t
 
 
-for o in opps:
-    fase = o["campos"]["StageName"]
-    if fase not in FASES_PROPOSTA or not o["linhas"] or o["conta"] not in DEC:
-        continue
+FORMATO = "%Y-%m-%d %H:%M:%S"
+
+
+def proposta_de(o):
+    """The deal's quote: Presented while open, Accepted when won, Denied (with the deal's reason and the client's
+    words) when lost, both with the answer date; above the approval limit it was approved before Passo 7."""
     envio = envio_da_proposta(o)
-    enviada = datetime.strptime(envio["campos"]["CreatedDate"], "%Y-%m-%d %H:%M:%S")
+    enviada = datetime.strptime(envio["campos"]["CreatedDate"], FORMATO)
     acc = conta(o["conta"])
-    o["proposta"] = {
-        "contacto": DEC[o["conta"]],
-        "campos": {
-            "Name": f"Proposta · {o['campos']['Name']}"[:255],
-            "Status": ESTADO_PROPOSTA.get(fase, "Presented"),
-            "ExpirationDate": str(enviada.date() + timedelta(days=VALIDADE_PROPOSTA)),
-            "CreatedDate": (enviada - timedelta(hours=1)).strftime("%Y-%m-%d %H:%M:%S"),
-            "LOBA_Validada__c": True,
-            "LOBA_Validada_Em__c": (enviada - timedelta(minutes=30)).strftime("%Y-%m-%d %H:%M:%S"),
-            "BillingName": o["conta"],
-            "BillingStreet": acc.get("BillingStreet"),
-            "BillingPostalCode": acc.get("BillingPostalCode"),
-            "BillingCity": acc.get("BillingCity"),
-            "BillingCountry": acc.get("BillingCountry"),
-            "Description": f"{MARCA}. Proposta simulada com os produtos e preços da oportunidade, valores sem IVA, "
-                           f"validade de {VALIDADE_PROPOSTA} dias; validada pelo comercial antes do envio.",
-        },
+    estado = ESTADO_PROPOSTA.get(o["campos"]["StageName"], "Presented")
+    campos = {
+        "Name": f"Proposta · {o['campos']['Name']}"[:255],
+        "Status": estado,
+        "ExpirationDate": str(enviada.date() + timedelta(days=VALIDADE_PROPOSTA)),
+        "CreatedDate": (enviada - timedelta(hours=1)).strftime(FORMATO),
+        "LOBA_Validada__c": True,
+        "LOBA_Validada_Em__c": (enviada - timedelta(minutes=30)).strftime(FORMATO),
+        "BillingName": o["conta"],
+        "BillingStreet": acc.get("BillingStreet"),
+        "BillingPostalCode": acc.get("BillingPostalCode"),
+        "BillingCity": acc.get("BillingCity"),
+        "BillingCountry": acc.get("BillingCountry"),
+        "Description": f"{MARCA}. Proposta simulada com os produtos e preços da oportunidade, valores sem IVA, "
+                       f"validade de {VALIDADE_PROPOSTA} dias; validada pelo comercial antes do envio.",
     }
-    o["proposta"]["campos"] = {k: v for k, v in o["proposta"]["campos"].items() if v is not None}
+    if estado != "Presented":
+        campos["LOBA_Data_Resposta__c"] = str(o["_fecho"])
+    if estado == "Denied":
+        motivo = o["campos"]["LOBA_Motivo_Perda__c"]
+        campos["LOBA_Motivo_Recusa__c"] = motivo
+        campos["LOBA_Palavras_Cliente__c"] = PALAVRAS_RECUSA[motivo]
+    aprovada(campos, o["_valor"])
+    o["proposta"] = {"contacto": DEC[o["conta"]], "campos": {k: v for k, v in campos.items() if v is not None}}
+
+
+def aprovada(campos, total):
+    """A quote above the approval limit was approved before the approval process existed: say so."""
+    if total > LIMITE_APROVACAO:
+        campos["LOBA_Aprovada__c"] = True
+        campos["Description"] += " " + NOTA_APROVACAO
+
+
+for o in opps:
+    if o["campos"]["StageName"] in FASES_PROPOSTA and o["linhas"] and o["conta"] in DEC:
+        proposta_de(o)
+
+# Passo 7: six lost deals first had a version 8 % dearer, replaced by the one the client refused. A replaced
+# version stays Presented with LOBA_Substituida__c, out of the counts and the acceptance rates. Price refusals first.
+FATOR_VERSAO = 1.08
+N_VERSOES = 6
+perdidas = sorted((o for o in opps if o.get("proposta") and o["campos"]["StageName"] == "Perdida"),
+                  key=lambda o: (o["campos"]["LOBA_Motivo_Perda__c"] != "Preco", o["_fecho"], o["campos"]["Name"]))
+for o in perdidas[:N_VERSOES]:
+    final = o["proposta"]["campos"]
+    enviada = datetime.strptime(final["CreatedDate"], FORMATO)
+    primeira = max(enviada - timedelta(days=10), datetime.combine(o["_criada"] + timedelta(days=1), time(10)))
+    campos = {k: v for k, v in final.items()
+              if k not in ("LOBA_Motivo_Recusa__c", "LOBA_Palavras_Cliente__c", "LOBA_Data_Resposta__c",
+                           "LOBA_Aprovada__c")}
+    campos.update({
+        "Name": f"Proposta v1 · {o['campos']['Name']}"[:255],
+        "Status": "Presented",
+        "LOBA_Substituida__c": True,
+        "CreatedDate": primeira.strftime(FORMATO),
+        "LOBA_Validada_Em__c": (primeira - timedelta(minutes=30)).strftime(FORMATO),
+        "ExpirationDate": str(primeira.date() + timedelta(days=VALIDADE_PROPOSTA)),
+        "Description": f"{MARCA}. Primeira versão da proposta, {round((FATOR_VERSAO - 1) * 100)} % mais cara, "
+                       "substituída pela versão seguinte; valores sem IVA.",
+    })
+    aprovada(campos, o["_valor"] * FATOR_VERSAO)
+    o["versao"] = {"fator": FATOR_VERSAO, "campos": campos}
+
+# ---- old wins (Passo 7): three clients first bought more than 3 years ago, so the loyalty discount has its cases.
+# Built after every other random draw, so the rest of the history stays as it was.
+ANTIGAS = [
+    (GR, date(2021, 6, 15), "Confecao", [["LOBA-CF-01", 1], ["LOBA-AT-04", 1]],
+     "Primeira compra: forno combinado de 6 GN para a cozinha do pequeno-almoço."),
+    (BRAS, date(2022, 3, 15), "Cafetaria e bar", [["LOBA-CB-01", 1], ["LOBA-AT-04", 1]],
+     "Primeira compra: máquina de café de 2 grupos para a sala."),
+    ("Pousada Convento de Tavira", date(2023, 4, 14), "Lavagem", [["LOBA-LV-03", 1], ["LOBA-AT-04", 1]],
+     "Primeira compra: máquina de lavar louça de capota para a cozinha."),
+]
+antigas = []
+for acc_nome, fecho, familia, linhas, historia in ANTIGAS:
+    o = nova_opp(acc_nome, RT_SUB, "Ganha", fecho, fecho - timedelta(days=35), familia=familia, linhas=linhas,
+                 historia=historia)
+    o["tarefas"] = tarefas_fechada(o)
+    proposta_de(o)
+    antigas.append(o)
 
 # ---------------------------------------------------------------- outputs
 
 fechadas = [o for o in opps if o["risco"] is None]
 abertas = [o for o in opps if o["risco"] is not None]
-assert len(fechadas) == ALVO_FECHADAS, len(fechadas)
+assert len(fechadas) == ALVO_FECHADAS + len(ANTIGAS), len(fechadas)
 assert len(abertas) == 30, len(abertas)
 for o in opps:
     assert o["_criada"] <= o["_fecho"] or o["risco"], o["campos"]["Name"]
@@ -938,6 +1038,7 @@ insert cs;
 System.debug(LoggingLevel.ERROR, 'RESULT inserted ' + cs.size() + ' contactos');
 """
 LOADER_OPPS = SET_ALL + """List<Object> rows = (List<Object>) JSON.deserializeUntyped(dados);
+Id rep = [SELECT Id FROM User WHERE Username = '__REP__'].Id;
 Map<String, Id> rt = new Map<String, Id>();
 for (RecordType r : [SELECT Id, DeveloperName FROM RecordType WHERE SobjectType = 'Opportunity' AND DeveloperName LIKE 'LOBA%']) { rt.put(r.DeveloperName, r.Id); }
 Id pb = [SELECT Id FROM Pricebook2 WHERE Name = 'LOBA Tabela 2026' LIMIT 1].Id;
@@ -952,7 +1053,7 @@ for (Contact c : [SELECT Id, Email FROM Contact WHERE Email LIKE '%@exemplo.inva
 List<Opportunity> os = new List<Opportunity>();
 for (Object x : rows) {
     Map<String, Object> m = (Map<String, Object>) x;
-    Opportunity o = new Opportunity(AccountId = contas.get((String) m.get('conta')), RecordTypeId = rt.get((String) m.get('rt')), Pricebook2Id = pb);
+    Opportunity o = new Opportunity(AccountId = contas.get((String) m.get('conta')), RecordTypeId = rt.get((String) m.get('rt')), Pricebook2Id = pb, OwnerId = rep);
     if (o.AccountId == null) { throw new IllegalArgumentException('Conta em falta: ' + m.get('conta')); }
     setAll(o, (Map<String, Object>) m.get('campos'));
     os.add(o);
@@ -976,13 +1077,13 @@ for (Integer i = 0; i < rows.size(); i++) {
     }
     for (Object y : (List<Object>) m.get('tarefas')) {
         Map<String, Object> t = (Map<String, Object>) y;
-        Task k = new Task(WhatId = oid, WhoId = pessoas.get((String) t.get('quem')));
+        Task k = new Task(WhatId = oid, WhoId = pessoas.get((String) t.get('quem')), OwnerId = rep);
         setAll(k, (Map<String, Object>) t.get('campos'));
         ts.add(k);
     }
     for (Object y : (List<Object>) m.get('eventos')) {
         Map<String, Object> t = (Map<String, Object>) y;
-        Event k = new Event(WhatId = oid, WhoId = pessoas.get((String) t.get('quem')));
+        Event k = new Event(WhatId = oid, WhoId = pessoas.get((String) t.get('quem')), OwnerId = rep);
         setAll(k, (Map<String, Object>) t.get('campos'));
         ev.add(k);
     }
@@ -996,7 +1097,7 @@ List<Quote> qs = new List<Quote>();
 for (Integer i = 0; i < rows.size(); i++) {
     Map<String, Object> p = (Map<String, Object>) ((Map<String, Object>) rows[i]).get('proposta');
     if (p == null) { continue; }
-    Quote q = new Quote(OpportunityId = os[i].Id, Pricebook2Id = pb, ContactId = pessoas.get((String) p.get('contacto')), Email = (String) p.get('contacto'), LOBA_Validada_Por__c = UserInfo.getUserId());
+    Quote q = new Quote(OpportunityId = os[i].Id, Pricebook2Id = pb, ContactId = pessoas.get((String) p.get('contacto')), Email = (String) p.get('contacto'), LOBA_Validada_Por__c = rep, OwnerId = rep);
     setAll(q, (Map<String, Object>) p.get('campos'));
     qs.add(q);
 }
@@ -1010,11 +1111,34 @@ for (OpportunityLineItem l : li) {
     }
 }
 insert ql;
+// First versions (Passo 7): replaced by the proposal above, their lines dearer by the version's factor, not synced.
+List<Quote> vs = new List<Quote>();
+Map<Id, Decimal> fatorByOpp = new Map<Id, Decimal>();
+for (Integer i = 0; i < rows.size(); i++) {
+    Map<String, Object> m = (Map<String, Object>) rows[i];
+    Map<String, Object> v = (Map<String, Object>) m.get('versao');
+    if (v == null) { continue; }
+    Map<String, Object> p = (Map<String, Object>) m.get('proposta');
+    Quote q = new Quote(OpportunityId = os[i].Id, Pricebook2Id = pb, ContactId = pessoas.get((String) p.get('contacto')), Email = (String) p.get('contacto'), LOBA_Validada_Por__c = rep, OwnerId = rep);
+    setAll(q, (Map<String, Object>) v.get('campos'));
+    vs.add(q);
+    fatorByOpp.put(os[i].Id, Decimal.valueOf(String.valueOf(v.get('fator'))));
+}
+insert vs;
+List<QuoteLineItem> vl = new List<QuoteLineItem>();
+for (Quote q : vs) {
+    for (OpportunityLineItem l : li) {
+        if (l.OpportunityId == q.OpportunityId) {
+            vl.add(new QuoteLineItem(QuoteId = q.Id, PricebookEntryId = l.PricebookEntryId, Product2Id = l.Product2Id, Quantity = l.Quantity, UnitPrice = (l.UnitPrice * fatorByOpp.get(q.OpportunityId)).setScale(2)));
+        }
+    }
+}
+insert vl;
 List<Opportunity> sync = new List<Opportunity>();
 for (Id oid : quoteByOpp.keySet()) { sync.add(new Opportunity(Id = oid, SyncedQuoteId = quoteByOpp.get(oid))); }
 update sync;
-System.debug(LoggingLevel.ERROR, 'RESULT inserted ' + os.size() + ' oportunidades, ' + li.size() + ' linhas, ' + pa.size() + ' papeis, ' + ts.size() + ' tarefas, ' + ev.size() + ' reunioes, ' + qs.size() + ' propostas');
-"""
+System.debug(LoggingLevel.ERROR, 'RESULT inserted ' + os.size() + ' oportunidades, ' + li.size() + ' linhas, ' + pa.size() + ' papeis, ' + ts.size() + ' tarefas, ' + ev.size() + ' reunioes, ' + qs.size() + ' propostas, ' + vs.size() + ' versoes');
+""".replace("__REP__", REP)
 LIMPAR = CABECALHO + f"""// Deletes the Passo 3 history: the emails with the fictional contacts, the opportunities flagged '{MARCA}'
 // (their lines, roles, tasks and meetings go with them) and the fictional contacts (@{EMAIL_DOMINIO}). Accounts,
 // products and price books stay.
@@ -1028,8 +1152,8 @@ List<Contact> cs = [SELECT Id FROM Contact WHERE Email LIKE '%@{EMAIL_DOMINIO}']
 delete cs;
 System.debug(LoggingLevel.ERROR, 'RESULT deleted ' + os.size() + ' oportunidades e ' + cs.size() + ' contactos');
 """
-LOADER_EMAILS = """// Client emails to whoever runs it, as Enhanced Email stores synced mail: EmailMessage (Incoming) from the
-// contact to the rep, on the contact's open deal; Salesforce adds a task to each. Times are hours before now.
+LOADER_EMAILS = """// Client emails to the rep (Ricardo Quaresma), as Enhanced Email stores synced mail: EmailMessage (Incoming) from
+// the contact to him, on the contact's open deal; Salesforce adds a task to each. Times are hours before now.
 // Runs again cleanly: it first deletes the emails with the fictional contacts.
 delete [SELECT Id FROM EmailMessage WHERE FromAddress LIKE '%@__DOMINIO__' OR ToAddress LIKE '%@__DOMINIO__'];
 List<Object> rows = (List<Object>) JSON.deserializeUntyped(dados);
@@ -1042,7 +1166,8 @@ for (OpportunityContactRole r : [SELECT Contact.Email, OpportunityId FROM Opport
         WHERE Contact.Email IN :enderecos AND Opportunity.IsClosed = false]) {
     negocios.put(r.Contact.Email, r.OpportunityId);
 }
-String eu = UserInfo.getUserEmail();
+User rep = [SELECT Id, Email FROM User WHERE Username = '__REP__'];
+String eu = rep.Email;
 Datetime agora = Datetime.now();
 List<EmailMessage> recebidos = new List<EmailMessage>();
 for (Object x : rows) {
@@ -1063,7 +1188,7 @@ for (Integer i = 0; i < rows.size(); i++) {
     EmailMessage e = recebidos[i];
     Contact c = pessoas.get((String) m.get('de'));
     ligacoes.add(new EmailMessageRelation(EmailMessageId = e.Id, RelationId = c.Id, RelationType = 'FromAddress'));
-    ligacoes.add(new EmailMessageRelation(EmailMessageId = e.Id, RelationId = UserInfo.getUserId(), RelationType = 'ToAddress'));
+    ligacoes.add(new EmailMessageRelation(EmailMessageId = e.Id, RelationId = rep.Id, RelationType = 'ToAddress'));
     Map<String, Object> r = (Map<String, Object>) m.get('resposta');
     if (r == null) { continue; }
     Datetime quando = agora.addHours(-Integer.valueOf(r.get('horas')));
@@ -1074,7 +1199,7 @@ for (Integer i = 0; i < rows.size(); i++) {
         e.Status = '2';
     } else {
         chamadas.add(new Task(WhatId = e.RelatedToId, WhoId = c.Id, Subject = (String) r.get('assunto'), TaskSubtype = 'Call',
-            Status = 'Completed', Priority = 'Normal', ActivityDate = quando.date(), CreatedDate = quando));
+            Status = 'Completed', Priority = 'Normal', ActivityDate = quando.date(), CreatedDate = quando, OwnerId = rep.Id));
     }
 }
 insert ligacoes;
@@ -1082,7 +1207,7 @@ insert respostas;
 List<EmailMessageRelation> ligacoesRespostas = new List<EmailMessageRelation>();
 Set<Id> tarefasRespostas = new Set<Id>();
 for (Integer i = 0; i < respostas.size(); i++) {
-    ligacoesRespostas.add(new EmailMessageRelation(EmailMessageId = respostas[i].Id, RelationId = UserInfo.getUserId(), RelationType = 'FromAddress'));
+    ligacoesRespostas.add(new EmailMessageRelation(EmailMessageId = respostas[i].Id, RelationId = rep.Id, RelationType = 'FromAddress'));
     ligacoesRespostas.add(new EmailMessageRelation(EmailMessageId = respostas[i].Id, RelationId = respondidos[i], RelationType = 'ToAddress'));
 }
 insert ligacoesRespostas;
@@ -1093,7 +1218,7 @@ for (Task t : abertas) { t.LOBA_Email_Aberto__c = true; }
 update abertas;
 insert chamadas;
 System.debug(LoggingLevel.ERROR, 'RESULT inserted ' + recebidos.size() + ' emails recebidos, ' + respostas.size() + ' respostas e ' + chamadas.size() + ' chamadas');
-""".replace("__DOMINIO__", EMAIL_DOMINIO)
+""".replace("__DOMINIO__", EMAIL_DOMINIO).replace("__REP__", REP)
 
 
 def apex_lit(s):
@@ -1156,26 +1281,35 @@ propostas = [o for o in opps if o.get("proposta")]
 n_propostas = {e: sum(1 for o in propostas if o["proposta"]["campos"]["Status"] == e)
                for e in ("Presented", "Accepted", "Denied")}
 ganhas = [o for o in fechadas if o["campos"]["StageName"] == "Ganha"]
+recentes = [o for o in fechadas if o not in antigas]
+ganhas_recentes = [o for o in recentes if o["campos"]["StageName"] == "Ganha"]
+n_versoes = sum(1 for o in opps if o.get("versao"))
 md = [
     "# Passo 3 · histórico e registos de demonstração",
     "",
     f"Gerado por `scripts/passo3/build_historico.py` (data de referência {HOJE}). **Tudo é simulado** e marcado: as "
     f"oportunidades começam a descrição por “{MARCA}”, os contactos são pessoas fictícias com email "
-    f"`@{EMAIL_DOMINIO}`. As contas, os produtos e os preços vêm dos Passos 1 e 2.",
+    f"`@{EMAIL_DOMINIO}`. As contas, os produtos e os preços vêm dos Passos 1 e 2. Desde o Passo 7, as "
+    "oportunidades, as propostas, as tarefas e as reuniões são do comercial Ricardo Quaresma.",
     "",
     "| Registo | Quantidade |",
     "| --- | --- |",
     f"| Contas com oportunidades | {len({o['conta'] for o in opps})} |",
     f"| Contactos (fictícios) | {len(contactos)} |",
-    f"| Oportunidades fechadas ({INICIO:%m/%Y} a {HOJE:%m/%Y}) | {len(fechadas)}: {len(ganhas)} ganhas, "
-    f"{len(fechadas) - len(ganhas)} perdidas |",
+    f"| Oportunidades fechadas ({INICIO:%m/%Y} a {HOJE:%m/%Y}) | {len(recentes)}: {len(ganhas_recentes)} ganhas, "
+    f"{len(recentes) - len(ganhas_recentes)} perdidas |",
+    "| Primeiras compras antigas (Passo 7, desconto de fidelização) | "
+    + ", ".join(f"{cel(o['conta'])} {o['_fecho']:%m/%Y}" for o in antigas) + " |",
     f"| Oportunidades abertas | {len(abertas)} |",
     f"| Linhas de produto | {n_linhas} |",
     f"| Tarefas (chamadas e emails) | {n_tarefas} |",
     f"| Reuniões com resumo | {n_eventos} |",
     f"| Papéis de contacto | {n_papeis} |",
     f"| Propostas (Quotes sincronizadas com a oportunidade) | {len(propostas)}: {n_propostas['Presented']} "
-    f"apresentadas, {n_propostas['Accepted']} aceites, {n_propostas['Denied']} recusadas |",
+    f"apresentadas, {n_propostas['Accepted']} aceites, {n_propostas['Denied']} recusadas (com o motivo e as "
+    f"palavras do cliente) |",
+    f"| Primeiras versões substituídas (Passo 7) | {n_versoes}, {round((FATOR_VERSAO - 1) * 100)} % mais caras, em "
+    f"oportunidades perdidas |",
     "",
     "## Registos de demonstração",
     "",
@@ -1205,7 +1339,7 @@ for o in sorted(abertas, key=lambda o: -o["risco"]["score"]):
               f"{'sim' if r['emails'] else ''} | {'sim' if r['sem_decisor'] else ''} | {r['nivel']} ({r['score']:g}) |")
 md += ["", "## Histórico fechado por mês", "", "| Mês | Ganhas | Valor ganho | Perdidas |", "| --- | --- | --- | --- |"]
 por_mes = {}
-for o in fechadas:
+for o in recentes:
     m = o["_fecho"].strftime("%Y-%m")
     g, v, p = por_mes.get(m, (0, 0, 0))
     if o["campos"]["StageName"] == "Ganha":
@@ -1231,7 +1365,7 @@ for c in contactos:
 NOME_CONTACTO = {c["key"]: f'{c["campos"]["FirstName"]} {c["campos"]["LastName"]}' for c in contactos}
 CONTA_CONTACTO = {c["key"]: c["conta"] for c in contactos}
 md += ["", "## Emails de clientes (Passo 6, emails por responder)", "",
-       "Recebidos por quem corre o último script, com a hora contada para trás a partir desse momento. Seis esperam "
+       "Recebidos pelo comercial Ricardo Quaresma, com a hora contada para trás a partir do momento em que o último script corre. Seis esperam "
        "resposta; dois já foram respondidos (por email e por chamada) e não aparecem na lista do agente.", "",
        "| De | Conta | Há (horas) | Estado | Assunto | Resposta |", "| --- | --- | --- | --- | --- | --- |"]
 ESTADO = {"0": "Novo", "1": "Lido"}

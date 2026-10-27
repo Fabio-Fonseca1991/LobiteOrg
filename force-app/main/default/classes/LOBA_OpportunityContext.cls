@@ -9,6 +9,13 @@
  * Boolean ignored = context.lastEmailsUnopened;
  */
 public with sharing class LOBA_OpportunityContext {
+  /** Quote statuses of a proposal the client hasn't received yet (Passo 7: the rep validates, the manager approves). */
+  public static final Set<String> QUOTE_NOT_SENT = new Set<String>{
+    'Draft',
+    'In Review',
+    'Approved'
+  };
+
   // ─── Opportunity ─────────────────────────────────────────────────────
 
   /** Opportunity Id. */
@@ -118,7 +125,7 @@ public with sharing class LOBA_OpportunityContext {
   public List<Purchase> purchases { get; set; }
   /** How similar opportunities closed in the last 12 months. */
   public SimilarDeals similarDeals { get; set; }
-  /** The deal's proposal (Quote): the synced one, else the latest; null when there is none. */
+  /** The deal's proposal (Quote): the synced one, else the latest, skipping replaced versions; null when there is none. */
   public Proposal proposal { get; set; }
   /** How many proposals (Quote versions) the deal has. */
   public Integer proposalCount { get; set; }
@@ -183,18 +190,18 @@ public with sharing class LOBA_OpportunityContext {
   }
 
   /**
-   * The proposal sent to the client: a Quote on the opportunity.
+   * The proposal: a Quote on the opportunity, sent to the client or still being prepared.
    */
   public class Proposal {
     /** Quote Id. */
     public Id quoteId { get; set; }
     /** Quote number, e.g. "00000012". */
     public String quoteNumber { get; set; }
-    /** Status in pt-PT, e.g. "Apresentada". */
+    /** Status in pt-PT, e.g. "Apresentada", with ", substituída" when every version was replaced. */
     public String status { get; set; }
     /** Status API value, e.g. "Presented". */
     public String statusValue { get; set; }
-    /** Day it was created (sent). */
+    /** Day it was created (sent); null while the client hasn't received it. */
     public Date sentDate { get; set; }
     /** Valid until. */
     public Date expirationDate { get; set; }
@@ -204,6 +211,14 @@ public with sharing class LOBA_OpportunityContext {
     public Decimal total { get; set; }
     /** True when it is synced with the opportunity. */
     public Boolean synced { get; set; }
+
+    /**
+     * Whether the client hasn't received it yet (Draft, In Review or Approved).
+     * @return True before it is presented
+     */
+    public Boolean notYetSent() {
+      return QUOTE_NOT_SENT.contains(statusValue);
+    }
   }
 
   /**

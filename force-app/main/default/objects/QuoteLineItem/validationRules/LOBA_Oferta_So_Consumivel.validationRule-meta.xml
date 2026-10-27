@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>LOBA_Oferta_So_Consumivel</fullName>
+    <active>true</active>
+    <description
+  >Oferta só num consumível a 100 % (o químico de um equipamento Premium). As ofertas ficam fora do maior desconto, logo outra linha marcada oferta contornaria a aprovação. Numa fórmula, 100 % é 1.</description>
+    <errorConditionFormula>AND(
+  LOBA_Oferta__c,
+  OR(
+    TEXT(Product2.LOBA_Classe_Linha__c) &lt;&gt; &quot;Consumivel&quot;,
+    BLANKVALUE(Discount, 0) &lt;&gt; 1
+  )
+)</errorConditionFormula>
+    <errorDisplayField>LOBA_Oferta__c</errorDisplayField>
+    <errorMessage>Só um consumível a 100 % pode ser oferta.</errorMessage>
+</ValidationRule>

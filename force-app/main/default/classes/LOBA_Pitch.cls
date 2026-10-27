@@ -28,6 +28,12 @@ public with sharing class LOBA_Pitch {
     'Accepted',
     DENIED
   };
+  /** What to do first with a proposal the client hasn't received yet, by status (Passo 7). */
+  private static final Map<String, String> UNSENT_STEP = new Map<String, String>{
+    'Draft' => 'valida-a no Quotation Manager antes de a apresentar',
+    'In Review' => 'espera pela aprovação do teu gestor antes de a apresentar',
+    'Approved' => 'apresenta-a e regista a entrega no Quotation Manager'
+  };
   /** The pitch tells what they asked for, why LOBA, then why now, and ends with the ask. */
   private static final List<LOBA_PitchArgumentos.ArgumentKind> DISPLAY_ORDER = new List<LOBA_PitchArgumentos.ArgumentKind>{
     LOBA_PitchArgumentos.ArgumentKind.FIT,
@@ -263,6 +269,16 @@ public with sharing class LOBA_Pitch {
     LOBA_OpportunityContext context,
     Date today
   ) {
+    if (
+      (context.stage == STAGE_PROPOSAL || context.stage == STAGE_NEGOTIATION) &&
+      context.proposal?.notYetSent() == true
+    ) {
+      String untilClose = closeDateLimit(context, today);
+      return 'apresentar a proposta' +
+        (String.isBlank(untilClose)
+          ? ' e combinar a data da decisão'
+          : ' e pedir a decisão' + untilClose);
+    }
     if (context.stage == STAGE_PROPOSAL || context.stage == STAGE_NEGOTIATION) {
       Boolean newVersion = needsNewProposal(context.proposal);
       return (context.stage == STAGE_NEGOTIATION
@@ -331,10 +347,12 @@ public with sharing class LOBA_Pitch {
   private static Boolean needsNewProposal(
     LOBA_OpportunityContext.Proposal proposal
   ) {
+    // An unsent proposal can't have expired: its validity starts when it is presented.
     return proposal == null ||
       proposal.statusValue == DENIED ||
       (proposal.daysToExpiry != null &&
       proposal.daysToExpiry < 0 &&
+      !proposal.notYetSent() &&
       !FINAL_QUOTE_STATUSES.contains(proposal.statusValue));
   }
 
@@ -386,6 +404,13 @@ public with sharing class LOBA_Pitch {
     if (context.stage == STAGE_PROPOSAL || context.stage == STAGE_NEGOTIATION) {
       if (proposal == null) {
         steps.add('não há proposta registada: prepara-a antes');
+      } else if (proposal.notYetSent()) {
+        steps.add(
+          'a proposta ainda não foi enviada ao cliente (' +
+            proposal.status.toLowerCase() +
+            '): ' +
+            UNSENT_STEP.get(proposal.statusValue)
+        );
       } else if (proposal.statusValue == DENIED) {
         steps.add('a última proposta foi recusada: prepara uma nova versão');
       } else if (needsNewProposal(proposal)) {

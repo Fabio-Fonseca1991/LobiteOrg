@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<CustomObject xmlns="http://soap.sforce.com/2006/04/metadata">
+    <description
+  >Limites do Quotation Manager (Passo 7): aprovação, descontos, oferta, validade. Valores sem IVA.</description>
+    <label>LOBA Regra de Proposta</label>
+    <pluralLabel>LOBA Regras de Proposta</pluralLabel>
+    <visibility>Public</visibility>
+</CustomObject>

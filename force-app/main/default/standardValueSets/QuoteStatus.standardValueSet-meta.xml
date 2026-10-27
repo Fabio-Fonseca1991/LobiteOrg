@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="UTF-8"?>
+<?xml version="1.0" encoding="UTF-8" ?>
 <StandardValueSet xmlns="http://soap.sforce.com/2006/04/metadata">
     <sorted>false</sorted>
     <standardValue>
@@ -12,6 +12,7 @@
         <default>false</default>
         <label>Needs Review</label>
         <allowEmail>true</allowEmail>
+        <isActive>false</isActive>
     </standardValue>
     <standardValue>
         <fullName>In Review</fullName>
@@ -30,6 +31,7 @@
         <default>false</default>
         <label>Rejected</label>
         <allowEmail>true</allowEmail>
+        <isActive>false</isActive>
     </standardValue>
     <standardValue>
         <fullName>Presented</fullName>

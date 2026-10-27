@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
     <fullName>LOBA_Proposta_Validada</fullName>
-    <active>true</active>
+    <active>false</active>
     <description
-  >Propostas têm de ser validadas pelo comercial antes de aprovadas, apresentadas ou aceites.</description>
+  >Desativada no Passo 7: substituída por LOBA_Apresentar_Exige_Validacao e pelo processo de aprovação.</description>
     <errorConditionFormula>AND(
   OR(
     ISPICKVAL(Status, "Approved"),

@@ -2,17 +2,25 @@
 <CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
     <fullName>LOBA_Etapa_Proposta__c</fullName>
     <description
-  >Assistente LOBA · Onde está o processo do Quotation Manager. Vazia nos Contratos.</description>
-    <inlineHelpText
-  >Calculada: necessidades, produtos, proposta.</inlineHelpText>
-    <label>Etapa da proposta</label>
-    <formula>IF(RecordType.DeveloperName = "LOBA_Contrato", "",
-IF(NOT(ISBLANK(SyncedQuoteId)), "4 · Proposta criada",
-IF(HasOpportunityLineItem, "3 · Produtos adicionados",
-IF(NOT(ISBLANK(LOBA_Necessidades_Validadas_Em__c)), "2 · Necessidades validadas",
-"1 · Necessidades por validar"))))</formula>
+  >Assistente LOBA · Onde está o processo do Quotation Manager (Passo 7: também nos Contratos, e o estado da proposta sincronizada).</description>
+    <externalId>false</externalId>
+    <formula>IF(NOT(ISBLANK(SyncedQuoteId)),
+  CASE(TEXT(SyncedQuote.Status),
+    &quot;In Review&quot;, &quot;5 · Em aprovação&quot;,
+    &quot;Approved&quot;, &quot;6 · Aprovada&quot;,
+    &quot;Presented&quot;, &quot;7 · Apresentada&quot;,
+    &quot;Accepted&quot;, &quot;8 · Aceite&quot;,
+    &quot;Denied&quot;, &quot;8 · Recusada&quot;,
+    &quot;4 · Proposta criada&quot;),
+IF(HasOpportunityLineItem, &quot;3 · Produtos adicionados&quot;,
+IF(NOT(ISBLANK(LOBA_Necessidades_Validadas_Em__c)), &quot;2 · Necessidades validadas&quot;,
+&quot;1 · Necessidades por validar&quot;)))</formula>
     <formulaTreatBlanksAs>BlankAsZero</formulaTreatBlanksAs>
-    <trackFeedHistory>false</trackFeedHistory>
-    <trackHistory>false</trackHistory>
+    <inlineHelpText
+  >Calculada: necessidades, produtos, proposta e o estado dela.</inlineHelpText>
+    <label>Etapa da proposta</label>
+    <required>false</required>
+    <trackTrending>false</trackTrending>
     <type>Text</type>
+    <unique>false</unique>
 </CustomField>

@@ -185,11 +185,15 @@ public with sharing class LOBA_OpportunityContextFormatter {
       proposal.status,
       formatMoney(proposal.total)
     };
-    if (proposal.sentDate != null) {
+    if (proposal.notYetSent()) {
+      parts.add('ainda não enviada ao cliente');
+    } else if (proposal.sentDate != null) {
       parts.add('enviada a ' + formatDate(proposal.sentDate));
     }
+    // The validity starts when it is presented (LOBA_QuoteHandler) and ends with the client's answer.
     if (
       proposal.expirationDate != null &&
+      !proposal.notYetSent() &&
       !FINAL_QUOTE_STATUSES.contains(proposal.statusValue)
     ) {
       parts.add(

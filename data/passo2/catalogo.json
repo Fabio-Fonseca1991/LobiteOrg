@@ -16,7 +16,9 @@
     "LOBA_Eficiencia_Energetica__c": "Alta",
     "LOBA_Garantia_Anos__c": 2,
     "LOBA_Ruido_dB__c": 58,
-    "Preco": 11900
+    "LOBA_Classe_Linha__c": "Equipamento",
+    "Preco": 11900,
+    "QuimicoOferta": null
   },
   {
     "ProductCode": "LOBA-CF-02",
@@ -24,7 +26,7 @@
     "Family": "Confecao",
     "Description": "Forno combinado de 10 tabuleiros GN 1/1, com cocção noturna, programas por produto e registo HACCP. Para cozinhas de hotel ou restaurante com 150 a 400 refeições por dia e serviço de banquetes. Preço simulado para a demo.",
     "LOBA_Gama__c": "Premium",
-    "LOBA_Tipos_Plausiveis__c": "Hotel;Pousada;Restaurante",
+    "LOBA_Tipos_Plausiveis__c": "Hotel;Pousada;Hotel rural;Restaurante",
     "LOBA_Energia__c": "Eletrica",
     "LOBA_Potencia_kW__c": 18.9,
     "LOBA_Refeicoes_Dia_Min__c": 150,
@@ -35,7 +37,9 @@
     "LOBA_Eficiencia_Energetica__c": "Alta",
     "LOBA_Garantia_Anos__c": 3,
     "LOBA_Ruido_dB__c": 60,
-    "Preco": 17800
+    "LOBA_Classe_Linha__c": "Equipamento",
+    "Preco": 17800,
+    "QuimicoOferta": "LOBA-CS-03"
   },
   {
     "ProductCode": "LOBA-CF-03",
@@ -54,7 +58,9 @@
     "LOBA_Eficiencia_Energetica__c": "Media",
     "LOBA_Garantia_Anos__c": 3,
     "LOBA_Ruido_dB__c": 62,
-    "Preco": 18900
+    "LOBA_Classe_Linha__c": "Equipamento",
+    "Preco": 18900,
+    "QuimicoOferta": "LOBA-CS-03"
   },
   {
     "ProductCode": "LOBA-CF-04",
@@ -73,7 +79,9 @@
     "LOBA_Eficiencia_Energetica__c": "Media",
     "LOBA_Garantia_Anos__c": 1,
     "LOBA_Ruido_dB__c": 55,
-    "Preco": 2650
+    "LOBA_Classe_Linha__c": "Equipamento",
+    "Preco": 2650,
+    "QuimicoOferta": null
   },
   {
     "ProductCode": "LOBA-CF-05",
@@ -92,7 +100,9 @@
     "LOBA_Eficiencia_Energetica__c": "Baixa",
     "LOBA_Garantia_Anos__c": 2,
     "LOBA_Ruido_dB__c": 52,
-    "Preco": 3400
+    "LOBA_Classe_Linha__c": "Equipamento",
+    "Preco": 3400,
+    "QuimicoOferta": null
   },
   {
     "ProductCode": "LOBA-CF-06",
@@ -111,7 +121,9 @@
     "LOBA_Eficiencia_Energetica__c": "Alta",
     "LOBA_Garantia_Anos__c": 2,
     "LOBA_Ruido_dB__c": 45,
-    "Preco": 5200
+    "LOBA_Classe_Linha__c": "Equipamento",
+    "Preco": 5200,
+    "QuimicoOferta": null
   },
   {
     "ProductCode": "LOBA-CF-07",
@@ -130,7 +142,9 @@
     "LOBA_Eficiencia_Energetica__c": "Media",
     "LOBA_Garantia_Anos__c": 2,
     "LOBA_Ruido_dB__c": 50,
-    "Preco": 2900
+    "LOBA_Classe_Linha__c": "Equipamento",
+    "Preco": 2900,
+    "QuimicoOferta": null
   },
   {
     "ProductCode": "LOBA-CF-08",
@@ -149,7 +163,9 @@
     "LOBA_Eficiencia_Energetica__c": "Baixa",
     "LOBA_Garantia_Anos__c": 1,
     "LOBA_Ruido_dB__c": 48,
-    "Preco": 1650
+    "LOBA_Classe_Linha__c": "Equipamento",
+    "Preco": 1650,
+    "QuimicoOferta": null
   },
   {
     "ProductCode": "LOBA-CF-09",
@@ -168,7 +184,9 @@
     "LOBA_Eficiencia_Energetica__c": "Media",
     "LOBA_Garantia_Anos__c": 3,
     "LOBA_Ruido_dB__c": 52,
-    "Preco": 14500
+    "LOBA_Classe_Linha__c": "Equipamento",
+    "Preco": 14500,
+    "QuimicoOferta": "LOBA-CS-07"
   },
   {
     "ProductCode": "LOBA-CF-10",
@@ -187,7 +205,9 @@
     "LOBA_Eficiencia_Energetica__c": "Media",
     "LOBA_Garantia_Anos__c": 2,
     "LOBA_Ruido_dB__c": 45,
-    "Preco": 590
+    "LOBA_Classe_Linha__c": "Equipamento",
+    "Preco": 590,
+    "QuimicoOferta": null
   },
   {
     "ProductCode": "LOBA-FR-01",
@@ -206,7 +226,9 @@
     "LOBA_Eficiencia_Energetica__c": "Media",
     "LOBA_Garantia_Anos__c": 2,
     "LOBA_Ruido_dB__c": 48,
-    "Preco": 1950
+    "LOBA_Classe_Linha__c": "Equipamento",
+    "Preco": 1950,
+    "QuimicoOferta": null
   },
   {
     "ProductCode": "LOBA-FR-02",
@@ -225,7 +247,9 @@
     "LOBA_Eficiencia_Energetica__c": "Alta",
     "LOBA_Garantia_Anos__c": 3,
     "LOBA_Ruido_dB__c": 50,
-    "Preco": 3150
+    "LOBA_Classe_Linha__c": "Equipamento",
+    "Preco": 3150,
+    "QuimicoOferta": null
   },
   {
     "ProductCode": "LOBA-FR-03",
@@ -244,7 +268,9 @@
     "LOBA_Eficiencia_Energetica__c": "Media",
     "LOBA_Garantia_Anos__c": 2,
     "LOBA_Ruido_dB__c": 49,
-    "Preco": 2400
+    "LOBA_Classe_Linha__c": "Equipamento",
+    "Preco": 2400,
+    "QuimicoOferta": null
   },
   {
     "ProductCode": "LOBA-FR-04",
@@ -252,7 +278,7 @@
     "Family": "Frio e conservacao",
     "Description": "Abatedor rápido de temperatura para 5 tabuleiros GN, de +70 °C a +3 °C em 90 minutos. Permite cozinhar antes e servir depois com segurança: banquetes, take-away e pastelaria. Preço simulado para a demo.",
     "LOBA_Gama__c": "Profissional",
-    "LOBA_Tipos_Plausiveis__c": "Hotel;Pousada;Restaurante;Take-away;Pastelaria",
+    "LOBA_Tipos_Plausiveis__c": "Hotel;Pousada;Hotel rural;Restaurante;Take-away;Pastelaria",
     "LOBA_Energia__c": "Eletrica",
     "LOBA_Potencia_kW__c": 1.4,
     "LOBA_Refeicoes_Dia_Min__c": 50,
@@ -263,7 +289,9 @@
     "LOBA_Eficiencia_Energetica__c": "Media",
     "LOBA_Garantia_Anos__c": 2,
     "LOBA_Ruido_dB__c": 58,
-    "Preco": 6800
+    "LOBA_Classe_Linha__c": "Equipamento",
+    "Preco": 6800,
+    "QuimicoOferta": null
   },
   {
     "ProductCode": "LOBA-FR-05",
@@ -282,7 +310,9 @@
     "LOBA_Eficiencia_Energetica__c": "Alta",
     "LOBA_Garantia_Anos__c": 3,
     "LOBA_Ruido_dB__c": 52,
-    "Preco": 11500
+    "LOBA_Classe_Linha__c": "Equipamento",
+    "Preco": 11500,
+    "QuimicoOferta": "LOBA-CS-08"
   },
   {
     "ProductCode": "LOBA-FR-06",
@@ -301,7 +331,9 @@
     "LOBA_Eficiencia_Energetica__c": "Media",
     "LOBA_Garantia_Anos__c": 2,
     "LOBA_Ruido_dB__c": 47,
-    "Preco": 4300
+    "LOBA_Classe_Linha__c": "Equipamento",
+    "Preco": 4300,
+    "QuimicoOferta": null
   },
   {
     "ProductCode": "LOBA-FR-07",
@@ -320,7 +352,9 @@
     "LOBA_Eficiencia_Energetica__c": "Media",
     "LOBA_Garantia_Anos__c": 1,
     "LOBA_Ruido_dB__c": 55,
-    "Preco": 2150
+    "LOBA_Classe_Linha__c": "Equipamento",
+    "Preco": 2150,
+    "QuimicoOferta": null
   },
   {
     "ProductCode": "LOBA-LV-01",
@@ -339,7 +373,9 @@
     "LOBA_Eficiencia_Energetica__c": "Media",
     "LOBA_Garantia_Anos__c": 1,
     "LOBA_Ruido_dB__c": 60,
-    "Preco": 2250
+    "LOBA_Classe_Linha__c": "Equipamento",
+    "Preco": 2250,
+    "QuimicoOferta": null
   },
   {
     "ProductCode": "LOBA-LV-02",
@@ -358,7 +394,9 @@
     "LOBA_Eficiencia_Energetica__c": "Media",
     "LOBA_Garantia_Anos__c": 2,
     "LOBA_Ruido_dB__c": 62,
-    "Preco": 2950
+    "LOBA_Classe_Linha__c": "Equipamento",
+    "Preco": 2950,
+    "QuimicoOferta": null
   },
   {
     "ProductCode": "LOBA-LV-03",
@@ -377,7 +415,9 @@
     "LOBA_Eficiencia_Energetica__c": "Alta",
     "LOBA_Garantia_Anos__c": 3,
     "LOBA_Ruido_dB__c": 64,
-    "Preco": 5900
+    "LOBA_Classe_Linha__c": "Equipamento",
+    "Preco": 5900,
+    "QuimicoOferta": null
   },
   {
     "ProductCode": "LOBA-LV-04",
@@ -396,7 +436,9 @@
     "LOBA_Eficiencia_Energetica__c": "Alta",
     "LOBA_Garantia_Anos__c": 3,
     "LOBA_Ruido_dB__c": 68,
-    "Preco": 26000
+    "LOBA_Classe_Linha__c": "Equipamento",
+    "Preco": 26000,
+    "QuimicoOferta": "LOBA-CS-01"
   },
   {
     "ProductCode": "LOBA-CB-01",
@@ -415,7 +457,9 @@
     "LOBA_Eficiencia_Energetica__c": "Media",
     "LOBA_Garantia_Anos__c": 2,
     "LOBA_Ruido_dB__c": 62,
-    "Preco": 6400
+    "LOBA_Classe_Linha__c": "Equipamento",
+    "Preco": 6400,
+    "QuimicoOferta": null
   },
   {
     "ProductCode": "LOBA-CB-02",
@@ -434,7 +478,9 @@
     "LOBA_Eficiencia_Energetica__c": "Alta",
     "LOBA_Garantia_Anos__c": 3,
     "LOBA_Ruido_dB__c": 60,
-    "Preco": 10900
+    "LOBA_Classe_Linha__c": "Equipamento",
+    "Preco": 10900,
+    "QuimicoOferta": "LOBA-CS-05"
   },
   {
     "ProductCode": "LOBA-CB-03",
@@ -453,7 +499,9 @@
     "LOBA_Eficiencia_Energetica__c": "Media",
     "LOBA_Garantia_Anos__c": 2,
     "LOBA_Ruido_dB__c": 72,
-    "Preco": 1150
+    "LOBA_Classe_Linha__c": "Equipamento",
+    "Preco": 1150,
+    "QuimicoOferta": null
   },
   {
     "ProductCode": "LOBA-CB-04",
@@ -472,7 +520,9 @@
     "LOBA_Eficiencia_Energetica__c": "Media",
     "LOBA_Garantia_Anos__c": 2,
     "LOBA_Ruido_dB__c": 58,
-    "Preco": 7300
+    "LOBA_Classe_Linha__c": "Equipamento",
+    "Preco": 7300,
+    "QuimicoOferta": null
   },
   {
     "ProductCode": "LOBA-CS-01",
@@ -491,7 +541,9 @@
     "LOBA_Eficiencia_Energetica__c": null,
     "LOBA_Garantia_Anos__c": null,
     "LOBA_Ruido_dB__c": null,
-    "Preco": 64
+    "LOBA_Classe_Linha__c": "Consumivel",
+    "Preco": 64,
+    "QuimicoOferta": null
   },
   {
     "ProductCode": "LOBA-CS-02",
@@ -510,7 +562,9 @@
     "LOBA_Eficiencia_Energetica__c": null,
     "LOBA_Garantia_Anos__c": null,
     "LOBA_Ruido_dB__c": null,
-    "Preco": 72
+    "LOBA_Classe_Linha__c": "Consumivel",
+    "Preco": 72,
+    "QuimicoOferta": null
   },
   {
     "ProductCode": "LOBA-CS-03",
@@ -529,7 +583,9 @@
     "LOBA_Eficiencia_Energetica__c": null,
     "LOBA_Garantia_Anos__c": null,
     "LOBA_Ruido_dB__c": null,
-    "Preco": 89
+    "LOBA_Classe_Linha__c": "Consumivel",
+    "Preco": 89,
+    "QuimicoOferta": null
   },
   {
     "ProductCode": "LOBA-CS-04",
@@ -548,7 +604,93 @@
     "LOBA_Eficiencia_Energetica__c": null,
     "LOBA_Garantia_Anos__c": null,
     "LOBA_Ruido_dB__c": null,
-    "Preco": 38
+    "LOBA_Classe_Linha__c": "Consumivel",
+    "Preco": 38,
+    "QuimicoOferta": null
+  },
+  {
+    "ProductCode": "LOBA-CS-05",
+    "Name": "Pastilhas de limpeza para máquina de café, 100 unidades",
+    "Family": "Consumiveis",
+    "Description": "Pastilhas para a limpeza diária dos grupos e circuitos das máquinas de café espresso, em embalagem de 100. Mantêm o sabor do café e a garantia da máquina. Preço simulado para a demo.",
+    "LOBA_Gama__c": null,
+    "LOBA_Tipos_Plausiveis__c": "Hotel;Pousada;Hotel rural;Restaurante;Cafe;Pastelaria;Bar",
+    "LOBA_Energia__c": "Nao aplicavel",
+    "LOBA_Potencia_kW__c": null,
+    "LOBA_Refeicoes_Dia_Min__c": null,
+    "LOBA_Refeicoes_Dia_Max__c": null,
+    "LOBA_Area_Ocupada_m2__c": null,
+    "LOBA_Prazo_Entrega_Dias__c": 3,
+    "LOBA_Capacidade__c": null,
+    "LOBA_Eficiencia_Energetica__c": null,
+    "LOBA_Garantia_Anos__c": null,
+    "LOBA_Ruido_dB__c": null,
+    "LOBA_Classe_Linha__c": "Consumivel",
+    "Preco": 45,
+    "QuimicoOferta": null
+  },
+  {
+    "ProductCode": "LOBA-CS-06",
+    "Name": "Descalcificante para máquina de café, 4 × 1 L",
+    "Family": "Consumiveis",
+    "Description": "Descalcificante líquido para caldeiras de máquinas de café profissionais, em caixa de 4 garrafas de 1 litro. Previne o calcário nas caldeiras e nas resistências. Preço simulado para a demo.",
+    "LOBA_Gama__c": null,
+    "LOBA_Tipos_Plausiveis__c": "Hotel;Pousada;Hotel rural;Restaurante;Cafe;Pastelaria;Bar",
+    "LOBA_Energia__c": "Nao aplicavel",
+    "LOBA_Potencia_kW__c": null,
+    "LOBA_Refeicoes_Dia_Min__c": null,
+    "LOBA_Refeicoes_Dia_Max__c": null,
+    "LOBA_Area_Ocupada_m2__c": null,
+    "LOBA_Prazo_Entrega_Dias__c": 3,
+    "LOBA_Capacidade__c": null,
+    "LOBA_Eficiencia_Energetica__c": null,
+    "LOBA_Garantia_Anos__c": null,
+    "LOBA_Ruido_dB__c": null,
+    "LOBA_Classe_Linha__c": "Consumivel",
+    "Preco": 58,
+    "QuimicoOferta": null
+  },
+  {
+    "ProductCode": "LOBA-CS-07",
+    "Name": "Desengordurante para marmita basculante, 4 × 5 L",
+    "Family": "Consumiveis",
+    "Description": "Desengordurante alcalino para a cuba e a tampa das marmitas basculantes, em caixa de 4 garrafões de 5 litros. Seguro para aço inoxidável. Preço simulado para a demo.",
+    "LOBA_Gama__c": null,
+    "LOBA_Tipos_Plausiveis__c": "Hotel",
+    "LOBA_Energia__c": "Nao aplicavel",
+    "LOBA_Potencia_kW__c": null,
+    "LOBA_Refeicoes_Dia_Min__c": null,
+    "LOBA_Refeicoes_Dia_Max__c": null,
+    "LOBA_Area_Ocupada_m2__c": null,
+    "LOBA_Prazo_Entrega_Dias__c": 3,
+    "LOBA_Capacidade__c": null,
+    "LOBA_Eficiencia_Energetica__c": null,
+    "LOBA_Garantia_Anos__c": null,
+    "LOBA_Ruido_dB__c": null,
+    "LOBA_Classe_Linha__c": "Consumivel",
+    "Preco": 69,
+    "QuimicoOferta": null
+  },
+  {
+    "ProductCode": "LOBA-CS-08",
+    "Name": "Higienizante para câmaras frigoríficas, 4 × 5 L",
+    "Family": "Consumiveis",
+    "Description": "Higienizante para paredes, prateleiras e evaporadores de câmaras frigoríficas, sem enxaguamento, em caixa de 4 garrafões de 5 litros. Preço simulado para a demo.",
+    "LOBA_Gama__c": null,
+    "LOBA_Tipos_Plausiveis__c": "Hotel;Pousada;Restaurante",
+    "LOBA_Energia__c": "Nao aplicavel",
+    "LOBA_Potencia_kW__c": null,
+    "LOBA_Refeicoes_Dia_Min__c": null,
+    "LOBA_Refeicoes_Dia_Max__c": null,
+    "LOBA_Area_Ocupada_m2__c": null,
+    "LOBA_Prazo_Entrega_Dias__c": 3,
+    "LOBA_Capacidade__c": null,
+    "LOBA_Eficiencia_Energetica__c": null,
+    "LOBA_Garantia_Anos__c": null,
+    "LOBA_Ruido_dB__c": null,
+    "LOBA_Classe_Linha__c": "Consumivel",
+    "Preco": 74,
+    "QuimicoOferta": null
   },
   {
     "ProductCode": "LOBA-AT-01",
@@ -567,7 +709,9 @@
     "LOBA_Eficiencia_Energetica__c": null,
     "LOBA_Garantia_Anos__c": null,
     "LOBA_Ruido_dB__c": null,
-    "Preco": 690
+    "LOBA_Classe_Linha__c": "Contrato",
+    "Preco": 690,
+    "QuimicoOferta": null
   },
   {
     "ProductCode": "LOBA-AT-02",
@@ -586,7 +730,9 @@
     "LOBA_Eficiencia_Energetica__c": null,
     "LOBA_Garantia_Anos__c": null,
     "LOBA_Ruido_dB__c": null,
-    "Preco": 1650
+    "LOBA_Classe_Linha__c": "Contrato",
+    "Preco": 1650,
+    "QuimicoOferta": null
   },
   {
     "ProductCode": "LOBA-AT-03",
@@ -605,7 +751,9 @@
     "LOBA_Eficiencia_Energetica__c": null,
     "LOBA_Garantia_Anos__c": null,
     "LOBA_Ruido_dB__c": null,
-    "Preco": 3900
+    "LOBA_Classe_Linha__c": "Contrato",
+    "Preco": 3900,
+    "QuimicoOferta": null
   },
   {
     "ProductCode": "LOBA-AT-04",
@@ -624,7 +772,9 @@
     "LOBA_Eficiencia_Energetica__c": null,
     "LOBA_Garantia_Anos__c": null,
     "LOBA_Ruido_dB__c": null,
-    "Preco": 250
+    "LOBA_Classe_Linha__c": "Servico",
+    "Preco": 250,
+    "QuimicoOferta": null
   },
   {
     "ProductCode": "LOBA-AT-05",
@@ -643,6 +793,8 @@
     "LOBA_Eficiencia_Energetica__c": null,
     "LOBA_Garantia_Anos__c": null,
     "LOBA_Ruido_dB__c": null,
-    "Preco": 450
+    "LOBA_Classe_Linha__c": "Servico",
+    "Preco": 450,
+    "QuimicoOferta": null
   }
 ]

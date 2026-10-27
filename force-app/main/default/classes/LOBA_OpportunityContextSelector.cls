@@ -158,7 +158,8 @@ public inherited sharing class LOBA_OpportunityContextSelector {
         CreatedDate,
         ExpirationDate,
         GrandTotal,
-        IsSyncing
+        IsSyncing,
+        LOBA_Substituida__c
       FROM Quote
       WHERE OpportunityId IN :opportunityIds
       WITH USER_MODE

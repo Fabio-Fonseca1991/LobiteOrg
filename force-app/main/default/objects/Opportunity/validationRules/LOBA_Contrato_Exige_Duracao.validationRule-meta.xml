@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>LOBA_Contrato_Exige_Duracao</fullName>
+    <active>true</active>
+    <description
+  >Passo 7 · Um Contrato que entra em Negociação ou Ganha precisa da duração (o desconto plurianual depende dela).</description>
+    <errorConditionFormula>AND(
+  RecordType.DeveloperName = &quot;LOBA_Contrato&quot;,
+  OR(ISPICKVAL(StageName, &quot;Negociação&quot;), ISPICKVAL(StageName, &quot;Ganha&quot;)),
+  ISBLANK(TEXT(LOBA_Duracao_Contrato_Anos__c)),
+  OR(ISNEW(), ISCHANGED(StageName), ISCHANGED(LOBA_Duracao_Contrato_Anos__c))
+)</errorConditionFormula>
+    <errorDisplayField>LOBA_Duracao_Contrato_Anos__c</errorDisplayField>
+    <errorMessage>Indica a duração do contrato.</errorMessage>
+</ValidationRule>
