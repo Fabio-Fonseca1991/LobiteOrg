@@ -75,6 +75,7 @@ Plan: `quotation-manager-plano.md`; every task test-first (dry-run RED, then GRE
 | **6 (v6)**       | **25/26** | **26/26** | **26/26** | — (the topic miss is the off-topic case, which has no topic by design)                                                                                                                                                                                                       |
 | 7 (v7, 27 cases) | 25/27     | 25/27     | 24/27     | two correct answers misread by the judge (wording made precise); «abre a proposta da Ramiro» found nothing: the suite ran minutes after a reload, before the search index had the new quotes; two refusals didn't read the deal this time (the action check flips with that) |
 | **8 (v10)**      | **25/27** | **27/27** | **27/27** | — (topic: the off-topic case has none by design; «Abre a proposta da Cervejaria Ramiro» was recorded under `topic_selector` instead of `propostas`, with the right action and answer)                                                                                        |
+| **9 (v11)**      | 25/27     | **27/27** | 26/27     | «Abre a proposta da Cervejaria Ramiro» found nothing: the suite ran about two minutes after the reload, before the search index had the new quotes (as run 7); the topic misses as run 8                                                                                     |
 
 Each run judges free text with an LLM, so a case can flip between runs (run the suite some minutes after a reload, for the search index); the fixes went into the agent's routing, not into looser expectations, except where the judge misread a correct answer.
 
@@ -121,7 +122,7 @@ Fixed during the rehearsal: a quote's doubts said «Necessidades por validar: In
 
 - **Apex:** every LOBA test in the org after the last deploy (numbers in the ledger and below); Passo 7 dry-run 217 tests, no coverage warning.
 - **Code Analyzer** (Recommended rules, LOBA classes and triggers): 1 564 findings in 141 files: 0 critical, 10 high, 755 moderate, 796 low, 3 info. The 10 high are `ApexCRUDViolation`: 6 in the documented system-mode summaries (`LOBA_ResumoPropostas`, `LOBA_ResumoReunioes`: reps read those fields, never edit them), 4 reads around the approval (the approval history of a quote found in user mode, the user's own manager, the pending item to recall). User mode there is an optional follow-up, provided a Minimum Access submitter can still recall. The rest is test style (528 tests without `runAs`, 495 method names with underscores, 259 missing ApexDoc) and complexity (78 cyclomatic, 57 cognitive, 60 long parameter lists).
-- **Agent tests:** see the table above (27 cases; run 8 on v10: actions and outcomes 27/27).
+- **Agent tests:** see the table above (27 cases; run 8 on v10: actions and outcomes 27/27; run 9 on v11: actions 27/27, outcomes 26/27, the miss the search index after a reload).
 
 ### Lessons
 
