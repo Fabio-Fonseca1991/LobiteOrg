@@ -28,6 +28,13 @@ private class LOBA_AcoesPropostaTest {
     Assert.isFalse(small.precisaAprovacao, '17 800 €');
     Assert.isTrue(small.resumo.contains('podes apresentá-la'), small.resumo);
     Assert.isTrue(big.precisaAprovacao, '53 400 €');
+    Assert.isTrue(
+      big.resumo.endsWith(
+        'Precisa de aprovação do teu gestor antes de a apresentares.'
+      ),
+      'Says it, without asking what only the agent or the button does: ' +
+      big.resumo
+    );
     Assert.isTrue(read(bigQuote.Id).LOBA_Validada__c, 'Validated by the rep');
     // The agent's gate for the standard Submit for Approval action.
     Assert.isTrue(big.podeSubmeter, 'Validated, needs approval, has a manager');
@@ -162,6 +169,30 @@ private class LOBA_AcoesPropostaTest {
   }
 
   @IsTest
+  static void shouldSayItInPortuguese_WhenTheRecallIsRefused() {
+    User submitter = rep(true);
+    User other = rep(true);
+    Quote big;
+    System.runAs(submitter) {
+      big = newQuote(3);
+      validate(big.Id);
+      submit(big.Id, 'submeter');
+    }
+    LOBA_SubmeterAprovacao.Response recalled;
+    System.runAs(other) {
+      recalled = submit(big.Id, 'retirar');
+    }
+
+    Assert.isFalse(recalled.sucesso, 'Only the submitter takes it back');
+    Assert.areEqual(
+      'Não foi possível retirar a proposta da aprovação: só quem a submeteu a pode retirar; o gestor pode rejeitá-la.',
+      recalled.erro,
+      'pt-PT, without the platform text'
+    );
+    Assert.areEqual('In Review', read(big.Id).Status, 'Still in approval');
+  }
+
+  @IsTest
   static void shouldGiveTheManagersComment_WhenRejected() {
     User rep = rep(true);
     Quote big;
@@ -257,6 +288,121 @@ private class LOBA_AcoesPropostaTest {
       after.LOBA_Palavras_Cliente__c,
       'His words'
     );
+  }
+
+  @IsTest
+  static void shouldReadTheReasonFromWholeWords_AndAskBackWhenTwoFit() {
+    Assert.areEqual(
+      new List<String>{ 'Preco' },
+      LOBA_EstadoProposta.reasons('achou caro'),
+      '«caro»'
+    );
+    Assert.areEqual(
+      new List<String>{ 'Preco' },
+      LOBA_EstadoProposta.reasons('não gostou do prazo de pagamento'),
+      'Payment terms are price, not delivery'
+    );
+    Assert.areEqual(
+      new List<String>{ 'Prazo de entrega' },
+      LOBA_EstadoProposta.reasons('por causa do prazo'),
+      'A deadline'
+    );
+    Assert.areEqual(
+      new List<String>{ 'Concorrencia' },
+      LOBA_EstadoProposta.reasons('adiantou-se outro fornecedor'),
+      '«adiantou» is not «adiou»'
+    );
+    Assert.areEqual(
+      new List<String>{ 'Projeto adiado' },
+      LOBA_EstadoProposta.reasons('adiaram a obra'),
+      '«adiaram»'
+    );
+    Assert.areEqual(
+      new List<String>{ 'Preco' },
+      LOBA_EstadoProposta.reasons('achou caro para o que gasta'),
+      '«gasta» says nothing about energy'
+    );
+    Assert.isTrue(
+      LOBA_EstadoProposta.reasons('não querem gastar mais').isEmpty(),
+      'Unclear: asked back'
+    );
+    Assert.areEqual(
+      new List<String>{ 'Prazo de entrega', 'Eficiencia energetica' },
+      LOBA_EstadoProposta.reasons('demora muito e consome muita energia'),
+      'Two reasons'
+    );
+
+    Quote small = newQuote(1);
+    update new Quote(Id = small.Id, LOBA_Validada__c = true);
+    update new Quote(Id = small.Id, Status = 'Presented');
+    LOBA_EstadoProposta.Response two = state(
+      small.Id,
+      'recusada',
+      'demora muito e consome muita energia',
+      'Não serve.'
+    );
+
+    Assert.isFalse(two.sucesso, 'Asked back, not guessed');
+    Assert.areEqual(
+      'O motivo pode ser Prazo de entrega ou Eficiência energética: qual foi?',
+      two.erro,
+      'Both named'
+    );
+    Assert.areEqual('Presented', read(small.Id).Status, 'Nothing written');
+  }
+
+  @IsTest
+  static void shouldSayWhatWillBeRecorded_WithoutRecording_WhenReviewing() {
+    Quote small = newQuote(1);
+    update new Quote(Id = small.Id, LOBA_Validada__c = true);
+    update new Quote(Id = small.Id, Status = 'Presented');
+
+    LOBA_EstadoProposta.Response denied = review(
+      small.Id,
+      'recusaram',
+      'acharam caro',
+      '  Achou caro.  '
+    );
+    LOBA_EstadoProposta.Response noWords = review(
+      small.Id,
+      'recusada',
+      'caro',
+      ''
+    );
+    LOBA_EstadoProposta.Response accepted = review(
+      small.Id,
+      'aceitou',
+      null,
+      null
+    );
+
+    Assert.isTrue(denied.sucesso, 'Erro: ' + denied.erro);
+    Assert.areEqual('recusada', denied.estadoLido, 'State to record');
+    Assert.areEqual('Preco', denied.motivoLido, 'Reason to record');
+    Assert.areEqual('Achou caro.', denied.palavrasLidas, 'Words to record');
+    Assert.areEqual(
+      'Vou registar: proposta nº ' +
+        small.QuoteNumber +
+        ' recusada (Preço): «Achou caro.».',
+      denied.resumo,
+      'One line for the OK'
+    );
+    Assert.areEqual(
+      LOBA_EstadoProposta.ERROR_WORDS,
+      noWords.erro,
+      'The client\'s words are asked before the OK'
+    );
+    Assert.areEqual('aceite', accepted.estadoLido, 'Accepted');
+    Assert.areEqual('Presented', read(small.Id).Status, 'Nothing recorded');
+
+    LOBA_EstadoProposta.Response recorded = state(
+      small.Id,
+      denied.estadoLido,
+      denied.motivoLido,
+      denied.palavrasLidas
+    );
+    Assert.isTrue(recorded.sucesso, 'Erro: ' + recorded.erro);
+    Assert.areEqual('8 · Recusada', recorded.etapa, 'The step it moves to');
   }
 
   @IsTest
@@ -465,6 +611,23 @@ private class LOBA_AcoesPropostaTest {
     request.estado = status;
     request.motivo = reason;
     request.palavras = words;
+    return LOBA_EstadoProposta.mudar(
+      new List<LOBA_EstadoProposta.Request>{ request }
+    )[0];
+  }
+
+  private static LOBA_EstadoProposta.Response review(
+    String quote,
+    String status,
+    String reason,
+    String words
+  ) {
+    LOBA_EstadoProposta.Request request = new LOBA_EstadoProposta.Request();
+    request.proposta = quote;
+    request.estado = status;
+    request.motivo = reason;
+    request.palavras = words;
+    request.modo = 'rever';
     return LOBA_EstadoProposta.mudar(
       new List<LOBA_EstadoProposta.Request>{ request }
     )[0];

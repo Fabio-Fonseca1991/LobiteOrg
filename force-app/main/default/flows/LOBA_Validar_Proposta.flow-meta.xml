@@ -20,8 +20,30 @@
         <storeOutputAutomatically>true</storeOutputAutomatically>
     </actionCalls>
     <apiVersion>67.0</apiVersion>
+    <decisions>
+        <name>Enviar_Decisao</name>
+        <label>Enviar ao gestor?</label>
+        <locationX>176</locationX>
+        <locationY>458</locationY>
+        <defaultConnectorLabel>Não</defaultConnectorLabel>
+        <rules>
+            <name>Enviar_Sim</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>Enviar_ao_gestor</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <booleanValue>true</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Submeter</targetReference>
+            </connector>
+            <label>Sim</label>
+        </rules>
+    </decisions>
     <description
-  >Botão «Validar proposta» da Quote (Passo 7): o comercial confirma que reviu preços, riscos e dúvidas; a proposta em Rascunho fica validada por ele e o botão diz se precisa de aprovação do gestor.</description>
+  >Botão «Validar proposta» da Quote (Passo 7): o comercial confirma que reviu preços, riscos e dúvidas; a proposta em Rascunho fica validada por ele e o botão diz se precisa de aprovação do gestor. Quando precisa e pode, oferece enviá-la já ao gestor com a ação padrão Submit for Approval (Flow LOBA_Submeter_Aprovacao).</description>
     <environments>Default</environments>
     <interviewLabel
   >LOBA Validar proposta {!$Flow.CurrentDateTime}</interviewLabel>
@@ -111,11 +133,74 @@
         <allowBack>false</allowBack>
         <allowFinish>true</allowFinish>
         <allowPause>false</allowPause>
+        <connector>
+            <targetReference>Enviar_Decisao</targetReference>
+        </connector>
         <fields>
             <name>Mensagem</name>
             <fieldText
       >&lt;p&gt;{!Validar.resumo}{!Validar.erro}&lt;/p&gt;</fieldText>
             <fieldType>DisplayText</fieldType>
+        </fields>
+        <fields>
+            <name>Enviar_ao_gestor</name>
+            <dataType>Boolean</dataType>
+            <fieldText>Enviar já ao meu gestor para aprovação</fieldText>
+            <fieldType>InputField</fieldType>
+            <visibilityRule>
+                <conditionLogic>and</conditionLogic>
+                <conditions>
+                    <leftValueReference
+          >Validar.podeSubmeter</leftValueReference>
+                    <operator>EqualTo</operator>
+                    <rightValue>
+                        <booleanValue>true</booleanValue>
+                    </rightValue>
+                </conditions>
+            </visibilityRule>
+        </fields>
+        <showFooter>true</showFooter>
+        <showHeader>true</showHeader>
+    </screens>
+    <screens>
+        <name>Enviada</name>
+        <label>Enviada ao gestor</label>
+        <locationX>50</locationX>
+        <locationY>674</locationY>
+        <allowBack>false</allowBack>
+        <allowFinish>true</allowFinish>
+        <allowPause>false</allowPause>
+        <fields>
+            <name>Enviada_Mensagem</name>
+            <fieldText
+      >&lt;p&gt;Proposta enviada ao teu gestor: fica bloqueada até ele responder; a resposta fica no histórico de aprovações.&lt;/p&gt;</fieldText>
+            <fieldType>DisplayText</fieldType>
+            <visibilityRule>
+                <conditionLogic>and</conditionLogic>
+                <conditions>
+                    <leftValueReference>Submeter.estado</leftValueReference>
+                    <operator>EqualTo</operator>
+                    <rightValue>
+                        <stringValue>Pending</stringValue>
+                    </rightValue>
+                </conditions>
+            </visibilityRule>
+        </fields>
+        <fields>
+            <name>Nao_Enviada_Mensagem</name>
+            <fieldText
+      >&lt;p&gt;A proposta não foi enviada: {!Submeter.erro}&lt;/p&gt;</fieldText>
+            <fieldType>DisplayText</fieldType>
+            <visibilityRule>
+                <conditionLogic>and</conditionLogic>
+                <conditions>
+                    <leftValueReference>Submeter.estado</leftValueReference>
+                    <operator>NotEqualTo</operator>
+                    <rightValue>
+                        <stringValue>Pending</stringValue>
+                    </rightValue>
+                </conditions>
+            </visibilityRule>
         </fields>
         <showFooter>true</showFooter>
         <showHeader>true</showHeader>
@@ -128,6 +213,23 @@
         </connector>
     </start>
     <status>Active</status>
+    <subflows>
+        <name>Submeter</name>
+        <label>Submeter para aprovação</label>
+        <locationX>50</locationX>
+        <locationY>566</locationY>
+        <connector>
+            <targetReference>Enviada</targetReference>
+        </connector>
+        <flowName>LOBA_Submeter_Aprovacao</flowName>
+        <inputAssignments>
+            <name>propostaId</name>
+            <value>
+                <elementReference>Validar.propostaId</elementReference>
+            </value>
+        </inputAssignments>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </subflows>
     <variables>
         <name>recordId</name>
         <dataType>String</dataType>

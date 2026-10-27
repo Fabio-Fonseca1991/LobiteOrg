@@ -10,5 +10,5 @@
   OR(ISPICKVAL(Status, &quot;In Review&quot;), ISPICKVAL(Status, &quot;Approved&quot;))
 )</errorConditionFormula>
     <errorMessage
-  >A aprovação é pedida pelo agente ou por Validar proposta.</errorMessage>
+  >A aprovação é pedida pelo Quotation Manager ou pelo botão Validar proposta.</errorMessage>
 </ValidationRule>

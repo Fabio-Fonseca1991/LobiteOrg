@@ -39,6 +39,22 @@ private class LOBA_AjustesProdutosTest {
   }
 
   @IsTest
+  static void shouldTakeItOut_WhenTheQuantityIsZero_AndGiveBackHugeNumbers() {
+    LOBA_AjustesProdutos.Pedido asked = LOBA_AjustesProdutos.parse(
+      'requisito 2 com 0, requisito 1 com 99999999999',
+      NEEDS
+    );
+
+    Assert.isTrue(asked.remover.contains(2), '«com 0» takes it out');
+    Assert.isFalse(asked.quantidades.containsKey(2), 'No 0 € line');
+    Assert.areEqual(
+      new List<String>{ 'requisito 1 com 99999999999' },
+      asked.naoPercebi,
+      'Given back as said'
+    );
+  }
+
+  @IsTest
   static void shouldReadQuantityByNumber_WhenWrittenWithAColon() {
     LOBA_AjustesProdutos.Pedido asked = LOBA_AjustesProdutos.parse(
       'linha 1: 3 unidades',

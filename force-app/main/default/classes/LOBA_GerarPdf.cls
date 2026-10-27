@@ -8,7 +8,18 @@ public with sharing class LOBA_GerarPdf {
   public static final String ERROR_NOT_VALIDATED = 'Valida a proposta antes de gerar o PDF.';
   public static final String ERROR_NOT_APPROVED = 'Esta proposta precisa da aprovação do teu gestor antes do PDF.';
   public static final String ERROR_NO_TEMPLATE = 'Falta o modelo de PDF da LOBA (LOBA_Regra_Proposta__mdt.Padrao): fala com o administrador.';
+  public static final String ERROR_BAD_TEMPLATE = 'O Id do modelo de PDF não é de um modelo de proposta (LOBA Regra Proposta · Padrão): fala com o administrador.';
+  public static final String ERROR_RENDER = 'Não foi possível gerar o PDF com o modelo da LOBA: fala com o administrador (o modelo pode ter sido apagado ou recriado).';
   private static final String VIEWER = '/quote/quoteTemplateDataViewer.apexp';
+  /** Quote templates' key prefix: the Id in the rules record is this org's (templates aren't metadata). */
+  private static final String TEMPLATE_PREFIX = '0EH';
+  /** Tests can't render a page; this makes the render fail as a deleted template would. */
+  @TestVisible
+  private static Boolean renderFails = false;
+
+  /** The render failed. */
+  public class RenderException extends Exception {
+  }
 
   /** The quote. */
   public class Request {
@@ -47,17 +58,23 @@ public with sharing class LOBA_GerarPdf {
     List<Response> responses = new List<Response>();
     Map<Integer, Quote> ready = new Map<Integer, Quote>();
     Map<Integer, Blob> pdfs = new Map<Integer, Blob>();
+    List<String> terms = new List<String>();
+    for (Request request : requests) {
+      terms.add(request.proposta);
+    }
+    List<LOBA_PropostaPesquisa.Encontrada> found = LOBA_PropostaPesquisa.findAll(
+      terms
+    );
     for (Integer i = 0; i < requests.size(); i++) {
       Response response = new Response();
       responses.add(response);
-      LOBA_PropostaPesquisa.Encontrada found = LOBA_PropostaPesquisa.find(
-        requests[i].proposta
-      );
-      Quote q = found.proposta;
+      Quote q = found[i].proposta;
       if (q == null) {
-        response.erro = found.erro;
+        response.erro = found[i].erro;
       } else if (String.isBlank(template)) {
         response.erro = ERROR_NO_TEMPLATE;
+      } else if (!isTemplateId(template)) {
+        response.erro = ERROR_BAD_TEMPLATE;
       } else if (q.LOBA_Validada__c != true) {
         response.erro = ERROR_NOT_VALIDATED;
       } else if (
@@ -66,35 +83,55 @@ public with sharing class LOBA_GerarPdf {
       ) {
         response.erro = ERROR_NOT_APPROVED;
       } else {
-        ready.put(i, q);
         // Callouts first: no rendering may follow a write in the same transaction.
-        pdfs.put(i, render(q.Id, template));
+        try {
+          pdfs.put(i, render(q.Id, template));
+          ready.put(i, q);
+        } catch (Exception e) {
+          response.erro = ERROR_RENDER;
+        }
       }
     }
-    for (Integer i : ready.keySet()) {
-      Quote q = ready.get(i);
-      Response response = responses[i];
-      QuoteDocument doc = new QuoteDocument(
-        QuoteId = q.Id,
-        Document = pdfs.get(i)
+    List<Integer> at = new List<Integer>(ready.keySet());
+    List<QuoteDocument> docs = new List<QuoteDocument>();
+    for (Integer i : at) {
+      docs.add(
+        new QuoteDocument(QuoteId = ready.get(i).Id, Document = pdfs.get(i))
       );
-      try {
-        Database.insert(doc, AccessLevel.USER_MODE);
+    }
+    List<Database.SaveResult> results = Database.insert(
+      docs,
+      false,
+      AccessLevel.USER_MODE
+    );
+    for (Integer k = 0; k < at.size(); k++) {
+      Response response = responses[at[k]];
+      if (results[k].isSuccess()) {
         response.sucesso = true;
-        response.documentoId = doc.Id;
+        response.documentoId = results[k].getId();
         response.resumo =
           'PDF da proposta nº ' +
-          q.QuoteNumber +
+          ready.get(at[k]).QuoteNumber +
           ' guardado nos PDFs da proposta, para o enviares ao cliente.';
-      } catch (DmlException e) {
-        response.erro = e.getDmlMessage(0);
+      } else {
+        response.erro = results[k].getErrors()[0].getMessage();
       }
     }
     return responses;
   }
 
+  private static Boolean isTemplateId(String template) {
+    String id = template.trim();
+    return id.startsWith(TEMPLATE_PREFIX) &&
+      (id.length() == 15 ||
+      id.length() == 18);
+  }
+
   /** The template's PDF of the quote; tests can't render a page, so they get a fixed blob. */
   private static Blob render(Id quoteId, String template) {
+    if (renderFails) {
+      throw new RenderException('Falha simulada nos testes.');
+    }
     PageReference page = new PageReference(VIEWER);
     page.getParameters().put('id', quoteId);
     page.getParameters().put('summlid', template);

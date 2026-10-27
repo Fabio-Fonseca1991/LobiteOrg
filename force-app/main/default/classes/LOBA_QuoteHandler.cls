@@ -4,6 +4,7 @@
  * - A change to a quote's discount fields, or to any of its lines, on a quote in Draft or Approved clears the rep's
  *   validation and the manager's approval and sends an Approved quote back to Draft: what was checked changed.
  *   Quotes already presented or answered, and the history loader's inserts, are left alone.
+ * - Validating stamps who and when (the rep may tick Validada, never these two); clearing it clears them.
  * - Every change that touches the denied history refreshes the deal's and the establishment's summaries.
  * Field changes on the saved quote are made in before update; the line case updates its quotes as system, since the
  * rep may not edit the validation and approval fields.
@@ -43,6 +44,14 @@ public with sharing class LOBA_QuoteHandler {
     System.TriggerOperation operation
   ) {
     switch on operation {
+      when BEFORE_INSERT {
+        for (Quote q : news) {
+          // The history loader brings who validated; anything else is stamped now.
+          if (q.LOBA_Validada__c == true && q.LOBA_Validada_Por__c == null) {
+            stamp(q);
+          }
+        }
+      }
       when BEFORE_UPDATE {
         beforeUpdate(news, olds);
       }
@@ -91,6 +100,12 @@ public with sharing class LOBA_QuoteHandler {
     Date today = Date.today();
     for (Quote q : news) {
       Quote old = olds.get(q.Id);
+      if (q.LOBA_Validada__c == true && old.LOBA_Validada__c != true) {
+        stamp(q);
+      } else if (q.LOBA_Validada__c != true && old.LOBA_Validada__c == true) {
+        q.LOBA_Validada_Por__c = null;
+        q.LOBA_Validada_Em__c = null;
+      }
       if (q.Status != old.Status && ANSWERED.contains(q.Status)) {
         q.LOBA_Data_Resposta__c = today;
       }
@@ -107,6 +122,11 @@ public with sharing class LOBA_QuoteHandler {
         clear(q, q.Status);
       }
     }
+  }
+
+  private static void stamp(Quote q) {
+    q.LOBA_Validada_Por__c = UserInfo.getUserId();
+    q.LOBA_Validada_Em__c = Datetime.now();
   }
 
   private static Quote clear(Quote q, String status) {

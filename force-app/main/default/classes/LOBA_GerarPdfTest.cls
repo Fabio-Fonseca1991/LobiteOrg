@@ -88,6 +88,29 @@ private class LOBA_GerarPdfTest {
   }
 
   @IsTest
+  static void shouldPointToTheTemplate_WhenItsIdIsWrongOrTheRenderFails() {
+    Quote small = newQuote(1);
+    validate(small.Id);
+    LOBA_RegrasProposta.get().modeloPdf = '001000000000001';
+    LOBA_GerarPdf.Response wrongId = generate(small.Id);
+    LOBA_RegrasProposta.get().modeloPdf = '0EHbm00000RXYrN';
+    LOBA_GerarPdf.renderFails = true;
+    LOBA_GerarPdf.Response failed = generate(small.Id);
+
+    Assert.areEqual(
+      'O Id do modelo de PDF não é de um modelo de proposta (LOBA Regra Proposta · Padrão): fala com o administrador.',
+      wrongId.erro,
+      'Not a quote template Id'
+    );
+    Assert.areEqual(
+      'Não foi possível gerar o PDF com o modelo da LOBA: fala com o administrador (o modelo pode ter sido apagado ou recriado).',
+      failed.erro,
+      'The render failed'
+    );
+    Assert.areEqual(0, documents(small.Id), 'Nothing saved');
+  }
+
+  @IsTest
   static void shouldSayWhatIsMissing_WhenNoTemplateOrNoQuote() {
     Quote small = newQuote(1);
     LOBA_RegrasProposta.get().modeloPdf = null;

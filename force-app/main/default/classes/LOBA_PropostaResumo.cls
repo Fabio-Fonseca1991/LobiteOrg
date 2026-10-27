@@ -11,9 +11,19 @@ public with sharing class LOBA_PropostaResumo {
   public static final String ERROR_CLOSED = 'A oportunidade está fechada: uma proposta nova precisa de uma oportunidade aberta.';
   private static final String GIFT = LOBA_OfertaQuimico.GIFT;
   private static final String STATUS_IN_REVIEW = 'In Review';
+  private static final Set<String> SENT = new Set<String>{
+    'Approved',
+    'Presented',
+    'Accepted',
+    'Denied'
+  };
 
   /** Why there is no quote, or null. */
   public String erro;
+  /** The deal's quote waiting for the manager: the summary is only to read, Criar refuses. */
+  public Quote emAprovacao;
+  /** The deal's current quote already sent or answered: this summary is a new version with today's rules. */
+  public Quote enviada;
   /** A new client's first purchase qualifies and the rep hasn't said his %. */
   public Boolean pedePercentagem = false;
   /** The rep's % as read (0 to 10), or null when he hasn't said one. */
@@ -54,10 +64,15 @@ public with sharing class LOBA_PropostaResumo {
       r.erro = ERROR_CLOSED;
       return r;
     }
+    // Latest first: the first one not replaced is the deal's current quote.
     for (Quote proposal : r.c.propostasDeal) {
       if (proposal.Status == STATUS_IN_REVIEW) {
-        r.erro = ERROR_IN_REVIEW;
-        return r;
+        r.emAprovacao = proposal;
+        break;
+      }
+      if (!proposal.LOBA_Substituida__c) {
+        r.enviada = SENT.contains(proposal.Status) ? proposal : null;
+        break;
       }
     }
     Integer percent;
@@ -184,11 +199,25 @@ public with sharing class LOBA_PropostaResumo {
    * @return Text for the agent
    */
   public String texto() {
-    List<String> out = new List<String>{
-      'PROPOSTA para ' +
-      c.deal.Name +
-      ' (valores sem IVA)'
-    };
+    List<String> out = new List<String>();
+    if (emAprovacao != null) {
+      out.add(
+        'EM APROVAÇÃO a proposta nº ' +
+          emAprovacao.QuoteNumber +
+          ' espera a decisão do teu gestor: este resumo é só para ler; para criar outra versão, retira-a primeiro da aprovação.'
+      );
+    } else if (enviada != null) {
+      out.add(
+        'NOVA VERSÃO a proposta nº ' +
+          enviada.QuoteNumber +
+          ' (' +
+          LOBA_PropostaContexto.ESTADO.get(enviada.Status) +
+          ', ' +
+          LOBA_OpportunityContextFormatter.formatMoney(enviada.TotalPrice) +
+          ') fica como está; isto é o que uma nova versão daria com as regras de hoje.'
+      );
+    }
+    out.add('PROPOSTA para ' + c.deal.Name + ' (valores sem IVA)');
     for (QuoteLineItem line : linhas) {
       Product2 product = produtos.get(line.Product2Id);
       Decimal gross = line.UnitPrice * line.Quantity;

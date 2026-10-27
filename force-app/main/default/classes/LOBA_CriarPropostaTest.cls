@@ -265,7 +265,7 @@ private class LOBA_CriarPropostaTest {
 
     LOBA_CriarProposta.Response noLines = create(rural.Id, '8');
 
-    Assert.areEqual(LOBA_PercentagemComercial.ERROR, badPercent.erro, '12 %');
+    Assert.areEqual(LOBA_PercentagemComercial.error(), badPercent.erro, '12 %');
     Assert.areEqual(
       LOBA_PropostaResumo.ERROR_NO_LINES,
       noLines.erro,
@@ -344,6 +344,81 @@ private class LOBA_CriarPropostaTest {
       UnitPrice = entry.UnitPrice,
       Discount = discount,
       LOBA_Oferta__c = true
+    );
+  }
+
+  @IsTest
+  static void shouldSayItIsANewVersion_WhenTheCurrentQuoteWasPresented() {
+    LOBA_PrepararProposta.Response prepared = prepare(
+      LOBA_TestDataPropostas.OPP_CLIENTE,
+      null
+    );
+
+    Assert.isTrue(prepared.sucesso, 'Erro: ' + prepared.erro);
+    Assert.isTrue(
+      prepared.resumo.startsWith('NOVA VERSÃO a proposta nº '),
+      prepared.resumo
+    );
+    Assert.isTrue(prepared.resumo.contains(' (Apresentada, '), prepared.resumo);
+  }
+
+  @IsTest
+  static void shouldShowTheSummaryButNotCreate_WhileAQuoteIsInApproval() {
+    Opportunity deal = [
+      SELECT Id
+      FROM Opportunity
+      WHERE Name = :LOBA_TestDataPropostas.OPP_CLIENTE
+    ];
+    insert new Quote(
+      Name = 'Em aprovação',
+      OpportunityId = deal.Id,
+      Pricebook2Id = Test.getStandardPricebookId(),
+      Status = 'In Review'
+    );
+
+    LOBA_PrepararProposta.Response prepared = prepare(
+      LOBA_TestDataPropostas.OPP_CLIENTE,
+      null
+    );
+    LOBA_CriarProposta.Response created = create(
+      LOBA_TestDataPropostas.OPP_CLIENTE,
+      null
+    );
+
+    Assert.isTrue(prepared.sucesso, 'A summary to read: ' + prepared.erro);
+    Assert.isTrue(
+      prepared.resumo.startsWith('EM APROVAÇÃO a proposta nº '),
+      prepared.resumo
+    );
+    Assert.areEqual(
+      LOBA_PropostaResumo.ERROR_IN_REVIEW,
+      created.erro,
+      'No new version while one waits for the manager'
+    );
+  }
+
+  @IsTest
+  static void shouldReplaceVersion1_WhenTheRepCreatesTheNextOne() {
+    User rep = LOBA_TestDataFactory.createUser(
+      'Minimum Access - Salesforce',
+      'LOBA_Agentes_Vendas'
+    );
+    LOBA_CriarProposta.Response response;
+
+    System.runAs(rep) {
+      response = create(LOBA_TestDataPropostas.OPP_CLIENTE, null);
+    }
+
+    Assert.isTrue(response.sucesso, 'Erro: ' + response.erro);
+    Quote created = quote(response.quoteId);
+    Quote first = [
+      SELECT LOBA_Substituida__c
+      FROM Quote
+      WHERE OpportunityId = :created.OpportunityId AND Id != :created.Id
+    ];
+    Assert.isTrue(
+      first.LOBA_Substituida__c,
+      'Marked replaced, though the rep can\'t edit the field'
     );
   }
 

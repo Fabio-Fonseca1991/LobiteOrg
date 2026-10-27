@@ -67,49 +67,75 @@ public with sharing class LOBA_ValidarProposta {
     category='LOBA'
   )
   public static List<Response> validar(List<Request> requests) {
-    List<Response> responses = new List<Response>();
+    List<String> terms = new List<String>();
     for (Request request : requests) {
+      terms.add(request.proposta);
+    }
+    List<LOBA_PropostaPesquisa.Encontrada> found = LOBA_PropostaPesquisa.findAll(
+      terms
+    );
+    List<Response> responses = new List<Response>();
+    // One update per quote, even when two requests name the same one.
+    Map<Id, Quote> updates = new Map<Id, Quote>();
+    for (Integer i = 0; i < requests.size(); i++) {
       Response response = new Response();
-      LOBA_PropostaPesquisa.Encontrada found = LOBA_PropostaPesquisa.find(
-        request.proposta
-      );
-      Quote q = found.proposta;
+      responses.add(response);
+      Quote q = found[i].proposta;
       if (q == null) {
-        response.erro = found.erro;
+        response.erro = found[i].erro;
       } else if (q.Status != DRAFT) {
         response.erro = ERROR_NOT_DRAFT;
       } else {
-        try {
-          Database.update(
-            new Quote(
-              Id = q.Id,
-              LOBA_Validada__c = true,
-              LOBA_Validada_Por__c = UserInfo.getUserId(),
-              LOBA_Validada_Em__c = Datetime.now()
-            ),
-            AccessLevel.USER_MODE
-          );
-          response.sucesso = true;
-          Quote validated = [
-            SELECT Id, Status, LOBA_Validada__c, LOBA_Precisa_Aprovacao__c
-            FROM Quote
-            WHERE Id = :q.Id
-            WITH USER_MODE
-          ];
-          response.precisaAprovacao = validated.LOBA_Precisa_Aprovacao__c;
-          response.resumo =
-            'Proposta nº ' +
-            q.QuoteNumber +
-            ' validada por ti. ' +
-            (response.precisaAprovacao
-              ? 'Precisa de aprovação do teu gestor antes de a apresentares: queres que a submeta?'
-              : 'Não precisa de aprovação: podes apresentá-la ao cliente.');
-          gate(response, validated);
-        } catch (DmlException e) {
-          response.erro = e.getDmlMessage(0);
-        }
+        // Who and when are stamped by the Quote trigger: the rep can't edit them.
+        updates.put(q.Id, new Quote(Id = q.Id, LOBA_Validada__c = true));
       }
-      responses.add(response);
+    }
+    Map<Id, String> failed = new Map<Id, String>();
+    List<Quote> rows = updates.values();
+    List<Database.SaveResult> results = Database.update(
+      rows,
+      false,
+      AccessLevel.USER_MODE
+    );
+    for (Integer i = 0; i < rows.size(); i++) {
+      if (!results[i].isSuccess()) {
+        failed.put(rows[i].Id, results[i].getErrors()[0].getMessage());
+      }
+    }
+    Map<Id, Quote> validated = new Map<Id, Quote>(
+      [
+        SELECT
+          Id,
+          QuoteNumber,
+          Status,
+          LOBA_Validada__c,
+          LOBA_Precisa_Aprovacao__c
+        FROM Quote
+        WHERE Id IN :updates.keySet()
+        WITH USER_MODE
+      ]
+    );
+    for (Integer i = 0; i < requests.size(); i++) {
+      Quote q = found[i].proposta;
+      Response response = responses[i];
+      if (q == null || !updates.containsKey(q.Id)) {
+        continue;
+      }
+      if (failed.containsKey(q.Id)) {
+        response.erro = failed.get(q.Id);
+        continue;
+      }
+      Quote after = validated.get(q.Id);
+      response.sucesso = true;
+      response.precisaAprovacao = after.LOBA_Precisa_Aprovacao__c;
+      response.resumo =
+        'Proposta nº ' +
+        after.QuoteNumber +
+        ' validada por ti. ' +
+        (response.precisaAprovacao
+          ? 'Precisa de aprovação do teu gestor antes de a apresentares.'
+          : 'Não precisa de aprovação: podes apresentá-la ao cliente.');
+      gate(response, after);
     }
     return responses;
   }

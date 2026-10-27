@@ -33,7 +33,7 @@ public with sharing class LOBA_PrepararProposta {
     public String resumo;
     @InvocableVariable(
       label='Precisa de percentagem'
-      description='Verdadeiro quando o agente tem de perguntar ao comercial que percentagem dá (0 a 10)'
+      description='Verdadeiro quando o agente tem de perguntar ao comercial que percentagem dá (de 0 ao máximo das regras, que o resumo diz)'
     )
     public Boolean precisaPercentagem = false;
     @InvocableVariable(
@@ -43,7 +43,7 @@ public with sharing class LOBA_PrepararProposta {
     public Boolean precisaAprovacao = false;
     @InvocableVariable(
       label='Percentagem lida'
-      description='A percentagem do comercial como foi lida (0 a 10), vazia se ainda não disse; o agente passa-a sem mudar a LOBA Criar proposta'
+      description='A percentagem do comercial como foi lida (de 0 ao máximo das regras), vazia se ainda não disse; o agente passa-a sem mudar a LOBA Criar proposta'
     )
     public String percentagem = '';
   }
@@ -59,6 +59,17 @@ public with sharing class LOBA_PrepararProposta {
     category='LOBA'
   )
   public static List<Response> preparar(List<Request> requests) {
+    // The agent sends one request at a time; a Flow that sends more gets the rule's answer for the others.
+    if (requests.size() > 1) {
+      List<Response> responses = preparar(new List<Request>{ requests[0] });
+      for (Integer i = 1; i < requests.size(); i++) {
+        Response extra = new Response();
+        extra.sucesso = false;
+        extra.erro = LOBA_UmaDeCadaVez.ERROR;
+        responses.add(extra);
+      }
+      return responses;
+    }
     List<String> terms = new List<String>();
     for (Request request : requests) {
       terms.add(request.oportunidade);

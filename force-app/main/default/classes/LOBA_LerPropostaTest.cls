@@ -31,6 +31,11 @@ private class LOBA_LerPropostaTest {
       'The deal as text, for the agent'
     );
     Assert.areEqual('1 · Necessidades por validar', response.etapa, 'Step');
+    Assert.areEqual(
+      LOBA_TestDataPropostas.OPP_RURAL,
+      response.oportunidadeNome,
+      'Its name, so the agent knows which deal is open'
+    );
     Assert.isTrue(
       response.contexto.contains('RFP (texto do cliente'),
       response.contexto

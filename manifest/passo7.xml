@@ -55,6 +55,7 @@
         <members>LOBA_PropostaPesquisa</members>
         <members>LOBA_PropostaResumo</members>
         <members>LOBA_PropostaSelector</members>
+        <members>LOBA_PropostasEmMassaTest</members>
         <members>LOBA_Quantidades</members>
         <members>LOBA_QuantidadesTest</members>
         <members>LOBA_QuoteHandler</members>
@@ -65,11 +66,14 @@
         <members>LOBA_ResumoPropostas</members>
         <members>LOBA_ResumoReunioes</members>
         <members>LOBA_ResumoReunioesTest</members>
+        <members>LOBA_ReunioesBatch</members>
+        <members>LOBA_ReunioesBatchTest</members>
         <members>LOBA_RiscosProposta</members>
         <members>LOBA_RiscosPropostaTest</members>
         <members>LOBA_SubmeterAprovacao</members>
         <members>LOBA_TestDataFactory</members>
         <members>LOBA_TestDataPropostas</members>
+        <members>LOBA_UmaDeCadaVez</members>
         <members>LOBA_ValidarProposta</members>
         <name>ApexClass</name>
     </types>
@@ -148,6 +152,7 @@
         <name>FlexiPage</name>
     </types>
     <types>
+        <members>LOBA_Gerar_Pdf</members>
         <members>LOBA_Submeter_Aprovacao</members>
         <members>LOBA_Validar_Proposta</members>
         <name>Flow</name>
@@ -157,6 +162,7 @@
         <name>Layout</name>
     </types>
     <types>
+        <members>Quote.LOBA_Gerar_Pdf</members>
         <members>Quote.LOBA_Validar_Proposta</members>
         <name>QuickAction</name>
     </types>

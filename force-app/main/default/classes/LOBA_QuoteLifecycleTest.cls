@@ -43,6 +43,94 @@ private class LOBA_QuoteLifecycleTest {
   }
 
   @IsTest
+  static void shouldClearValidation_WhenALineIsAddedOrRemoved() {
+    Quote draft = newQuote('Draft', 1);
+    validate(draft.Id);
+
+    QuoteLineItem added = addOven(draft.Id);
+    Assert.isFalse(read(draft.Id).LOBA_Validada__c, 'Line added');
+    validate(draft.Id);
+    delete added;
+
+    Assert.isFalse(read(draft.Id).LOBA_Validada__c, 'Line removed');
+  }
+
+  @IsTest
+  static void shouldClearValidation_WhenALinesDiscountOrPriceChanges() {
+    Quote draft = newQuote('Draft', 1);
+    validate(draft.Id);
+    QuoteLineItem line = [
+      SELECT Id, UnitPrice
+      FROM QuoteLineItem
+      WHERE QuoteId = :draft.Id
+      LIMIT 1
+    ];
+
+    update new QuoteLineItem(Id = line.Id, Discount = 5);
+    Assert.isFalse(read(draft.Id).LOBA_Validada__c, 'Discount changed');
+    validate(draft.Id);
+    update new QuoteLineItem(Id = line.Id, UnitPrice = line.UnitPrice - 100);
+
+    Assert.isFalse(read(draft.Id).LOBA_Validada__c, 'Price changed');
+  }
+
+  @IsTest
+  static void shouldGoBackToDraft_WhenTheQuotesDiscountChangesAfterApproval() {
+    User rep = repWithManager();
+    Quote approved;
+    System.runAs(rep) {
+      approved = newQuote('Draft', 3);
+      validate(approved.Id);
+      Approval.process(submitRequest(approved.Id));
+    }
+    Approval.process(decision(approved.Id, 'Approve'));
+
+    update new Quote(Id = approved.Id, LOBA_Desconto_Comercial__c = 8);
+
+    Quote after = read(approved.Id);
+    Assert.areEqual('Draft', after.Status, 'Back to draft');
+    Assert.isFalse(after.LOBA_Validada__c, 'Validation cleared');
+    Assert.isFalse(after.LOBA_Aprovada__c, 'Approval cleared');
+  }
+
+  @IsTest
+  static void shouldStampWhoValidated_AndKeepTheControlFieldsReadOnlyForTheRep() {
+    User rep = repWithManager();
+    Quote draft;
+    Map<String, Boolean> editable = new Map<String, Boolean>();
+    System.runAs(rep) {
+      draft = newQuote('Draft', 1);
+      Database.update(
+        new Quote(Id = draft.Id, LOBA_Validada__c = true),
+        AccessLevel.USER_MODE
+      );
+      Map<String, Schema.SObjectField> fields = Schema.SObjectType.Quote.fields.getMap();
+      for (
+        String name : new List<String>{
+          'LOBA_Validada__c',
+          'LOBA_Validada_Por__c',
+          'LOBA_Validada_Em__c',
+          'LOBA_Substituida__c'
+        }
+      ) {
+        editable.put(name, fields.get(name).getDescribe().isUpdateable());
+      }
+    }
+
+    Quote after = [
+      SELECT LOBA_Validada_Por__c, LOBA_Validada_Em__c
+      FROM Quote
+      WHERE Id = :draft.Id
+    ];
+    Assert.areEqual(rep.Id, after.LOBA_Validada_Por__c, 'Stamped: who');
+    Assert.isNotNull(after.LOBA_Validada_Em__c, 'Stamped: when');
+    Assert.isTrue(editable.get('LOBA_Validada__c'), 'The rep validates');
+    Assert.isFalse(editable.get('LOBA_Validada_Por__c'), 'Who: read-only');
+    Assert.isFalse(editable.get('LOBA_Validada_Em__c'), 'When: read-only');
+    Assert.isFalse(editable.get('LOBA_Substituida__c'), 'Replaced: read-only');
+  }
+
+  @IsTest
   static void shouldKeepAPresentedQuote_WhenALineChanges() {
     Quote presented = newQuote('Presented', 1);
     update new Quote(Id = presented.Id, LOBA_Validada__c = true);
@@ -70,12 +158,12 @@ private class LOBA_QuoteLifecycleTest {
     String error = statusError(draft.Id, 'In Review');
 
     Assert.areEqual(
-      'A aprovação é pedida pelo agente ou por Validar proposta.',
+      'A aprovação é pedida pelo Quotation Manager ou pelo botão Validar proposta.',
       error,
       'Blocked'
     );
     Assert.areEqual(
-      'A aprovação é pedida pelo agente ou por Validar proposta.',
+      'A aprovação é pedida pelo Quotation Manager ou pelo botão Validar proposta.',
       statusError(draft.Id, 'Approved'),
       'Blocked'
     );
@@ -278,12 +366,24 @@ private class LOBA_QuoteLifecycleTest {
   }
 
   private static void validate(Id quoteId) {
-    update new Quote(
-      Id = quoteId,
-      LOBA_Validada__c = true,
-      LOBA_Validada_Por__c = UserInfo.getUserId(),
-      LOBA_Validada_Em__c = Datetime.now()
+    update new Quote(Id = quoteId, LOBA_Validada__c = true);
+  }
+
+  private static QuoteLineItem addOven(Id quoteId) {
+    PricebookEntry oven = [
+      SELECT Id, Product2Id, UnitPrice
+      FROM PricebookEntry
+      WHERE Product2.ProductCode = 'LOBA-CF-02'
+    ];
+    QuoteLineItem line = new QuoteLineItem(
+      QuoteId = quoteId,
+      PricebookEntryId = oven.Id,
+      Product2Id = oven.Product2Id,
+      Quantity = 1,
+      UnitPrice = oven.UnitPrice
     );
+    insert line;
+    return line;
   }
 
   private static void changeQuantity(Id quoteId, Integer quantity) {

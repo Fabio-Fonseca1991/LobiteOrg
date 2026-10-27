@@ -74,16 +74,54 @@ public with sharing class LOBA_FaseOportunidade {
     Map<String, LOBA_Pesquisa.Matches> matches = LOBA_Pesquisa.opportunities(
       terms
     );
-    List<Response> responses = new List<Response>();
-    for (Request request : requests) {
-      responses.add(respond(request, matches.get(request.oportunidade)));
+    // Every deal's quotes and stage in two queries, for a status change on many quotes at once.
+    Set<Id> dealIds = new Set<Id>();
+    for (LOBA_Pesquisa.Matches match : matches.values()) {
+      if (match != null && match.ids.size() == 1) {
+        dealIds.add(match.ids[0]);
+      }
     }
+    Map<Id, List<Quote>> quotesByDeal = LOBA_PropostaPesquisa.ofDeals(dealIds);
+    Map<Id, Opportunity> deals = new Map<Id, Opportunity>(
+      [
+        SELECT Id, StageName, RecordType.DeveloperName
+        FROM Opportunity
+        WHERE Id IN :dealIds
+        WITH USER_MODE
+      ]
+    );
+    List<Response> responses = new List<Response>();
+    Map<Id, Opportunity> moves = new Map<Id, Opportunity>();
+    Map<Integer, Id> moving = new Map<Integer, Id>();
+    for (Integer i = 0; i < requests.size(); i++) {
+      LOBA_Pesquisa.Matches match = matches.get(requests[i].oportunidade);
+      Id dealId = match != null && match.ids.size() == 1 ? match.ids[0] : null;
+      Response response = respond(
+        requests[i],
+        match,
+        dealId == null ? null : deals.get(dealId),
+        dealId == null ? null : quotesByDeal.get(dealId),
+        moves
+      );
+      if (
+        moves.containsKey(dealId) &&
+        response.sucesso != true &&
+        response.erro == null
+      ) {
+        moving.put(i, dealId);
+      }
+      responses.add(response);
+    }
+    move(moves, moving, responses);
     return responses;
   }
 
   private static Response respond(
     Request request,
-    LOBA_Pesquisa.Matches match
+    LOBA_Pesquisa.Matches match,
+    Opportunity deal,
+    List<Quote> quotes,
+    Map<Id, Opportunity> moves
   ) {
     Response response = new Response();
     if (match == null || match.ids.size() != 1) {
@@ -95,18 +133,18 @@ public with sharing class LOBA_FaseOportunidade {
           '.';
       return response;
     }
-    List<Quote> quotes = LOBA_PropostaPesquisa.ofDeal(match.ids[0]);
-    if (quotes.isEmpty()) {
+    if (deal == null) {
+      response.erro =
+        LOBA_LerProposta.ERROR_NOT_FOUND +
+        (request.oportunidade ?? '').trim() +
+        '.';
+      return response;
+    }
+    if (quotes == null || quotes.isEmpty()) {
       response.erro = LOBA_PropostaPesquisa.ERROR_NONE;
       return response;
     }
     Quote current = current(quotes);
-    Opportunity deal = [
-      SELECT Id, StageName, RecordType.DeveloperName
-      FROM Opportunity
-      WHERE Id = :match.ids[0]
-      WITH USER_MODE
-    ];
     String target = target(deal, current, quotes);
     String why =
       'A proposta nº ' +
@@ -147,18 +185,47 @@ public with sharing class LOBA_FaseOportunidade {
     if (target == LOST) {
       moved.LOBA_Motivo_Perda__c = current.LOBA_Motivo_Recusa__c;
     }
-    try {
-      Database.update(moved, AccessLevel.USER_MODE);
-      response.sucesso = true;
-      response.resumo =
-        'Oportunidade em ' +
-        target +
-        (reason == null ? '' : ' (motivo: ' + reason + ')') +
-        '.';
-    } catch (DmlException e) {
-      response.erro = e.getDmlMessage(0);
-    }
+    // Saved with the others in move(); the summary waits for the result.
+    moves.put(deal.Id, moved);
+    response.resumo =
+      'Oportunidade em ' +
+      target +
+      (reason == null ? '' : ' (motivo: ' + reason + ')') +
+      '.';
     return response;
+  }
+
+  /** Saves every stage change at once; each response gets its deal's result. */
+  private static void move(
+    Map<Id, Opportunity> moves,
+    Map<Integer, Id> moving,
+    List<Response> responses
+  ) {
+    if (moves.isEmpty()) {
+      return;
+    }
+    List<Opportunity> rows = moves.values();
+    List<Database.SaveResult> results = Database.update(
+      rows,
+      false,
+      AccessLevel.USER_MODE
+    );
+    Map<Id, String> failed = new Map<Id, String>();
+    for (Integer k = 0; k < rows.size(); k++) {
+      if (!results[k].isSuccess()) {
+        failed.put(rows[k].Id, results[k].getErrors()[0].getMessage());
+      }
+    }
+    for (Integer i : moving.keySet()) {
+      Response response = responses[i];
+      Id dealId = moving.get(i);
+      if (failed.containsKey(dealId)) {
+        response.erro = failed.get(dealId);
+        response.resumo = null;
+      } else {
+        response.sucesso = true;
+      }
+    }
   }
 
   private static Quote current(List<Quote> quotes) {

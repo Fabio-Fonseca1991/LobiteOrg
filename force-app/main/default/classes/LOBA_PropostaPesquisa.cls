@@ -25,45 +25,97 @@ public with sharing class LOBA_PropostaPesquisa {
    * @return The quote, or the reason in pt-PT
    */
   public static Encontrada find(String term) {
-    Encontrada found = new Encontrada();
-    if (String.isBlank(term)) {
-      found.erro = ERROR_BLANK;
-      return found;
-    }
-    String text = term.trim();
-    Id quoteId = quoteId(text);
-    Matcher digits = NUMBER_TEXT.matcher(LOBA_Pesquisa.plain(text));
-    List<Quote> quotes;
-    if (quoteId != null) {
-      quotes = queryQuotes(new Set<Id>{ quoteId }, null, null);
-    } else if (digits.matches()) {
-      quotes = queryQuotes(null, digits.group(1).leftPad(8, '0'), null);
-    } else {
-      LOBA_Pesquisa.Matches deals = LOBA_Pesquisa.opportunities(
-          new List<String>{ text }
-        )
-        .get(text);
-      if (deals != null && deals.ids.size() > 1) {
-        found.erro = LOBA_LerProposta.ERROR_SEVERAL;
-        found.candidatos = String.join(deals.labels, '\n');
-        return found;
+    return findAll(new List<String>{ term })[0];
+  }
+
+  /**
+   * Finds many quotes in a few queries (one per kind of term, plus the deal-name search), for bulk callers.
+   * @param terms Ids, numbers or deals' names
+   * @return One result per term, in the same order
+   */
+  public static List<Encontrada> findAll(List<String> terms) {
+    List<Encontrada> results = new List<Encontrada>();
+    Set<Id> ids = new Set<Id>();
+    Set<String> numbers = new Set<String>();
+    List<String> names = new List<String>();
+    List<String> keys = new List<String>();
+    for (String term : terms) {
+      Encontrada found = new Encontrada();
+      results.add(found);
+      String key = null;
+      if (String.isBlank(term)) {
+        found.erro = ERROR_BLANK;
+      } else {
+        String text = term.trim();
+        Id quoteId = quoteId(text);
+        Matcher digits = NUMBER_TEXT.matcher(LOBA_Pesquisa.plain(text));
+        if (quoteId != null) {
+          ids.add(quoteId);
+          key = 'id:' + quoteId;
+        } else if (digits.matches()) {
+          String quoteNumber = digits.group(1).leftPad(8, '0');
+          numbers.add(quoteNumber);
+          key = 'nº:' + quoteNumber;
+        } else {
+          names.add(text);
+          key = 'deal:' + text;
+        }
       }
-      if (deals == null || deals.ids.isEmpty()) {
-        found.erro = ERROR_NOT_FOUND + text + '.';
-        return found;
-      }
-      quotes = current(queryQuotes(null, null, deals.ids[0]));
-      if (quotes.isEmpty()) {
-        found.erro = ERROR_NONE;
-        return found;
+      keys.add(key);
+    }
+    Map<String, Quote> byKey = new Map<String, Quote>();
+    if (!ids.isEmpty()) {
+      for (Quote q : queryQuotes('Id IN :ids', ids, null, null)) {
+        byKey.put('id:' + q.Id, q);
       }
     }
-    if (quotes.isEmpty()) {
-      found.erro = ERROR_NOT_FOUND + text + '.';
-      return found;
+    if (!numbers.isEmpty()) {
+      // Latest first: when a number repeats, the newest quote is the one meant (as a single lookup always took).
+      for (
+        Quote q : queryQuotes('QuoteNumber IN :numbers', null, numbers, null)
+      ) {
+        if (!byKey.containsKey('nº:' + q.QuoteNumber)) {
+          byKey.put('nº:' + q.QuoteNumber, q);
+        }
+      }
     }
-    found.proposta = quotes[0];
-    return found;
+    Map<String, LOBA_Pesquisa.Matches> deals = names.isEmpty()
+      ? new Map<String, LOBA_Pesquisa.Matches>()
+      : LOBA_Pesquisa.opportunities(names);
+    Set<Id> dealIds = new Set<Id>();
+    for (LOBA_Pesquisa.Matches match : deals.values()) {
+      if (match != null && match.ids.size() == 1) {
+        dealIds.add(match.ids[0]);
+      }
+    }
+    Map<Id, List<Quote>> quotesByDeal = ofDeals(dealIds);
+    for (Integer i = 0; i < terms.size(); i++) {
+      Encontrada found = results[i];
+      String key = keys[i];
+      if (key == null) {
+        continue;
+      }
+      String text = terms[i].trim();
+      if (key.startsWith('deal:')) {
+        LOBA_Pesquisa.Matches match = deals.get(text);
+        if (match != null && match.ids.size() > 1) {
+          found.erro = LOBA_LerProposta.ERROR_SEVERAL;
+          found.candidatos = String.join(match.labels, '\n');
+        } else if (match == null || match.ids.isEmpty()) {
+          found.erro = ERROR_NOT_FOUND + text + '.';
+        } else {
+          List<Quote> current = current(quotesByDeal.get(match.ids[0]));
+          found.proposta = current.isEmpty() ? null : current[0];
+          found.erro = current.isEmpty() ? ERROR_NONE : null;
+        }
+      } else {
+        found.proposta = byKey.get(key);
+        found.erro = found.proposta == null
+          ? ERROR_NOT_FOUND + text + '.'
+          : null;
+      }
+    }
+    return results;
   }
 
   /**
@@ -72,7 +124,32 @@ public with sharing class LOBA_PropostaPesquisa {
    * @return Quotes with the fields the actions read
    */
   public static List<Quote> ofDeal(Id opportunityId) {
-    return queryQuotes(null, null, opportunityId);
+    return ofDeals(new Set<Id>{ opportunityId }).get(opportunityId);
+  }
+
+  /**
+   * Several deals' quotes in one query, each latest first.
+   * @param opportunityIds Deals
+   * @return Quotes by deal (an empty list for a deal without quotes)
+   */
+  public static Map<Id, List<Quote>> ofDeals(Set<Id> opportunityIds) {
+    Map<Id, List<Quote>> byDeal = new Map<Id, List<Quote>>();
+    for (Id dealId : opportunityIds) {
+      byDeal.put(dealId, new List<Quote>());
+    }
+    if (!opportunityIds.isEmpty()) {
+      for (
+        Quote q : queryQuotes(
+          'OpportunityId IN :dealIds',
+          null,
+          null,
+          opportunityIds
+        )
+      ) {
+        byDeal.get(q.OpportunityId).add(q);
+      }
+    }
+    return byDeal;
   }
 
   private static List<Quote> current(List<Quote> quotes) {
@@ -103,26 +180,22 @@ public with sharing class LOBA_PropostaPesquisa {
   }
 
   private static List<Quote> queryQuotes(
+    String clause,
     Set<Id> ids,
-    String quoteNumber,
-    Id opportunityId
+    Set<String> numbers,
+    Set<Id> dealIds
   ) {
-    String clause = ids != null
-      ? 'Id IN :ids'
-      : (quoteNumber != null
-          ? 'QuoteNumber = :quoteNumber'
-          : 'OpportunityId = :opportunityId');
     return Database.queryWithBinds(
       'SELECT Id, QuoteNumber, Name, Status, TotalPrice, ExpirationDate, CreatedDate, OpportunityId, ' +
         'Opportunity.Name, Opportunity.StageName, Opportunity.SyncedQuoteId, Opportunity.RecordType.DeveloperName, ' +
         'LOBA_Validada__c, LOBA_Aprovada__c, LOBA_Precisa_Aprovacao__c, LOBA_Substituida__c, ' +
         'LOBA_Motivo_Recusa__c, LOBA_Palavras_Cliente__c FROM Quote WHERE ' +
         clause +
-        ' ORDER BY CreatedDate DESC, QuoteNumber DESC LIMIT 20',
+        ' ORDER BY CreatedDate DESC, QuoteNumber DESC LIMIT 2000',
       new Map<String, Object>{
         'ids' => ids,
-        'quoteNumber' => quoteNumber,
-        'opportunityId' => opportunityId
+        'numbers' => numbers,
+        'dealIds' => dealIds
       },
       AccessLevel.USER_MODE
     );

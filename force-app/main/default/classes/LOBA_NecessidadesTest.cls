@@ -66,6 +66,37 @@ private class LOBA_NecessidadesTest {
   }
 
   @IsTest
+  static void shouldRefuseNamingTheLine_WhenQuantityZeroOrNumberTooLong() {
+    for (
+      String text : new List<String>{
+        '1. forno · 0 · RFP',
+        '99999999999. forno · 1 · RFP'
+      }
+    ) {
+      try {
+        LOBA_Necessidades.parse(text);
+        Assert.fail('Accepted: ' + text);
+      } catch (LOBA_Necessidades.FormatoException e) {
+        Assert.isTrue(e.getMessage().startsWith('Linha 1:'), e.getMessage());
+      }
+    }
+  }
+
+  @IsTest
+  static void shouldRefuseTheDeadline_WhenTheDayDoesNotExist() {
+    try {
+      LOBA_Necessidades.prazo('1. forno · 1 · RFP\nPRAZO 31/02/2027');
+      Assert.fail('31/02/2027 accepted');
+    } catch (LOBA_Necessidades.FormatoException e) {
+      Assert.areEqual(
+        'O PRAZO 31/02/2027 não existe no calendário.',
+        e.getMessage(),
+        'Message'
+      );
+    }
+  }
+
+  @IsTest
   static void shouldRefuseNamingTheLine_WhenNotInTheFormat() {
     try {
       LOBA_Necessidades.parse(

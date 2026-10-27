@@ -58,6 +58,17 @@ public with sharing class LOBA_CriarProposta {
     category='LOBA'
   )
   public static List<Response> criar(List<Request> requests) {
+    // The agent sends one request at a time; a Flow that sends more gets the rule's answer for the others.
+    if (requests.size() > 1) {
+      List<Response> responses = criar(new List<Request>{ requests[0] });
+      for (Integer i = 1; i < requests.size(); i++) {
+        Response extra = new Response();
+        extra.sucesso = false;
+        extra.erro = LOBA_UmaDeCadaVez.ERROR;
+        responses.add(extra);
+      }
+      return responses;
+    }
     List<String> terms = new List<String>();
     for (Request request : requests) {
       terms.add(request.oportunidade);
@@ -90,6 +101,10 @@ public with sharing class LOBA_CriarProposta {
     );
     if (built.erro != null) {
       response.erro = built.erro;
+      return response;
+    }
+    if (built.emAprovacao != null) {
+      response.erro = LOBA_PropostaResumo.ERROR_IN_REVIEW;
       return response;
     }
     if (built.pedePercentagem) {
@@ -168,7 +183,8 @@ public with sharing class LOBA_CriarProposta {
         replaced.add(new Quote(Id = earlier.Id, LOBA_Substituida__c = true));
       }
     }
-    Database.update(replaced, AccessLevel.USER_MODE);
+    // Replaced is a control field (it takes a refusal out of the rates): reps read it, only this action sets it.
+    Database.update(replaced, AccessLevel.SYSTEM_MODE);
     Database.update(
       new Opportunity(Id = deal.Id, SyncedQuoteId = proposal.Id),
       AccessLevel.USER_MODE

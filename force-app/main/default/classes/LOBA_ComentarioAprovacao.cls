@@ -43,45 +43,72 @@ public with sharing class LOBA_ComentarioAprovacao {
     category='LOBA'
   )
   public static List<Response> ler(List<Request> requests) {
-    List<Response> responses = new List<Response>();
+    List<String> terms = new List<String>();
     for (Request request : requests) {
+      terms.add(request.proposta);
+    }
+    List<LOBA_PropostaPesquisa.Encontrada> found = LOBA_PropostaPesquisa.findAll(
+      terms
+    );
+    Set<Id> quoteIds = new Set<Id>();
+    for (LOBA_PropostaPesquisa.Encontrada one : found) {
+      if (one.proposta != null) {
+        quoteIds.add(one.proposta.Id);
+      }
+    }
+    Map<Id, ProcessInstance> latestByQuote = latestProcesses(quoteIds);
+    List<Response> responses = new List<Response>();
+    for (LOBA_PropostaPesquisa.Encontrada one : found) {
       Response response = new Response();
-      LOBA_PropostaPesquisa.Encontrada found = LOBA_PropostaPesquisa.find(
-        request.proposta
-      );
-      if (found.proposta == null) {
-        response.erro = found.erro;
+      if (one.proposta == null) {
+        response.erro = one.erro;
       } else {
         response.sucesso = true;
-        response.comentario = latest(found.proposta);
+        response.comentario = latest(
+          one.proposta,
+          latestByQuote.get(one.proposta.Id)
+        );
       }
       responses.add(response);
     }
     return responses;
   }
 
-  private static String latest(Quote q) {
-    List<ProcessInstance> processes = [
+  /** Each quote's latest approval, with its steps, in one query. */
+  private static Map<Id, ProcessInstance> latestProcesses(Set<Id> quoteIds) {
+    Map<Id, ProcessInstance> latest = new Map<Id, ProcessInstance>();
+    if (quoteIds.isEmpty()) {
+      return latest;
+    }
+    for (ProcessInstance process : [
       SELECT
         Id,
         Status,
         CreatedDate,
+        TargetObjectId,
         (
           SELECT StepStatus, Comments, Actor.Name, CreatedDate
           FROM Steps
           ORDER BY CreatedDate DESC, Id DESC
         )
       FROM ProcessInstance
-      WHERE TargetObjectId = :q.Id
+      WHERE TargetObjectId IN :quoteIds
       ORDER BY CreatedDate DESC
-      LIMIT 1
-    ];
-    if (processes.isEmpty()) {
+    ]) {
+      if (!latest.containsKey(process.TargetObjectId)) {
+        latest.put(process.TargetObjectId, process);
+      }
+    }
+    return latest;
+  }
+
+  private static String latest(Quote q, ProcessInstance process) {
+    if (process == null) {
       return 'Ainda sem decisão: a proposta nº ' +
         q.QuoteNumber +
         ' não foi submetida para aprovação.';
     }
-    for (ProcessInstanceStep step : processes[0].Steps) {
+    for (ProcessInstanceStep step : process.Steps) {
       if (DECISION.containsKey(step.StepStatus)) {
         return DECISION.get(step.StepStatus) +
           ' por ' +
@@ -94,9 +121,7 @@ public with sharing class LOBA_ComentarioAprovacao {
       }
     }
     return 'Ainda sem decisão do gestor: em aprovação desde ' +
-      LOBA_OpportunityContextFormatter.formatDate(
-        processes[0].CreatedDate.date()
-      ) +
+      LOBA_OpportunityContextFormatter.formatDate(process.CreatedDate.date()) +
       '.';
   }
 }
