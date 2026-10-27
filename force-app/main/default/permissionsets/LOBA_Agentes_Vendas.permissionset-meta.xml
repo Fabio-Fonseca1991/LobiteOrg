@@ -559,12 +559,12 @@
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
-        <editable>true</editable>
+        <editable>false</editable>
         <field>Quote.LOBA_Validada_Em__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
-        <editable>true</editable>
+        <editable>false</editable>
         <field>Quote.LOBA_Validada_Por__c</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -1359,7 +1359,7 @@
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
-        <editable>true</editable>
+        <editable>false</editable>
         <field>Quote.LOBA_Substituida__c</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -1368,6 +1368,10 @@
         <field>QuoteLineItem.LOBA_Oferta__c</field>
         <readable>true</readable>
     </fieldPermissions>
+    <flowAccesses>
+        <enabled>true</enabled>
+        <flow>LOBA_Gerar_Pdf</flow>
+    </flowAccesses>
     <flowAccesses>
         <enabled>true</enabled>
         <flow>LOBA_Marcar_Alerta_Tratado</flow>

@@ -19,57 +19,97 @@ public with sharing class LOBA_EstadoProposta {
     'aceita' => 'Accepted',
     'aceitou' => 'Accepted',
     'ganha' => 'Accepted',
+    'apresentei' => 'Presented',
+    'aceitaram' => 'Accepted',
     'recusada' => DENIED,
     'recusou' => DENIED,
+    'recusaram' => DENIED,
     'perdida' => DENIED
   };
-  /** Reason → words that say it, checked in this order («sem orçamento» before «orçamento» means price). */
+  private static final String REVIEW = 'rever';
+  /** The state as the preview reads it back, in the words this action takes. */
+  private static final Map<String, String> READ_AS = new Map<String, String>{
+    'Presented' => 'apresentada',
+    'Accepted' => 'aceite',
+    DENIED => 'recusada'
+  };
+  /** The proposal step each answer moves the deal to (its synced quote's status). */
+  private static final Map<String, String> STEP = new Map<String, String>{
+    'Presented' => '7 · Apresentada',
+    'Accepted' => '8 · Aceite',
+    DENIED => '8 · Recusada'
+  };
+  public static final String ERROR_REASONS = 'O motivo pode ser {0}: qual foi?';
+  public static final String ERROR_TWICE = 'Esta proposta já vai noutro pedido desta chamada.';
+  public static final String ERROR_WORDS = 'Falta o que o cliente disse: diz-me as palavras dele.';
+  /**
+   * Reason → what says it: phrases (with a space) and whole words; a word ending in * takes any ending. Phrases are
+   * read first and take their words away from the others («prazo de pagamento» is price, not delivery).
+   */
   private static final List<List<String>> REASON_WORDS = new List<List<String>>{
     new List<String>{
       'Sem orcamento',
       'sem orcamento',
       'sem verba',
       'sem dinheiro',
-      'nao tem orcamento'
+      'nao tem orcamento',
+      'nao ha orcamento',
+      'falta de orcamento'
     },
     new List<String>{
       'Projeto adiado',
       'adia',
       'adiou',
+      'adiaram',
+      'adiad*',
+      'adiar*',
+      'adiamento*',
       'mais tarde',
       'proximo ano',
       'para o ano',
-      'suspen'
+      'ano que vem',
+      'suspen*'
     },
     new List<String>{
       'Concorrencia',
-      'concorr',
+      'concorr*',
       'outro fornecedor',
       'outra empresa',
-      'outra proposta'
+      'outra proposta',
+      'outra marca'
     },
     new List<String>{
       'Prazo de entrega',
       'prazo',
-      'entrega',
-      'demora',
+      'prazos',
+      'entrega*',
+      'demora*',
       'a tempo'
     },
     new List<String>{
       'Eficiencia energetica',
-      'consumo',
-      'energ',
-      'eficien',
-      'gasta'
+      'consum*',
+      'consom*',
+      'energ*',
+      'eficien*',
+      'eletricidade'
     },
     new List<String>{
       'Preco',
       'caro',
-      'preco',
-      'barato',
-      'desconto',
-      'custo',
-      'valor'
+      'cara',
+      'caros',
+      'caras',
+      'preco*',
+      'barat*',
+      'desconto*',
+      'custo*',
+      'valor',
+      'valores',
+      'prazo de pagamento',
+      'prazos de pagamento',
+      'condicoes de pagamento',
+      'forma de pagamento'
     }
   };
 
@@ -97,6 +137,11 @@ public with sharing class LOBA_EstadoProposta {
       description='Só se recusada: o que o cliente disse, como o comercial contou'
     )
     public String palavras;
+    @InvocableVariable(
+      label='Modo'
+      description='rever: diz o que vai ser registado e confere o motivo e as palavras, sem registar; vazio: regista'
+    )
+    public String modo;
   }
 
   /** What happened. */
@@ -112,6 +157,26 @@ public with sharing class LOBA_EstadoProposta {
       description='A fase que a resposta pede para a oportunidade (LOBA Fase da oportunidade, modo propor); vazia quando fica'
     )
     public String fase = '';
+    @InvocableVariable(
+      label='Estado lido'
+      description='A rever: apresentada, aceite ou recusada, como vai ser registado; o agente passa-o sem mudar'
+    )
+    public String estadoLido = '';
+    @InvocableVariable(
+      label='Motivo lido'
+      description='A rever, numa recusa: o motivo como vai ser registado; o agente passa-o sem mudar'
+    )
+    public String motivoLido = '';
+    @InvocableVariable(
+      label='Palavras lidas'
+      description='A rever, numa recusa: as palavras do cliente como vão ser registadas; o agente passa-as sem mudar'
+    )
+    public String palavrasLidas = '';
+    @InvocableVariable(
+      label='Etapa'
+      description='Depois de registar: a etapa da proposta (7 · Apresentada, 8 · Aceite ou 8 · Recusada)'
+    )
+    public String etapa = '';
   }
 
   /**
@@ -125,119 +190,248 @@ public with sharing class LOBA_EstadoProposta {
     category='LOBA'
   )
   public static List<Response> mudar(List<Request> requests) {
-    List<Response> responses = new List<Response>();
+    List<String> terms = new List<String>();
     for (Request request : requests) {
-      responses.add(change(request));
+      terms.add(request.proposta);
     }
+    List<LOBA_PropostaPesquisa.Encontrada> found = LOBA_PropostaPesquisa.findAll(
+      terms
+    );
+    List<Response> responses = new List<Response>();
+    Map<Id, Quote> updates = new Map<Id, Quote>();
+    Map<Integer, Quote> planned = new Map<Integer, Quote>();
+    for (Integer i = 0; i < requests.size(); i++) {
+      Response response = new Response();
+      responses.add(response);
+      Quote q = plan(requests[i], found[i], response);
+      if (q == null) {
+        continue;
+      }
+      // The agent shows this line before the rep's OK and passes the values read back unchanged to record.
+      if (LOBA_Pesquisa.plain(requests[i].modo) == REVIEW) {
+        preview(q, found[i].proposta.QuoteNumber, response);
+        continue;
+      }
+      if (updates.containsKey(q.Id)) {
+        response.erro = ERROR_TWICE;
+        continue;
+      }
+      updates.put(q.Id, q);
+      planned.put(i, q);
+    }
+    List<Quote> rows = updates.values();
+    List<Database.SaveResult> results = Database.update(
+      rows,
+      false,
+      AccessLevel.USER_MODE
+    );
+    Map<Id, String> failed = new Map<Id, String>();
+    for (Integer k = 0; k < rows.size(); k++) {
+      if (!results[k].isSuccess()) {
+        failed.put(rows[k].Id, results[k].getErrors()[0].getMessage());
+      }
+    }
+    Map<Id, Quote> after = new Map<Id, Quote>(
+      [
+        SELECT Id, QuoteNumber, ExpirationDate, OpportunityId
+        FROM Quote
+        WHERE Id IN :updates.keySet()
+        WITH USER_MODE
+      ]
+    );
+    Map<Integer, Id> done = new Map<Integer, Id>();
+    for (Integer i : planned.keySet()) {
+      Quote q = planned.get(i);
+      if (failed.containsKey(q.Id)) {
+        responses[i].erro = failed.get(q.Id);
+        continue;
+      }
+      responses[i].sucesso = true;
+      responses[i].resumo = summary(q, after.get(q.Id));
+      responses[i].etapa = STEP.get(q.Status);
+      done.put(i, after.get(q.Id).OpportunityId);
+    }
+    proposeStages(responses, done);
     return responses;
   }
 
   /**
-   * The recorded reason for the rep's words.
+   * The recorded reasons the rep's words name: one is the reason; none or several are asked back, never guessed.
    * @param words The reason as he said it
-   * @return LOBA_Motivo_Perda API value, or null when unclear
+   * @return LOBA_Motivo_Perda API values, in the order of the value set's rows above
    */
-  public static String reason(String words) {
-    String said = LOBA_Pesquisa.plain(words);
-    if (said.length() == 0) {
-      return null;
+  public static List<String> reasons(String words) {
+    String said =
+      ' ' +
+      LOBA_Pesquisa.plain(words).replaceAll('[^a-z0-9]+', ' ').trim() +
+      ' ';
+    List<String> found = new List<String>();
+    if (said.trim().length() == 0) {
+      return found;
     }
     for (List<String> row : REASON_WORDS) {
-      if (said == LOBA_Pesquisa.plain(row[0])) {
-        return row[0];
+      if (said.trim() == LOBA_Pesquisa.plain(row[0])) {
+        return new List<String>{ row[0] };
       }
+    }
+    Set<String> named = new Set<String>();
+    for (List<String> row : REASON_WORDS) {
       for (Integer i = 1; i < row.size(); i++) {
-        if (said.contains(row[i])) {
-          return row[0];
+        String phrase = ' ' + row[i] + ' ';
+        if (row[i].contains(' ') && said.contains(phrase)) {
+          named.add(row[0]);
+          said = said.replace(phrase, ' | ');
         }
       }
     }
-    return null;
+    List<String> saidWords = said.split(' ');
+    for (List<String> row : REASON_WORDS) {
+      for (Integer i = 1; i < row.size(); i++) {
+        if (!row[i].contains(' ') && says(saidWords, row[i])) {
+          named.add(row[0]);
+        }
+      }
+    }
+    for (List<String> row : REASON_WORDS) {
+      if (named.contains(row[0])) {
+        found.add(row[0]);
+      }
+    }
+    return found;
   }
 
-  private static Response change(Request request) {
-    Response response = new Response();
-    LOBA_PropostaPesquisa.Encontrada found = LOBA_PropostaPesquisa.find(
-      request.proposta
+  private static Boolean says(List<String> saidWords, String word) {
+    Boolean anyEnding = word.endsWith('*');
+    String stem = word.removeEnd('*');
+    for (String said : saidWords) {
+      if (anyEnding ? said.startsWith(stem) : said == stem) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  private static String askBack(List<String> codes) {
+    List<String> labels = new List<String>();
+    for (String code : codes) {
+      labels.add(
+        LOBA_PicklistLabels.labelOf(Quote.LOBA_Motivo_Recusa__c, code)
+      );
+    }
+    String last = labels.remove(labels.size() - 1);
+    return String.format(
+      ERROR_REASONS,
+      new List<Object>{ String.join(labels, ', ') + ' ou ' + last }
     );
+  }
+
+  /** The quote's change for one request, or null with the reason in the response. */
+  private static Quote plan(
+    Request request,
+    LOBA_PropostaPesquisa.Encontrada found,
+    Response response
+  ) {
     if (found.proposta == null) {
       response.erro = found.erro;
-      return response;
+      return null;
     }
     String status = STATE_WORDS.get(LOBA_Pesquisa.plain(request.estado));
     if (status == null) {
       response.erro = ERROR_STATE;
-      return response;
+      return null;
     }
     Quote q = new Quote(Id = found.proposta.Id, Status = status);
-    String code;
     if (status == DENIED) {
-      code = reason(request.motivo);
-      if (code == null) {
-        response.erro = ERROR_REASON;
-        return response;
+      List<String> codes = reasons(request.motivo);
+      if (codes.size() != 1) {
+        response.erro = codes.isEmpty() ? ERROR_REASON : askBack(codes);
+        return null;
       }
-      q.LOBA_Motivo_Recusa__c = code;
-      q.LOBA_Palavras_Cliente__c = String.isBlank(request.palavras)
-        ? null
-        : request.palavras.trim().left(255);
+      q.LOBA_Motivo_Recusa__c = codes[0];
+      if (String.isBlank(request.palavras)) {
+        response.erro = ERROR_WORDS;
+        return null;
+      }
+      q.LOBA_Palavras_Cliente__c = request.palavras.trim().left(255);
     }
-    try {
-      Database.update(q, AccessLevel.USER_MODE);
-    } catch (DmlException e) {
-      response.erro = e.getDmlMessage(0);
-      return response;
-    }
-    Quote after = [
-      SELECT QuoteNumber, ExpirationDate
-      FROM Quote
-      WHERE Id = :q.Id
-      WITH USER_MODE
-    ];
+    return q;
+  }
+
+  /** What the change will record, in one line for the OK, and the values to pass back. */
+  private static void preview(Quote q, String quoteNumber, Response response) {
     response.sucesso = true;
-    if (status == DENIED) {
-      response.resumo =
-        'Proposta nº ' +
+    response.estadoLido = READ_AS.get(q.Status);
+    response.motivoLido = q.LOBA_Motivo_Recusa__c ?? '';
+    response.palavrasLidas = q.LOBA_Palavras_Cliente__c ?? '';
+    String what = q.Status == DENIED
+      ? ' recusada (' +
+        LOBA_PicklistLabels.labelOf(
+          Quote.LOBA_Motivo_Recusa__c,
+          q.LOBA_Motivo_Recusa__c
+        ) +
+        '): «' +
+        q.LOBA_Palavras_Cliente__c +
+        '».'
+      : (q.Status == 'Presented'
+          ? ' apresentada ao cliente.'
+          : ' aceite pelo cliente.');
+    response.resumo = 'Vou registar: proposta nº ' + quoteNumber + what;
+  }
+
+  private static String summary(Quote q, Quote after) {
+    if (q.Status == DENIED) {
+      return 'Proposta nº ' +
         after.QuoteNumber +
         ' recusada (' +
-        LOBA_PicklistLabels.labelOf(Quote.LOBA_Motivo_Recusa__c, code) +
+        LOBA_PicklistLabels.labelOf(
+          Quote.LOBA_Motivo_Recusa__c,
+          q.LOBA_Motivo_Recusa__c
+        ) +
         '): «' +
         q.LOBA_Palavras_Cliente__c +
         '».';
-    } else if (status == 'Presented') {
-      response.resumo =
-        'Proposta nº ' +
+    }
+    if (q.Status == 'Presented') {
+      return 'Proposta nº ' +
         after.QuoteNumber +
         ' apresentada ao cliente: válida até ' +
         LOBA_OpportunityContextFormatter.formatDate(after.ExpirationDate) +
         '.';
-    } else {
-      response.resumo =
-        'Proposta nº ' +
-        after.QuoteNumber +
-        ' aceite pelo cliente.';
     }
-    proposeStage(response, found.proposta.OpportunityId);
-    return response;
+    return 'Proposta nº ' + after.QuoteNumber + ' aceite pelo cliente.';
   }
 
-  /** The stage the answer asks for comes with it, so the agent proposes it in the same reply (moved after an OK). */
-  private static void proposeStage(Response response, Id opportunityId) {
-    LOBA_FaseOportunidade.Request request = new LOBA_FaseOportunidade.Request();
-    request.oportunidade = opportunityId;
-    request.modo = PROPOSE;
-    LOBA_FaseOportunidade.Response proposed = LOBA_FaseOportunidade.fase(
-      new List<LOBA_FaseOportunidade.Request>{ request }
-    )[0];
-    if (proposed.sucesso != true || String.isBlank(proposed.fase)) {
+  /** The stage each answer asks for comes with it, so the agent proposes it in the same reply (moved after an OK). */
+  private static void proposeStages(
+    List<Response> responses,
+    Map<Integer, Id> dealByResponse
+  ) {
+    if (dealByResponse.isEmpty()) {
       return;
     }
-    response.fase = proposed.fase;
-    Integer cut = proposed.resumo.indexOf(': proponho ');
-    response.resumo +=
-      ' ' +
-      (cut < 0
-        ? proposed.resumo
-        : proposed.resumo.substring(cut + 2).capitalize());
+    List<Integer> at = new List<Integer>(dealByResponse.keySet());
+    List<LOBA_FaseOportunidade.Request> requests = new List<LOBA_FaseOportunidade.Request>();
+    for (Integer i : at) {
+      LOBA_FaseOportunidade.Request request = new LOBA_FaseOportunidade.Request();
+      request.oportunidade = dealByResponse.get(i);
+      request.modo = PROPOSE;
+      requests.add(request);
+    }
+    List<LOBA_FaseOportunidade.Response> proposed = LOBA_FaseOportunidade.fase(
+      requests
+    );
+    for (Integer k = 0; k < at.size(); k++) {
+      Response response = responses[at[k]];
+      if (proposed[k].sucesso != true || String.isBlank(proposed[k].fase)) {
+        continue;
+      }
+      response.fase = proposed[k].fase;
+      Integer cut = proposed[k].resumo.indexOf(': proponho ');
+      response.resumo +=
+        ' ' +
+        (cut < 0
+          ? proposed[k].resumo
+          : proposed[k].resumo.substring(cut + 2).capitalize());
+    }
   }
 }

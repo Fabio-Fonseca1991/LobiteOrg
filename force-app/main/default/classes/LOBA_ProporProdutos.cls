@@ -80,6 +80,17 @@ public with sharing class LOBA_ProporProdutos {
     category='LOBA'
   )
   public static List<Response> propor(List<Request> requests) {
+    // The agent sends one request at a time; a Flow that sends more gets the rule's answer for the others.
+    if (requests.size() > 1) {
+      List<Response> responses = propor(new List<Request>{ requests[0] });
+      for (Integer i = 1; i < requests.size(); i++) {
+        Response extra = new Response();
+        extra.sucesso = false;
+        extra.erro = LOBA_UmaDeCadaVez.ERROR;
+        responses.add(extra);
+      }
+      return responses;
+    }
     List<String> terms = new List<String>();
     for (Request request : requests) {
       terms.add(request.oportunidade);

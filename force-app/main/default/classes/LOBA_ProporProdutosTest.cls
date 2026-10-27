@@ -234,6 +234,36 @@ private class LOBA_ProporProdutosTest {
   }
 
   @IsTest
+  static void shouldGiveTheRulesMessage_WhenTheDealCantBeSaved() {
+    LOBA_ProporProdutos.Response proposed = propose(null);
+    Assert.isTrue(save(proposed.linhasJson).sucesso, 'First save');
+    Account hotel = [
+      SELECT Id
+      FROM Account
+      WHERE Name = :LOBA_TestDataPropostas.ACCOUNT_RURAL
+    ];
+    update new Account(Id = hotel.Id, LOBA_Tipo_Estabelecimento__c = null);
+
+    LOBA_GravarProdutos.Response saved = save(proposed.linhasJson);
+
+    Assert.isFalse(saved.sucesso, 'Refused by an Opportunity rule');
+    Assert.areEqual(
+      'Preencha o tipo de estabelecimento da conta antes de criar a oportunidade.',
+      saved.erro,
+      'The rule\'s own text, not the generic agent error'
+    );
+    Assert.areEqual(
+      6,
+      [
+        SELECT COUNT()
+        FROM OpportunityLineItem
+        WHERE Opportunity.Name = :LOBA_TestDataPropostas.OPP_RURAL
+      ],
+      'The saved lines stay: nothing half-done'
+    );
+  }
+
+  @IsTest
   static void shouldRefuseAnUnknownCode_WhenSaving() {
     LOBA_GravarProdutos.Response saved = save(
       '[{"requisito":1,"codigo":"LOBA-XX-99","quantidade":1,"fonte":"RFP"}]'
@@ -287,9 +317,15 @@ private class LOBA_ProporProdutosTest {
     .Id;
     closed.linhasJson = '[]';
 
-    List<LOBA_GravarProdutos.Response> responses = LOBA_GravarProdutos.gravar(
-      new List<LOBA_GravarProdutos.Request>{ missing, closed }
-    );
+    // One request per call, as the agent sends them (LOBA_UmaDeCadaVez).
+    List<LOBA_GravarProdutos.Response> responses = new List<LOBA_GravarProdutos.Response>{
+      LOBA_GravarProdutos.gravar(
+        new List<LOBA_GravarProdutos.Request>{ missing }
+      )[0],
+      LOBA_GravarProdutos.gravar(
+        new List<LOBA_GravarProdutos.Request>{ closed }
+      )[0]
+    };
 
     Assert.isTrue(
       responses[0].erro.startsWith('Oportunidade não encontrada'),

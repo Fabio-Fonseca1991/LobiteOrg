@@ -7,6 +7,12 @@ public with sharing class LOBA_ResumirReunioes {
   public static final String LABEL = 'Resumo das notas das reuniões (gerado pelo agente):\n';
   public static final String ERROR_BLANK = 'Escreve o resumo das notas.';
   public static final Integer MAX_LENGTH = 2000;
+  private static final String REVIEW = 'rever';
+
+  /** The summary as stored after the label, trimmed to fit the field. */
+  private static String clean(String summary) {
+    return summary.trim().left(MAX_LENGTH - LABEL.length());
+  }
 
   /** The deal and the summary. */
   public class Request {
@@ -22,6 +28,11 @@ public with sharing class LOBA_ResumirReunioes {
       required=true
     )
     public String resumo;
+    @InvocableVariable(
+      label='Modo'
+      description='rever: mostra o resumo como fica gravado, sem gravar; vazio: grava'
+    )
+    public String modo;
   }
 
   /** What was saved, or why not. */
@@ -32,6 +43,11 @@ public with sharing class LOBA_ResumirReunioes {
     public String erro;
     @InvocableVariable(label='Resumo')
     public String resumo;
+    @InvocableVariable(
+      label='Texto (como fica gravado)'
+      description='O resumo como fica gravado, sem a etiqueta; o agente passa-o sem mudar quando o comercial der o OK'
+    )
+    public String texto = '';
   }
 
   /**
@@ -45,6 +61,17 @@ public with sharing class LOBA_ResumirReunioes {
     category='LOBA'
   )
   public static List<Response> resumir(List<Request> requests) {
+    // The agent sends one request at a time; a Flow that sends more gets the rule's answer for the others.
+    if (requests.size() > 1) {
+      List<Response> responses = resumir(new List<Request>{ requests[0] });
+      for (Integer i = 1; i < requests.size(); i++) {
+        Response extra = new Response();
+        extra.sucesso = false;
+        extra.erro = LOBA_UmaDeCadaVez.ERROR;
+        responses.add(extra);
+      }
+      return responses;
+    }
     List<String> terms = new List<String>();
     for (Request request : requests) {
       terms.add(request.oportunidade);
@@ -65,8 +92,13 @@ public with sharing class LOBA_ResumirReunioes {
           : LOBA_LerProposta.ERROR_NOT_FOUND +
             (request.oportunidade ?? '').trim() +
             '.';
+      } else if (LOBA_Pesquisa.plain(request.modo) == REVIEW) {
+        // Shown before the rep's OK; the agent passes exactly this text back to save.
+        response.sucesso = true;
+        response.texto = clean(request.resumo);
+        response.resumo = 'Resumo a gravar na oportunidade:\n' + response.texto;
       } else {
-        String text = (LABEL + request.resumo.trim()).left(MAX_LENGTH);
+        String text = LABEL + clean(request.resumo);
         try {
           Database.update(
             new Opportunity(

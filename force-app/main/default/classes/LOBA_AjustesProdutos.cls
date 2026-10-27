@@ -5,19 +5,19 @@
  */
 public with sharing class LOBA_AjustesProdutos {
   private static final Pattern REMOVE = Pattern.compile(
-    '^(?:tira|tirar|retira|retirar|remove|remover|sem|apaga)\\s+(?:o |a )?(?:requisito |linha )?(\\d+)$'
+    '^(?:tira|tirar|retira|retirar|remove|remover|sem|apaga)\\s+(?:o |a )?(?:requisito |linha )?(\\d{1,3})$'
   );
   private static final Pattern QUANTITY = Pattern.compile(
-    '^(?:requisito |linha )?(\\d+)\\s*(?:com|=|:|passa a|para)\\s*(\\d+)(?: unidades?)?$'
+    '^(?:requisito |linha )?(\\d{1,3})\\s*(?:com|=|:|passa a|para)\\s*(\\d{1,4})(?: unidades?)?$'
   );
   private static final Pattern QUANTITY_BY_WORD = Pattern.compile(
-    '^(\\d+)\\s+([a-z][a-z ]*)$'
+    '^(\\d{1,4})\\s+([a-z][a-z ]*)$'
   );
   private static final Pattern CHEAPER = Pattern.compile(
-    '^mais barat[oa]\\s+(?:no |na |o |a |para o |para a )?(?:requisito |linha )?(\\d+)$'
+    '^mais barat[oa]\\s+(?:no |na |o |a |para o |para a )?(?:requisito |linha )?(\\d{1,3})$'
   );
   private static final Pattern WHY = Pattern.compile(
-    '^(?:porque|porque e que|justifica)\\s+(?:o |a )?(?:requisito |linha )?(\\d+)$'
+    '^(?:porque|porque e que|justifica)\\s+(?:o |a )?(?:requisito |linha )?(\\d{1,3})$'
   );
 
   /** What the rep asked for. */
@@ -95,7 +95,8 @@ public with sharing class LOBA_AjustesProdutos {
     }
     m = QUANTITY.matcher(part);
     if (m.matches()) {
-      asked.quantidades.put(
+      setQuantity(
+        asked,
         Integer.valueOf(m.group(1)),
         Integer.valueOf(m.group(2))
       );
@@ -115,11 +116,25 @@ public with sharing class LOBA_AjustesProdutos {
     if (m.matches()) {
       Integer requirement = byWord(m.group(2), needs);
       if (requirement != null) {
-        asked.quantidades.put(requirement, Integer.valueOf(m.group(1)));
+        setQuantity(asked, requirement, Integer.valueOf(m.group(1)));
         return true;
       }
     }
     return false;
+  }
+
+  /** «Requisito 2 com 0» means take it out, not a 0 € line. */
+  private static void setQuantity(
+    Pedido asked,
+    Integer requirement,
+    Integer quantity
+  ) {
+    if (quantity == 0) {
+      asked.remover.add(requirement);
+      asked.quantidades.remove(requirement);
+    } else {
+      asked.quantidades.put(requirement, quantity);
+    }
   }
 
   /** The one requirement whose words include the first word said («2 placas» → the hob). */

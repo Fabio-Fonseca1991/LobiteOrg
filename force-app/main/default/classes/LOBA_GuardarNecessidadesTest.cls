@@ -88,6 +88,50 @@ private class LOBA_GuardarNecessidadesTest {
   }
 
   @IsTest
+  static void shouldShowTheNeedsAsSaved_WithoutSaving_WhenReviewing() {
+    LOBA_GuardarNecessidades.Request request = new LOBA_GuardarNecessidades.Request();
+    request.oportunidade = LOBA_TestDataPropostas.OPP_RURAL;
+    request.necessidades = NEEDS.replace('reunião', 'Reunião');
+    request.modo = 'rever';
+
+    LOBA_GuardarNecessidades.Response reviewed = LOBA_GuardarNecessidades.guardar(
+      new List<LOBA_GuardarNecessidades.Request>{ request }
+    )[0];
+
+    Assert.isTrue(reviewed.sucesso, 'Erro: ' + reviewed.erro);
+    Assert.areEqual(NEEDS, reviewed.necessidades, 'As it will be stored');
+    Assert.isTrue(
+      reviewed.resumo.startsWith(
+        'Necessidades a gravar: 2 requisitos, prazo 31/01/2027.'
+      ),
+      reviewed.resumo
+    );
+    Assert.isNull(rural().LOBA_Necessidades_Validadas__c, 'Nothing saved');
+  }
+
+  @IsTest
+  static void shouldGiveTheRulesMessage_WhenTheDealCantBeSaved() {
+    Account hotel = [
+      SELECT Id
+      FROM Account
+      WHERE Name = :LOBA_TestDataPropostas.ACCOUNT_RURAL
+    ];
+    update new Account(Id = hotel.Id, LOBA_Tipo_Estabelecimento__c = null);
+
+    LOBA_GuardarNecessidades.Response response = save(
+      LOBA_TestDataPropostas.OPP_RURAL,
+      NEEDS
+    );
+
+    Assert.isFalse(response.sucesso, 'Refused by an Opportunity rule');
+    Assert.areEqual(
+      'Preencha o tipo de estabelecimento da conta antes de criar a oportunidade.',
+      response.erro,
+      'The rule\'s own text, not the generic agent error'
+    );
+  }
+
+  @IsTest
   static void shouldRefuse_WhenDealIsClosed() {
     Id lost = [SELECT Id FROM Opportunity WHERE Name = 'Perdida projeto 1'].Id;
 

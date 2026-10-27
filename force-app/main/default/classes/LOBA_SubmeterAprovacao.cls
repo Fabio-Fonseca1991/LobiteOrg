@@ -12,6 +12,8 @@ public with sharing class LOBA_SubmeterAprovacao {
   public static final String ERROR_NO_MANAGER = 'Não tens gestor definido: fala com o administrador.';
   public static final String ERROR_NOT_DRAFT = 'Só se submete uma proposta em Rascunho.';
   public static final String ERROR_NOT_PENDING = 'A proposta não está em aprovação.';
+  public static final String ERROR_RECALL = 'Não foi possível retirar a proposta da aprovação: só quem a submeteu a pode retirar; o gestor pode rejeitá-la.';
+  public static final String ERROR_SUBMIT = 'O processo de aprovação não aceitou a proposta: fala com o administrador.';
   private static final String DRAFT = 'Draft';
   private static final String IN_REVIEW = 'In Review';
   private static final String RECALL = 'retirar';
@@ -49,21 +51,30 @@ public with sharing class LOBA_SubmeterAprovacao {
     category='LOBA'
   )
   public static List<Response> submeter(List<Request> requests) {
-    List<Response> responses = new List<Response>();
+    List<String> terms = new List<String>();
     for (Request request : requests) {
-      LOBA_PropostaPesquisa.Encontrada found = LOBA_PropostaPesquisa.find(
-        request.proposta
-      );
-      Response response = new Response();
-      if (found.proposta == null) {
-        response.erro = found.erro;
-      } else if (LOBA_Pesquisa.plain(request.modo) == RECALL) {
-        recall(found.proposta, response);
-      } else {
-        submit(found.proposta, response);
-      }
-      responses.add(response);
+      terms.add(request.proposta);
     }
+    List<LOBA_PropostaPesquisa.Encontrada> found = LOBA_PropostaPesquisa.findAll(
+      terms
+    );
+    List<Response> responses = new List<Response>();
+    Map<Integer, Quote> toSubmit = new Map<Integer, Quote>();
+    Map<Integer, Quote> toRecall = new Map<Integer, Quote>();
+    for (Integer i = 0; i < requests.size(); i++) {
+      Response response = new Response();
+      responses.add(response);
+      Quote q = found[i].proposta;
+      if (q == null) {
+        response.erro = found[i].erro;
+      } else if (LOBA_Pesquisa.plain(requests[i].modo) == RECALL) {
+        toRecall.put(i, q);
+      } else {
+        toSubmit.put(i, q);
+      }
+    }
+    submit(toSubmit, responses);
+    recall(toRecall, responses);
     return responses;
   }
 
@@ -89,66 +100,123 @@ public with sharing class LOBA_SubmeterAprovacao {
     return manager()?.ManagerId == null ? ERROR_NO_MANAGER : null;
   }
 
+  /** The running user's manager, read once per user and transaction (tests switch users with runAs). */
+  private static final Map<Id, User> MANAGERS = new Map<Id, User>();
+
   private static User manager() {
-    return [
-      SELECT ManagerId, Manager.Name
-      FROM User
-      WHERE Id = :UserInfo.getUserId()
-    ];
+    Id me = UserInfo.getUserId();
+    if (!MANAGERS.containsKey(me)) {
+      MANAGERS.put(
+        me,
+        [SELECT ManagerId, Manager.Name FROM User WHERE Id = :me]
+      );
+    }
+    return MANAGERS.get(me);
   }
 
-  private static void submit(Quote q, Response response) {
-    String reason = motivoParaNaoSubmeter(q);
-    if (reason != null) {
-      response.erro = reason;
-    } else {
-      User me = manager();
+  private static void submit(
+    Map<Integer, Quote> quotes,
+    List<Response> responses
+  ) {
+    List<Integer> at = new List<Integer>();
+    List<Approval.ProcessSubmitRequest> submissions = new List<Approval.ProcessSubmitRequest>();
+    Set<Id> queued = new Set<Id>();
+    for (Integer i : quotes.keySet()) {
+      Quote q = quotes.get(i);
+      String reason = queued.contains(q.Id)
+        ? ERROR_PENDING
+        : motivoParaNaoSubmeter(q);
+      if (reason != null) {
+        responses[i].erro = reason;
+        continue;
+      }
       Approval.ProcessSubmitRequest submission = new Approval.ProcessSubmitRequest();
       submission.setObjectId(q.Id);
       submission.setComments('Submetida pelo Quotation Manager LOBA.');
-      try {
-        Approval.process(submission);
+      submissions.add(submission);
+      at.add(i);
+      queued.add(q.Id);
+    }
+    if (submissions.isEmpty()) {
+      return;
+    }
+    List<Approval.ProcessResult> results = Approval.process(submissions, false);
+    for (Integer k = 0; k < at.size(); k++) {
+      Response response = responses[at[k]];
+      if (results[k].isSuccess()) {
         response.sucesso = true;
         response.resumo =
           'Proposta nº ' +
-          q.QuoteNumber +
+          quotes.get(at[k]).QuoteNumber +
           ' enviada para aprovação de ' +
-          me.Manager.Name +
+          manager().Manager.Name +
           '. Fica bloqueada até ele responder; recebes a resposta no histórico de aprovações.';
-      } catch (Exception e) {
-        response.erro = 'Não foi possível submeter: ' + e.getMessage();
+      } else {
+        // The platform's text is English and technical; the rep gets what to do.
+        response.erro = ERROR_SUBMIT;
       }
     }
   }
 
-  private static void recall(Quote q, Response response) {
-    if (q.Status != IN_REVIEW) {
-      response.erro = ERROR_NOT_PENDING;
+  private static void recall(
+    Map<Integer, Quote> quotes,
+    List<Response> responses
+  ) {
+    Set<Id> inReview = new Set<Id>();
+    for (Quote q : quotes.values()) {
+      if (q.Status == IN_REVIEW) {
+        inReview.add(q.Id);
+      }
+    }
+    Map<Id, Id> pendingByQuote = new Map<Id, Id>();
+    if (!inReview.isEmpty()) {
+      for (ProcessInstanceWorkitem item : [
+        SELECT Id, ProcessInstance.TargetObjectId
+        FROM ProcessInstanceWorkitem
+        WHERE ProcessInstance.TargetObjectId IN :inReview
+      ]) {
+        pendingByQuote.put(item.ProcessInstance.TargetObjectId, item.Id);
+      }
+    }
+    List<Integer> at = new List<Integer>();
+    List<Approval.ProcessWorkitemRequest> takeBacks = new List<Approval.ProcessWorkitemRequest>();
+    for (Integer i : quotes.keySet()) {
+      Id pending = pendingByQuote.remove(quotes.get(i).Id);
+      if (pending == null) {
+        responses[i].erro = ERROR_NOT_PENDING;
+        continue;
+      }
+      Approval.ProcessWorkitemRequest takeBack = new Approval.ProcessWorkitemRequest();
+      takeBack.setWorkitemId(pending);
+      takeBack.setAction('Removed');
+      takeBack.setComments('Retirada pelo comercial.');
+      takeBacks.add(takeBack);
+      at.add(i);
+    }
+    if (takeBacks.isEmpty()) {
       return;
     }
-    List<ProcessInstanceWorkitem> pending = [
-      SELECT Id
-      FROM ProcessInstanceWorkitem
-      WHERE ProcessInstance.TargetObjectId = :q.Id
-      LIMIT 1
-    ];
-    if (pending.isEmpty()) {
-      response.erro = ERROR_NOT_PENDING;
-      return;
-    }
-    Approval.ProcessWorkitemRequest takeBack = new Approval.ProcessWorkitemRequest();
-    takeBack.setWorkitemId(pending[0].Id);
-    takeBack.setAction('Removed');
-    takeBack.setComments('Retirada pelo comercial.');
+    List<Approval.ProcessResult> results;
     try {
-      Approval.process(takeBack);
-      response.sucesso = true;
-      response.resumo =
-        'Proposta nº ' +
-        q.QuoteNumber +
-        ' retirada da aprovação: volta a Rascunho, por validar.';
+      results = Approval.process(takeBacks, false);
     } catch (Exception e) {
-      response.erro = 'Não foi possível retirar: ' + e.getMessage();
+      // A refused recall can throw instead of returning its result (only the submitter may recall).
+      for (Integer i : at) {
+        responses[i].erro = ERROR_RECALL;
+      }
+      return;
+    }
+    for (Integer k = 0; k < at.size(); k++) {
+      Response response = responses[at[k]];
+      if (results[k].isSuccess()) {
+        response.sucesso = true;
+        response.resumo =
+          'Proposta nº ' +
+          quotes.get(at[k]).QuoteNumber +
+          ' retirada da aprovação: volta a Rascunho, por validar.';
+      } else {
+        response.erro = ERROR_RECALL;
+      }
     }
   }
 }

@@ -193,6 +193,18 @@ private class LOBA_DescontosPropostaTest {
       );
     }
     Assert.areEqual(0, LOBA_PercentagemComercial.parse(null), 'Blank');
+    LOBA_RegrasProposta.get().descontoNovoClienteMax = 8;
+    try {
+      LOBA_PercentagemComercial.parse('9');
+      Assert.fail('9 accepted above the rule\'s 8');
+    } catch (LOBA_PercentagemComercial.InvalidaException e) {
+      Assert.areEqual(
+        'Indica uma percentagem inteira de 0 a 8.',
+        e.getMessage(),
+        'The maximum comes from the rules'
+      );
+    }
+    LOBA_RegrasProposta.get().descontoNovoClienteMax = 10;
     for (
       String words : new List<String>{
         '8,5',

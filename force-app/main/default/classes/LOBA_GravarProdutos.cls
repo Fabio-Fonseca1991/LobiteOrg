@@ -49,6 +49,17 @@ public with sharing class LOBA_GravarProdutos {
     category='LOBA'
   )
   public static List<Response> gravar(List<Request> requests) {
+    // The agent sends one request at a time; a Flow that sends more gets the rule's answer for the others.
+    if (requests.size() > 1) {
+      List<Response> responses = gravar(new List<Request>{ requests[0] });
+      for (Integer i = 1; i < requests.size(); i++) {
+        Response extra = new Response();
+        extra.sucesso = false;
+        extra.erro = LOBA_UmaDeCadaVez.ERROR;
+        responses.add(extra);
+      }
+      return responses;
+    }
     List<String> terms = new List<String>();
     for (Request request : requests) {
       terms.add(request.oportunidade);
@@ -150,25 +161,33 @@ public with sharing class LOBA_GravarProdutos {
       response.erro = ERROR_FORMAT;
       return response;
     }
-    if (deal.Pricebook2Id == null) {
-      Database.update(
-        new Opportunity(
-          Id = deal.Id,
-          Pricebook2Id = byCode.values()[0].Pricebook2Id
-        ),
-        AccessLevel.USER_MODE
-      );
+    // All or nothing: a rule that refuses the deal must not leave it without its lines.
+    Savepoint before = Database.setSavepoint();
+    try {
+      if (deal.Pricebook2Id == null) {
+        Database.update(
+          new Opportunity(
+            Id = deal.Id,
+            Pricebook2Id = byCode.values()[0].Pricebook2Id
+          ),
+          AccessLevel.USER_MODE
+        );
+      }
+      // Quote sync would carry the new lines into the synced quote (one the client may already have): stop it
+      // first; LOBA Criar proposta makes and syncs the next version.
+      if (deal.SyncedQuoteId != null) {
+        Database.update(
+          new Opportunity(Id = deal.Id, SyncedQuoteId = null),
+          AccessLevel.USER_MODE
+        );
+      }
+      Database.delete(deal.OpportunityLineItems, AccessLevel.USER_MODE);
+      Database.insert(items, AccessLevel.USER_MODE);
+    } catch (DmlException e) {
+      Database.rollback(before);
+      response.erro = e.getDmlMessage(0);
+      return response;
     }
-    // Quote sync would carry the new lines into the synced quote (one the client may already have): stop it first;
-    // LOBA Criar proposta makes and syncs the next version.
-    if (deal.SyncedQuoteId != null) {
-      Database.update(
-        new Opportunity(Id = deal.Id, SyncedQuoteId = null),
-        AccessLevel.USER_MODE
-      );
-    }
-    Database.delete(deal.OpportunityLineItems, AccessLevel.USER_MODE);
-    Database.insert(items, AccessLevel.USER_MODE);
     response.sucesso = true;
     response.resumo =
       'Produtos gravados na oportunidade: ' +

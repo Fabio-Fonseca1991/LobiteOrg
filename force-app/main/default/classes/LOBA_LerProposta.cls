@@ -42,6 +42,11 @@ public with sharing class LOBA_LerProposta {
     )
     public String oportunidadeId;
     @InvocableVariable(
+      label='Nome da oportunidade'
+      description='O nome da oportunidade lida, para o agente saber de que oportunidade é a proposta em curso'
+    )
+    public String oportunidadeNome = '';
+    @InvocableVariable(
       label='Id da proposta (texto)'
       description='A proposta atual da oportunidade (sincronizada, senão a última não substituída); vazio sem proposta'
     )
@@ -79,6 +84,17 @@ public with sharing class LOBA_LerProposta {
     category='LOBA'
   )
   public static List<Response> ler(List<Request> requests) {
+    // The agent sends one request at a time; a Flow that sends more gets the rule's answer for the others.
+    if (requests.size() > 1) {
+      List<Response> responses = ler(new List<Request>{ requests[0] });
+      for (Integer i = 1; i < requests.size(); i++) {
+        Response extra = new Response();
+        extra.sucesso = false;
+        extra.erro = LOBA_UmaDeCadaVez.ERROR;
+        responses.add(extra);
+      }
+      return responses;
+    }
     List<String> terms = new List<String>();
     for (Request request : requests) {
       terms.add(request.oportunidade);
@@ -127,6 +143,7 @@ public with sharing class LOBA_LerProposta {
     response.sucesso = true;
     response.opportunityId = c.deal.Id;
     response.oportunidadeId = c.deal.Id;
+    response.oportunidadeNome = c.deal.Name;
     response.etapa = c.deal.LOBA_Etapa_Proposta__c;
     response.contexto = LOBA_PropostaContexto.text(c);
     response.registo = c.deal;

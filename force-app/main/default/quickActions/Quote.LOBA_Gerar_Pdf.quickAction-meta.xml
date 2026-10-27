@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<QuickAction xmlns="http://soap.sforce.com/2006/04/metadata">
+    <description
+  >Passo 7 · Guarda o PDF da proposta com o modelo da LOBA, só se validada e, acima dos limites, aprovada (em vez do Create PDF padrão).</description>
+    <flowDefinition>LOBA_Gerar_Pdf</flowDefinition>
+    <label>Gerar PDF</label>
+    <optionsCreateFeedItem>false</optionsCreateFeedItem>
+    <type>Flow</type>
+</QuickAction>

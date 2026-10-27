@@ -79,6 +79,27 @@ private class LOBA_ResumoReunioesTest {
   }
 
   @IsTest
+  static void shouldShowTheSummaryAsSaved_WithoutSaving_WhenReviewing() {
+    LOBA_ResumirReunioes.Request request = new LOBA_ResumirReunioes.Request();
+    request.oportunidade = LOBA_TestDataPropostas.OPP_RURAL;
+    request.resumo = '  Cozinha de 48 m², sem gás.  ';
+    request.modo = 'rever';
+
+    LOBA_ResumirReunioes.Response reviewed = LOBA_ResumirReunioes.resumir(
+      new List<LOBA_ResumirReunioes.Request>{ request }
+    )[0];
+
+    Assert.isTrue(reviewed.sucesso, 'Erro: ' + reviewed.erro);
+    Assert.areEqual('Cozinha de 48 m², sem gás.', reviewed.texto, 'As saved');
+    Assert.areEqual(
+      'Resumo a gravar na oportunidade:\nCozinha de 48 m², sem gás.',
+      reviewed.resumo,
+      'Shown for the OK'
+    );
+    Assert.isNull(rural().LOBA_Resumo_Reunioes__c, 'Nothing saved');
+  }
+
+  @IsTest
   static void shouldRefuse_WhenTheSummaryIsBlank() {
     LOBA_ResumirReunioes.Response response = summarise(
       LOBA_TestDataPropostas.OPP_RURAL,

@@ -17,7 +17,7 @@ public with sharing class LOBA_Necessidades {
     'comercial'
   };
   private static final Pattern NUMBERED_LINE = Pattern.compile(
-    '^\\s*(\\d+)\\s*[.)]\\s*(.+)$'
+    '^\\s*(\\d{1,3})\\s*[.)]\\s*(.+)$'
   );
   private static final Pattern WHOLE_NUMBER = Pattern.compile('^\\d{1,4}$');
   private static final Pattern DATE_TEXT = Pattern.compile(
@@ -74,17 +74,27 @@ public with sharing class LOBA_Necessidades {
     for (String raw : (text ?? '').split('\n')) {
       String line = raw.trim();
       if (line.toUpperCase().startsWith(DEADLINE_PREFIX)) {
-        Matcher day = DATE_TEXT.matcher(
-          line.substring(DEADLINE_PREFIX.length()).trim()
-        );
+        String written = line.substring(DEADLINE_PREFIX.length()).trim();
+        Matcher day = DATE_TEXT.matcher(written);
         if (!day.matches()) {
           throw new FormatoException('A data do PRAZO tem de ser dd/mm/aaaa.');
         }
-        return Date.newInstance(
-          Integer.valueOf(day.group(3)),
-          Integer.valueOf(day.group(2)),
-          Integer.valueOf(day.group(1))
-        );
+        Integer d = Integer.valueOf(day.group(1));
+        Integer m = Integer.valueOf(day.group(2));
+        Integer y = Integer.valueOf(day.group(3));
+        // Date.newInstance rolls 31/02 over into March: a date that comes back different doesn't exist.
+        Date deadline = m >= 1 &&
+          m <= 12 &&
+          d >= 1 &&
+          d <= 31
+          ? Date.newInstance(y, m, d)
+          : null;
+        if (deadline == null || deadline.day() != d || deadline.month() != m) {
+          throw new FormatoException(
+            'O PRAZO ' + written + ' não existe no calendário.'
+          );
+        }
+        return deadline;
       }
     }
     return null;
@@ -142,6 +152,11 @@ public with sharing class LOBA_Necessidades {
       );
     }
     need.quantidade = quantity == UNKNOWN ? null : Integer.valueOf(quantity);
+    if (need.quantidade == 0) {
+      throw new FormatoException(
+        prefix + 'a quantidade tem de ser 1 ou mais (ou ? se não se sabe).'
+      );
+    }
     need.fonte = source(parts[2].trim());
     if (need.funcao.length() == 0) {
       throw new FormatoException(prefix + 'falta dizer o que é preciso.');
