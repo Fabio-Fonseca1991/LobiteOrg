@@ -88,6 +88,36 @@ private class LOBA_GerarPdfTest {
   }
 
   @IsTest
+  static void shouldQueueThePdf_WhenTheButtonAsks() {
+    User rep = rep();
+    Quote small;
+    LOBA_GerarPdf.Response response;
+    Integer beforeTheJob;
+
+    System.runAs(rep) {
+      small = newQuote(1);
+      validate(small.Id);
+      LOBA_GerarPdf.Request request = new LOBA_GerarPdf.Request();
+      request.proposta = small.Id;
+      request.modo = 'fila';
+      Test.startTest();
+      response = LOBA_GerarPdf.gerar(
+        new List<LOBA_GerarPdf.Request>{ request }
+      )[0];
+      beforeTheJob = documents(small.Id);
+      Test.stopTest();
+    }
+
+    Assert.isTrue(response.sucesso, 'Erro: ' + response.erro);
+    Assert.isTrue(
+      response.resumo.contains('aparece nos PDFs da proposta'),
+      response.resumo
+    );
+    Assert.areEqual(0, beforeTheJob, 'Rendered by the job, not in the click');
+    Assert.areEqual(1, documents(small.Id), 'Saved by the job');
+  }
+
+  @IsTest
   static void shouldPointToTheTemplate_WhenItsIdIsWrongOrTheRenderFails() {
     Quote small = newQuote(1);
     validate(small.Id);

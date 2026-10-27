@@ -143,6 +143,31 @@
             <fieldType>DisplayText</fieldType>
         </fields>
         <fields>
+            <name>Motivo_Nao_Enviar</name>
+            <fieldText
+      >&lt;p&gt;Ainda não a podes enviar ao gestor: {!Validar.motivoSubmeter}&lt;/p&gt;</fieldText>
+            <fieldType>DisplayText</fieldType>
+            <visibilityRule>
+                <conditionLogic>and</conditionLogic>
+                <conditions>
+                    <leftValueReference
+          >Validar.precisaAprovacao</leftValueReference>
+                    <operator>EqualTo</operator>
+                    <rightValue>
+                        <booleanValue>true</booleanValue>
+                    </rightValue>
+                </conditions>
+                <conditions>
+                    <leftValueReference
+          >Validar.podeSubmeter</leftValueReference>
+                    <operator>EqualTo</operator>
+                    <rightValue>
+                        <booleanValue>false</booleanValue>
+                    </rightValue>
+                </conditions>
+            </visibilityRule>
+        </fields>
+        <fields>
             <name>Enviar_ao_gestor</name>
             <dataType>Boolean</dataType>
             <fieldText>Enviar já ao meu gestor para aprovação</fieldText>

@@ -12,6 +12,12 @@
         </connector>
         <flowTransactionModel>CurrentTransaction</flowTransactionModel>
         <inputParameters>
+            <name>modo</name>
+            <value>
+                <stringValue>fila</stringValue>
+            </value>
+        </inputParameters>
+        <inputParameters>
             <name>proposta</name>
             <value>
                 <elementReference>recordId</elementReference>

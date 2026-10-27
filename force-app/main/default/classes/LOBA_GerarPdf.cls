@@ -11,6 +11,7 @@ public with sharing class LOBA_GerarPdf {
   public static final String ERROR_BAD_TEMPLATE = 'O Id do modelo de PDF não é de um modelo de proposta (LOBA Regra Proposta · Padrão): fala com o administrador.';
   public static final String ERROR_RENDER = 'Não foi possível gerar o PDF com o modelo da LOBA: fala com o administrador (o modelo pode ter sido apagado ou recriado).';
   private static final String VIEWER = '/quote/quoteTemplateDataViewer.apexp';
+  private static final String QUEUE = 'fila';
   /** Quote templates' key prefix: the Id in the rules record is this org's (templates aren't metadata). */
   private static final String TEMPLATE_PREFIX = '0EH';
   /** Tests can't render a page; this makes the render fail as a deleted template would. */
@@ -21,6 +22,38 @@ public with sharing class LOBA_GerarPdf {
   public class RenderException extends Exception {
   }
 
+  /** The button's PDFs, rendered and saved outside the Lightning session that clicked (the checks already ran). */
+  public class EmFila implements Queueable, Database.AllowsCallouts {
+    private final List<Id> quoteIds;
+    private final String template;
+
+    /**
+     * @param quoteIds Quotes already checked
+     * @param template Quote template Id
+     */
+    public EmFila(List<Id> quoteIds, String template) {
+      this.quoteIds = quoteIds;
+      this.template = template;
+    }
+
+    /**
+     * Renders every PDF, then saves them in one write.
+     * @param context Queueable context
+     */
+    public void execute(QueueableContext context) {
+      List<QuoteDocument> docs = new List<QuoteDocument>();
+      for (Id quoteId : quoteIds) {
+        docs.add(
+          new QuoteDocument(
+            QuoteId = quoteId,
+            Document = render(quoteId, template)
+          )
+        );
+      }
+      Database.insert(docs, false, AccessLevel.USER_MODE);
+    }
+  }
+
   /** The quote. */
   public class Request {
     @InvocableVariable(
@@ -29,6 +62,11 @@ public with sharing class LOBA_GerarPdf {
       required=true
     )
     public String proposta;
+    @InvocableVariable(
+      label='Modo'
+      description='fila: confere já e gera o PDF em segundo plano (o botão da Quote, numa sessão Lightning onde a página do modelo não se desenha); vazio: gera já'
+    )
+    public String modo;
   }
 
   /** What was saved, or why not. */
@@ -58,6 +96,7 @@ public with sharing class LOBA_GerarPdf {
     List<Response> responses = new List<Response>();
     Map<Integer, Quote> ready = new Map<Integer, Quote>();
     Map<Integer, Blob> pdfs = new Map<Integer, Blob>();
+    Map<Id, Quote> queued = new Map<Id, Quote>();
     List<String> terms = new List<String>();
     for (Request request : requests) {
       terms.add(request.proposta);
@@ -82,6 +121,15 @@ public with sharing class LOBA_GerarPdf {
         q.LOBA_Aprovada__c != true
       ) {
         response.erro = ERROR_NOT_APPROVED;
+      } else if (LOBA_Pesquisa.plain(requests[i].modo) == QUEUE) {
+        // The Quote button runs in the rep's Lightning session, where the template page renders blank: the job
+        // renders it in its own context and saves it as the rep.
+        queued.put(q.Id, q);
+        response.sucesso = true;
+        response.resumo =
+          'A gerar o PDF da proposta nº ' +
+          q.QuoteNumber +
+          ': aparece nos PDFs da proposta dentro de alguns segundos (atualiza a página).';
       } else {
         // Callouts first: no rendering may follow a write in the same transaction.
         try {
@@ -91,6 +139,9 @@ public with sharing class LOBA_GerarPdf {
           response.erro = ERROR_RENDER;
         }
       }
+    }
+    if (!queued.isEmpty()) {
+      System.enqueueJob(new EmFila(new List<Id>(queued.keySet()), template));
     }
     List<Integer> at = new List<Integer>(ready.keySet());
     List<QuoteDocument> docs = new List<QuoteDocument>();
