@@ -145,7 +145,22 @@ private class LOBA_QuoteLifecycleTest {
 
   @IsTest
   static void shouldKeepValidation_WhenTheLoaderInsertsAPresentedQuoteWithLines() {
-    Quote loaded = newQuoteValidated('Presented', 1);
+    Quote loaded = new Quote(
+      Name = 'Histórico apresentado',
+      OpportunityId = [
+        SELECT Id
+        FROM Opportunity
+        WHERE Name = :LOBA_TestDataPropostas.OPP_RURAL
+      ]
+      .Id,
+      Pricebook2Id = Test.getStandardPricebookId(),
+      Status = 'Presented',
+      LOBA_Validada__c = true
+    );
+    LOBA_TestDataFactory.insertHistoricalQuotes(new List<Quote>{ loaded });
+    System.runAs(LOBA_TestDataFactory.historicalLoader()) {
+      addOven(loaded.Id);
+    }
 
     Assert.isTrue(read(loaded.Id).LOBA_Validada__c, 'Loader quote untouched');
   }
@@ -318,7 +333,7 @@ private class LOBA_QuoteLifecycleTest {
       Name = 'Teste ciclo',
       OpportunityId = deal.Id,
       Pricebook2Id = Test.getStandardPricebookId(),
-      Status = status
+      Status = 'Draft'
     );
     insert q;
     PricebookEntry oven = [
@@ -333,35 +348,21 @@ private class LOBA_QuoteLifecycleTest {
       Quantity = ovens,
       UnitPrice = oven.UnitPrice
     );
+    if (status != 'Draft') {
+      validate(q.Id);
+      update new Quote(Id = q.Id, Status = status);
+      q.Status = status;
+    }
     return q;
   }
 
   private static Quote newQuoteValidated(String status, Integer ovens) {
-    Opportunity deal = [
-      SELECT Id
-      FROM Opportunity
-      WHERE Name = :LOBA_TestDataPropostas.OPP_RURAL
-    ];
-    Quote q = new Quote(
-      Name = 'Teste carregado',
-      OpportunityId = deal.Id,
-      Pricebook2Id = Test.getStandardPricebookId(),
-      Status = status,
-      LOBA_Validada__c = true
-    );
-    insert q;
-    PricebookEntry oven = [
-      SELECT Id, Product2Id, UnitPrice
-      FROM PricebookEntry
-      WHERE Product2.ProductCode = 'LOBA-CF-02'
-    ];
-    insert new QuoteLineItem(
-      QuoteId = q.Id,
-      PricebookEntryId = oven.Id,
-      Product2Id = oven.Product2Id,
-      Quantity = ovens,
-      UnitPrice = oven.UnitPrice
-    );
+    Quote q = newQuote('Draft', ovens);
+    validate(q.Id);
+    if (status != 'Draft') {
+      update new Quote(Id = q.Id, Status = status);
+      q.Status = status;
+    }
     return q;
   }
 
@@ -382,7 +383,7 @@ private class LOBA_QuoteLifecycleTest {
       Quantity = 1,
       UnitPrice = oven.UnitPrice
     );
-    insert line;
+    Database.insert(line, AccessLevel.SYSTEM_MODE);
     return line;
   }
 

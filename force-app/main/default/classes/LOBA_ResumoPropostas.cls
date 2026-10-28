@@ -15,21 +15,36 @@ public without sharing class LOBA_ResumoPropostas {
    * Recomputes the summaries of these deals and their establishments.
    * @param opportunityIds Deals whose quotes changed
    */
-  public static void refresh(Set<Id> opportunityIds) {
+  public static Boolean refresh(Set<Id> opportunityIds) {
+    opportunityIds = opportunityIds == null
+      ? new Set<Id>()
+      : opportunityIds.clone();
     opportunityIds.remove(null);
     if (opportunityIds.isEmpty()) {
-      return;
+      return true;
     }
     Set<Id> accountIds = new Set<Id>();
     for (Opportunity deal : [
       SELECT AccountId
       FROM Opportunity
       WHERE Id IN :opportunityIds
+      WITH SYSTEM_MODE
     ]) {
       if (deal.AccountId != null) {
         accountIds.add(deal.AccountId);
       }
     }
+    return refresh(opportunityIds, accountIds);
+  }
+
+  /** Recomputes only account-derived fields; used for a reviewed, administrator-authorized recovery. */
+  public static Boolean refreshAccounts(Set<Id> accountIds) {
+    accountIds = accountIds == null ? new Set<Id>() : accountIds.clone();
+    accountIds.remove(null);
+    return refresh(new Set<Id>(), accountIds);
+  }
+
+  private static Boolean refresh(Set<Id> opportunityIds, Set<Id> accountIds) {
     Map<Id, List<String>> linesByDeal = new Map<Id, List<String>>();
     Map<Id, List<String>> linesByAccount = new Map<Id, List<String>>();
     Map<Id, Integer> countByAccount = new Map<Id, Integer>();
@@ -49,6 +64,7 @@ public without sharing class LOBA_ResumoPropostas {
         Opportunity.AccountId IN :accountIds
         AND Status = :STATUS_DENIED
         AND LOBA_Substituida__c = FALSE
+      WITH SYSTEM_MODE
       ORDER BY LOBA_Data_Resposta__c DESC NULLS LAST, CreatedDate DESC
     ]) {
       String line = line(denied);
@@ -81,8 +97,17 @@ public without sharing class LOBA_ResumoPropostas {
         )
       );
     }
-    Database.update(deals, false);
-    Database.update(accounts, false);
+    Boolean dealsSaved = LOBA_FalhasTecnicas.verificarResultados(
+      LOBA_FalhasTecnicas.PROPOSTAS_OPORTUNIDADE,
+      deals,
+      Database.update(deals, false, AccessLevel.SYSTEM_MODE)
+    );
+    Boolean accountsSaved = LOBA_FalhasTecnicas.verificarResultados(
+      LOBA_FalhasTecnicas.PROPOSTAS_CONTA,
+      accounts,
+      Database.update(accounts, false, AccessLevel.SYSTEM_MODE)
+    );
+    return dealsSaved && accountsSaved;
   }
 
   /** «nº 00000045 · 18/03/2026 · 23 700 € · Projeto adiado · «(simulado) …»» */

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<CustomPermission xmlns="http://soap.sforce.com/2006/04/metadata">
+    <description
+  >Autoriza criar propostas históricas fora de Rascunho. Não dispensa regras de atualização, aprovação, ofertas ou proteção de propostas Aceites/Recusadas. Atribuição reservada a Fábio, mediante autorização expressa.</description>
+    <isLicensed>false</isLicensed>
+    <label>Preparar histórico LOBA</label>
+</CustomPermission>

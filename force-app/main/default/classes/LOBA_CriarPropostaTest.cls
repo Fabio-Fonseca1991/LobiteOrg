@@ -250,7 +250,14 @@ private class LOBA_CriarPropostaTest {
       'Message'
     );
     Assert.isFalse(cheaper.isSuccess(), 'A gift is free');
-    Assert.isTrue(kit.isSuccess(), 'The chemical at 100 % is a gift');
+    Assert.isFalse(
+      kit.isSuccess(),
+      'A free consumable alone does not make this project eligible for a gift'
+    );
+    Assert.isTrue(
+      kit.getErrors()[0].getMessage().contains('substituição'),
+      'The complete business eligibility is checked on manual writes'
+    );
   }
 
   @IsTest
@@ -369,11 +376,15 @@ private class LOBA_CriarPropostaTest {
       FROM Opportunity
       WHERE Name = :LOBA_TestDataPropostas.OPP_CLIENTE
     ];
-    insert new Quote(
-      Name = 'Em aprovação',
-      OpportunityId = deal.Id,
-      Pricebook2Id = Test.getStandardPricebookId(),
-      Status = 'In Review'
+    LOBA_TestDataFactory.insertHistoricalQuotes(
+      new List<Quote>{
+        new Quote(
+          Name = 'Em aprovação',
+          OpportunityId = deal.Id,
+          Pricebook2Id = Test.getStandardPricebookId(),
+          Status = 'In Review'
+        )
+      }
     );
 
     LOBA_PrepararProposta.Response prepared = prepare(

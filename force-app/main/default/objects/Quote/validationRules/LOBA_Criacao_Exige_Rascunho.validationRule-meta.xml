@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>LOBA_Criacao_Exige_Rascunho</fullName>
+    <active>true</active>
+    <description
+  >A criação normal começa em Rascunho. Só a permissão específica de preparação de histórico permite inserir outro estado; as regras de atualização mantêm-se aplicáveis a todos.</description>
+    <errorConditionFormula>AND(
+  ISNEW(),
+  NOT($Permission.LOBA_Importar_Historico),
+  NOT(ISPICKVAL(Status, &quot;Draft&quot;))
+)</errorConditionFormula>
+    <errorDisplayField>Status</errorDisplayField>
+    <errorMessage
+  >Cria a proposta em Rascunho. Os outros estados na criação estão reservados à preparação autorizada de histórico.</errorMessage>
+</ValidationRule>

@@ -201,8 +201,7 @@ private class LOBA_ProporProdutosTest {
       Name = 'Apresentada',
       OpportunityId = deal.Id,
       Pricebook2Id = Test.getStandardPricebookId(),
-      Status = 'Presented',
-      LOBA_Validada__c = true
+      Status = 'Draft'
     );
     insert sent;
     insert new QuoteLineItem(
@@ -212,6 +211,8 @@ private class LOBA_ProporProdutosTest {
       Quantity = 1,
       UnitPrice = oven.UnitPrice
     );
+    update new Quote(Id = sent.Id, LOBA_Validada__c = true);
+    update new Quote(Id = sent.Id, Status = 'Presented');
     update new Opportunity(Id = deal.Id, SyncedQuoteId = sent.Id);
 
     LOBA_GravarProdutos.Response saved = save(propose(null).linhasJson);
@@ -350,7 +351,7 @@ private class LOBA_ProporProdutosTest {
       Pricebook2Id = Test.getStandardPricebookId(),
       Status = 'In Review'
     );
-    insert inReview;
+    LOBA_TestDataFactory.insertHistoricalQuotes(new List<Quote>{ inReview });
     rural.SyncedQuoteId = inReview.Id;
     update rural;
 

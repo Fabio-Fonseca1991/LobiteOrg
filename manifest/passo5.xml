@@ -2,8 +2,15 @@
 <Package xmlns="http://soap.sforce.com/2006/04/metadata">
     <types>
         <members>LOBA_AvancarAlerta</members>
+        <members>LOBA_AlertaEnvios</members>
+        <members>LOBA_AlertaTestTransport</members>
+        <members>LOBA_AlertaTransport</members>
+        <members>LOBA_AlertaTransportTest</members>
+        <members>LOBA_AlertasRecuperacaoTest</members>
         <members>LOBA_AvancarAlertaTest</members>
         <members>LOBA_CalcularRisco</members>
+        <members>LOBA_FalhasTecnicas</members>
+        <members>LOBA_FalhasTecnicasTest</members>
         <members>LOBA_HighSeason</members>
         <members>LOBA_HighSeasonTest</members>
         <members>LOBA_MarcarAlertaTratado</members>
@@ -17,6 +24,7 @@
         <members>LOBA_RiskAlertService</members>
         <members>LOBA_RiskAlertServiceTest</members>
         <members>LOBA_RiskAlertText</members>
+        <members>LOBA_RecuperarAlertas</members>
         <members>LOBA_RiskAlertTextTest</members>
         <members>LOBA_RiskRules</members>
         <members>LOBA_RiskRulesTest</members>
@@ -85,6 +93,16 @@
         <members>LOBA_Alerta__c.LOBA_Score__c</members>
         <members>LOBA_Alerta__c.LOBA_Texto__c</members>
         <members>LOBA_Alerta__c.LOBA_Tratado_Em__c</members>
+        <members>LOBA_Falha_Tecnica__c.LOBA_Aceite_Em__c</members>
+        <members>LOBA_Falha_Tecnica__c.LOBA_Canal__c</members>
+        <members>LOBA_Falha_Tecnica__c.LOBA_Codigo__c</members>
+        <members>LOBA_Falha_Tecnica__c.LOBA_Destinatario_Id__c</members>
+        <members>LOBA_Falha_Tecnica__c.LOBA_Estado__c</members>
+        <members>LOBA_Falha_Tecnica__c.LOBA_Operacao__c</members>
+        <members>LOBA_Falha_Tecnica__c.LOBA_Passo__c</members>
+        <members>LOBA_Falha_Tecnica__c.LOBA_Registo_Id__c</members>
+        <members>LOBA_Falha_Tecnica__c.LOBA_Resolvida_Em__c</members>
+        <members>LOBA_Falha_Tecnica__c.LOBA_Ultima_Tentativa__c</members>
         <members>LOBA_Regra_Risco__mdt.LOBA_Ativo__c</members>
         <members>LOBA_Regra_Risco__mdt.LOBA_Fase__c</members>
         <members>LOBA_Regra_Risco__mdt.LOBA_Limiar__c</members>
@@ -96,8 +114,13 @@
     </types>
     <types>
         <members>LOBA_Alerta__c</members>
+        <members>LOBA_Falha_Tecnica__c</members>
         <members>LOBA_Regra_Risco__mdt</members>
         <name>CustomObject</name>
+    </types>
+    <types>
+        <members>LOBA_Gerir_Falhas_Tecnicas</members>
+        <name>CustomPermission</name>
     </types>
     <types>
         <members>LOBA_Oportunidade_Em_Risco</members>
