@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<CustomPermission xmlns="http://soap.sforce.com/2006/04/metadata">
+    <description
+  >Autoriza recuperacao manual dos derivados LOBA. Reservada a administradores; nao atribuida no deploy.</description>
+    <isLicensed>false</isLicensed>
+    <label>Gerir falhas tecnicas LOBA</label>
+</CustomPermission>

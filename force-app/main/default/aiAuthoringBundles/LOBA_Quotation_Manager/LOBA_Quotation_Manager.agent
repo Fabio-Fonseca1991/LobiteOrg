@@ -123,6 +123,14 @@ variables:
         description: "As palavras do cliente como a ação de rever as leu."
     resposta_turno: mutable number = 0
         description: "Vez em que a resposta do cliente foi revista e mostrada."
+    # The record open on the rep's Lightning page, filled by the Agentforce panel (Salesforce's employee agent context
+    # variables; External, so the platform may write them): "esta oportunidade" is that record.
+    currentRecordId: mutable string = ""
+        description: "Id do registo aberto no ecrã do comercial."
+        visibility: "External"
+    currentObjectApiName: mutable string = ""
+        description: "Objeto do registo aberto no ecrã (Opportunity, Quote, Account...)."
+        visibility: "External"
 
 # Agentforce has no pt_PT agent language (restricted picklist); pt_BR is declared and the system
 # instructions keep the answers in European Portuguese.
@@ -141,6 +149,8 @@ start_agent propostas:
     reasoning:
         instructions: ->
             | Responde ao pedido atual do comercial. Oportunidade da proposta em curso (vazia se ainda nenhuma): {!@variables.oportunidade_nome}
+              Registo aberto no ecrã do comercial (vazio se nenhum): {!@variables.currentObjectApiName} {!@variables.currentRecordId}
+              - «Esta oportunidade», «esta Opp», «este negócio», «aqui» ou um pedido de proposta sem nome, com uma Opportunity aberta no ecrã: é essa oportunidade. Usa {!@actions.ler_proposta} com o Id do registo aberto, sem perguntar o nome (também quando a proposta em curso é de outra oportunidade). Se o registo aberto não é uma Opportunity (ou está vazio) e não há proposta em curso, não uses ferramentas: pergunta só «De que oportunidade é a proposta? Diz o nome ou abre-a no ecrã.»
               - Começar, continuar ou ver em que ponto está a proposta de uma oportunidade ("prepara a proposta para o Vila Galé Ponte de Lima", "como está a proposta do Grande Real?"), ou mudar para outra oportunidade: {!@actions.ler_proposta} com o nome ou o Id da oportunidade ou da conta. Depois segue a etapa que vem (ver abaixo).
               - Qualquer pedido (total, descontos, riscos, PDF, resposta do cliente…) que nomeie outra oportunidade ou conta que não a da proposta em curso, ou quando ainda não há nenhuma em curso: primeiro {!@actions.ler_proposta} com esse nome; as outras ferramentas trabalham só sobre a oportunidade lida.
               - A resposta do cliente a uma proposta ("apresentei a proposta", "aceitou", "recusou, achou caro"): depois de ler a oportunidade, usa a ferramenta rever_resposta (ver abaixo). A linha «Vou registar: …» vem só dessa ferramenta; nunca a escrevas tu.

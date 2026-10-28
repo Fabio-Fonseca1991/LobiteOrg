@@ -366,6 +366,60 @@ public class LOBA_TestDataFactory {
     return newUser;
   }
 
+  private static User fixtureLoader;
+
+  /** A fresh identity receives its permission before its first runAs/permission evaluation. */
+  public static User historicalLoader() {
+    if (fixtureLoader == null) {
+      fixtureLoader = createUser('System Administrator', 'LOBA_Carga_Dados');
+      // Explicit runtime grant in a test-only permission set. The separate configuration test verifies
+      // LOBA_Carga_Dados itself; this must not repair that production metadata during test setup.
+      System.runAs(new User(Id = UserInfo.getUserId())) {
+        String grantSuffix = String.valueOf(Crypto.getRandomInteger())
+          .remove('-');
+        PermissionSet isolatedGrant = new PermissionSet(
+          Name = 'LOBA_HistoryFixture_' + grantSuffix,
+          Label = 'LOBA historical fixture ' + grantSuffix
+        );
+        Database.insert(isolatedGrant, AccessLevel.SYSTEM_MODE);
+        Id permissionId = [
+          SELECT Id
+          FROM CustomPermission
+          WHERE DeveloperName = 'LOBA_Importar_Historico'
+          WITH SYSTEM_MODE
+        ]
+        .Id;
+        Database.insert(
+          new SetupEntityAccess(
+            ParentId = isolatedGrant.Id,
+            SetupEntityId = permissionId
+          ),
+          AccessLevel.SYSTEM_MODE
+        );
+        Database.insert(
+          new PermissionSetAssignment(
+            AssigneeId = fixtureLoader.Id,
+            PermissionSetId = isolatedGrant.Id
+          ),
+          AccessLevel.SYSTEM_MODE
+        );
+      }
+    }
+    return fixtureLoader;
+  }
+
+  /** Explicit historical fixtures; neither the current actor nor any commercial user is elevated. */
+  public static void insertHistoricalQuotes(List<Quote> quotes) {
+    User loader = historicalLoader();
+    System.runAs(loader) {
+      Assert.isTrue(
+        FeatureManagement.checkPermission('LOBA_Importar_Historico'),
+        'The dedicated fixture loader must hold the explicit historical permission.'
+      );
+      Database.insert(quotes, AccessLevel.SYSTEM_MODE);
+    }
+  }
+
   /**
    * Record type Id by developer name.
    * @param objectType SObject type
@@ -565,14 +619,16 @@ public class LOBA_TestDataFactory {
 
   /** The showcases past the proposal stage have their proposal, as in the org (Quotation is still in survey). */
   private static void insertShowcaseProposals(Map<String, Opportunity> opps) {
-    insert new List<Quote>{
-      newProposal(
-        opps.get(OPP_COMERCIAL).Id,
-        -COMERCIAL_PROPOSAL_EXPIRED_DAYS_AGO
-      ),
-      newProposal(opps.get(OPP_ROLEPLAY).Id, PROPOSAL_DAYS_LEFT),
-      newProposal(opps.get(OPP_CONTROLO).Id, PROPOSAL_DAYS_LEFT)
-    };
+    insertHistoricalQuotes(
+      new List<Quote>{
+        newProposal(
+          opps.get(OPP_COMERCIAL).Id,
+          -COMERCIAL_PROPOSAL_EXPIRED_DAYS_AGO
+        ),
+        newProposal(opps.get(OPP_ROLEPLAY).Id, PROPOSAL_DAYS_LEFT),
+        newProposal(opps.get(OPP_CONTROLO).Id, PROPOSAL_DAYS_LEFT)
+      }
+    );
   }
 
   private static void insertSimilarRestaurantProjects(Id accountId) {

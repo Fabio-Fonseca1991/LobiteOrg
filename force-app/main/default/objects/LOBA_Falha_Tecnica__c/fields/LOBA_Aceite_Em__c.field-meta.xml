@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>LOBA_Aceite_Em__c</fullName>
+    <description
+  >Aceitacao conhecida da API quando falhou gravar o timestamp. Recupera estado sem reenviar; nao comprova entrega.</description>
+    <label>Aviso aceite em</label>
+    <required>false</required>
+    <trackTrending>false</trackTrending>
+    <type>DateTime</type>
+</CustomField>

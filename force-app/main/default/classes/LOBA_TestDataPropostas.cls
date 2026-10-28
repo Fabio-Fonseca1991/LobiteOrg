@@ -408,15 +408,20 @@ public class LOBA_TestDataPropostas {
 
     Quote first = LOBA_TestDataFactory.newProposal(replacement.Id, 20);
     first.Pricebook2Id = Test.getStandardPricebookId();
-    insert first;
+    LOBA_TestDataFactory.insertHistoricalQuotes(new List<Quote>{ first });
     PricebookEntry oven = entries.get('LOBA-CF-02');
-    insert new QuoteLineItem(
-      QuoteId = first.Id,
-      PricebookEntryId = oven.Id,
-      Product2Id = oven.Product2Id,
-      Quantity = 2,
-      UnitPrice = oven.UnitPrice
-    );
+    System.runAs(LOBA_TestDataFactory.historicalLoader()) {
+      Database.insert(
+        new QuoteLineItem(
+          QuoteId = first.Id,
+          PricebookEntryId = oven.Id,
+          Product2Id = oven.Product2Id,
+          Quantity = 2,
+          UnitPrice = oven.UnitPrice
+        ),
+        AccessLevel.SYSTEM_MODE
+      );
+    }
     return replacement;
   }
 
@@ -454,7 +459,7 @@ public class LOBA_TestDataPropostas {
       LOBA_Palavras_Cliente__c = words,
       LOBA_Data_Resposta__c = deal.CloseDate
     );
-    insert denied;
+    LOBA_TestDataFactory.insertHistoricalQuotes(new List<Quote>{ denied });
     List<QuoteLineItem> lines = new List<QuoteLineItem>();
     for (String code : codes) {
       PricebookEntry entry = entries.get(code);
@@ -468,6 +473,9 @@ public class LOBA_TestDataPropostas {
         )
       );
     }
-    insert lines;
+    // Historical contents are loaded in the same transaction, using the same authorised loader.
+    System.runAs(LOBA_TestDataFactory.historicalLoader()) {
+      Database.insert(lines, AccessLevel.SYSTEM_MODE);
+    }
   }
 }

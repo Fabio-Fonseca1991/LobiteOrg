@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
     <fullName>LOBA_Escalado_Em__c</fullName>
-    <description>Quando o alerta foi escalado ao gestor.</description>
-    <externalId>false</externalId>
+    <description
+  >Quando pelo menos um email ou notificacao da escalada foi aceite pela API. Outros canais ou destinatarios podem ter falhas pendentes. Nao comprova entrega nem leitura.</description>
     <label>Escalado em</label>
     <required>false</required>
     <trackTrending>false</trackTrending>

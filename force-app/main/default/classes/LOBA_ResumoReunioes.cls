@@ -38,9 +38,13 @@ public without sharing class LOBA_ResumoReunioes {
    * @param opportunityIds Deals
    * @param now Now
    */
-  public static void refresh(Set<Id> opportunityIds, Datetime now) {
+  public static Boolean refresh(Set<Id> opportunityIds, Datetime now) {
+    opportunityIds = opportunityIds == null
+      ? new Set<Id>()
+      : opportunityIds.clone();
+    opportunityIds.remove(null);
     if (opportunityIds.isEmpty()) {
-      return;
+      return true;
     }
     Map<Id, Opportunity> byId = new Map<Id, Opportunity>();
     for (Id dealId : opportunityIds) {
@@ -61,6 +65,7 @@ public without sharing class LOBA_ResumoReunioes {
         WhatId IN :opportunityIds
         AND IsAllDayEvent = FALSE
         AND IsChild = FALSE
+      WITH SYSTEM_MODE
     ]) {
       Opportunity deal = byId.get(meeting.WhatId);
       if (meeting.StartDateTime >= now) {
@@ -83,6 +88,7 @@ public without sharing class LOBA_ResumoReunioes {
         WhatId IN :opportunityIds
         AND TaskSubtype = :CALL
         AND Status = :COMPLETED
+      WITH SYSTEM_MODE
     ]) {
       Opportunity deal = byId.get(call.WhatId);
       deal.LOBA_Ultimo_Contacto__c = latest(
@@ -90,7 +96,12 @@ public without sharing class LOBA_ResumoReunioes {
         call.ActivityDate
       );
     }
-    Database.update(byId.values(), false);
+    List<Opportunity> deals = byId.values();
+    return LOBA_FalhasTecnicas.verificarResultados(
+      LOBA_FalhasTecnicas.REUNIOES,
+      deals,
+      Database.update(deals, false, AccessLevel.SYSTEM_MODE)
+    );
   }
 
   private static void addDeal(Set<Id> deals, Id whatId) {

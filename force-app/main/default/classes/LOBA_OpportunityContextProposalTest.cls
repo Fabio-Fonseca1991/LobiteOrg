@@ -48,7 +48,7 @@ private class LOBA_OpportunityContextProposalTest {
       LOBA_TestDataFactory.PROPOSAL_DAYS_LEFT
     );
     revised.Name = 'Proposta revista';
-    insert revised;
+    LOBA_TestDataFactory.insertHistoricalQuotes(new List<Quote>{ revised });
 
     LOBA_OpportunityContext context = context(
       LOBA_TestDataFactory.OPP_COMERCIAL
@@ -73,7 +73,7 @@ private class LOBA_OpportunityContextProposalTest {
     );
     approved.Name = 'Proposta aprovada';
     approved.Status = 'Approved';
-    insert approved;
+    LOBA_TestDataFactory.insertHistoricalQuotes(new List<Quote>{ approved });
 
     LOBA_OpportunityContext context = context(
       LOBA_TestDataFactory.OPP_COMERCIAL
@@ -106,7 +106,7 @@ private class LOBA_OpportunityContextProposalTest {
     );
     replaced.Name = 'Proposta substituída';
     replaced.LOBA_Substituida__c = true;
-    insert replaced;
+    LOBA_TestDataFactory.insertHistoricalQuotes(new List<Quote>{ replaced });
 
     LOBA_OpportunityContext context = context(
       LOBA_TestDataFactory.OPP_COMERCIAL

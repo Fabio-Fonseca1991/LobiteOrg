@@ -17,8 +17,8 @@ private class LOBA_AvancarAlertaTest {
     Test.stopTest();
 
     Assert.areEqual(LOBA_AvancarAlerta.RESULT_SENT, result, 'Sent');
-    Assert.areEqual(1, LOBA_AvancarAlerta.sentEmails.size(), 'One email');
-    Messaging.SingleEmailMessage email = LOBA_AvancarAlerta.sentEmails[0];
+    Assert.areEqual(1, LOBA_AlertaEnvios.sentEmails.size(), 'One email');
+    Messaging.SingleEmailMessage email = LOBA_AlertaEnvios.sentEmails[0];
     Assert.areEqual(
       UserInfo.getUserId(),
       email.getTargetObjectId(),
@@ -53,7 +53,7 @@ private class LOBA_AvancarAlertaTest {
       result,
       'The call treated it'
     );
-    Assert.isTrue(LOBA_AvancarAlerta.sentEmails.isEmpty(), 'No email');
+    Assert.isTrue(LOBA_AlertaEnvios.sentEmails.isEmpty(), 'No email');
     Assert.areEqual(
       LOBA_RiskAlertCheck.STATE_TREATED,
       reload(alert).LOBA_Estado__c,
@@ -73,7 +73,7 @@ private class LOBA_AvancarAlertaTest {
       second,
       'Already sent'
     );
-    Assert.areEqual(1, LOBA_AvancarAlerta.sentEmails.size(), 'Still one email');
+    Assert.areEqual(1, LOBA_AlertaEnvios.sentEmails.size(), 'Still one email');
   }
 
   @IsTest
@@ -84,17 +84,17 @@ private class LOBA_AvancarAlertaTest {
     String result = step(alert, LOBA_AvancarAlerta.STEP_ESCALATE);
 
     Assert.areEqual(LOBA_AvancarAlerta.RESULT_SENT, result, 'Escalated');
-    Assert.areEqual(1, LOBA_AvancarAlerta.sentEmails.size(), 'One email');
+    Assert.areEqual(1, LOBA_AlertaEnvios.sentEmails.size(), 'One email');
     Assert.areEqual(
       manager.Id,
-      LOBA_AvancarAlerta.sentEmails[0].getTargetObjectId(),
+      LOBA_AlertaEnvios.sentEmails[0].getTargetObjectId(),
       'To the manager'
     );
     Assert.isTrue(
-      LOBA_AvancarAlerta.sentEmails[0]
+      LOBA_AlertaEnvios.sentEmails[0]
         .getSubject()
         .startsWith('ALERTA escalado: '),
-      LOBA_AvancarAlerta.sentEmails[0].getSubject()
+      LOBA_AlertaEnvios.sentEmails[0].getSubject()
     );
     Assert.isNotNull(
       reload(alert).LOBA_Escalado_Em__c,
@@ -112,7 +112,7 @@ private class LOBA_AvancarAlertaTest {
     step(alert, LOBA_AvancarAlerta.STEP_ESCALATE);
 
     Set<Id> targets = new Set<Id>();
-    for (Messaging.SingleEmailMessage email : LOBA_AvancarAlerta.sentEmails) {
+    for (Messaging.SingleEmailMessage email : LOBA_AlertaEnvios.sentEmails) {
       targets.add(email.getTargetObjectId());
     }
     Set<Id> members = new Set<Id>();
@@ -138,7 +138,7 @@ private class LOBA_AvancarAlertaTest {
 
     Assert.areEqual(
       1,
-      LOBA_AvancarAlerta.sentEmails.size(),
+      LOBA_AlertaEnvios.sentEmails.size(),
       'One email per person'
     );
   }
@@ -154,12 +154,13 @@ private class LOBA_AvancarAlertaTest {
     String result = step(alert, LOBA_AvancarAlerta.STEP_ESCALATE);
 
     Assert.areEqual(LOBA_AvancarAlerta.RESULT_CLOSED, result, 'Closed');
-    Assert.isTrue(LOBA_AvancarAlerta.sentEmails.isEmpty(), 'No email');
+    Assert.isTrue(LOBA_AlertaEnvios.sentEmails.isEmpty(), 'No email');
   }
 
   // ─── Helpers ─────────────────────────────────────────────────────────
 
   private static LOBA_Alerta__c openAlert(Id managerId) {
+    LOBA_AlertaEnvios.transport = new LOBA_AlertaTestTransport();
     Opportunity comercial = [
       SELECT Id, StageName, CloseDate
       FROM Opportunity

@@ -1,7 +1,11 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <PermissionSet xmlns="http://soap.sforce.com/2006/04/metadata">
+    <customPermissions>
+        <enabled>true</enabled>
+        <name>LOBA_Importar_Historico</name>
+    </customPermissions>
     <description
-  >Só para carregar o histórico simulado (Passo 3): permite gravar CreatedDate no passado. Atribuir apenas a quem corre os scripts de dados.</description>
+  >Preparação de histórico LOBA: permite criar propostas históricas fora de Rascunho e gravar CreatedDate no passado. Reservado a Fábio; não atribuir ao comercial. Não dispensa regras de atualização, aprovação ou ofertas.</description>
     <hasActivationRequired>false</hasActivationRequired>
     <label>LOBA Carga de dados</label>
     <userPermissions>

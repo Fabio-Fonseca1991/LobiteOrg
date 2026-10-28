@@ -3,7 +3,7 @@
  * - Accepted or Denied: the answer date is today; Presented: valid for LOBA_Regra_Proposta__mdt's days from today.
  * - A change to a quote's discount fields, or to any of its lines, on a quote in Draft or Approved clears the rep's
  *   validation and the manager's approval and sends an Approved quote back to Draft: what was checked changed.
- *   Quotes already presented or answered, and the history loader's inserts, are left alone.
+ *   Presented quotes remain editable. Accepted/Denied commercial content is protected by LOBA_QuoteGuard.
  * - Validating stamps who and when (the rep may tick Validada, never these two); clearing it clears them.
  * - Every change that touches the denied history refreshes the deal's and the establishment's summaries.
  * Field changes on the saved quote are made in before update; the line case updates its quotes as system, since the
@@ -53,12 +53,15 @@ public with sharing class LOBA_QuoteHandler {
         }
       }
       when BEFORE_UPDATE {
+        LOBA_QuoteGuard.beforeQuotes(news, olds);
         beforeUpdate(news, olds);
       }
       when AFTER_INSERT {
+        LOBA_QuoteGuard.registerImports(news);
         LOBA_ResumoPropostas.refresh(opportunitiesOf(news));
       }
       when AFTER_UPDATE {
+        LOBA_OfertaValidator.afterQuotes(news, olds);
         List<Quote> changed = new List<Quote>();
         for (Quote q : news) {
           if (anyChanged(q, olds.get(q.Id), HISTORY_FIELDS)) {

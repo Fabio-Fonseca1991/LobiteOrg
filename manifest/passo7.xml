@@ -29,12 +29,16 @@
         <members>LOBA_GuardarNecessidades</members>
         <members>LOBA_GuardarNecessidadesTest</members>
         <members>LOBA_HistoricoPropostas</members>
+        <members>LOBA_ImportacaoTransacaoTest</members>
+        <members>LOBA_ImportarHistoricoTest</members>
         <members>LOBA_LerProposta</members>
         <members>LOBA_LerPropostaTest</members>
         <members>LOBA_Necessidades</members>
         <members>LOBA_NecessidadesTest</members>
         <members>LOBA_OfertaQuimico</members>
         <members>LOBA_OfertaQuimicoTest</members>
+        <members>LOBA_OfertaValidator</members>
+        <members>LOBA_OfertaValidatorTest</members>
         <members>LOBA_OpportunityContext</members>
         <members>LOBA_OpportunityContextFormatter</members>
         <members>LOBA_OpportunityContextFormatterTest</members>
@@ -58,12 +62,16 @@
         <members>LOBA_PropostasEmMassaTest</members>
         <members>LOBA_Quantidades</members>
         <members>LOBA_QuantidadesTest</members>
+        <members>LOBA_QuoteGuard</members>
+        <members>LOBA_QuoteGuardTest</members>
         <members>LOBA_QuoteHandler</members>
         <members>LOBA_QuoteLifecycleTest</members>
+        <members>LOBA_ReconciliarResumos</members>
         <members>LOBA_RegrasProposta</members>
         <members>LOBA_RegrasPropostaTest</members>
         <members>LOBA_ResumirReunioes</members>
         <members>LOBA_ResumoPropostas</members>
+        <members>LOBA_ResumoPropostasTest</members>
         <members>LOBA_ResumoReunioes</members>
         <members>LOBA_ResumoReunioesTest</members>
         <members>LOBA_ReunioesBatch</members>
@@ -79,6 +87,7 @@
     </types>
     <types>
         <members>LOBA_EventTrigger</members>
+        <members>LOBA_OpportunityTrigger</members>
         <members>LOBA_QuoteLineItemTrigger</members>
         <members>LOBA_QuoteTrigger</members>
         <members>LOBA_TaskTrigger</members>
@@ -147,6 +156,10 @@
         <name>CustomObject</name>
     </types>
     <types>
+        <members>LOBA_Importar_Historico</members>
+        <name>CustomPermission</name>
+    </types>
+    <types>
         <members>LOBA_Estabelecimento_Record_Page</members>
         <members>LOBA_Oportunidade_Record_Page</members>
         <name>FlexiPage</name>
@@ -167,6 +180,7 @@
         <name>QuickAction</name>
     </types>
     <types>
+        <members>LOBA_Administrar_Falhas</members>
         <members>LOBA_Agentes_Vendas</members>
         <members>LOBA_Testes_CLI</members>
         <name>PermissionSet</name>
@@ -178,6 +192,7 @@
     <types>
         <members>Opportunity.LOBA_Contrato_Exige_Duracao</members>
         <members>Quote.LOBA_Apresentar_Exige_Validacao</members>
+        <members>Quote.LOBA_Criacao_Exige_Rascunho</members>
         <members>Quote.LOBA_Estado_Via_Aprovacao</members>
         <members>Quote.LOBA_Proposta_Validada</members>
         <members>Quote.LOBA_Recusa_Exige_Motivo</members>

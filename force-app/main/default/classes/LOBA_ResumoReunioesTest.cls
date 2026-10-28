@@ -128,6 +128,115 @@ private class LOBA_ResumoReunioesTest {
     Assert.isTrue(response.sucesso, 'Erro: ' + response.erro);
   }
 
+  @IsTest
+  static void shouldMaintainReadOnlyDerivativesThroughTheRepsActivities() {
+    User rep = LOBA_TestDataFactory.createUser(
+      'Minimum Access - Salesforce',
+      'LOBA_Agentes_Vendas'
+    );
+    Id dealId = rural().Id;
+    Event meeting;
+    System.runAs(rep) {
+      Assert.isFalse(
+        Opportunity.LOBA_Reunioes_Realizadas__c.getDescribe().isUpdateable(),
+        'Derived FLS remains read-only'
+      );
+      meeting = LOBA_TestDataFactory.newMeeting(dealId, null, 1);
+      insert as user meeting;
+      Assert.areEqual(
+        3,
+        rural().LOBA_Reunioes_Realizadas__c,
+        'Trigger counts the new meeting despite read-only FLS'
+      );
+      Assert.areEqual(
+        Date.today().addDays(-1),
+        rural().LOBA_Ultimo_Contacto__c,
+        'Last contact is refreshed'
+      );
+      meeting.LOBA_Resultado__c = 'Nao realizada';
+      update as user meeting;
+      Assert.areEqual(
+        2,
+        rural().LOBA_Reunioes_Realizadas__c,
+        'Changing the meeting recomputes the count'
+      );
+      Assert.areEqual(
+        Date.today().addDays(-5),
+        rural().LOBA_Ultimo_Contacto__c,
+        'The previous completed call becomes the latest'
+      );
+      Task call = LOBA_TestDataFactory.newTask(dealId, null, 'Call', 0, null);
+      insert as user call;
+      Assert.areEqual(
+        Date.today(),
+        rural().LOBA_Ultimo_Contacto__c,
+        'A completed call also refreshes the protected last-contact field'
+      );
+      Event next = LOBA_TestDataFactory.newMeeting(dealId, null, -4);
+      insert as user next;
+      Assert.areEqual(
+        Date.today().addDays(4),
+        rural().LOBA_Proxima_Reuniao__c,
+        'A future meeting refreshes the protected next-meeting field'
+      );
+    }
+    Assert.areEqual(
+      0,
+      [SELECT COUNT() FROM LOBA_Falha_Tecnica__c WITH SYSTEM_MODE],
+      'No diagnostic is created for successful writes'
+    );
+  }
+
+  @IsTest
+  static void shouldKeepSuccessfulDerivativeAndLogAFailedRecord() {
+    Opportunity removed = [
+      SELECT Id, AccountId
+      FROM Opportunity
+      WHERE Name = :LOBA_TestDataPropostas.OPP_RURAL
+      WITH SYSTEM_MODE
+    ];
+    Id goodId = removed.Id;
+    Opportunity other = LOBA_TestDataFactory.newOpportunity(
+      'Atividade eliminada',
+      removed.AccountId,
+      LOBA_TestDataFactory.RT_PROJECT,
+      'Levantamento técnico',
+      Date.today().addDays(60)
+    );
+    insert as system other;
+    delete as system other;
+
+    Assert.isFalse(
+      LOBA_ResumoReunioes.refresh(
+        new Set<Id>{ goodId, other.Id },
+        Datetime.now()
+      ),
+      'Partial failure is observable'
+    );
+
+    Assert.areEqual(
+      2,
+      rural().LOBA_Reunioes_Realizadas__c,
+      'Successful record remains updated'
+    );
+    LOBA_Falha_Tecnica__c failure = [
+      SELECT LOBA_Operacao__c, LOBA_Registo_Id__c, LOBA_Codigo__c
+      FROM LOBA_Falha_Tecnica__c
+      WITH SYSTEM_MODE
+    ];
+    Assert.areEqual(
+      LOBA_FalhasTecnicas.REUNIOES,
+      failure.LOBA_Operacao__c,
+      'Operation is recoverable'
+    );
+    Assert.areEqual(
+      String.valueOf(other.Id),
+      failure.LOBA_Registo_Id__c,
+      'Failed target is correlated'
+    );
+    Assert.isNotNull(failure.LOBA_Codigo__c, 'Platform error code is recorded');
+  }
+
   private static Opportunity rural() {
     return [
       SELECT
