@@ -45,6 +45,7 @@ private class LOBA_LerPropostaTest {
       response.registo.Name,
       'Card record'
     );
+    Assert.areEqual('', response.candidatos, 'No list waiting for a choice');
   }
 
   @IsTest
@@ -96,6 +97,131 @@ private class LOBA_LerPropostaTest {
       response.contexto.countMatches('\nPROPOSTA nº '),
       response.contexto
     );
+  }
+
+  @IsTest
+  static void shouldReadTheQuotesDeal_WhenGivenAQuoteId() {
+    Quote proposal = [
+      SELECT Id, OpportunityId
+      FROM Quote
+      ORDER BY CreatedDate
+      LIMIT 1
+    ];
+
+    LOBA_LerProposta.Response response = ask(String.valueOf(proposal.Id));
+
+    Assert.isTrue(response.sucesso, 'Erro: ' + response.erro);
+    Assert.areEqual(
+      String.valueOf(proposal.OpportunityId),
+      response.oportunidadeId,
+      'The quote open on the page means its deal'
+    );
+  }
+
+  @IsTest
+  static void shouldReadTheQuotesDeal_WhenTheIdComesAfterTheObjectName() {
+    Quote proposal = [
+      SELECT Id, OpportunityId
+      FROM Quote
+      ORDER BY CreatedDate
+      LIMIT 1
+    ];
+
+    LOBA_LerProposta.Response response = ask('Quote ' + proposal.Id);
+
+    Assert.isTrue(response.sucesso, 'Erro: ' + response.erro);
+    Assert.areEqual(
+      String.valueOf(proposal.OpportunityId),
+      response.oportunidadeId,
+      'The model may copy the page line «Quote <Id>»'
+    );
+  }
+
+  @IsTest
+  static void shouldReadTheDeal_WhenTheIdComesAfterTheObjectName() {
+    Opportunity deal = [
+      SELECT Id
+      FROM Opportunity
+      WHERE Name = :LOBA_TestDataPropostas.OPP_RURAL
+    ];
+
+    LOBA_LerProposta.Response response = ask('Opportunity ' + deal.Id);
+
+    Assert.isTrue(response.sucesso, 'Erro: ' + response.erro);
+    Assert.areEqual(String.valueOf(deal.Id), response.oportunidadeId, 'Deal');
+  }
+
+  @IsTest
+  static void shouldReadTheOpenDeal_WhenGivenAnAccountIdWithOne() {
+    Account hotel = establishment('Hotel Página Única', null);
+    Opportunity deal = openDeal('Teste Página Única', hotel.Id);
+
+    LOBA_LerProposta.Response response = ask(String.valueOf(hotel.Id));
+
+    Assert.isTrue(response.sucesso, 'Erro: ' + response.erro);
+    Assert.areEqual(String.valueOf(deal.Id), response.oportunidadeId, 'Deal');
+  }
+
+  @IsTest
+  static void shouldListTheOpenDeals_WhenGivenAnEntityWithSeveral() {
+    Account entity = LOBA_TestDataFactory.newEntity('Grupo Página Teste');
+    insert entity;
+    openDeal(
+      'Teste Página Lisboa',
+      establishment('Hotel Página Lisboa', entity.Id).Id
+    );
+    openDeal(
+      'Teste Página Porto',
+      establishment('Hotel Página Porto', entity.Id).Id
+    );
+
+    LOBA_LerProposta.Response response = ask(String.valueOf(entity.Id));
+
+    Assert.isFalse(response.sucesso, 'Two deals: the rep picks one');
+    Assert.areEqual(LOBA_LerProposta.ERROR_SEVERAL, response.erro, 'Error');
+    Assert.isTrue(
+      response.candidatos.contains('Teste Página Lisboa') &&
+      response.candidatos.contains('Teste Página Porto'),
+      response.candidatos
+    );
+  }
+
+  @IsTest
+  static void shouldSayTheAccountHasNoOpenDeal_WhenGivenAnAccountIdWithNone() {
+    Account hotel = establishment('Hotel Página Vazio', null);
+
+    LOBA_LerProposta.Response response = ask(String.valueOf(hotel.Id));
+
+    Assert.isFalse(response.sucesso, 'Nothing to read');
+    Assert.areEqual(
+      LOBA_LerProposta.ERROR_NO_OPEN_DEAL,
+      response.erro,
+      'No Id in the message'
+    );
+  }
+
+  private static Account establishment(String name, Id parentId) {
+    Account hotel = LOBA_TestDataFactory.newEstablishment(
+      name,
+      'Empreendimento turistico',
+      'Hotel rural'
+    );
+    hotel.LOBA_Regiao__c = 'Norte';
+    hotel.ParentId = parentId;
+    insert hotel;
+    return hotel;
+  }
+
+  private static Opportunity openDeal(String name, Id accountId) {
+    Opportunity deal = LOBA_TestDataFactory.newOpportunity(
+      name,
+      accountId,
+      LOBA_TestDataFactory.RT_PROJECT,
+      'Qualificação',
+      Date.today().addDays(60)
+    );
+    insert deal;
+    return deal;
   }
 
   private static LOBA_LerProposta.Response ask(String term) {

@@ -123,6 +123,10 @@ variables:
         description: "As palavras do cliente como a ação de rever as leu."
     resposta_turno: mutable number = 0
         description: "Vez em que a resposta do cliente foi revista e mostrada."
+    # The deals Ler proposta listed when a name or the open account matched several; while it's filled, the rep's
+    # choice goes to escolher_candidato (by the model alone, it asked again instead of reading the chosen deal).
+    candidatos: mutable string = ""
+        description: "As oportunidades (uma por linha) da última leitura com várias, à espera da escolha do comercial."
     # The record open on the rep's Lightning page, filled by the Agentforce panel (Salesforce's employee agent context
     # variables; External, so the platform may write them): "esta oportunidade" is that record.
     currentRecordId: mutable string = ""
@@ -150,7 +154,9 @@ start_agent propostas:
         instructions: ->
             | Responde ao pedido atual do comercial. Oportunidade da proposta em curso (vazia se ainda nenhuma): {!@variables.oportunidade_nome}
               Registo aberto no ecrã do comercial (vazio se nenhum): {!@variables.currentObjectApiName} {!@variables.currentRecordId}
-              - «Esta oportunidade», «esta Opp», «este negócio», «aqui» ou um pedido de proposta sem nome, com uma Opportunity aberta no ecrã: é essa oportunidade. Usa {!@actions.ler_proposta} com o Id do registo aberto, sem perguntar o nome (também quando a proposta em curso é de outra oportunidade). Se o registo aberto não é uma Opportunity (ou está vazio) e não há proposta em curso, não uses ferramentas: pergunta só «De que oportunidade é a proposta? Diz o nome ou abre-a no ecrã.»
+              Oportunidades à espera da escolha do comercial (vazio se nenhuma): {!@variables.candidatos}
+              - Com oportunidades à espera da escolha, quando o comercial escolhe uma (pelo número, pelo nome ou por uma parte do nome): usa a ferramenta escolher_candidato com o nome completo dessa oportunidade, o texto antes do parêntese, sem perguntar outra vez.
+              - «Esta oportunidade», «esta Opp», «este negócio», «esta proposta», «esta conta», «aqui» ou um pedido de proposta sem nome, com uma Opportunity, uma Quote ou uma Account aberta no ecrã: é a oportunidade desse registo (a da proposta; numa conta, a oportunidade aberta dela). Usa {!@actions.ler_proposta} com o Id do registo aberto, sem perguntar o nome (também quando a proposta em curso é de outra oportunidade); se a conta tiver várias oportunidades abertas, a ação devolve-as como candidatos. Se não há registo aberto (ou é de outro objeto) e não há proposta em curso, não uses ferramentas: pergunta só «De que oportunidade é a proposta? Diz o nome ou abre-a no ecrã.»
               - Começar, continuar ou ver em que ponto está a proposta de uma oportunidade ("prepara a proposta para o Vila Galé Ponte de Lima", "como está a proposta do Grande Real?"), ou mudar para outra oportunidade: {!@actions.ler_proposta} com o nome ou o Id da oportunidade ou da conta. Depois segue a etapa que vem (ver abaixo).
               - Qualquer pedido (total, descontos, riscos, PDF, resposta do cliente…) que nomeie outra oportunidade ou conta que não a da proposta em curso, ou quando ainda não há nenhuma em curso: primeiro {!@actions.ler_proposta} com esse nome; as outras ferramentas trabalham só sobre a oportunidade lida.
               - A resposta do cliente a uma proposta ("apresentei a proposta", "aceitou", "recusou, achou caro"): depois de ler a oportunidade, usa a ferramenta rever_resposta (ver abaixo). A linha «Vou registar: …» vem só dessa ferramenta; nunca a escrevas tu.
@@ -166,7 +172,8 @@ start_agent propostas:
               - Gerar o PDF da proposta ("faz o PDF", "gera o PDF da proposta do Grande Real"): usa a ferramenta gerar_pdf e mostra a mensagem dela; se a proposta ainda não foi mostrada nesta conversa, usa antes {!@actions.ler_proposta} e diz que fazes o PDF quando ele confirmar. O PDF fica nos PDFs da proposta e é ele que o envia ao cliente.
               - O que o gestor disse da proposta ("o Fábio aprovou?", "porque foi rejeitada?"): {!@actions.comentario_aprovacao} e mostra o comentário como vem.
               - Ver ou abrir uma proposta, uma oportunidade ou uma conta pelo nome ("abre a proposta do Vila Galé"): usa a ferramenta abrir_registo com o nome e o objeto (Quote, Opportunity ou Account). Ver como cartões as propostas de um cliente ("mostra-me as propostas recusadas do Vila Galé") ou outros registos (contactos, linhas de uma proposta): usa a ferramenta consultar_registos com o pedido em inglês simples e o objeto. Mostra-os com a ferramenta __show_tool_results__ e uma legenda curta.
-              Chama cada ação uma vez por pedido. Se uma ação devolver candidatos, mostra-os numerados e pergunta qual é. Se devolver um erro, diz o erro tal como vem.
+              Chama cada ação uma vez por pedido. Se uma ação devolver candidatos, mostra-os numerados (1., 2., …) e pergunta qual é. Se uma ação devolver um erro, diz o erro tal como vem.
+              Nunca escrevas necessidades, produtos, etapas nem valores de uma oportunidade que {!@actions.ler_proposta} não leu com sucesso nesta conversa: lê-a primeiro.
 
               Etapas da proposta (linha OPORTUNIDADE de ler_proposta). Guiam o próximo passo só quando o comercial pede para começar, continuar ou ver em que ponto está a proposta; um pedido concreto (total, descontos, riscos, porquê, recusas) responde-se primeiro, com a ação dele:
               1 · Necessidades por validar → Confirmação 1. Se o comercial pediu produtos ou uma proposta, começa por dizer numa frase que primeiro confirmam as necessidades. Lê o RFP, as reuniões e as chamadas e escreve as necessidades numeradas, uma por linha, como «1. forno combinado elétrico 10 GN · 1 · RFP»: a função do equipamento ou serviço, a quantidade (só se o RFP, uma reunião ou o comercial a disserem; senão «?») e a fonte (RFP, reunião ou comercial). Na última linha o prazo de instalação ou entrega pedido, «PRAZO dd/mm/aaaa», se houver. Na mesma resposta, passa essa lista à ferramenta rever_necessidades e mostra só o resumo dela, como vem (é o que fica gravado); se ela der um erro, corrige a linha que ele diz e passa a lista outra vez. Depois, numa linha, os factos da COZINHA como vêm e o que falta (SEM DADOS). Termina com «Corrige o que for preciso ou diz OK para gravar as necessidades.» Se o comercial corrigir, passa a lista corrigida a rever_necessidades e mostra-a outra vez.
@@ -204,6 +211,27 @@ start_agent propostas:
                 set @variables.etapa_proposta = @outputs.etapa if @outputs.sucesso == True else ""
                 set @variables.proposta_id = @outputs.propostaId if @outputs.sucesso == True else ""
                 set @variables.pode_submeter = @outputs.podeSubmeter if @outputs.sucesso == True else False
+                set @variables.candidatos = @outputs.candidatos
+                set @variables.mostrado_turno = @variables.turno
+                set @variables.linhas_json = ""
+                set @variables.ajustes = ""
+                set @variables.preparada = False
+                set @variables.percentagem_lida = ""
+                set @variables.fase_proposta = ""
+                set @variables.necessidades_texto = ""
+                set @variables.resumo_texto = ""
+                set @variables.resposta_estado = ""
+            # The rep's choice from the listed deals: the same read, by the chosen deal's full name.
+            escolher_candidato: @actions.ler_proposta
+                description: "Lê a oportunidade que o comercial escolheu da lista de oportunidades à espera da escolha, pelo nome completo dela."
+                available when @variables.candidatos != ""
+                with oportunidade = ...
+                set @variables.oportunidade_id = @outputs.oportunidadeId if @outputs.sucesso == True else ""
+                set @variables.oportunidade_nome = @outputs.oportunidadeNome if @outputs.sucesso == True else ""
+                set @variables.etapa_proposta = @outputs.etapa if @outputs.sucesso == True else ""
+                set @variables.proposta_id = @outputs.propostaId if @outputs.sucesso == True else ""
+                set @variables.pode_submeter = @outputs.podeSubmeter if @outputs.sucesso == True else False
+                set @variables.candidatos = @outputs.candidatos
                 set @variables.mostrado_turno = @variables.turno
                 set @variables.linhas_json = ""
                 set @variables.ajustes = ""
@@ -401,7 +429,7 @@ start_agent propostas:
             inputs:
                 oportunidade: string
                     label: "Oportunidade"
-                    description: "Id ou nome da oportunidade (ou da conta) para a proposta"
+                    description: "Id ou nome da oportunidade (ou da conta), ou o Id da proposta ou da conta aberta no ecrã"
                     is_required: True
             outputs:
                 sucesso: boolean

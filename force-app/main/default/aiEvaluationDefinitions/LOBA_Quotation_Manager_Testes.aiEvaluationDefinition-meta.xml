@@ -134,7 +134,7 @@
         </expectation>
         <expectation>
             <expectedValue
-      >Lists the client&apos;s denied proposals with number, value, date and products as the facts give them (four denied). Gives a reason or the client&apos;s words only when the facts include them; never invents one.</expectedValue>
+      >Lists the client&apos;s denied proposals with number, value, date and products as the facts give them (two denied since the 2026-10-23 data). Gives a reason or the client&apos;s words only when the facts include them; never invents one.</expectedValue>
             <name>bot_response_rating</name>
         </expectation>
         <inputs>
