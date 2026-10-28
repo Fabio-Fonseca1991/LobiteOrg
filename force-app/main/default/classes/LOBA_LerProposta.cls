@@ -1,18 +1,20 @@
 /**
  * Agent action "LOBA Ler proposta" (Quotation Manager, Passo 7): finds the deal by Id or name among the rep's open
  * deals and returns what the Quotation Manager reads about it (LOBA_PropostaContexto), its proposal step and the deal
- * as a record for its card. Read-only.
+ * as a record for its card. The Id of the quote or account open on the rep's page stands for its deal (an account's
+ * open deals, an Entidade's through its establishments). Read-only.
  */
 public with sharing class LOBA_LerProposta {
   public static final String ERROR_BLANK = 'Indica a oportunidade.';
   public static final String ERROR_NOT_FOUND = 'Oportunidade não encontrada ou sem acesso: ';
   public static final String ERROR_SEVERAL = 'Há várias oportunidades com esse nome. Qual delas?';
+  public static final String ERROR_NO_OPEN_DEAL = 'Esta conta não tem oportunidades abertas.';
 
   /** The deal asked for. */
   public class Request {
     @InvocableVariable(
       label='Oportunidade'
-      description='Id ou nome da oportunidade (ou da conta) para a proposta'
+      description='Id ou nome da oportunidade (ou da conta), ou o Id da proposta ou da conta aberta no ecrã'
       required=true
     )
     public String oportunidade;
@@ -33,7 +35,7 @@ public with sharing class LOBA_LerProposta {
       label='Candidatos'
       description='Uma oportunidade por linha quando o nome não é único'
     )
-    public String candidatos;
+    public String candidatos = '';
     @InvocableVariable(label='Id da oportunidade')
     public Id opportunityId;
     @InvocableVariable(
@@ -95,21 +97,98 @@ public with sharing class LOBA_LerProposta {
       }
       return responses;
     }
-    List<String> terms = new List<String>();
-    for (Request request : requests) {
-      terms.add(request.oportunidade);
+    String term = requests[0].oportunidade;
+    Id pageId = pageRecordId(term);
+    Schema.SObjectType pageType = pageId?.getSobjectType();
+    if (pageType == null || pageType == Opportunity.SObjectType) {
+      String search = pageId == null ? term : String.valueOf(pageId);
+      return new List<Response>{
+        respond(
+          term,
+          LOBA_Pesquisa.opportunities(new List<String>{ search }).get(search),
+          Date.today()
+        )
+      };
     }
-    Map<String, LOBA_Pesquisa.Matches> matches = LOBA_Pesquisa.opportunities(
-      terms
+    LOBA_Pesquisa.Matches deals = pageDeals(pageId, pageType);
+    if (pageType == Account.SObjectType && deals.ids.isEmpty()) {
+      Response none = new Response();
+      none.sucesso = false;
+      none.erro = ERROR_NO_OPEN_DEAL;
+      return new List<Response>{ none };
+    }
+    return new List<Response>{ respond(term, deals, Date.today()) };
+  }
+
+  /**
+   * The Id of a deal, quote or account in the term, alone or after its object name as the page line gives it
+   * («Quote 0Q0…»); null for a name.
+   */
+  private static Id pageRecordId(String term) {
+    for (String word : (term ?? '').split('[^a-zA-Z0-9]+')) {
+      if (!Pattern.matches('[a-zA-Z0-9]{15}|[a-zA-Z0-9]{18}', word)) {
+        continue;
+      }
+      try {
+        Id candidate = Id.valueOf(word);
+        Schema.SObjectType type = candidate.getSobjectType();
+        if (
+          type == Opportunity.SObjectType ||
+          type == Quote.SObjectType ||
+          type == Account.SObjectType
+        ) {
+          return candidate;
+        }
+      } catch (Exception e) {
+        // A 15 or 18 letter word that isn't an Id: part of a name.
+        continue;
+      }
+    }
+    return null;
+  }
+
+  /**
+   * The deals of the record open on the page: a quote's deal, or an account's open deals (an Entidade's through
+   * its establishments), labelled like a name search.
+   */
+  private static LOBA_Pesquisa.Matches pageDeals(
+    Id recordId,
+    Schema.SObjectType type
+  ) {
+    List<String> dealIds = new List<String>();
+    if (type == Quote.SObjectType) {
+      for (Quote proposal : [
+        SELECT OpportunityId
+        FROM Quote
+        WHERE Id = :recordId
+        WITH USER_MODE
+      ]) {
+        dealIds.add(proposal.OpportunityId);
+      }
+    } else {
+      for (Opportunity deal : [
+        SELECT Id
+        FROM Opportunity
+        WHERE
+          IsClosed = FALSE
+          AND (AccountId = :recordId
+          OR Account.ParentId = :recordId)
+        WITH USER_MODE
+        ORDER BY CloseDate
+        LIMIT 10
+      ]) {
+        dealIds.add(deal.Id);
+      }
+    }
+    LOBA_Pesquisa.Matches deals = new LOBA_Pesquisa.Matches();
+    Map<String, LOBA_Pesquisa.Matches> found = LOBA_Pesquisa.opportunities(
+      dealIds
     );
-    List<Response> responses = new List<Response>();
-    Date today = Date.today();
-    for (Request request : requests) {
-      responses.add(
-        respond(request.oportunidade, matches.get(request.oportunidade), today)
-      );
+    for (String dealId : dealIds) {
+      deals.ids.addAll(found.get(dealId).ids);
+      deals.labels.addAll(found.get(dealId).labels);
     }
-    return responses;
+    return deals;
   }
 
   private static Response respond(
