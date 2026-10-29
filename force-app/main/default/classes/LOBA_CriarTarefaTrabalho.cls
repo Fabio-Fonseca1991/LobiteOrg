@@ -75,14 +75,20 @@ public with sharing class LOBA_CriarTarefaTrabalho {
   }
 
   private void readWords(Date today, Datetime now) {
-    kind = LOBA_CriarTarefaPalavras.kindOf(request.tipo);
+    channel = LOBA_CriarTarefaPalavras.channelOf(request.canal) ??
+      LOBA_CriarTarefaPalavras.channelOf(request.tipo) ??
+      LOBA_CriarTarefaPalavras.channelOf(request.assunto);
+    // When the type says nothing («liga ao Rui…» sent without one), the channel does: in person is a meeting,
+    // a call, WhatsApp or email a task.
+    kind = LOBA_CriarTarefaPalavras.kindOf(request.tipo) ??
+      LOBA_CriarTarefaPalavras.kindOf(request.assunto) ??
+      (channel == LOBA_PlaneadorSemana.CHANNEL_IN_PERSON
+        ? KIND_MEETING
+        : (channel == null ? null : KIND_TASK));
     if (kind == null) {
       error = 'Diz se é uma tarefa, uma reunião ou o registo de algo que já fizeste.';
       return;
     }
-    channel = LOBA_CriarTarefaPalavras.channelOf(request.canal) ??
-      LOBA_CriarTarefaPalavras.channelOf(request.tipo) ??
-      LOBA_CriarTarefaPalavras.channelOf(request.assunto);
     relatedText = (request.relacionado ?? '').trim();
     if (relatedText == '') {
       error = 'Com que cliente é? Diz o nome da oportunidade ou da conta.';

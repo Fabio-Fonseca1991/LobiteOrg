@@ -368,42 +368,14 @@ public class LOBA_TestDataFactory {
 
   private static User fixtureLoader;
 
-  /** A fresh identity receives its permission before its first runAs/permission evaluation. */
+  /**
+   * A fresh identity with LOBA_Carga_Dados, which grants LOBA_Importar_Historico, before its first runAs. No
+   * test-only permission set: linking one to the custom permission in every test locked that row when test classes
+   * ran in parallel (UNABLE_TO_LOCK_ROW in about 140 tests of a full run, 2026-10-29).
+   */
   public static User historicalLoader() {
     if (fixtureLoader == null) {
       fixtureLoader = createUser('System Administrator', 'LOBA_Carga_Dados');
-      // Explicit runtime grant in a test-only permission set. The separate configuration test verifies
-      // LOBA_Carga_Dados itself; this must not repair that production metadata during test setup.
-      System.runAs(new User(Id = UserInfo.getUserId())) {
-        String grantSuffix = String.valueOf(Crypto.getRandomInteger())
-          .remove('-');
-        PermissionSet isolatedGrant = new PermissionSet(
-          Name = 'LOBA_HistoryFixture_' + grantSuffix,
-          Label = 'LOBA historical fixture ' + grantSuffix
-        );
-        Database.insert(isolatedGrant, AccessLevel.SYSTEM_MODE);
-        Id permissionId = [
-          SELECT Id
-          FROM CustomPermission
-          WHERE DeveloperName = 'LOBA_Importar_Historico'
-          WITH SYSTEM_MODE
-        ]
-        .Id;
-        Database.insert(
-          new SetupEntityAccess(
-            ParentId = isolatedGrant.Id,
-            SetupEntityId = permissionId
-          ),
-          AccessLevel.SYSTEM_MODE
-        );
-        Database.insert(
-          new PermissionSetAssignment(
-            AssigneeId = fixtureLoader.Id,
-            PermissionSetId = isolatedGrant.Id
-          ),
-          AccessLevel.SYSTEM_MODE
-        );
-      }
     }
     return fixtureLoader;
   }

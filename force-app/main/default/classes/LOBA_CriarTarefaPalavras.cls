@@ -47,7 +47,9 @@ public with sharing class LOBA_CriarTarefaPalavras {
         words,
         new List<String>{
           'tarefa',
-          'ligar',
+          // «liga», «ligar», «ligação» («liguei» is a log, read above)
+          'liga',
+          'telef',
           'chamada',
           'lembr',
           'contactar',
@@ -90,7 +92,7 @@ public with sharing class LOBA_CriarTarefaPalavras {
     if (
       containsAny(
         words,
-        new List<String>{ 'telef', 'telem', 'chamada', 'ligar', 'liguei' }
+        new List<String>{ 'telef', 'telem', 'chamada', 'liga', 'liguei' }
       )
     ) {
       return LOBA_PlaneadorSemana.CHANNEL_PHONE;
