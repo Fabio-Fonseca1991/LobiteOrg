@@ -54,4 +54,31 @@
         <field>LOBA_Modelo_Pdf_Id__c</field>
         <value xsi:type="xsd:string">0EHbm00000RXYrN</value>
     </values>
+    <values>
+        <field>LOBA_Empresa_Nome__c</field>
+        <value
+      xsi:type="xsd:string"
+    >LOBITE – Equipamentos Hoteleiros, Lda</value>
+    </values>
+    <values>
+        <field>LOBA_Empresa_Morada__c</field>
+        <value
+      xsi:type="xsd:string"
+    >Largo Luís de Camões, Edifício Rainha, Piso 12
+3720-232 Oliveira de Azeméis, Portugal</value>
+    </values>
+    <values>
+        <field>LOBA_Empresa_NIF__c</field>
+        <value xsi:type="xsd:string">504873865</value>
+    </values>
+    <values>
+        <field>LOBA_Empresa_Contactos__c</field>
+        <value xsi:type="xsd:string">+351 256 668 413 · geral@lobite.com</value>
+    </values>
+    <values>
+        <field>LOBA_Empresa_Registo__c</field>
+        <value
+      xsi:type="xsd:string"
+    >Sociedade Anónima · Capital social 75 000,00 €</value>
+    </values>
 </CustomMetadata>

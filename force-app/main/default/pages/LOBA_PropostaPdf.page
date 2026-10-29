@@ -1,0 +1,557 @@
+<apex:page
+  controller="LOBA_PropostaPdfController"
+  renderAs="pdf"
+  showHeader="false"
+  sidebar="false"
+  standardStylesheets="false"
+  applyHtmlTag="false"
+  applyBodyTag="false"
+>
+  <html>
+    <head>
+      <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
+      <style type="text/css">
+        @page {
+          size: A4;
+          margin: 12mm 14mm 18mm 14mm;
+          @bottom-left {
+            content: "{!JSENCODE(empresa.LOBA_Empresa_Nome__c)} · NIF {!JSENCODE(empresa.LOBA_Empresa_NIF__c)} · {!JSENCODE(empresa.LOBA_Empresa_Registo__c)}";
+            font-family: Helvetica, Arial, sans-serif;
+            font-size: 6.5pt;
+            color: #6b7280;
+          }
+          @bottom-right {
+            content: "Página " counter(page) " de " counter(pages);
+            font-family: Helvetica, Arial, sans-serif;
+            font-size: 6.5pt;
+            color: #6b7280;
+          }
+        }
+        body {
+          font-family: Helvetica, Arial, sans-serif;
+          font-size: 8.5pt;
+          color: #17273e;
+        }
+        table {
+          border-collapse: collapse;
+          width: 100%;
+        }
+        td,
+        th {
+          vertical-align: top;
+        }
+        .rule {
+          border-bottom: 2px solid #ea8022;
+          margin: 2mm 0 3mm 0;
+        }
+        .titulo {
+          font-size: 15pt;
+          font-weight: bold;
+          letter-spacing: 1px;
+          text-align: right;
+        }
+        .numero {
+          font-size: 9pt;
+          text-align: right;
+          color: #ea8022;
+          font-weight: bold;
+        }
+        .empresa {
+          font-size: 8pt;
+          line-height: 1.35;
+        }
+        .empresa b {
+          font-size: 9.5pt;
+        }
+        .cliente {
+          border: 1px solid #d6d3cc;
+          padding: 2.5mm 3mm;
+          line-height: 1.35;
+        }
+        .label {
+          font-size: 6.8pt;
+          color: #6b7280;
+          text-transform: uppercase;
+          letter-spacing: 0.4px;
+        }
+        .strip td {
+          border: 1px solid #d6d3cc;
+          padding: 1.4mm 2mm;
+          text-align: center;
+        }
+        .strip .v {
+          font-weight: bold;
+          font-size: 8.5pt;
+        }
+        .linhas {
+          margin-top: 4mm;
+        }
+        .linhas th {
+          background-color: #17273e;
+          color: #ffffff;
+          font-size: 7.5pt;
+          padding: 2mm;
+          text-align: left;
+        }
+        .linhas th.num {
+          text-align: right;
+        }
+        .linhas td {
+          padding: 1.3mm 2mm;
+          border-bottom: 1px solid #e7e4dd;
+        }
+        .linhas tr.par td {
+          background-color: #f7f5f1;
+        }
+        .num {
+          text-align: right;
+          white-space: nowrap;
+        }
+        .oferta {
+          color: #ea8022;
+          font-weight: bold;
+        }
+        .resumo {
+          margin-top: 4mm;
+        }
+        .imposto th {
+          border-bottom: 1px solid #17273e;
+          font-size: 7pt;
+          text-align: right;
+          padding: 1.2mm 2mm;
+        }
+        .imposto td {
+          text-align: right;
+          padding: 1.2mm 2mm;
+        }
+        .totais td {
+          padding: 1.3mm 2mm;
+        }
+        .totais td.k {
+          text-align: right;
+          color: #374151;
+        }
+        .totais td.v {
+          text-align: right;
+          white-space: nowrap;
+          width: 32mm;
+        }
+        .totais tr.final td {
+          border-top: 2px solid #ea8022;
+          font-weight: bold;
+          font-size: 10pt;
+          padding-top: 2mm;
+        }
+        .nota {
+          font-size: 7.5pt;
+          color: #374151;
+          margin-top: 2mm;
+        }
+        .caixa {
+          border: 1px solid #d6d3cc;
+          padding: 2mm 3mm;
+          page-break-inside: avoid;
+        }
+        .caixa h4 {
+          margin: 0 0 1.5mm 0;
+          font-size: 7.5pt;
+          text-transform: uppercase;
+          letter-spacing: 0.4px;
+        }
+        .cond td {
+          padding: 0.5mm 0;
+          font-size: 7.2pt;
+        }
+        .cond td.k {
+          font-weight: bold;
+          width: 34mm;
+        }
+        .assin {
+          page-break-inside: avoid;
+        }
+        .assin td {
+          width: 50%;
+          padding-top: 3mm;
+        }
+        .assin .quem {
+          height: 11mm;
+        }
+        .linha-assin {
+          border-top: 1px solid #17273e;
+          margin-top: 10mm;
+          padding-top: 1mm;
+          font-size: 7pt;
+          color: #6b7280;
+        }
+        .cgv {
+          page-break-before: always;
+          font-size: 7.3pt;
+          line-height: 1.4;
+          text-align: justify;
+        }
+        .cgv h2 {
+          font-size: 10pt;
+          margin: 0 0 3mm 0;
+        }
+        .cgv h3 {
+          font-size: 7.8pt;
+          margin: 3mm 0 1mm 0;
+          text-transform: uppercase;
+        }
+        .cgv p {
+          margin: 0 0 1.2mm 0;
+        }
+      </style>
+    </head>
+    <body>
+      <!-- Cabeçalho: logótipo pequeno no canto superior esquerdo; título e número à direita -->
+      <table>
+        <tr>
+          <td style="width: 50%">
+            <img
+              src="{!$Resource.LOBA_Logo}"
+              style="height: 15mm"
+              alt="Logótipo"
+            />
+          </td>
+          <td style="width: 50%; vertical-align: bottom">
+            <div class="titulo">PROPOSTA COMERCIAL</div>
+            <div class="numero">N.º {!proposta.QuoteNumber}</div>
+          </td>
+        </tr>
+      </table>
+      <div class="rule"></div>
+
+      <!-- Empresa e cliente -->
+      <table>
+        <tr>
+          <td class="empresa" style="width: 52%; padding-right: 6mm">
+            <b>{!empresa.LOBA_Empresa_Nome__c}</b><br />
+            <apex:repeat value="{!moradaEmpresa}" var="l"
+              >{!l}<br
+            /></apex:repeat>
+            NIF {!empresa.LOBA_Empresa_NIF__c}<br />
+            {!empresa.LOBA_Empresa_Contactos__c}
+          </td>
+          <td style="width: 48%">
+            <div class="cliente">
+              <div class="label">Exmo.(s) Senhor(es)</div>
+              <b>{!cliente}</b><br />
+              <apex:outputText rendered="{!NOT(ISBLANK(contacto))}"
+                >A/C {!contacto}<br
+              /></apex:outputText>
+              <apex:repeat value="{!moradaCliente}" var="l"
+                >{!l}<br
+              /></apex:repeat>
+              <apex:outputText rendered="{!NOT(ISBLANK(nifCliente))}"
+                >NIF {!nifCliente}</apex:outputText
+              >
+            </div>
+          </td>
+        </tr>
+      </table>
+
+      <!-- Faixa de dados da proposta -->
+      <table class="strip" style="margin-top: 5mm">
+        <tr>
+          <td style="width: 15%">
+            <div class="label">Proposta n.º</div>
+            <div class="v">{!proposta.QuoteNumber}</div>
+          </td>
+          <td style="width: 13%">
+            <div class="label">Data</div>
+            <div class="v">{!dataEmissao}</div>
+          </td>
+          <td style="width: 13%">
+            <div class="label">Válida até</div>
+            <div class="v">{!IF(ISBLANK(validaAte), '—', validaAte)}</div>
+          </td>
+          <td style="width: 41%">
+            <div class="label">Referência</div>
+            <div class="v">{!proposta.Opportunity.Name}</div>
+          </td>
+          <td style="width: 18%">
+            <div class="label">Comercial</div>
+            <div class="v">{!comercial}</div>
+          </td>
+        </tr>
+      </table>
+
+      <!-- Linhas -->
+      <table class="linhas">
+        <thead>
+          <tr>
+            <th style="width: 20mm">Ref.</th>
+            <th>Descrição</th>
+            <th class="num" style="width: 12mm">Qtd.</th>
+            <th class="num" style="width: 25mm">Preço unit.</th>
+            <th class="num" style="width: 16mm">Desc.</th>
+            <th class="num" style="width: 12mm">IVA</th>
+            <th class="num" style="width: 26mm">Valor</th>
+          </tr>
+        </thead>
+        <tbody>
+          <apex:variable var="i" value="{!0}" />
+          <apex:repeat value="{!linhas}" var="l">
+            <tr class="{!IF(MOD(i, 2) == 1, 'par', '')}">
+              <td>{!l.referencia}</td>
+              <td>{!l.descricao}</td>
+              <td class="num">{!l.quantidade}</td>
+              <td class="num">{!l.precoUnitario}</td>
+              <td class="num">
+                <span class="{!IF(l.oferta, 'oferta', '')}">{!l.desconto}</span>
+              </td>
+              <td class="num">{!taxaIva}</td>
+              <td class="num">{!l.total}</td>
+            </tr>
+            <apex:variable var="i" value="{!i + 1}" />
+          </apex:repeat>
+        </tbody>
+      </table>
+
+      <!-- Resumo do imposto e totais -->
+      <table class="resumo">
+        <tr>
+          <td style="width: 52%; padding-right: 6mm">
+            <table class="imposto">
+              <tr>
+                <th style="text-align: left">Imposto</th>
+                <th>Taxa</th>
+                <th>Incidência</th>
+                <th>IVA</th>
+              </tr>
+              <tr>
+                <td style="text-align: left">IVA normal</td>
+                <td>{!taxaIva}</td>
+                <td>{!totalSemIva}</td>
+                <td>{!valorIva}</td>
+              </tr>
+            </table>
+            <apex:outputPanel
+              layout="block"
+              styleClass="nota"
+              rendered="{!NOT(ISBLANK(descontoRegra))}"
+            >
+              <b>Desconto aplicado:</b> {!descontoRegra}
+            </apex:outputPanel>
+            <apex:outputPanel
+              layout="block"
+              styleClass="nota"
+              rendered="{!temOferta}"
+            >
+              <span class="oferta">Oferta</span>: artigo oferecido pela LOBITE,
+              a 100 % de desconto, sem custo para o cliente.
+            </apex:outputPanel>
+          </td>
+          <td style="width: 48%">
+            <table class="totais">
+              <tr>
+                <td class="k">Total ilíquido</td>
+                <td class="v">{!totalBruto}</td>
+              </tr>
+              <tr>
+                <td class="k">Descontos</td>
+                <td class="v">{!totalDescontos}</td>
+              </tr>
+              <tr>
+                <td class="k">Total sem IVA</td>
+                <td class="v">{!totalSemIva}</td>
+              </tr>
+              <tr>
+                <td class="k">IVA ({!taxaIva})</td>
+                <td class="v">{!valorIva}</td>
+              </tr>
+              <tr class="final">
+                <td class="k" style="color: #17273e">Total com IVA</td>
+                <td class="v">{!totalComIva}</td>
+              </tr>
+            </table>
+          </td>
+        </tr>
+      </table>
+
+      <!-- Condições da proposta -->
+      <div style="margin-top: 4mm">
+        <div class="caixa">
+          <h4>Condições da proposta</h4>
+          <table class="cond">
+            <tr>
+              <td class="k">Validade</td>
+              <td>
+                {!IF(ISBLANK(validaAte), '30 dias', 'Até ' + validaAte)}, salvo
+                rutura de stock ou alteração de preços do fabricante.
+              </td>
+            </tr>
+            <tr>
+              <td class="k">Pagamento</td>
+              <td>
+                30 % na adjudicação e 70 % após a instalação e o arranque, a 30
+                dias da data da fatura.
+              </td>
+            </tr>
+            <tr>
+              <td class="k">Prazo de entrega</td>
+              <td>
+                4 a 6 semanas após a adjudicação, confirmado na nota de
+                encomenda.
+              </td>
+            </tr>
+            <tr>
+              <td class="k">Instalação e arranque</td>
+              <td>
+                Pela LOBITE, nas linhas indicadas; ligações de água, gás,
+                eletricidade e exaustão até ao ponto de ligação a cargo do
+                cliente.
+              </td>
+            </tr>
+            <tr>
+              <td class="k">Garantia</td>
+              <td>
+                2 anos nos equipamentos contra defeitos de fabrico; 6 meses nas
+                peças substituídas em assistência.
+              </td>
+            </tr>
+          </table>
+        </div>
+      </div>
+
+      <!-- Assinaturas -->
+      <table class="assin">
+        <tr>
+          <td style="padding-right: 8mm">
+            <div class="quem">
+              <div class="label">Pela {!empresa.LOBA_Empresa_Nome__c}</div>
+              <b>{!comercial}</b><br />
+              <span style="font-size: 7.5pt">{!comercialContactos}</span>
+            </div>
+            <div class="linha-assin">Assinatura</div>
+          </td>
+          <td>
+            <div class="quem">
+              <div class="label">Aceitação do cliente</div>
+              <span style="font-size: 7.5pt"
+                >Aceito a presente proposta e as condições gerais de
+                venda.</span
+              >
+            </div>
+            <div class="linha-assin">Nome, data, assinatura e carimbo</div>
+          </td>
+        </tr>
+      </table>
+
+      <!-- Página 2: condições gerais de venda -->
+      <div class="cgv">
+        <h2>CONDIÇÕES GERAIS DE VENDA</h2>
+        <p>
+          As presentes Condições Gerais de Venda aplicam-se a todas as
+          propostas, encomendas e fornecimentos de equipamentos de cozinha
+          profissional, consumíveis, instalação e contratos de assistência
+          técnica da {!empresa.LOBA_Empresa_Nome__c} (adiante «LOBITE»), e
+          prevalecem sobre quaisquer condições do cliente, salvo acordo escrito
+          em contrário.
+        </p>
+
+        <h3>I · Propostas e encomendas</h3>
+        <p>
+          a) As propostas são válidas pelo prazo nelas indicado. Os preços e as
+          condições podem ser revistos após esse prazo ou em caso de alteração
+          das quantidades ou dos equipamentos.
+        </p>
+        <p>
+          b) A encomenda considera-se firme com a aceitação escrita da proposta
+          pelo cliente e o pagamento da parcela de adjudicação.
+        </p>
+        <p>
+          c) Qualquer alteração à encomenda depois de firme carece de acordo
+          escrito da LOBITE e pode alterar o preço e o prazo de entrega.
+        </p>
+
+        <h3>II · Preços e pagamento</h3>
+        <p>
+          a) Os preços são em euros e não incluem IVA, que acresce à taxa legal
+          em vigor. O transporte, a instalação e o arranque só estão incluídos
+          quando constam das linhas da proposta.
+        </p>
+        <p>
+          b) Os pagamentos são feitos nos prazos indicados nas condições da
+          proposta, por transferência bancária, com a referência da proposta ou
+          da fatura.
+        </p>
+        <p>
+          c) Em caso de atraso no pagamento, são devidos juros de mora à taxa
+          legal aplicável às transações comerciais, podendo a LOBITE suspender
+          entregas, instalações ou a assistência técnica até à regularização.
+        </p>
+
+        <h3>III · Entrega e instalação</h3>
+        <p>
+          a) Os prazos de entrega são indicativos e contam a partir da
+          adjudicação. A LOBITE informa o cliente de qualquer atraso, sem que
+          este dê direito a indemnização, salvo acordo escrito.
+        </p>
+        <p>
+          b) O cliente garante o acesso ao local, as ligações de água, gás,
+          eletricidade e exaustão até ao ponto de ligação de cada equipamento, e
+          as licenças e autorizações necessárias.
+        </p>
+        <p>
+          c) Na receção, o cliente verifica o estado e as quantidades dos
+          equipamentos e regista qualquer dano ou falta na guia de entrega,
+          comunicando-o por escrito à LOBITE no prazo de 3 dias úteis.
+        </p>
+
+        <h3>IV · Reserva de propriedade</h3>
+        <p>
+          Os equipamentos permanecem propriedade da LOBITE até ao pagamento
+          integral do preço, passando para o cliente o risco de perda ou dano a
+          partir da entrega.
+        </p>
+
+        <h3>V · Garantia e assistência técnica</h3>
+        <p>
+          a) Os equipamentos têm garantia de 2 anos contra defeitos de fabrico,
+          a contar da data de entrega ou de arranque, quando este é feito pela
+          LOBITE. As peças substituídas em assistência têm garantia de 6 meses.
+        </p>
+        <p>
+          b) A garantia não cobre o desgaste normal, a utilização indevida ou
+          contrária ao manual do fabricante, a falta de manutenção, a água sem
+          tratamento adequado, nem intervenções de terceiros não autorizados
+          pela LOBITE.
+        </p>
+        <p>
+          c) Os contratos de assistência técnica regem-se pelas condições neles
+          definidas (visitas preventivas, tempo de resposta e peças incluídas) e
+          renovam-se pelo período acordado, salvo denúncia escrita com 30 dias
+          de antecedência.
+        </p>
+
+        <h3>VI · Responsabilidade</h3>
+        <p>
+          A responsabilidade da LOBITE limita-se ao valor da encomenda em causa,
+          não respondendo por lucros cessantes ou danos indiretos, salvo dolo ou
+          culpa grave, nos termos da lei.
+        </p>
+
+        <h3>VII · Dados pessoais</h3>
+        <p>
+          Os dados pessoais do cliente e dos seus contactos são tratados pela
+          LOBITE para a gestão da relação comercial, faturação e assistência
+          técnica, nos termos do Regulamento Geral sobre a Proteção de Dados
+          (RGPD). O titular pode exercer os direitos de acesso, retificação,
+          apagamento e oposição através dos contactos da LOBITE indicados neste
+          documento, e apresentar reclamação à Comissão Nacional de Proteção de
+          Dados (www.cnpd.pt).
+        </p>
+
+        <h3>VIII · Foro</h3>
+        <p>
+          Para a resolução de qualquer litígio emergente destas condições, as
+          partes elegem o foro da comarca da sede da LOBITE, com expressa
+          renúncia a qualquer outro, sem prejuízo do recurso a mecanismos de
+          resolução alternativa de litígios.
+        </p>
+      </div>
+    </body>
+  </html>
+</apex:page>

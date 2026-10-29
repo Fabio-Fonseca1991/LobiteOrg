@@ -51,6 +51,8 @@
         <members>LOBA_PitchArgumentosTest</members>
         <members>LOBA_PitchTest</members>
         <members>LOBA_PrepararProposta</members>
+        <members>LOBA_PropostaPdfController</members>
+        <members>LOBA_PropostaPdfControllerTest</members>
         <members>LOBA_ProdutoPesquisa</members>
         <members>LOBA_ProporProdutos</members>
         <members>LOBA_ProporProdutosTest</members>
@@ -115,6 +117,12 @@
         <members
     >LOBA_Regra_Proposta__mdt.LOBA_Desconto_Sem_Aprovacao__c</members>
         <members>LOBA_Regra_Proposta__mdt.LOBA_Limite_Aprovacao__c</members>
+        <members>LOBA_Regra_Proposta__mdt.LOBA_Empresa_Contactos__c</members>
+        <members>LOBA_Regra_Proposta__mdt.LOBA_Empresa_IBAN__c</members>
+        <members>LOBA_Regra_Proposta__mdt.LOBA_Empresa_Morada__c</members>
+        <members>LOBA_Regra_Proposta__mdt.LOBA_Empresa_NIF__c</members>
+        <members>LOBA_Regra_Proposta__mdt.LOBA_Empresa_Nome__c</members>
+        <members>LOBA_Regra_Proposta__mdt.LOBA_Empresa_Registo__c</members>
         <members>LOBA_Regra_Proposta__mdt.LOBA_Meses_Atividade__c</members>
         <members
     >LOBA_Regra_Proposta__mdt.LOBA_Minimo_Primeira_Compra__c</members>
@@ -203,6 +211,14 @@
     <types>
         <members>Quote</members>
         <name>Workflow</name>
+    </types>
+    <types>
+        <members>LOBA_PropostaPdf</members>
+        <name>ApexPage</name>
+    </types>
+    <types>
+        <members>LOBA_Logo</members>
+        <name>StaticResource</name>
     </types>
     <version>67.0</version>
 </Package>

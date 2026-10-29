@@ -1,20 +1,16 @@
 /**
- * Agent action "LOBA Gerar PDF" (Passo 7): saves the quote as a PDF from Fábio's quote template «LOBA Proposta»
- * (LOBA_Regra_Proposta__mdt.Padrao) in its Quote PDFs, as the standard Create PDF → Save to Quote does. Only for a
- * quote the rep validated and, when it needs his manager, that was approved. Rendering the template counts as a
- * callout, so every PDF is rendered before the one write. The rep sends the PDF himself: the agent never emails it.
+ * Agent action "LOBA Gerar PDF" (Passo 7): saves the quote as a PDF in its Quote PDFs, as the standard Create PDF →
+ * Save to Quote does, from the page LOBA_PropostaPdf (since 2026-10-29, instead of the quote template «LOBA
+ * Proposta»: Fábio wanted a real company's document). Only for a quote the rep validated and, when it needs his
+ * manager, that was approved. Rendering a page counts as a callout, so every PDF is rendered before the one write.
+ * The rep sends the PDF himself: the agent never emails it.
  */
 public with sharing class LOBA_GerarPdf {
   public static final String ERROR_NOT_VALIDATED = 'Valida a proposta antes de gerar o PDF.';
   public static final String ERROR_NOT_APPROVED = 'Esta proposta precisa da aprovação do teu gestor antes do PDF.';
-  public static final String ERROR_NO_TEMPLATE = 'Falta o modelo de PDF da LOBA (LOBA_Regra_Proposta__mdt.Padrao): fala com o administrador.';
-  public static final String ERROR_BAD_TEMPLATE = 'O Id do modelo de PDF não é de um modelo de proposta (LOBA Regra Proposta · Padrão): fala com o administrador.';
-  public static final String ERROR_RENDER = 'Não foi possível gerar o PDF com o modelo da LOBA: fala com o administrador (o modelo pode ter sido apagado ou recriado).';
-  private static final String VIEWER = '/quote/quoteTemplateDataViewer.apexp';
+  public static final String ERROR_RENDER = 'Não foi possível gerar o PDF da proposta: tenta outra vez ou fala com o administrador.';
   private static final String QUEUE = 'fila';
-  /** Quote templates' key prefix: the Id in the rules record is this org's (templates aren't metadata). */
-  private static final String TEMPLATE_PREFIX = '0EH';
-  /** Tests can't render a page; this makes the render fail as a deleted template would. */
+  /** Tests can't render a page; this makes the render fail. */
   @TestVisible
   private static Boolean renderFails = false;
 
@@ -25,15 +21,12 @@ public with sharing class LOBA_GerarPdf {
   /** The button's PDFs, rendered and saved outside the Lightning session that clicked (the checks already ran). */
   public class EmFila implements Queueable, Database.AllowsCallouts {
     private final List<Id> quoteIds;
-    private final String template;
 
     /**
      * @param quoteIds Quotes already checked
-     * @param template Quote template Id
      */
-    public EmFila(List<Id> quoteIds, String template) {
+    public EmFila(List<Id> quoteIds) {
       this.quoteIds = quoteIds;
-      this.template = template;
     }
 
     /**
@@ -44,10 +37,7 @@ public with sharing class LOBA_GerarPdf {
       List<QuoteDocument> docs = new List<QuoteDocument>();
       for (Id quoteId : quoteIds) {
         docs.add(
-          new QuoteDocument(
-            QuoteId = quoteId,
-            Document = render(quoteId, template)
-          )
+          new QuoteDocument(QuoteId = quoteId, Document = render(quoteId))
         );
       }
       Database.insert(docs, false, AccessLevel.USER_MODE);
@@ -64,7 +54,7 @@ public with sharing class LOBA_GerarPdf {
     public String proposta;
     @InvocableVariable(
       label='Modo'
-      description='fila: confere já e gera o PDF em segundo plano (o botão da Quote, numa sessão Lightning onde a página do modelo não se desenha); vazio: gera já'
+      description='fila: confere já e gera o PDF em segundo plano (o botão da Quote, numa sessão Lightning onde a página do PDF não se desenha); vazio: gera já'
     )
     public String modo;
   }
@@ -88,11 +78,10 @@ public with sharing class LOBA_GerarPdf {
    */
   @InvocableMethod(
     label='LOBA Gerar PDF'
-    description='Guarda o PDF da proposta, com o modelo LOBA Proposta, nos PDFs da proposta. Só para uma proposta validada e, quando precisa, aprovada pelo gestor. Não envia nada ao cliente.'
+    description='Guarda o PDF da proposta nos PDFs da proposta. Só para uma proposta validada e, quando precisa, aprovada pelo gestor. Não envia nada ao cliente.'
     category='LOBA'
   )
   public static List<Response> gerar(List<Request> requests) {
-    String template = LOBA_RegrasProposta.get().modeloPdf;
     List<Response> responses = new List<Response>();
     Map<Integer, Quote> ready = new Map<Integer, Quote>();
     Map<Integer, Blob> pdfs = new Map<Integer, Blob>();
@@ -110,10 +99,6 @@ public with sharing class LOBA_GerarPdf {
       Quote q = found[i].proposta;
       if (q == null) {
         response.erro = found[i].erro;
-      } else if (String.isBlank(template)) {
-        response.erro = ERROR_NO_TEMPLATE;
-      } else if (!isTemplateId(template)) {
-        response.erro = ERROR_BAD_TEMPLATE;
       } else if (q.LOBA_Validada__c != true) {
         response.erro = ERROR_NOT_VALIDATED;
       } else if (
@@ -122,7 +107,7 @@ public with sharing class LOBA_GerarPdf {
       ) {
         response.erro = ERROR_NOT_APPROVED;
       } else if (LOBA_Pesquisa.plain(requests[i].modo) == QUEUE) {
-        // The Quote button runs in the rep's Lightning session, where the template page renders blank: the job
+        // The Quote button runs in the rep's Lightning session, where a page renders blank as a PDF: the job
         // renders it in its own context and saves it as the rep.
         queued.put(q.Id, q);
         response.sucesso = true;
@@ -133,7 +118,7 @@ public with sharing class LOBA_GerarPdf {
       } else {
         // Callouts first: no rendering may follow a write in the same transaction.
         try {
-          pdfs.put(i, render(q.Id, template));
+          pdfs.put(i, render(q.Id));
           ready.put(i, q);
         } catch (Exception e) {
           response.erro = ERROR_RENDER;
@@ -141,7 +126,7 @@ public with sharing class LOBA_GerarPdf {
       }
     }
     if (!queued.isEmpty()) {
-      System.enqueueJob(new EmFila(new List<Id>(queued.keySet()), template));
+      System.enqueueJob(new EmFila(new List<Id>(queued.keySet())));
     }
     List<Integer> at = new List<Integer>(ready.keySet());
     List<QuoteDocument> docs = new List<QuoteDocument>();
@@ -171,21 +156,13 @@ public with sharing class LOBA_GerarPdf {
     return responses;
   }
 
-  private static Boolean isTemplateId(String template) {
-    String id = template.trim();
-    return id.startsWith(TEMPLATE_PREFIX) &&
-      (id.length() == 15 ||
-      id.length() == 18);
-  }
-
-  /** The template's PDF of the quote; tests can't render a page, so they get a fixed blob. */
-  private static Blob render(Id quoteId, String template) {
+  /** The quote's PDF from the page LOBA_PropostaPdf; tests can't render a page, so they get a fixed blob. */
+  private static Blob render(Id quoteId) {
     if (renderFails) {
       throw new RenderException('Falha simulada nos testes.');
     }
-    PageReference page = new PageReference(VIEWER);
+    PageReference page = Page.LOBA_PropostaPdf;
     page.getParameters().put('id', quoteId);
-    page.getParameters().put('summlid', template);
     return Test.isRunningTest()
       ? Blob.valueOf('PDF de teste')
       : page.getContentAsPDF();
