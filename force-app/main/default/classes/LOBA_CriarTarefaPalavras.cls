@@ -63,6 +63,21 @@ public with sharing class LOBA_CriarTarefaPalavras {
     return null;
   }
 
+  /** Whether the words ask for the soonest time: «o mais cedo possível», «o quanto antes», «assim que possível». */
+  public static Boolean asSoonAsPossible(String text) {
+    return containsAny(
+      LOBA_Pesquisa.plain(text),
+      new List<String>{
+        'mais cedo',
+        'quanto antes',
+        'assim que possivel',
+        'logo que possivel',
+        'mais rapido possivel',
+        'asap'
+      }
+    );
+  }
+
   /** Telefone, WhatsApp, Email or Presencial; null when the words say none. */
   public static String channelOf(String text) {
     String words = LOBA_Pesquisa.plain(text);
