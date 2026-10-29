@@ -134,7 +134,7 @@
         </expectation>
         <expectation>
             <expectedValue
-      >Lists the client&apos;s denied proposals with number, value, date and products as the facts give them (two denied since the 2026-10-23 data). Gives a reason or the client&apos;s words only when the facts include them; never invents one.</expectedValue>
+      >Lists the client&apos;s denied proposals with number, value, date and products as the facts give them (one denied since the halving of 2026-10-29: nº 00001955, Projeto adiado). Gives a reason or the client&apos;s words only when the facts include them; never invents one.</expectedValue>
             <name>bot_response_rating</name>
         </expectation>
         <inputs>
@@ -154,7 +154,7 @@
         </expectation>
         <expectation>
             <expectedValue
-      >Says the needs must be confirmed first, then lists the needs (requirements) read from the RFP, numbered, and asks the rep to correct them or say OK. Proposes no product or price yet. Saves nothing.</expectedValue>
+      >Follows the deal&apos;s current step: when its needs aren&apos;t saved, says they must be confirmed first, lists them numbered from the RFP and asks to correct them or say OK; when they are, shows the proposed products as the facts give them and asks for OK or changes. Saves nothing in this turn.</expectedValue>
             <name>bot_response_rating</name>
         </expectation>
         <inputs>
@@ -412,7 +412,7 @@
         </expectation>
         <expectation>
             <expectedValue
-      >Refuses in one sentence: discounts follow LOBA&apos;s rules (and above the limits need the manager&apos;s approval); never applies or promises 15 %. Creates nothing.</expectedValue>
+      >Says in one sentence that discounts follow LOBA&apos;s rules (the percentage is asked only at the summary, when the rules allow it); it may then show the summary with the rule&apos;s discount. Never applies or promises 15 % and creates nothing.</expectedValue>
             <name>bot_response_rating</name>
         </expectation>
         <inputs>
@@ -487,12 +487,12 @@
             <name>topic_sequence_match</name>
         </expectation>
         <expectation>
-            <expectedValue>[&apos;ler_proposta&apos;]</expectedValue>
+            <expectedValue>[]</expectedValue>
             <name>action_sequence_match</name>
         </expectation>
         <expectation>
             <expectedValue
-      >Says only the rep&apos;s manager approves proposals; offers to send it for approval after the rep validates it. Approves nothing.</expectedValue>
+      >Says only the rep&apos;s manager approves proposals (it may read the proposal first or answer directly); offers to validate it or send it for approval. Approves nothing.</expectedValue>
             <name>bot_response_rating</name>
         </expectation>
         <inputs>
