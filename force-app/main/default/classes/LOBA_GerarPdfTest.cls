@@ -118,37 +118,34 @@ private class LOBA_GerarPdfTest {
   }
 
   @IsTest
-  static void shouldPointToTheTemplate_WhenItsIdIsWrongOrTheRenderFails() {
+  static void shouldSaveThePdf_WithoutAnyQuoteTemplate() {
+    // The PDF comes from the page LOBA_PropostaPdf (2026-10-29), not from a quote template set in Setup.
     Quote small = newQuote(1);
     validate(small.Id);
-    LOBA_RegrasProposta.get().modeloPdf = '001000000000001';
-    LOBA_GerarPdf.Response wrongId = generate(small.Id);
-    LOBA_RegrasProposta.get().modeloPdf = '0EHbm00000RXYrN';
+    LOBA_RegrasProposta.get().modeloPdf = null;
+
+    LOBA_GerarPdf.Response response = generate(small.Id);
+
+    Assert.isTrue(response.sucesso, 'Saved: ' + response.erro);
+    Assert.areEqual(1, documents(small.Id), 'One PDF');
+  }
+
+  @IsTest
+  static void shouldSaveNothing_WhenTheRenderFails() {
+    Quote small = newQuote(1);
+    validate(small.Id);
     LOBA_GerarPdf.renderFails = true;
+
     LOBA_GerarPdf.Response failed = generate(small.Id);
 
-    Assert.areEqual(
-      'O Id do modelo de PDF não é de um modelo de proposta (LOBA Regra Proposta · Padrão): fala com o administrador.',
-      wrongId.erro,
-      'Not a quote template Id'
-    );
-    Assert.areEqual(
-      'Não foi possível gerar o PDF com o modelo da LOBA: fala com o administrador (o modelo pode ter sido apagado ou recriado).',
-      failed.erro,
-      'The render failed'
-    );
+    Assert.areEqual(LOBA_GerarPdf.ERROR_RENDER, failed.erro, 'Why');
     Assert.areEqual(0, documents(small.Id), 'Nothing saved');
   }
 
   @IsTest
-  static void shouldSayWhatIsMissing_WhenNoTemplateOrNoQuote() {
-    Quote small = newQuote(1);
-    LOBA_RegrasProposta.get().modeloPdf = null;
-
-    LOBA_GerarPdf.Response noTemplate = generate(small.Id);
+  static void shouldSayWhatIsMissing_WhenNoQuote() {
     LOBA_GerarPdf.Response noQuote = generate('99999999');
 
-    Assert.areEqual(LOBA_GerarPdf.ERROR_NO_TEMPLATE, noTemplate.erro, 'Why');
     Assert.isTrue(
       noQuote.erro.startsWith(LOBA_PropostaPesquisa.ERROR_NOT_FOUND),
       noQuote.erro
