@@ -71,6 +71,28 @@ private class LOBA_LerPropostaTest {
   }
 
   @IsTest
+  static void shouldNameTheQuoteStatus_AsTheQuotesPathShowsIt() {
+    // Fábio, 2026-10-29: the agent said «rascunho»/«Apresentada» while the quote's path showed Draft/Presented. The
+    // status now comes as Salesforce labels it for the user reading it (his own language), marked «estado».
+    String denied;
+    for (
+      Schema.PicklistEntry entry : Quote.Status.getDescribe()
+        .getPicklistValues()
+    ) {
+      if (entry.getValue() == 'Denied') {
+        denied = entry.getLabel();
+      }
+    }
+
+    LOBA_LerProposta.Response response = ask(LOBA_TestDataPropostas.OPP_RURAL);
+
+    Assert.isTrue(
+      response.contexto.contains('· estado ' + denied + ' ·'),
+      response.contexto
+    );
+  }
+
+  @IsTest
   static void shouldReturnCandidates_WhenNameMatchesTwoDeals() {
     LOBA_LerProposta.Response response = ask('Teste Proposta');
 

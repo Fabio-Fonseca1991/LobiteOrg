@@ -55,10 +55,19 @@ private class LOBA_PropostaContextoTest {
       LOBA_PropostaContexto.build(deal.Id, Date.today())
     );
 
-    Assert.isTrue(text.contains(' · Rascunho · por validar · '), text);
     Assert.isTrue(
       text.contains(
-        ' · Rascunho · validada pelo comercial · precisa de aprovação do gestor · '
+        ' · estado ' +
+          LOBA_PropostaContexto.ESTADO.get('Draft') +
+          ' · por validar · '
+      ),
+      text
+    );
+    Assert.isTrue(
+      text.contains(
+        ' · estado ' +
+          LOBA_PropostaContexto.ESTADO.get('Draft') +
+          ' · validada pelo comercial · precisa de aprovação do gestor · '
       ),
       text
     );
@@ -124,8 +133,9 @@ private class LOBA_PropostaContextoTest {
     Assert.areEqual(3, text.countMatches('\nPROPOSTA nº '), text);
     Assert.areEqual(
       2,
-      text.countMatches(' · Recusada · ') -
-      text.countMatches('Eficiência energética'),
+      text.countMatches(
+        ' · estado ' + LOBA_PropostaContexto.ESTADO.get('Denied') + ' · '
+      ) - text.countMatches('Eficiência energética'),
       text
     );
     Assert.areEqual(1, text.countMatches('Eficiência energética'), text);

@@ -18,7 +18,11 @@ private class LOBA_OpportunityContextProposalTest {
     Test.stopTest();
 
     Assert.isNotNull(context.proposal, 'Comercial has a proposal');
-    Assert.areEqual('Apresentada', context.proposal.status, 'pt-PT status');
+    Assert.areEqual(
+      LOBA_PropostaContexto.ESTADO.get('Presented'),
+      context.proposal.status,
+      'Status as the path shows it'
+    );
     Assert.areEqual(
       -LOBA_TestDataFactory.COMERCIAL_PROPOSAL_EXPIRED_DAYS_AGO,
       context.proposal.daysToExpiry,
@@ -27,7 +31,10 @@ private class LOBA_OpportunityContextProposalTest {
     Assert.areEqual(1, context.proposalCount, 'One version');
     String text = LOBA_OpportunityContextFormatter.format(context);
     Assert.isTrue(text.contains('\nPROPOSTA nº '), text);
-    Assert.isTrue(text.contains('Apresentada'), text);
+    Assert.isTrue(
+      text.contains(LOBA_PropostaContexto.ESTADO.get('Presented')),
+      text
+    );
     Assert.isTrue(
       text.contains(
         '(expirou há ' +
@@ -84,10 +91,19 @@ private class LOBA_OpportunityContextProposalTest {
       context.proposal.quoteId,
       'The newest version'
     );
-    Assert.areEqual('Aprovada', context.proposal.status, 'pt-PT status');
+    Assert.areEqual(
+      LOBA_PropostaContexto.ESTADO.get('Approved'),
+      context.proposal.status,
+      'Status as the path shows it'
+    );
     Assert.isNull(context.proposal.sentDate, 'Not sent');
     String text = LOBA_OpportunityContextFormatter.format(context);
-    Assert.isTrue(text.contains(' · Aprovada · '), text);
+    Assert.isTrue(
+      text.contains(
+        ' · ' + LOBA_PropostaContexto.ESTADO.get('Approved') + ' · '
+      ),
+      text
+    );
     Assert.isTrue(text.contains(' · ainda não enviada ao cliente'), text);
     Assert.isFalse(
       text.contains('válida até'),
@@ -113,7 +129,11 @@ private class LOBA_OpportunityContextProposalTest {
     );
 
     Assert.areEqual(first.Id, context.proposal.quoteId, 'The version standing');
-    Assert.areEqual('Apresentada', context.proposal.status, 'Not replaced');
+    Assert.areEqual(
+      LOBA_PropostaContexto.ESTADO.get('Presented'),
+      context.proposal.status,
+      'Not replaced'
+    );
     Assert.areEqual(2, context.proposalCount, 'Both versions counted');
   }
 
@@ -131,7 +151,7 @@ private class LOBA_OpportunityContextProposalTest {
     );
 
     Assert.areEqual(
-      'Apresentada, substituída',
+      LOBA_PropostaContexto.ESTADO.get('Presented') + ', substituída',
       context.proposal.status,
       'Says it was replaced'
     );

@@ -9,17 +9,11 @@ public with sharing class LOBA_PropostaContexto {
   public static final Integer MAX_ACTIVITIES = 5;
   /** Quotes of the establishment read, latest first. */
   public static final Integer MAX_QUOTES = 20;
-  /** Quote statuses in pt-PT, as the rep reads them. */
-  public static final Map<String, String> ESTADO = new Map<String, String>{
-    'Draft' => 'Rascunho',
-    'In Review' => 'Em aprovação',
-    'Approved' => 'Aprovada',
-    'Presented' => 'Apresentada',
-    'Accepted' => 'Aceite',
-    'Denied' => 'Recusada',
-    'Needs Review' => 'Precisa de revisão',
-    'Rejected' => 'Rejeitada'
-  };
+  /**
+   * Quote statuses as the quote's path shows them to the user reading them (Salesforce's label in his language), so
+   * the agent and the page say the same (Fábio, 2026-10-29: the agent said «rascunho» while the path said Draft).
+   */
+  public static final Map<String, String> ESTADO = statusLabels();
   private static final String RT_CONTRACT = 'LOBA_Contrato';
   private static final String RT_PROJECT = 'LOBA_Projeto_Cozinha';
   private static final String SEP = ' · ';
@@ -157,6 +151,17 @@ public with sharing class LOBA_PropostaContexto {
     }
     return String.valueOf(value.setScale(1, System.RoundingMode.HALF_UP))
       .replace('.', ',');
+  }
+
+  private static Map<String, String> statusLabels() {
+    Map<String, String> labels = new Map<String, String>();
+    for (
+      Schema.PicklistEntry entry : Quote.Status.getDescribe()
+        .getPicklistValues()
+    ) {
+      labels.put(entry.getValue(), entry.getLabel());
+    }
+    return labels;
   }
 
   private static String dealLine(Opportunity deal) {
@@ -308,7 +313,7 @@ public with sharing class LOBA_PropostaContexto {
       joinParts(
         new List<String>{
           proposal.QuoteNumber,
-          ESTADO.get(proposal.Status) ?? proposal.Status,
+          'estado ' + (ESTADO.get(proposal.Status) ?? proposal.Status),
           // A draft says whether the rep validated it and whether his manager must approve it: the next step.
           proposal.Status != QUOTE_DRAFT
             ? null
