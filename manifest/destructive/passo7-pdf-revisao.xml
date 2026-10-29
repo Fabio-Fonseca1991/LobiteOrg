@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!-- Fields the proposal PDF no longer uses (2026-10-29): the old quote template's Id and the IBAN, both on the rules record. -->
+<Package xmlns="http://soap.sforce.com/2006/04/metadata">
+    <types>
+        <members>LOBA_Regra_Proposta__mdt.LOBA_Empresa_IBAN__c</members>
+        <members>LOBA_Regra_Proposta__mdt.LOBA_Modelo_Pdf_Id__c</members>
+        <name>CustomField</name>
+    </types>
+    <version>67.0</version>
+</Package>

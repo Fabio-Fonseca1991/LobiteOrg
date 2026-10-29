@@ -51,10 +51,6 @@
         <value xsi:type="xsd:double">90</value>
     </values>
     <values>
-        <field>LOBA_Modelo_Pdf_Id__c</field>
-        <value xsi:type="xsd:string">0EHbm00000RXYrN</value>
-    </values>
-    <values>
         <field>LOBA_Empresa_Nome__c</field>
         <value
       xsi:type="xsd:string"

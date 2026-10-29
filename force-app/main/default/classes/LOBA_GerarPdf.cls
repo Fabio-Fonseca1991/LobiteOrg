@@ -3,16 +3,20 @@
  * Save to Quote does, from the page LOBA_PropostaPdf (since 2026-10-29, instead of the quote template «LOBA
  * Proposta»: Fábio wanted a real company's document). Only for a quote the rep validated and, when it needs his
  * manager, that was approved. Rendering a page counts as a callout, so every PDF is rendered before the one write.
- * The rep sends the PDF himself: the agent never emails it.
+ * The rep sends the PDF himself: the agent never emails it. A PDF that fails is logged in LOBA_Falha_Tecnica__c
+ * (operation PDF_PROPOSTA, the exception's type as the step); from the button, the rep also gets a bell notification.
  */
 public with sharing class LOBA_GerarPdf {
   public static final String ERROR_NOT_VALIDATED = 'Valida a proposta antes de gerar o PDF.';
   public static final String ERROR_NOT_APPROVED = 'Esta proposta precisa da aprovação do teu gestor antes do PDF.';
   public static final String ERROR_RENDER = 'Não foi possível gerar o PDF da proposta: tenta outra vez ou fala com o administrador.';
   private static final String QUEUE = 'fila';
-  /** Tests can't render a page; this makes the render fail. */
+  /** Bell notification when a PDF from the button fails, after the rep was told it was on its way. */
+  private static final String NOTIFICATION_TYPE = 'LOBA_Proposta_Pdf';
+  private static final String COMPANY = 'Padrao';
+  /** Tests can't render a page; these quotes' render fails. */
   @TestVisible
-  private static Boolean renderFails = false;
+  private static Set<Id> renderFailsFor = new Set<Id>();
 
   /** The render failed. */
   public class RenderException extends Exception {
@@ -30,17 +34,35 @@ public with sharing class LOBA_GerarPdf {
     }
 
     /**
-     * Renders every PDF, then saves them in one write.
+     * Renders every PDF, then saves them in one write. A quote that fails doesn't stop the others: it is logged
+     * for the administrator and the rep gets a bell notification, since the button told him the PDF was coming.
      * @param context Queueable context
      */
     public void execute(QueueableContext context) {
+      // A quote deleted or no longer visible since the click would render as an empty proposal.
+      Set<Id> readable = new Map<Id, Quote>(
+          [SELECT Id FROM Quote WHERE Id IN :quoteIds WITH USER_MODE]
+        )
+        .keySet();
       List<QuoteDocument> docs = new List<QuoteDocument>();
+      List<LOBA_FalhasTecnicas.Falha> failures = new List<LOBA_FalhasTecnicas.Falha>();
       for (Id quoteId : quoteIds) {
-        docs.add(
-          new QuoteDocument(QuoteId = quoteId, Document = render(quoteId))
-        );
+        try {
+          if (!readable.contains(quoteId)) {
+            throw new RenderException('Proposta não encontrada.');
+          }
+          docs.add(
+            new QuoteDocument(QuoteId = quoteId, Document = render(quoteId))
+          );
+        } catch (Exception e) {
+          failures.add(failure(quoteId, e));
+        }
       }
-      Database.insert(docs, false, AccessLevel.USER_MODE);
+      failures.addAll(
+        saveFailures(docs, Database.insert(docs, false, AccessLevel.USER_MODE))
+      );
+      LOBA_FalhasTecnicas.registar(failures);
+      notifyRep(failures);
     }
   }
 
@@ -86,6 +108,7 @@ public with sharing class LOBA_GerarPdf {
     Map<Integer, Quote> ready = new Map<Integer, Quote>();
     Map<Integer, Blob> pdfs = new Map<Integer, Blob>();
     Map<Id, Quote> queued = new Map<Id, Quote>();
+    List<LOBA_FalhasTecnicas.Falha> failures = new List<LOBA_FalhasTecnicas.Falha>();
     List<String> terms = new List<String>();
     for (Request request : requests) {
       terms.add(request.proposta);
@@ -114,7 +137,7 @@ public with sharing class LOBA_GerarPdf {
         response.resumo =
           'A gerar o PDF da proposta nº ' +
           q.QuoteNumber +
-          ': aparece nos PDFs da proposta dentro de alguns segundos (atualiza a página).';
+          ': aparece nos PDFs da proposta dentro de alguns segundos (atualiza a página). Se falhar, recebes uma notificação.';
       } else {
         // Callouts first: no rendering may follow a write in the same transaction.
         try {
@@ -122,6 +145,7 @@ public with sharing class LOBA_GerarPdf {
           ready.put(i, q);
         } catch (Exception e) {
           response.erro = ERROR_RENDER;
+          failures.add(failure(q.Id, e));
         }
       }
     }
@@ -153,18 +177,95 @@ public with sharing class LOBA_GerarPdf {
         response.erro = results[k].getErrors()[0].getMessage();
       }
     }
+    // Logged last: no rendering may follow a write.
+    failures.addAll(saveFailures(docs, results));
+    LOBA_FalhasTecnicas.registar(failures);
     return responses;
   }
 
-  /** The quote's PDF from the page LOBA_PropostaPdf; tests can't render a page, so they get a fixed blob. */
+  /**
+   * The quote's PDF from the page LOBA_PropostaPdf; tests can't render a page, so they get a fixed blob. Without
+   * the company details the page would print a proposal from nobody, so it isn't rendered.
+   */
   private static Blob render(Id quoteId) {
-    if (renderFails) {
+    if (renderFailsFor.contains(quoteId)) {
       throw new RenderException('Falha simulada nos testes.');
+    }
+    if (
+      String.isBlank(
+        LOBA_Regra_Proposta__mdt.getInstance(COMPANY)?.LOBA_Empresa_Nome__c
+      )
+    ) {
+      throw new RenderException('Faltam os dados da empresa.');
     }
     PageReference page = Page.LOBA_PropostaPdf;
     page.getParameters().put('id', quoteId);
     return Test.isRunningTest()
       ? Blob.valueOf('PDF de teste')
       : page.getContentAsPDF();
+  }
+
+  /** A render failure for the log: the quote and the exception's type, never its message. */
+  private static LOBA_FalhasTecnicas.Falha failure(Id quoteId, Exception e) {
+    LOBA_FalhasTecnicas.Falha failure = new LOBA_FalhasTecnicas.Falha(
+      LOBA_FalhasTecnicas.PDF_PROPOSTA,
+      quoteId,
+      null
+    );
+    failure.passo = e.getTypeName().substringAfterLast('.').left(20);
+    return failure;
+  }
+
+  /** The PDFs that couldn't be saved, by quote (a failed insert has no Id of its own). */
+  private static List<LOBA_FalhasTecnicas.Falha> saveFailures(
+    List<QuoteDocument> docs,
+    List<Database.SaveResult> results
+  ) {
+    List<LOBA_FalhasTecnicas.Falha> failures = new List<LOBA_FalhasTecnicas.Falha>();
+    for (Integer i = 0; i < results.size(); i++) {
+      if (!results[i].isSuccess()) {
+        LOBA_FalhasTecnicas.Falha failure = new LOBA_FalhasTecnicas.Falha(
+          LOBA_FalhasTecnicas.PDF_PROPOSTA,
+          docs[i].QuoteId,
+          results[i].getErrors()[0].getStatusCode()
+        );
+        failure.passo = 'guardar';
+        failures.add(failure);
+      }
+    }
+    return failures;
+  }
+
+  /** One bell notification per failed quote, to the rep who clicked; a failure here only goes to the debug log. */
+  private static void notifyRep(List<LOBA_FalhasTecnicas.Falha> failures) {
+    if (failures.isEmpty()) {
+      return;
+    }
+    try {
+      Id type = [
+        SELECT Id
+        FROM CustomNotificationType
+        WHERE DeveloperName = :NOTIFICATION_TYPE
+        WITH SYSTEM_MODE
+        LIMIT 1
+      ]
+      .Id;
+      Set<Id> told = new Set<Id>();
+      for (LOBA_FalhasTecnicas.Falha failure : failures) {
+        if (told.add(failure.registoId)) {
+          Messaging.CustomNotification notification = new Messaging.CustomNotification();
+          notification.setNotificationTypeId(type);
+          notification.setTitle('PDF da proposta não gerado');
+          notification.setBody(ERROR_RENDER);
+          notification.setTargetId(failure.registoId);
+          notification.send(new Set<String>{ UserInfo.getUserId() });
+        }
+      }
+    } catch (Exception e) {
+      System.debug(
+        LoggingLevel.WARN,
+        'LOBA PDF: notificação não enviada: ' + e.getTypeName()
+      );
+    }
   }
 }

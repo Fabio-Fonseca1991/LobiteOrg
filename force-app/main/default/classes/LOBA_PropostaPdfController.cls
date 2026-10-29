@@ -30,6 +30,10 @@ public with sharing class LOBA_PropostaPdfController {
   public String descontoRegra { get; private set; }
   public Boolean temOferta { get; private set; }
 
+  /** Nothing to print: the quote isn't readable. An empty proposal must not reach a client. */
+  public class PropostaException extends Exception {
+  }
+
   /** For the page: the quote comes in the «id» parameter. */
   public LOBA_PropostaPdfController() {
     this((Id) ApexPages.currentPage().getParameters().get('id'));
@@ -83,7 +87,7 @@ public with sharing class LOBA_PropostaPdfController {
       WITH USER_MODE
     ];
     if (found.isEmpty()) {
-      return;
+      throw new PropostaException('Proposta não encontrada: ' + quoteId);
     }
     proposta = found[0];
     readClient();
@@ -153,9 +157,8 @@ public with sharing class LOBA_PropostaPdfController {
    * @return E.g. «1 234 567,89 €»; «0,00 €» for none
    */
   public static String euros(Decimal value) {
-    String digits = String.valueOf(
-      (value ?? 0).abs().setScale(2, System.RoundingMode.HALF_UP)
-    );
+    Decimal rounded = (value ?? 0).setScale(2, System.RoundingMode.HALF_UP);
+    String digits = String.valueOf(rounded.abs());
     String whole = digits.substringBefore('.');
     String cents = digits.substringAfter('.');
     // Left to right: the first group takes what the threes leave over.
@@ -166,7 +169,7 @@ public with sharing class LOBA_PropostaPdfController {
     for (Integer at = first; at < whole.length(); at += 3) {
       groups.add(whole.substring(at, at + 3));
     }
-    return ((value ?? 0) < 0 ? '-' : '') +
+    return (rounded < 0 ? '-' : '') +
       String.join(groups, ' ') +
       ',' +
       cents +

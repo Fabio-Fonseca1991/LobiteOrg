@@ -118,7 +118,6 @@
     >LOBA_Regra_Proposta__mdt.LOBA_Desconto_Sem_Aprovacao__c</members>
         <members>LOBA_Regra_Proposta__mdt.LOBA_Limite_Aprovacao__c</members>
         <members>LOBA_Regra_Proposta__mdt.LOBA_Empresa_Contactos__c</members>
-        <members>LOBA_Regra_Proposta__mdt.LOBA_Empresa_IBAN__c</members>
         <members>LOBA_Regra_Proposta__mdt.LOBA_Empresa_Morada__c</members>
         <members>LOBA_Regra_Proposta__mdt.LOBA_Empresa_NIF__c</members>
         <members>LOBA_Regra_Proposta__mdt.LOBA_Empresa_Nome__c</members>
@@ -152,7 +151,6 @@
         <members>Quote.LOBA_Precisa_Aprovacao__c</members>
         <members>Quote.LOBA_Substituida__c</members>
         <members>QuoteLineItem.LOBA_Oferta__c</members>
-        <members>LOBA_Regra_Proposta__mdt.LOBA_Modelo_Pdf_Id__c</members>
         <name>CustomField</name>
     </types>
     <types>
@@ -166,6 +164,10 @@
     <types>
         <members>LOBA_Importar_Historico</members>
         <name>CustomPermission</name>
+    </types>
+    <types>
+        <members>LOBA_Proposta_Pdf</members>
+        <name>CustomNotificationType</name>
     </types>
     <types>
         <members>LOBA_Estabelecimento_Record_Page</members>
