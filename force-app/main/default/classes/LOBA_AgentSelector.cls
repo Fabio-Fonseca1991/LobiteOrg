@@ -129,6 +129,36 @@ public inherited sharing class LOBA_AgentSelector {
   }
 
   /**
+   * Open LOBA opportunities with their owner, closing on or before a date: one owner's, or every one the user can
+   * see when ownerId is null (the team view of a user with View All Data).
+   * @param ownerId User Id, or null for all the user can see
+   * @param closeUntil Last close date included; null for no limit
+   * @return Opportunities with OwnerId and Owner.Name, by Id
+   */
+  public static Map<Id, Opportunity> selectOpenOpportunitiesWithOwner(
+    Id ownerId,
+    Date closeUntil
+  ) {
+    Date until = closeUntil ?? Date.newInstance(4000, 12, 31);
+    String ownerFilter = ownerId == null ? '' : ' AND OwnerId = :ownerId';
+    return new Map<Id, Opportunity>(
+      (List<Opportunity>) Database.queryWithBinds(
+        'SELECT Id, OwnerId, Owner.Name FROM Opportunity' +
+          ' WHERE IsClosed = FALSE AND RecordType.DeveloperName IN :recordTypes AND CloseDate <= :until' +
+          ownerFilter +
+          ' LIMIT :maxRows',
+        new Map<String, Object>{
+          'recordTypes' => RECORD_TYPES,
+          'until' => until,
+          'ownerId' => ownerId,
+          'maxRows' => MAX_ROWS
+        },
+        AccessLevel.USER_MODE
+      )
+    );
+  }
+
+  /**
    * Last completed task or past meeting per account (on the account or on its opportunities).
    * @param accountIds Account Ids
    * @param upTo Last day to count (today)

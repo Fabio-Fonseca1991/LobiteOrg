@@ -1,5 +1,6 @@
 /**
- * Agent action "LOBA Listar oportunidades" (Passo 6): the rep's open LOBA deals closing by the end of this week,
+ * Agent action "LOBA Listar oportunidades" (Passo 6): the rep's open LOBA deals (for a user with View All Data, a
+ * System Administrator, the whole team's, each with its owner: Fábio, 2026-10-29) closing by the end of this week,
  * month or quarter (overdue ones included), within next week, month or quarter, or all of them, ordered by
  * probability of success, risk, amount or close date, with the total and the forecast weighted by probability.
  * The first deals shown also come as records, one clickable card each (the first LOBA_Cartoes.MAX_CARDS, as in version
@@ -219,11 +220,24 @@ public with sharing class LOBA_ListarOportunidades {
 
   // ─── Rows ────────────────────────────────────────────────────────────
 
+  /** A user with View All Data (a System Administrator) lists the whole team's deals; a rep, his own. */
+  private static Boolean seesTheTeam() {
+    return [
+        SELECT COUNT()
+        FROM PermissionSetAssignment
+        WHERE
+          AssigneeId = :UserInfo.getUserId()
+          AND PermissionSet.PermissionsViewAllData = TRUE
+      ] > 0;
+  }
+
   private static List<Row> rows(Date closeUntil, Date today) {
-    Set<Id> ids = LOBA_AgentSelector.selectOwnedOpenOpportunityIds(
-      UserInfo.getUserId(),
+    Id me = UserInfo.getUserId();
+    Map<Id, Opportunity> deals = LOBA_AgentSelector.selectOpenOpportunitiesWithOwner(
+      seesTheTeam() ? null : me,
       closeUntil
     );
+    Set<Id> ids = deals.keySet();
     List<Row> rows = new List<Row>();
     if (ids.isEmpty()) {
       return rows;
@@ -240,13 +254,14 @@ public with sharing class LOBA_ListarOportunidades {
         context,
         rules
       );
-      rows.add(
-        new Row(
-          context,
-          risk,
-          LOBA_Probabilidade.estimate(context, risk, stages)
-        )
+      Row row = new Row(
+        context,
+        risk,
+        LOBA_Probabilidade.estimate(context, risk, stages)
       );
+      Opportunity deal = deals.get(context.opportunityId);
+      row.owner = deal == null || deal.OwnerId == me ? null : deal.Owner.Name;
+      rows.add(row);
     }
     return rows;
   }
@@ -329,9 +344,14 @@ public with sharing class LOBA_ListarOportunidades {
     if (rows.isEmpty()) {
       return 'Nenhuma oportunidade aberta' + until + '.';
     }
+    Boolean team = false;
+    for (Row row : rows) {
+      team = team || row.owner != null;
+    }
     List<String> lines = new List<String>{
       rows.size() +
       (rows.size() == 1 ? ' oportunidade aberta' : ' oportunidades abertas') +
+      (team ? ' da equipa' : '') +
       until +
       ', por ' +
       order +
@@ -360,28 +380,36 @@ public with sharing class LOBA_ListarOportunidades {
     return String.join(lines, '\n');
   }
 
-  /** E.g. "Grande Real … · Proposta · 45 000 € · fecho 20/11/2026 · prob. 45 % · risco Alto 60". */
+  /**
+   * E.g. "Grande Real … · Proposta · 45 000 € · fecho 20/11/2026 · prob. 45 % · risco Alto 60"; in the team view
+   * another rep's deal names its owner after the deal ("Grande Real … · Ricardo Quaresma · Proposta · …").
+   */
   private static String line(Row row) {
     LOBA_OpportunityContext context = row.context;
-    List<String> parts = new List<String>{
-      context.name,
-      context.stage,
-      LOBA_OpportunityContextFormatter.formatMoney(context.amount) ??
-        'valor sem dados',
-      'fecho ' +
-      LOBA_OpportunityContextFormatter.formatDate(context.closeDate) +
-      (context.closeDatePassed == true ? ' (atrasada)' : ''),
-      'prob. ' +
-      row.probability.percent +
-      ' %',
-      'risco ' +
-      LOBA_PicklistLabels.labelOf(
-        Opportunity.LOBA_Risco_Nivel__c,
-        row.risk.level
-      ) +
-      ' ' +
-      row.risk.score
-    };
+    List<String> parts = new List<String>{ context.name };
+    if (row.owner != null) {
+      parts.add(row.owner);
+    }
+    parts.addAll(
+      new List<String>{
+        context.stage,
+        LOBA_OpportunityContextFormatter.formatMoney(context.amount) ??
+          'valor sem dados',
+        'fecho ' +
+        LOBA_OpportunityContextFormatter.formatDate(context.closeDate) +
+        (context.closeDatePassed == true ? ' (atrasada)' : ''),
+        'prob. ' +
+        row.probability.percent +
+        ' %',
+        'risco ' +
+        LOBA_PicklistLabels.labelOf(
+          Opportunity.LOBA_Risco_Nivel__c,
+          row.risk.level
+        ) +
+        ' ' +
+        row.risk.score
+      }
+    );
     return String.join(parts, ' · ');
   }
 
@@ -409,6 +437,8 @@ public with sharing class LOBA_ListarOportunidades {
     LOBA_OpportunityContext context;
     LOBA_RiskScoringService.Result risk;
     LOBA_Probabilidade.Result probability;
+    /** The owner's name when the deal isn't the user's (team view); null for his own. */
+    String owner;
 
     Row(
       LOBA_OpportunityContext context,
