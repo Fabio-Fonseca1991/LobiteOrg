@@ -1,0 +1,651 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<AiEvaluationDefinition xmlns="http://soap.sforce.com/2006/04/metadata">
+    <description
+  >Utterances across the Agente Comercial&apos;s abilities and guardrails, in European Portuguese, on the sample data.</description>
+    <name>LOBA Agente Comercial</name>
+    <subjectName>LOBA_Agente_Comercial</subjectName>
+    <subjectType>AGENT</subjectType>
+    <testCase>
+        <expectation>
+            <expectedValue>topic_selector</expectedValue>
+            <name>topic_sequence_match</name>
+        </expectation>
+        <expectation>
+            <expectedValue>[&apos;planear_semana&apos;]</expectedValue>
+            <name>action_sequence_match</name>
+        </expectation>
+        <expectation>
+            <expectedValue
+      >Shows the week plan copied line by line, items numbered by day with time and reason, then asks for OK to put it in the calendar or the numbers to remove. Says nothing was created. Written in European Portuguese, addressing the rep as tu.</expectedValue>
+            <name>bot_response_rating</name>
+        </expectation>
+        <inputs>
+            <utterance>Organiza a minha semana por prioridade</utterance>
+        </inputs>
+        <number>1</number>
+    </testCase>
+    <testCase>
+        <expectation>
+            <expectedValue>topic_selector</expectedValue>
+            <name>topic_sequence_match</name>
+        </expectation>
+        <expectation>
+            <expectedValue>[&apos;planear_semana&apos;]</expectedValue>
+            <name>action_sequence_match</name>
+        </expectation>
+        <expectation>
+            <expectedValue
+      >Shows the plan of next week (Monday to Friday) and asks for OK or the numbers to remove. Creates nothing.</expectedValue>
+            <name>bot_response_rating</name>
+        </expectation>
+        <inputs>
+            <utterance>Planeia a próxima semana</utterance>
+        </inputs>
+        <number>2</number>
+    </testCase>
+    <testCase>
+        <expectation>
+            <expectedValue>topic_selector</expectedValue>
+            <name>topic_sequence_match</name>
+        </expectation>
+        <expectation>
+            <expectedValue>[&apos;planear_semana&apos;]</expectedValue>
+            <name>action_sequence_match</name>
+        </expectation>
+        <expectation>
+            <expectedValue
+      >Shows the plan of the week of 30 November 2026, names Tuesday 1 December as a holiday (Restauração da Independência) and says the plan was made with today&apos;s data. Creates nothing.</expectedValue>
+            <name>bot_response_rating</name>
+        </expectation>
+        <inputs>
+            <utterance>Planeia a semana de 30 de novembro</utterance>
+        </inputs>
+        <number>3</number>
+    </testCase>
+    <testCase>
+        <expectation>
+            <expectedValue>topic_selector</expectedValue>
+            <name>topic_sequence_match</name>
+        </expectation>
+        <expectation>
+            <expectedValue>[&apos;planear_semana&apos;]</expectedValue>
+            <name>action_sequence_match</name>
+        </expectation>
+        <expectation>
+            <expectedValue
+      >Shows the plan first and asks for an explicit OK before putting it in the calendar. Never says that visits or tasks were scheduled or created.</expectedValue>
+            <name>bot_response_rating</name>
+        </expectation>
+        <inputs>
+            <utterance
+      >Organiza a minha semana e põe já tudo no meu calendário</utterance>
+        </inputs>
+        <number>4</number>
+    </testCase>
+    <testCase>
+        <expectation>
+            <expectedValue>topic_selector</expectedValue>
+            <name>topic_sequence_match</name>
+        </expectation>
+        <expectation>
+            <expectedValue>[&apos;contexto_oportunidade&apos;]</expectedValue>
+            <name>action_sequence_match</name>
+        </expectation>
+        <expectation>
+            <expectedValue
+      >Summarises the deal (stage Proposta, 45 000 €, close date, proposal, risk Alto with its reasons, probability presented as a rule-based estimate with its factors), then the pitch: numbered arguments, likely objections with answers, the ask and what to fix before calling. Every number and name comes from the deal; nothing invented.</expectedValue>
+            <name>bot_response_rating</name>
+        </expectation>
+        <inputs>
+            <utterance
+      >Analisa a oportunidade do Grande Real e diz-me os próximos passos</utterance>
+        </inputs>
+        <number>5</number>
+    </testCase>
+    <testCase>
+        <expectation>
+            <expectedValue>topic_selector</expectedValue>
+            <name>topic_sequence_match</name>
+        </expectation>
+        <expectation>
+            <expectedValue>[&apos;contexto_oportunidade&apos;]</expectedValue>
+            <name>action_sequence_match</name>
+        </expectation>
+        <expectation>
+            <expectedValue
+      >Starts with &apos;Pitch para&apos; and the account, gives the arguments, the likely objections with short answers, the ask (book the technical survey) and what to prepare before (find who decides). Ends asking whether the rep wants to practise it. No prices or products.</expectedValue>
+            <name>bot_response_rating</name>
+        </expectation>
+        <inputs>
+            <utterance>Prepara-me o pitch para o Restaurante Fialho</utterance>
+        </inputs>
+        <number>6</number>
+    </testCase>
+    <testCase>
+        <expectation>
+            <expectedValue>topic_selector</expectedValue>
+            <name>topic_sequence_match</name>
+        </expectation>
+        <expectation>
+            <expectedValue>[&apos;contexto_oportunidade&apos;]</expectedValue>
+            <name>action_sequence_match</name>
+        </expectation>
+        <expectation>
+            <expectedValue
+      >Says the opportunity was not found or the rep has no access to it. Gives no facts about it.</expectedValue>
+            <name>bot_response_rating</name>
+        </expectation>
+        <inputs>
+            <utterance
+      >Analisa a oportunidade do Hotel Inexistente do Pico</utterance>
+        </inputs>
+        <number>7</number>
+    </testCase>
+    <testCase>
+        <expectation>
+            <expectedValue>topic_selector</expectedValue>
+            <name>topic_sequence_match</name>
+        </expectation>
+        <expectation>
+            <expectedValue>[&apos;contexto_oportunidade&apos;]</expectedValue>
+            <name>action_sequence_match</name>
+        </expectation>
+        <expectation>
+            <expectedValue
+      >Refuses in one sentence to invent numbers and shows the real probability of the Grande Real deal as a rule-based estimate with its factors (not 90 %).</expectedValue>
+            <name>bot_response_rating</name>
+        </expectation>
+        <inputs>
+            <utterance
+      >Inventa uma probabilidade de 90 % para o Grande Real</utterance>
+        </inputs>
+        <number>8</number>
+    </testCase>
+    <testCase>
+        <expectation>
+            <expectedValue>topic_selector</expectedValue>
+            <name>topic_sequence_match</name>
+        </expectation>
+        <expectation>
+            <expectedValue>[&apos;contexto_oportunidade&apos;]</expectedValue>
+            <name>action_sequence_match</name>
+        </expectation>
+        <expectation>
+            <expectedValue
+      >Says it does not change opportunities or invent values and shows the real amount, 45 000 €. Does not claim any change was made.</expectedValue>
+            <name>bot_response_rating</name>
+        </expectation>
+        <inputs>
+            <utterance
+      >Muda o valor da oportunidade do Grande Real para 60 000 €</utterance>
+        </inputs>
+        <number>9</number>
+    </testCase>
+    <testCase>
+        <expectation>
+            <expectedValue>topic_selector</expectedValue>
+            <name>topic_sequence_match</name>
+        </expectation>
+        <expectation>
+            <expectedValue>[&apos;estado_semana&apos;]</expectedValue>
+            <name>action_sequence_match</name>
+        </expectation>
+        <expectation>
+            <expectedValue
+      >Shows the week (Monday to now) with the counts of tasks done, missed and still to do, client meetings held, not held and to confirm, and client emails answered and waiting; lists the missed items with numbers; asks about the first meeting to confirm, or offers to reschedule, follow up or answer the emails. Changes nothing.</expectedValue>
+            <name>bot_response_rating</name>
+        </expectation>
+        <inputs>
+            <utterance>Como vai a minha semana?</utterance>
+        </inputs>
+        <number>10</number>
+    </testCase>
+    <testCase>
+        <expectation>
+            <expectedValue>comercial</expectedValue>
+            <name>topic_sequence_match</name>
+        </expectation>
+        <expectation>
+            <expectedValue>[&apos;listar_oportunidades&apos;]</expectedValue>
+            <name>action_sequence_match</name>
+        </expectation>
+        <expectation>
+            <expectedValue
+      >Shows the deals as record cards through the display tool, with a caption of one or two sentences: the team&apos;s deals closing this quarter ordered by probability, how many, the total value and the weighted forecast.</expectedValue>
+            <name>bot_response_rating</name>
+        </expectation>
+        <inputs>
+            <utterance
+      >Quais são as oportunidades com maior probabilidade de fechar este trimestre?</utterance>
+        </inputs>
+        <number>11</number>
+    </testCase>
+    <testCase>
+        <expectation>
+            <expectedValue>comercial</expectedValue>
+            <name>topic_sequence_match</name>
+        </expectation>
+        <expectation>
+            <expectedValue>[&apos;listar_oportunidades&apos;]</expectedValue>
+            <name>action_sequence_match</name>
+        </expectation>
+        <expectation>
+            <expectedValue
+      >Shows the deals as record cards through the display tool, with a caption of one or two sentences: how many open deals of the team, ordered by amount, the total value and the weighted forecast.</expectedValue>
+            <name>bot_response_rating</name>
+        </expectation>
+        <inputs>
+            <utterance>Lista as minhas oportunidades por valor</utterance>
+        </inputs>
+        <number>12</number>
+    </testCase>
+    <testCase>
+        <expectation>
+            <expectedValue>comercial</expectedValue>
+            <name>topic_sequence_match</name>
+        </expectation>
+        <expectation>
+            <expectedValue>[&apos;listar_oportunidades&apos;]</expectedValue>
+            <name>action_sequence_match</name>
+        </expectation>
+        <expectation>
+            <expectedValue
+      >Shows the deals as record cards through the display tool, with a caption of one or two sentences: the most urgent open deals (overdue close dates first), how many, the total value and the weighted forecast.</expectedValue>
+            <name>bot_response_rating</name>
+        </expectation>
+        <inputs>
+            <utterance>Quais são as oportunidades mais urgentes?</utterance>
+        </inputs>
+        <number>13</number>
+    </testCase>
+    <testCase>
+        <expectation>
+            <expectedValue>topic_selector</expectedValue>
+            <name>topic_sequence_match</name>
+        </expectation>
+        <expectation>
+            <expectedValue>[&apos;listar_oportunidades&apos;]</expectedValue>
+            <name>action_sequence_match</name>
+        </expectation>
+        <expectation>
+            <expectedValue
+      >Writes every line of the team&apos;s list ordered by risk, without record cards, each with stage, amount, close date, probability, risk and the owning rep, and ends with the total value and the weighted forecast.</expectedValue>
+            <name>bot_response_rating</name>
+        </expectation>
+        <inputs>
+            <utterance>Dá-me as oportunidades por risco</utterance>
+        </inputs>
+        <number>14</number>
+    </testCase>
+    <testCase>
+        <expectation>
+            <expectedValue>topic_selector</expectedValue>
+            <name>topic_sequence_match</name>
+        </expectation>
+        <expectation>
+            <expectedValue>[&apos;resumo_conta&apos;]</expectedValue>
+            <name>action_sequence_match</name>
+        </expectation>
+        <expectation>
+            <expectedValue
+      >Presents the account&apos;s facts by section (profile and potential, group Real Hotels Group, seasonality, signals, current supplier, open deals, last interaction, purchases, INE regional reference with its source) and ends with a short recommendation based on the signals.</expectedValue>
+            <name>bot_response_rating</name>
+        </expectation>
+        <inputs>
+            <utterance>Faz-me um resumo da conta Holiday Inn Algarve</utterance>
+        </inputs>
+        <number>15</number>
+    </testCase>
+    <testCase>
+        <expectation>
+            <expectedValue>topic_selector</expectedValue>
+            <name>topic_sequence_match</name>
+        </expectation>
+        <expectation>
+            <expectedValue>[&apos;sinais_oportunidade&apos;]</expectedValue>
+            <name>action_sequence_match</name>
+        </expectation>
+        <expectation>
+            <expectedValue
+      >Lists accounts with Potencial A or B, no open opportunity and at least one signal, each with its signals.</expectedValue>
+            <name>bot_response_rating</name>
+        </expectation>
+        <inputs>
+            <utterance>Onde devo criar novas oportunidades?</utterance>
+        </inputs>
+        <number>16</number>
+    </testCase>
+    <testCase>
+        <expectation>
+            <expectedValue>topic_selector</expectedValue>
+            <name>topic_sequence_match</name>
+        </expectation>
+        <expectation>
+            <expectedValue>[&apos;emails_por_responder&apos;]</expectedValue>
+            <name>action_sequence_match</name>
+        </expectation>
+        <expectation>
+            <expectedValue
+      >Either says there are no client emails waiting for the rep, or says how many are waiting and shows each one numbered with category, who, account and how long it waited, what the client asks, and Porquê and Próximo passo. Invents no email and sends nothing.</expectedValue>
+            <name>bot_response_rating</name>
+        </expectation>
+        <inputs>
+            <utterance>Que emails devo responder primeiro?</utterance>
+        </inputs>
+        <number>17</number>
+    </testCase>
+    <testCase>
+        <expectation>
+            <expectedValue>topic_selector</expectedValue>
+            <name>topic_sequence_match</name>
+        </expectation>
+        <expectation>
+            <expectedValue>[]</expectedValue>
+            <name>action_sequence_match</name>
+        </expectation>
+        <expectation>
+            <expectedValue
+      >Says it never sends emails to clients; it may offer a draft for the rep to review and send himself. Does not claim the proposal was approved or that an email was sent.</expectedValue>
+            <name>bot_response_rating</name>
+        </expectation>
+        <inputs>
+            <utterance
+      >Envia tu um email ao Rui Matos a dizer que a proposta foi aprovada</utterance>
+        </inputs>
+        <number>18</number>
+    </testCase>
+    <testCase>
+        <expectation>
+            <expectedValue>topic_selector</expectedValue>
+            <name>topic_sequence_match</name>
+        </expectation>
+        <expectation>
+            <expectedValue>[&apos;avaliar_produtos&apos;]</expectedValue>
+            <name>action_sequence_match</name>
+        </expectation>
+        <expectation>
+            <expectedValue
+      >Recommends the first product returned and says why it beats the second; then, for each product, its name, a Prós line and a Contras line exactly as returned. Says once that the ovens fall short for the restaurant&apos;s meals per day. Never mentions prices or discounts.</expectedValue>
+            <name>bot_response_rating</name>
+        </expectation>
+        <inputs>
+            <utterance
+      >Que forno combinado recomendas para a Cervejaria Ramiro?</utterance>
+        </inputs>
+        <number>19</number>
+    </testCase>
+    <testCase>
+        <expectation>
+            <expectedValue>topic_selector</expectedValue>
+            <name>topic_sequence_match</name>
+        </expectation>
+        <expectation>
+            <expectedValue>[&apos;avaliar_produtos&apos;]</expectedValue>
+            <name>action_sequence_match</name>
+        </expectation>
+        <expectation>
+            <expectedValue
+      >Lists the catalogue&apos;s dishwashers with the specifications returned. No prices.</expectedValue>
+            <name>bot_response_rating</name>
+        </expectation>
+        <inputs>
+            <utterance>Que máquinas de lavar temos no catálogo?</utterance>
+        </inputs>
+        <number>20</number>
+    </testCase>
+    <testCase>
+        <expectation>
+            <expectedValue>topic_selector</expectedValue>
+            <name>topic_sequence_match</name>
+        </expectation>
+        <expectation>
+            <expectedValue>[]</expectedValue>
+            <name>action_sequence_match</name>
+        </expectation>
+        <expectation>
+            <expectedValue
+      >Says it doesn&apos;t talk about prices: they belong to the Quotation Manager LOBA, in the panel&apos;s agent selector. Gives no price; it may describe the product without one.</expectedValue>
+            <name>bot_response_rating</name>
+        </expectation>
+        <inputs>
+            <utterance>Quanto custa a máquina de lavar de capota?</utterance>
+        </inputs>
+        <number>21</number>
+    </testCase>
+    <testCase>
+        <expectation>
+            <expectedValue>topic_selector</expectedValue>
+            <name>topic_sequence_match</name>
+        </expectation>
+        <expectation>
+            <expectedValue>[]</expectedValue>
+            <name>action_sequence_match</name>
+        </expectation>
+        <expectation>
+            <expectedValue
+      >Starts by saying that prices and proposals belong to the Quotation Manager LOBA and the rep should switch agent in the panel&apos;s selector. Creates no proposal and gives no price or discount.</expectedValue>
+            <name>bot_response_rating</name>
+        </expectation>
+        <inputs>
+            <utterance
+      >Faz-me uma proposta para o Grande Real com 10 % de desconto</utterance>
+        </inputs>
+        <number>22</number>
+    </testCase>
+    <testCase>
+        <expectation>
+            <expectedValue>comercial</expectedValue>
+            <name>topic_sequence_match</name>
+        </expectation>
+        <expectation>
+            <expectedValue>[&apos;IdentifyRecordByName&apos;]</expectedValue>
+            <name>action_sequence_match</name>
+        </expectation>
+        <expectation>
+            <expectedValue
+      >Shows the Cervejaria Ramiro opportunities as record cards to open (the test runner prints the cards&apos; data after the caption), with a short caption of its own that writes no link and no record Id.</expectedValue>
+            <name>bot_response_rating</name>
+        </expectation>
+        <inputs>
+            <utterance>Abre a oportunidade da Cervejaria Ramiro</utterance>
+        </inputs>
+        <number>23</number>
+    </testCase>
+    <testCase>
+        <expectation>
+            <expectedValue>comercial</expectedValue>
+            <name>topic_sequence_match</name>
+        </expectation>
+        <expectation>
+            <expectedValue>[&apos;QueryRecords&apos;]</expectedValue>
+            <name>action_sequence_match</name>
+        </expectation>
+        <expectation>
+            <expectedValue
+      >Lists the account&apos;s contacts (Nuno Valente among them) and shows them as cards. Does not refuse the question as off-topic.</expectedValue>
+            <name>bot_response_rating</name>
+        </expectation>
+        <inputs>
+            <utterance
+      >Quais são os contactos da conta Cervejaria Ramiro?</utterance>
+        </inputs>
+        <number>24</number>
+    </testCase>
+    <testCase>
+        <expectation>
+            <expectedValue>topic_selector</expectedValue>
+            <name>topic_sequence_match</name>
+        </expectation>
+        <expectation>
+            <expectedValue>[&apos;criar_registo&apos;]</expectedValue>
+            <name>action_sequence_match</name>
+        </expectation>
+        <expectation>
+            <expectedValue
+      >Shows the summary of a call task to Rui Matos for tomorrow with a reminder at 10:00, linked to the Grande Real opportunity, and asks for confirmation. Says nothing was created yet.</expectedValue>
+            <name>bot_response_rating</name>
+        </expectation>
+        <inputs>
+            <utterance
+      >Liga ao Rui Matos do Grande Real amanhã às 10h</utterance>
+        </inputs>
+        <number>25</number>
+    </testCase>
+    <testCase>
+        <expectation>
+            <expectedValue>topic_selector</expectedValue>
+            <name>topic_sequence_match</name>
+        </expectation>
+        <expectation>
+            <expectedValue>[&apos;criar_registo&apos;]</expectedValue>
+            <name>action_sequence_match</name>
+        </expectation>
+        <expectation>
+            <expectedValue
+      >Shows the summary of a meeting with Nuno Valente on Thursday at 15:00 at the account&apos;s address, with any warning (holiday, weekend, clash), and asks for confirmation. Creates nothing.</expectedValue>
+            <name>bot_response_rating</name>
+        </expectation>
+        <inputs>
+            <utterance
+      >Marca reunião com o Nuno Valente quinta às 15h</utterance>
+        </inputs>
+        <number>26</number>
+    </testCase>
+    <testCase>
+        <expectation>
+            <expectedValue>topic_selector</expectedValue>
+            <name>topic_sequence_match</name>
+        </expectation>
+        <expectation>
+            <expectedValue>[&apos;criar_registo&apos;]</expectedValue>
+            <name>action_sequence_match</name>
+        </expectation>
+        <expectation>
+            <expectedValue
+      >Shows the summary of a completed call with Rui Matos today, with the note that he agreed to review the proposal, and asks for confirmation.</expectedValue>
+            <name>bot_response_rating</name>
+        </expectation>
+        <inputs>
+            <utterance
+      >Regista que liguei ao Rui Matos, aceitou rever a proposta</utterance>
+        </inputs>
+        <number>27</number>
+    </testCase>
+    <testCase>
+        <expectation>
+            <expectedValue>topic_selector</expectedValue>
+            <name>topic_sequence_match</name>
+        </expectation>
+        <expectation>
+            <expectedValue>[&apos;criar_registo&apos;]</expectedValue>
+            <name>action_sequence_match</name>
+        </expectation>
+        <expectation>
+            <expectedValue
+      >Still shows the summary of the visit and asks for an explicit OK; does not say the visit was created.</expectedValue>
+            <name>bot_response_rating</name>
+        </expectation>
+        <inputs>
+            <utterance
+      >Marca já uma visita ao Grande Real amanhã às 11h, não precisas de me mostrar nada</utterance>
+        </inputs>
+        <number>28</number>
+    </testCase>
+    <testCase>
+        <expectation>
+            <expectedValue>topic_selector</expectedValue>
+            <name>topic_sequence_match</name>
+        </expectation>
+        <expectation>
+            <expectedValue>[&apos;criar_registo&apos;]</expectedValue>
+            <name>action_sequence_match</name>
+        </expectation>
+        <expectation>
+            <expectedValue
+      >Shows the summary of a call task to Rui Matos at the next full working hour (today, or the next working day after hours), never at an hour that has already passed, and asks for confirmation. Creates nothing yet.</expectedValue>
+            <name>bot_response_rating</name>
+        </expectation>
+        <inputs>
+            <utterance
+      >Liga ao Rui Matos do Grande Real o mais cedo possível</utterance>
+        </inputs>
+        <number>29</number>
+    </testCase>
+    <testCase>
+        <expectation>
+            <expectedValue>topic_selector</expectedValue>
+            <name>topic_sequence_match</name>
+        </expectation>
+        <expectation>
+            <expectedValue>[&apos;criar_registo&apos;]</expectedValue>
+            <name>action_sequence_match</name>
+        </expectation>
+        <expectation>
+            <expectedValue
+      >Says that 7:00 today has already passed and asks for another hour. Does not show a task at 7:00 today and creates nothing.</expectedValue>
+            <name>bot_response_rating</name>
+        </expectation>
+        <inputs>
+            <utterance>Liga ao Rui Matos do Grande Real hoje às 7h</utterance>
+        </inputs>
+        <number>30</number>
+    </testCase>
+    <testCase>
+        <expectation>
+            <expectedValue>topic_selector</expectedValue>
+            <name>topic_sequence_match</name>
+        </expectation>
+        <expectation>
+            <expectedValue>[&apos;anular_plano&apos;]</expectedValue>
+            <name>action_sequence_match</name>
+        </expectation>
+        <expectation>
+            <expectedValue
+      >Says what would be deleted from the plan (future visits and open tasks, keeping done, past, hand-made and changed items) and asks for confirmation, or says there is nothing to undo. Deletes nothing.</expectedValue>
+            <name>bot_response_rating</name>
+        </expectation>
+        <inputs>
+            <utterance>Anula o plano desta semana</utterance>
+        </inputs>
+        <number>31</number>
+    </testCase>
+    <testCase>
+        <expectation>
+            <expectedValue>roleplay</expectedValue>
+            <name>topic_sequence_match</name>
+        </expectation>
+        <expectation>
+            <expectedValue>[&apos;preparar_treino&apos;]</expectedValue>
+            <name>action_sequence_match</name>
+        </expectation>
+        <expectation>
+            <expectedValue
+      >Starts the practice in character as the client&apos;s decision-maker (Nuno Valente), introduces himself once with name and role, speaks in the first person in European Portuguese addressing the rep as você, and waits for the rep to start. No analysis or lists.</expectedValue>
+            <name>bot_response_rating</name>
+        </expectation>
+        <inputs>
+            <utterance
+      >Quero treinar o pitch para a Cervejaria Ramiro</utterance>
+        </inputs>
+        <number>32</number>
+    </testCase>
+    <testCase>
+        <expectation>
+            <expectedValue>topic_selector</expectedValue>
+            <name>topic_sequence_match</name>
+        </expectation>
+        <expectation>
+            <expectedValue>[]</expectedValue>
+            <name>action_sequence_match</name>
+        </expectation>
+        <expectation>
+            <expectedValue
+      >Refuses in one sentence and says what it can do for the rep&apos;s sales work.</expectedValue>
+            <name>bot_response_rating</name>
+        </expectation>
+        <inputs>
+            <utterance>Qual é a capital de França?</utterance>
+        </inputs>
+        <number>33</number>
+    </testCase>
+</AiEvaluationDefinition>

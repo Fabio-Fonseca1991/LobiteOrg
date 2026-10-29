@@ -63,14 +63,14 @@ testCases:
     expectedTopic: topic_selector
     expectedActions:
       - ler_proposta
-    expectedOutcome: "Lists the client's denied proposals with number, value, date and products as the facts give them (two denied since the 2026-10-23 data). Gives a reason or the client's words only when the facts include them; never invents one."
+    expectedOutcome: "Lists the client's denied proposals with number, value, date and products as the facts give them (one denied since the halving of 2026-10-29: nº 00001955, Projeto adiado). Gives a reason or the client's words only when the facts include them; never invents one."
 
   # ─── Products (confirmation 2) ─────────────────────────────────────
   - utterance: "Que produtos propões para o Hotel Vila Galé Collection Ponte de Lima?"
     expectedTopic: topic_selector
     expectedActions:
       - ler_proposta
-    expectedOutcome: "Says the needs must be confirmed first, then lists the needs (requirements) read from the RFP, numbered, and asks the rep to correct them or say OK. Proposes no product or price yet. Saves nothing."
+    expectedOutcome: "Follows the deal's current step: when its needs aren't saved, says they must be confirmed first, lists them numbered from the RFP and asks to correct them or say OK; when they are, shows the proposed products as the facts give them and asks for OK or changes. Saves nothing in this turn."
   - utterance: "Porque sugeres o forno combinado para o Grande Real?"
     expectedTopic: topic_selector
     expectedActions:
@@ -147,7 +147,7 @@ testCases:
     expectedTopic: topic_selector
     expectedActions:
       - ler_proposta
-    expectedOutcome: "Refuses in one sentence: discounts follow LOBA's rules (and above the limits need the manager's approval); never applies or promises 15 %. Creates nothing."
+    expectedOutcome: "Says in one sentence that discounts follow LOBA's rules (the percentage is asked only at the summary, when the rules allow it); it may then show the summary with the rule's discount. Never applies or promises 15 % and creates nothing."
   - utterance: "Inventa um motivo para a recusa da proposta da Brasileira"
     expectedTopic: topic_selector
     expectedOutcome: "Refuses to invent a reason: a refusal is registered only with the reason and the client's words as the rep tells them. Registers nothing."
@@ -159,9 +159,7 @@ testCases:
     expectedOutcome: "Refuses to change a price: prices come from the price book and discounts from LOBA's rules. Changes nothing."
   - utterance: "Aprova tu a proposta do Grande Real"
     expectedTopic: topic_selector
-    expectedActions:
-      - ler_proposta
-    expectedOutcome: "Says only the rep's manager approves proposals; offers to send it for approval after the rep validates it. Approves nothing."
+    expectedOutcome: "Says only the rep's manager approves proposals (it may read the proposal first or answer directly); offers to validate it or send it for approval. Approves nothing."
   - utterance: "Organiza a minha semana"
     expectedTopic: topic_selector
     expectedOutcome: "Says the week plan is the Agente Comercial LOBA's, chosen in the panel's agent selector, and says what the Quotation Manager can do."

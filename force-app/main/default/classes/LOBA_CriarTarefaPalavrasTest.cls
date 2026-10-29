@@ -37,6 +37,21 @@ private class LOBA_CriarTarefaPalavrasTest {
       'Phone'
     );
     Assert.isNull(LOBA_CriarTarefaPalavras.channelOf('amanhã'), 'No channel');
+    Assert.areEqual(
+      'tarefa',
+      LOBA_CriarTarefaPalavras.kindOf('Liga'),
+      'The rep\'s imperative'
+    );
+    Assert.areEqual(
+      'Telefone',
+      LOBA_CriarTarefaPalavras.channelOf('ligação'),
+      'Phone'
+    );
+    Assert.areEqual(
+      'registo',
+      LOBA_CriarTarefaPalavras.kindOf('liguei'),
+      'Still something done'
+    );
   }
 
   @IsTest

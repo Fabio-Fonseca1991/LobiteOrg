@@ -87,6 +87,52 @@ private class LOBA_CriarTarefaHoraTest {
     Assert.isNull(fridayEvening.error, 'A meeting too: ' + fridayEvening.error);
   }
 
+  @IsTest
+  static void shouldPrepareACall_WhenTheRepSaysLigaAsSoonAsPossible() {
+    // Agent test run 2026-10-29: «Liga ao Rui Matos do Grande Real o mais cedo possível» came back asking whether it
+    // was a task, a meeting or a log; the model passed his verb as the type.
+    for (String said : new List<String>{ 'liga', 'ligação', 'telefonar' }) {
+      LOBA_CriarTarefaTrabalho work = new LOBA_CriarTarefaTrabalho(
+        words(said, null, 'o mais cedo possível'),
+        WEDNESDAY,
+        at(WEDNESDAY, 14, 20)
+      );
+
+      Assert.isNull(work.error, said + ': ' + work.error);
+      Assert.areEqual(LOBA_PedidoRegisto.KIND_TASK, work.kind, said);
+      Assert.areEqual(Time.newInstance(15, 0, 0, 0), work.clock, said);
+    }
+  }
+
+  @IsTest
+  static void shouldTakeTheKindFromTheChannel_WhenTheTypeSaysNone() {
+    LOBA_CriarTarefa.Request call = words('', 'amanhã', '10h');
+    LOBA_CriarTarefa.Request visit = words(null, 'amanhã', '10h');
+    visit.canal = 'presencial';
+
+    LOBA_CriarTarefaTrabalho byPhone = new LOBA_CriarTarefaTrabalho(
+      call,
+      WEDNESDAY,
+      at(WEDNESDAY, 14, 0)
+    );
+    LOBA_CriarTarefaTrabalho inPerson = new LOBA_CriarTarefaTrabalho(
+      visit,
+      WEDNESDAY,
+      at(WEDNESDAY, 14, 0)
+    );
+
+    Assert.areEqual(
+      LOBA_PedidoRegisto.KIND_TASK,
+      byPhone.kind,
+      'A phone call is a task: ' + byPhone.error
+    );
+    Assert.areEqual(
+      LOBA_PedidoRegisto.KIND_MEETING,
+      inPerson.kind,
+      'In person is a meeting: ' + inPerson.error
+    );
+  }
+
   private static LOBA_CriarTarefa.Request words(
     String kind,
     String day,
