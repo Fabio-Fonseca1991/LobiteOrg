@@ -270,6 +270,45 @@ private class LOBA_ListarOportunidadesTest {
     Assert.areEqual('Nenhuma oportunidade aberta.', response.lista, 'Message');
   }
 
+  @IsTest
+  static void shouldListTheTeamsDeals_WithTheirOwner_ForAnAdministrator() {
+    // As Fábio: System Administrator with the agents' permission set (its field access on the LOBA fields).
+    User admin = LOBA_TestDataFactory.createUser(
+      'System Administrator',
+      'LOBA_Agentes_Vendas'
+    );
+    String owner = [
+      SELECT Owner.Name
+      FROM Opportunity
+      WHERE Name = :LOBA_TestDataFactory.OPP_QUOTATION
+    ]
+    .Owner.Name;
+    LOBA_ListarOportunidades.Response response;
+
+    System.runAs(admin) {
+      response = listDeals(null, 'valor', null);
+    }
+
+    Assert.areEqual(
+      OPEN_SHOWCASES,
+      response.total,
+      'Every rep\'s open deal: ' + response.erro
+    );
+    List<String> lines = response.lista.split('\n');
+    Assert.areEqual(
+      OPEN_SHOWCASES + ' oportunidades abertas da equipa, por valor:',
+      lines[0],
+      'Header'
+    );
+    Assert.isTrue(
+      lines[1]
+        .startsWith(
+          '1. ' + LOBA_TestDataFactory.OPP_QUOTATION + ' · ' + owner + ' · '
+        ),
+      'The owner after the deal: ' + response.lista
+    );
+  }
+
   private static LOBA_ListarOportunidades.Response listDeals(
     String period,
     String order,
