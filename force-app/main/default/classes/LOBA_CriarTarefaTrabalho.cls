@@ -65,6 +65,12 @@ public with sharing class LOBA_CriarTarefaTrabalho {
       error = 'A hora dessa reunião já passou: escolhe outra.';
     } else if (kind == KIND_TASK && pedido.dia < today) {
       error = 'O dia dessa tarefa já passou: escolhe hoje ou um dia à frente.';
+    } else if (
+      kind == KIND_TASK &&
+      pedido.hora != null &&
+      pedido.starts() < now
+    ) {
+      error = 'A hora dessa tarefa já passou: escolhe outra.';
     }
   }
 
@@ -80,6 +86,18 @@ public with sharing class LOBA_CriarTarefaTrabalho {
     relatedText = (request.relacionado ?? '').trim();
     if (relatedText == '') {
       error = 'Com que cliente é? Diz o nome da oportunidade ou da conta.';
+      return;
+    }
+    if (
+      kind != KIND_LOG &&
+      (LOBA_CriarTarefaPalavras.asSoonAsPossible(request.data) ||
+      LOBA_CriarTarefaPalavras.asSoonAsPossible(request.hora))
+    ) {
+      // «O mais cedo possível»: the next full working hour, never one that has passed (the model used to send 9h).
+      Datetime soonest = LOBA_DataHora.nextWorkingHour(now);
+      day = LOBA_DataHora.lisbonDay(soonest);
+      clock = LOBA_DataHora.parseTime(LOBA_DataHora.lisbonTime(soonest));
+      checkWhen(today, now);
       return;
     }
     try {
@@ -124,7 +142,12 @@ public with sharing class LOBA_CriarTarefaTrabalho {
       error = 'Um registo é de algo que já aconteceu: diz hoje ou um dia que já passou.';
     } else if (kind == KIND_TASK && day < today) {
       error = 'Esse dia já passou: escolhe hoje ou um dia à frente.';
-    } else if (kind == KIND_MEETING && LOBA_DataHora.lisbon(day, clock) < now) {
+    } else if (
+      kind != KIND_LOG &&
+      clock != null &&
+      LOBA_DataHora.lisbon(day, clock) < now
+    ) {
+      // A task's hour is its reminder: today at an hour that has passed is refused like a meeting's.
       error = 'Essa hora já passou: escolhe outra.';
     }
   }

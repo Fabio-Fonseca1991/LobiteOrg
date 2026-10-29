@@ -22,6 +22,7 @@
         <members>LOBA_ContextoOportunidadeTest</members>
         <members>LOBA_CriarTarefa</members>
         <members>LOBA_CriarTarefaPalavras</members>
+        <members>LOBA_CriarTarefaHoraTest</members>
         <members>LOBA_CriarTarefaPalavrasTest</members>
         <members>LOBA_CriarTarefaTest</members>
         <members>LOBA_CriarTarefaTrabalho</members>

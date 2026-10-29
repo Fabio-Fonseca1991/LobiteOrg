@@ -54,7 +54,7 @@ public with sharing class LOBA_CriarTarefa {
     public String data;
     @InvocableVariable(
       label='Hora'
-      description='A hora nas palavras do comercial: 15h, 15:30, 3 da tarde'
+      description='A hora nas palavras do comercial: 15h, 15:30, 3 da tarde, ou «o mais cedo possível»'
     )
     public String hora;
     @InvocableVariable(

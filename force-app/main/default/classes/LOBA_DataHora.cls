@@ -203,6 +203,34 @@ public with sharing class LOBA_DataHora {
   }
 
   /**
+   * «O mais cedo possível»: the next full hour in Lisbon between 09:00 and 19:00 on a weekday; later in the evening or
+   * at the weekend, 09:00 of the next weekday. Never an hour that has passed.
+   * @param now Now
+   * @return The Lisbon day and time, as an instant
+   */
+  public static Datetime nextWorkingHour(Datetime now) {
+    Date day = Date.valueOf(now.format('yyyy-MM-dd', LISBON));
+    Integer hour = Math.max(Integer.valueOf(now.format('H', LISBON)) + 1, 9);
+    if (hour > 19 || LOBA_PlanoSemana.weekdayIndex(day) > 4) {
+      hour = 9;
+      day = day.addDays(1);
+      while (LOBA_PlanoSemana.weekdayIndex(day) > 4) {
+        day = day.addDays(1);
+      }
+    }
+    return lisbon(day, Time.newInstance(hour, 0, 0, 0));
+  }
+
+  /**
+   * The Lisbon day of an instant.
+   * @param moment An instant
+   * @return The day in Lisbon
+   */
+  public static Date lisbonDay(Datetime moment) {
+    return Date.valueOf(moment.format('yyyy-MM-dd', LISBON));
+  }
+
+  /**
    * "HH:mm" in Lisbon.
    * @param moment An instant
    * @return The time as the rep reads it
