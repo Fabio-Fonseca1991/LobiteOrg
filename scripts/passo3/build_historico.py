@@ -36,7 +36,7 @@ MARCA = "Histórico simulado (Passo 3)"
 # The Vila Galé group asked for the proposal by this day (31 October on the first reference day, 15 October).
 PRAZO_PROPOSTA_VGPL = HOJE + timedelta(days=16)
 EMAIL_DOMINIO = "exemplo.invalid"  # reserved TLD: nothing can ever be sent
-ALVO_FECHADAS = 120
+ALVO_FECHADAS = 60  # halved on 2026-10-29: the org has 5 MB of data storage
 MAX_CHUNK = 19000  # anonymous Apex fails to compile somewhere between 20 and 40 KB
 
 rng = random.Random(20261015)
@@ -623,7 +623,7 @@ for nome in CONTAS_ESCOPO:
     ja_tem_ultima = any(o["_fecho"] == ultima and o["campos"]["StageName"] == "Ganha"
                         for o in fixadas_por_conta.get(nome, []))
     if acc["Type"] == "Cliente":
-        n_ganhas = 2 + (rng.random() < 0.6) + (rng.random() < 0.3)
+        n_ganhas = 1 + (rng.random() < 0.5)
         datas = [ultima] + sorted({entre(INICIO, ultima - timedelta(days=30)) for _ in range(n_ganhas - 1)})
         for d in datas:
             genericas.append(fechada_generica(nome, True, d))
@@ -973,6 +973,24 @@ for acc_nome, fecho, familia, linhas, historia in ANTIGAS:
     proposta_de(o)
     antigas.append(o)
 
+# ---- storage (Fábio, 2026-10-29): only two weeks of tasks and meetings. Open deals also keep their latest
+# activity and their ignored emails (the risk engine and the alerts measure them); the showcases keep their story.
+JANELA = HOJE - timedelta(days=14)
+
+
+def dia_de(a):
+    return date.fromisoformat(a["campos"].get("ActivityDate") or a["campos"]["ActivityDateTime"][:10])
+
+
+for o in opps:
+    if o["heroi"]:
+        continue
+    ultima_atividade = max(o["tarefas"] + o["eventos"], key=dia_de, default=None)
+    aberta_ = o["risco"] is not None
+    o["tarefas"] = [t for t in o["tarefas"] if dia_de(t) >= JANELA or (aberta_ and (t is ultima_atividade
+                    or t["campos"].get("LOBA_Email_Aberto__c") is False))]
+    o["eventos"] = [e for e in o["eventos"] if dia_de(e) >= JANELA or (aberta_ and e is ultima_atividade)]
+
 # ---------------------------------------------------------------- outputs
 
 fechadas = [o for o in opps if o["risco"] is None]
@@ -993,7 +1011,7 @@ for o in opps:
         assert o["campos"].get("LOBA_Orcamento_Indicado__c"), o["campos"]["Name"]
     if st in FASES_PROPOSTA and o["linhas"] and o["conta"] in DEC:
         assert o.get("proposta"), ("sem proposta", o["campos"]["Name"])
-        assert sum(t["campos"]["Subject"] == ENVIO for t in o["tarefas"]) == 1, o["campos"]["Name"]
+        assert sum(t["campos"]["Subject"] == ENVIO for t in o["tarefas"]) <= 1, o["campos"]["Name"]
 
 
 def publico(o):
