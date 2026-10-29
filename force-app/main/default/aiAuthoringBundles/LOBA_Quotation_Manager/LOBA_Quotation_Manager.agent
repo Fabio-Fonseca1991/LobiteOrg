@@ -392,7 +392,7 @@ start_agent propostas:
             # The PDF is offered from the created quote to the accepted one; the Apex refuses it before validation and,
             # above the limits, before the manager's approval.
             gerar_pdf: @actions.gerar_pdf
-                description: "Guarda o PDF da proposta, com o modelo LOBA Proposta, nos PDFs da proposta. Não o envia ao cliente."
+                description: "Guarda o PDF da proposta nos PDFs da proposta. Não o envia ao cliente."
                 available when @variables.oportunidade_id != "" and @variables.mostrado_turno < @variables.turno and (@variables.etapa_proposta == "4 · Proposta criada" or @variables.etapa_proposta == "5 · Em aprovação" or @variables.etapa_proposta == "6 · Aprovada" or @variables.etapa_proposta == "7 · Apresentada" or @variables.etapa_proposta == "8 · Aceite")
                 with proposta = @variables.oportunidade_id
             rever_resumo: @actions.resumir_reunioes
@@ -983,7 +983,7 @@ start_agent propostas:
 
         gerar_pdf:
             label: "Gerar PDF"
-            description: "Guarda o PDF da proposta, com o modelo LOBA Proposta, nos PDFs da proposta. Só para uma proposta validada e, quando precisa, aprovada pelo gestor. Não envia nada ao cliente."
+            description: "Guarda o PDF da proposta nos PDFs da proposta. Só para uma proposta validada e, quando precisa, aprovada pelo gestor. Não envia nada ao cliente."
             target: "apex://LOBA_GerarPdf"
             include_in_progress_indicator: True
             progress_indicator_message: "A gerar o PDF..."

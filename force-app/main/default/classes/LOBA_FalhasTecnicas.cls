@@ -10,13 +10,16 @@ public without sharing class LOBA_FalhasTecnicas {
   public static final String ALERTA_EMAIL = 'ALERTA_EMAIL';
   public static final String ALERTA_NOTIFICACAO = 'ALERTA_NOTIFICACAO';
   public static final String ALERTA_ESTADO = 'ALERTA_ESTADO';
+  /** The quote's PDF wasn't rendered or saved (LOBA_GerarPdf); the step holds the exception type. */
+  public static final String PDF_PROPOSTA = 'PDF_PROPOSTA';
   private static final Set<String> OPERATIONS = new Set<String>{
     PROPOSTAS_OPORTUNIDADE,
     PROPOSTAS_CONTA,
     REUNIOES,
     ALERTA_EMAIL,
     ALERTA_NOTIFICACAO,
-    ALERTA_ESTADO
+    ALERTA_ESTADO,
+    PDF_PROPOSTA
   };
 
   public class Falha {

@@ -118,28 +118,58 @@ private class LOBA_GerarPdfTest {
   }
 
   @IsTest
-  static void shouldSaveThePdf_WithoutAnyQuoteTemplate() {
-    // The PDF comes from the page LOBA_PropostaPdf (2026-10-29), not from a quote template set in Setup.
+  static void shouldSaveNothingAndLogWhy_WhenTheRenderFails() {
     Quote small = newQuote(1);
     validate(small.Id);
-    LOBA_RegrasProposta.get().modeloPdf = null;
-
-    LOBA_GerarPdf.Response response = generate(small.Id);
-
-    Assert.isTrue(response.sucesso, 'Saved: ' + response.erro);
-    Assert.areEqual(1, documents(small.Id), 'One PDF');
-  }
-
-  @IsTest
-  static void shouldSaveNothing_WhenTheRenderFails() {
-    Quote small = newQuote(1);
-    validate(small.Id);
-    LOBA_GerarPdf.renderFails = true;
+    LOBA_GerarPdf.renderFailsFor.add(small.Id);
 
     LOBA_GerarPdf.Response failed = generate(small.Id);
 
     Assert.areEqual(LOBA_GerarPdf.ERROR_RENDER, failed.erro, 'Why');
     Assert.areEqual(0, documents(small.Id), 'Nothing saved');
+    LOBA_Falha_Tecnica__c logged = failure(small.Id);
+    Assert.areEqual('RenderException', logged.LOBA_Passo__c, 'The cause');
+  }
+
+  @IsTest
+  static void shouldLogTheFailureAndSaveTheOthers_WhenOneQueuedPdfFails() {
+    User rep = rep();
+    Quote bad;
+    Quote good;
+    System.runAs(rep) {
+      bad = newQuote(1);
+      good = newQuote(1);
+      validate(bad.Id);
+      validate(good.Id);
+      LOBA_GerarPdf.renderFailsFor.add(bad.Id);
+      Test.startTest();
+      queue(new List<Id>{ bad.Id, good.Id });
+      Test.stopTest();
+    }
+
+    Assert.areEqual(0, documents(bad.Id), 'No PDF for the failed one');
+    Assert.areEqual(1, documents(good.Id), 'The other one still saved');
+    Assert.areEqual(
+      'RenderException',
+      failure(bad.Id).LOBA_Passo__c,
+      'The administrator sees why'
+    );
+  }
+
+  @IsTest
+  static void shouldLogTheFailure_WhenTheQuoteIsGoneBeforeTheJob() {
+    Quote small = newQuote(1);
+    delete small;
+
+    Test.startTest();
+    System.enqueueJob(new LOBA_GerarPdf.EmFila(new List<Id>{ small.Id }));
+    Test.stopTest();
+
+    Assert.areEqual(
+      'RenderException',
+      failure(small.Id).LOBA_Passo__c,
+      'No empty PDF: a logged failure'
+    );
   }
 
   @IsTest
@@ -230,6 +260,35 @@ private class LOBA_GerarPdfTest {
     LOBA_GerarPdf.Request request = new LOBA_GerarPdf.Request();
     request.proposta = quote;
     return LOBA_GerarPdf.gerar(new List<LOBA_GerarPdf.Request>{ request })[0];
+  }
+
+  private static void queue(List<Id> quoteIds) {
+    List<LOBA_GerarPdf.Request> requests = new List<LOBA_GerarPdf.Request>();
+    for (Id quoteId : quoteIds) {
+      LOBA_GerarPdf.Request request = new LOBA_GerarPdf.Request();
+      request.proposta = quoteId;
+      request.modo = 'fila';
+      requests.add(request);
+    }
+    for (LOBA_GerarPdf.Response response : LOBA_GerarPdf.gerar(requests)) {
+      Assert.isTrue(response.sucesso, 'Queued: ' + response.erro);
+    }
+  }
+
+  private static LOBA_Falha_Tecnica__c failure(Id quoteId) {
+    List<LOBA_Falha_Tecnica__c> logged = [
+      SELECT LOBA_Operacao__c, LOBA_Passo__c
+      FROM LOBA_Falha_Tecnica__c
+      WHERE LOBA_Registo_Id__c = :String.valueOf(quoteId)
+      WITH SYSTEM_MODE
+    ];
+    Assert.areEqual(1, logged.size(), 'One failure logged for the quote');
+    Assert.areEqual(
+      LOBA_FalhasTecnicas.PDF_PROPOSTA,
+      logged[0].LOBA_Operacao__c,
+      'Operation'
+    );
+    return logged[0];
   }
 
   private static Integer documents(Id quoteId) {
