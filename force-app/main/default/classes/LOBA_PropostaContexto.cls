@@ -165,13 +165,14 @@ public with sharing class LOBA_PropostaContexto {
         new List<String>{
           deal.Name,
           deal.RecordType.Name,
-          deal.StageName,
+          // Both labelled: the rep's «fase» is the deal's stage, the step is the Quotation Manager's own.
+          'fase da oportunidade ' + deal.StageName,
           LOBA_OpportunityContextFormatter.formatMoney(deal.Amount),
           deal.CloseDate == null
             ? null
             : 'fecho ' +
               LOBA_OpportunityContextFormatter.formatDate(deal.CloseDate),
-          'etapa ' + deal.LOBA_Etapa_Proposta__c
+          'etapa da proposta ' + deal.LOBA_Etapa_Proposta__c
         }
       );
   }

@@ -49,6 +49,28 @@ private class LOBA_LerPropostaTest {
   }
 
   @IsTest
+  static void shouldLabelTheDealsStage_ApartFromTheProposalStep() {
+    // Fábio, 2026-10-29: «Em que fase está essa proposta?» got «etapa 4 · Proposta criada» while the deal was in
+    // Levantamento técnico: the stage came unlabelled and only the step said «etapa».
+    Opportunity deal = [
+      SELECT StageName
+      FROM Opportunity
+      WHERE Name = :LOBA_TestDataPropostas.OPP_RURAL
+    ];
+
+    LOBA_LerProposta.Response response = ask(LOBA_TestDataPropostas.OPP_RURAL);
+
+    Assert.isTrue(
+      response.contexto.contains('fase da oportunidade ' + deal.StageName),
+      response.contexto
+    );
+    Assert.isTrue(
+      response.contexto.contains('etapa da proposta 1 · Necessidades'),
+      response.contexto
+    );
+  }
+
+  @IsTest
   static void shouldReturnCandidates_WhenNameMatchesTwoDeals() {
     LOBA_LerProposta.Response response = ask('Teste Proposta');
 
