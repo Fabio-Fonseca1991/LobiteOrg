@@ -96,3 +96,7 @@ python -I scripts/passo3/build_historico.py data/passo1/contas-exemplo.json data
 ```
 
 Then `0-limpar.apex` and the loaders again. Use the day you load: tasks dated after it would be in the future.
+
+## Halved for storage (2026-10-29, Fábio)
+
+The org's 5 MB of data storage filled up (the history was ~1 830 records). Fábio chose to clear the demo history only (accounts and catalogue stay) and reload half of it, with two weeks of tasks and meetings. The generator now aims at 60 closed deals instead of 120 (`ALVO_FECHADAS`; a client gets 1–2 wins instead of 2–4, the last one still matching its Última encomenda) and, after the quotes are built, keeps only the tasks and meetings of the last 14 days, except each open deal's latest activity and its ignored emails (what the risk engine and the alerts measure) and the four showcases' story. Loaded for 2026-10-29: 93 deals (63 closed, 29 won, 3 of them the old wins; 30 open), 88 quotes (34 Denied, 29 Accepted, 25 Presented), 176 deal lines, 189 quote lines, 65 tasks, 22 meetings, 105 contact roles; risk 6 Alto / 10 Médio / 14 Baixo as designed; 3 alerts (Lx Boutique's deal came out at 4 100 €, under the 5 000 € minimum of segment B). 16 loader scripts instead of 33. The Recycle Bin was purged after the clean-up: deleted records kept the storage full until then.
