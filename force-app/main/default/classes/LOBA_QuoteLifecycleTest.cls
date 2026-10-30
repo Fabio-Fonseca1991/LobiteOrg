@@ -180,6 +180,21 @@ private class LOBA_QuoteLifecycleTest {
   }
 
   @IsTest
+  static void shouldClearValidation_WhenAnApprovedQuoteIsSetBackToDraftByHand() {
+    // Fábio, 2026-10-30: «Mark as Current Status» on Draft left a validated Draft, which validating now never leaves.
+    Quote small = newQuote('Draft', 1);
+    validate(small.Id);
+
+    update new Quote(Id = small.Id, Status = 'Draft');
+
+    Quote after = read(small.Id);
+    Assert.areEqual('Draft', after.Status, 'Back to draft');
+    Assert.isFalse(after.LOBA_Validada__c, 'Validate again to approve it');
+    validate(small.Id);
+    Assert.areEqual('Approved', read(small.Id).Status, 'Approved again');
+  }
+
+  @IsTest
   static void shouldStayInDraft_WhenTheValidatedQuoteNeedsApproval() {
     Quote big = newQuote('Draft', 3);
 

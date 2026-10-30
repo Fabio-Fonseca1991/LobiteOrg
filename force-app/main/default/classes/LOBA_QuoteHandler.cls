@@ -2,7 +2,8 @@
  * The quote lifecycle around the rules and the approval process (Passo 7):
  * - Accepted or Denied: the answer date is today; Presented: valid for LOBA_Regra_Proposta__mdt's days from today.
  * - A change to a quote's discount fields, or to any of its lines, on a quote in Draft or Approved clears the rep's
- *   validation and the manager's approval and sends an Approved quote back to Draft: what was checked changed.
+ *   validation and the manager's approval and sends an Approved quote back to Draft: what was checked changed. An
+ *   Approved quote set back to Draft by hand loses them too.
  *   Presented quotes remain editable. Accepted/Denied commercial content is protected by LOBA_QuoteGuard.
  * - Validating stamps who and when (the rep may tick Validada, never these two); clearing it clears them. A Draft
  *   that needs no approval is Approved when validated (without Aprovada: no manager approved it).
@@ -123,6 +124,10 @@ public with sharing class LOBA_QuoteHandler {
         CHECKED.contains(q.Status) &&
         anyChanged(q, old, DISCOUNT_FIELDS)
       ) {
+        clear(q, q.Status);
+      }
+      // Set back to Draft by hand: what was checked is open again.
+      if (old.Status == APPROVED && q.Status == DRAFT) {
         clear(q, q.Status);
       }
       // Under the limits the rep's validation is the whole check: the quote is ready, as the path shows.
