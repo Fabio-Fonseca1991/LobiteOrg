@@ -138,7 +138,7 @@ private class LOBA_LerPropostaTest {
     Assert.isTrue(response.sucesso, 'Erro: ' + response.erro);
     Assert.areEqual(
       3,
-      response.contexto.countMatches('\nPROPOSTA nº '),
+      response.contexto.countMatches('\nOUTRA PROPOSTA DO CLIENTE nº '),
       response.contexto
     );
   }

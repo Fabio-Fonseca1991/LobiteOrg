@@ -111,11 +111,19 @@ public with sharing class LOBA_PropostaContexto {
         )
       );
     }
+    // This deal's proposals and the client's on other deals come under different names: the agent lists the
+    // second only when the rep asks about the client (Fábio, 2026-10-30).
     for (Quote proposal : c.propostasDeal) {
-      lines.add(proposalLine(proposal, null));
+      lines.add('PROPOSTA nº ' + proposalLine(proposal, null));
+    }
+    if (c.propostasDeal.isEmpty()) {
+      lines.add('PROPOSTAS DESTA OPORTUNIDADE: nenhuma');
     }
     for (Quote proposal : c.propostasConta) {
-      lines.add(proposalLine(proposal, proposal.Opportunity.Name));
+      lines.add(
+        'OUTRA PROPOSTA DO CLIENTE nº ' +
+        proposalLine(proposal, proposal.Opportunity.Name)
+      );
     }
     if (String.isNotBlank(deal.LOBA_Necessidades_Validadas__c)) {
       lines.add(
@@ -309,36 +317,35 @@ public with sharing class LOBA_PropostaContexto {
     }
     Date answered = proposal.LOBA_Data_Resposta__c ??
       proposal.CreatedDate.date();
-    return 'PROPOSTA nº ' +
-      joinParts(
-        new List<String>{
-          proposal.QuoteNumber,
-          'estado ' + (ESTADO.get(proposal.Status) ?? proposal.Status),
-          // A draft says whether the rep validated it and whether his manager must approve it: the next step.
-          proposal.Status != QUOTE_DRAFT
-            ? null
-            : proposal.LOBA_Validada__c
-                ? 'validada pelo comercial'
-                : 'por validar',
-          proposal.Status == QUOTE_DRAFT && proposal.LOBA_Precisa_Aprovacao__c
-            ? 'precisa de aprovação do gestor'
-            : null,
-          LOBA_OpportunityContextFormatter.formatMoney(proposal.TotalPrice),
-          LOBA_OpportunityContextFormatter.formatDate(answered),
-          proposal.LOBA_Motivo_Recusa__c == null
-            ? null
-            : LOBA_PicklistLabels.labelOf(
-                Quote.LOBA_Motivo_Recusa__c,
-                proposal.LOBA_Motivo_Recusa__c
-              ),
-          String.isBlank(proposal.LOBA_Palavras_Cliente__c)
-            ? null
-            : '«' + proposal.LOBA_Palavras_Cliente__c + '»',
-          products.isEmpty() ? null : String.join(products, ', '),
-          otherDeal == null ? null : 'oportunidade ' + otherDeal,
-          proposal.LOBA_Substituida__c ? 'substituída' : null
-        }
-      );
+    return joinParts(
+      new List<String>{
+        proposal.QuoteNumber,
+        otherDeal == null ? null : 'oportunidade ' + otherDeal,
+        'estado ' + (ESTADO.get(proposal.Status) ?? proposal.Status),
+        // A draft says whether the rep validated it and whether his manager must approve it: the next step.
+        proposal.Status != QUOTE_DRAFT
+          ? null
+          : proposal.LOBA_Validada__c
+              ? 'validada pelo comercial'
+              : 'por validar',
+        proposal.Status == QUOTE_DRAFT && proposal.LOBA_Precisa_Aprovacao__c
+          ? 'precisa de aprovação do gestor'
+          : null,
+        LOBA_OpportunityContextFormatter.formatMoney(proposal.TotalPrice),
+        LOBA_OpportunityContextFormatter.formatDate(answered),
+        proposal.LOBA_Motivo_Recusa__c == null
+          ? null
+          : LOBA_PicklistLabels.labelOf(
+              Quote.LOBA_Motivo_Recusa__c,
+              proposal.LOBA_Motivo_Recusa__c
+            ),
+        String.isBlank(proposal.LOBA_Palavras_Cliente__c)
+          ? null
+          : '«' + proposal.LOBA_Palavras_Cliente__c + '»',
+        products.isEmpty() ? null : String.join(products, ', '),
+        proposal.LOBA_Substituida__c ? 'substituída' : null
+      }
+    );
   }
 
   private static String linesLine(List<OpportunityLineItem> items) {
