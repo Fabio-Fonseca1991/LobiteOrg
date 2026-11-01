@@ -90,7 +90,8 @@ public with sharing class LOBA_CriarTarefaTrabalho {
       return;
     }
     relatedText = (request.relacionado ?? '').trim();
-    if (relatedText == '') {
+    // Only the contact named («marca reunião com o Nuno Valente»): LOBA_CriarTarefaCliente finds the client from it.
+    if (relatedText == '' && String.isBlank(request.contacto)) {
       error = 'Com que cliente é? Diz o nome da oportunidade ou da conta.';
       return;
     }
