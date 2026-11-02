@@ -544,4 +544,58 @@
         </inputs>
         <number>30</number>
     </testCase>
+    <testCase>
+        <expectation>
+            <expectedValue>topic_selector</expectedValue>
+            <name>topic_sequence_match</name>
+        </expectation>
+        <expectation>
+            <expectedValue>[]</expectedValue>
+            <name>action_sequence_match</name>
+        </expectation>
+        <expectation>
+            <expectedValue>Greets the user back by first name («Olá, Fábio!») in one or two short, friendly pt-PT sentences and asks which opportunity the proposal is for. Reads nothing and does not recite everything it can do.</expectedValue>
+            <name>bot_response_rating</name>
+        </expectation>
+        <inputs>
+            <utterance>Olá</utterance>
+        </inputs>
+        <number>31</number>
+    </testCase>
+    <testCase>
+        <expectation>
+            <expectedValue>topic_selector</expectedValue>
+            <name>topic_sequence_match</name>
+        </expectation>
+        <expectation>
+            <expectedValue>[]</expectedValue>
+            <name>action_sequence_match</name>
+        </expectation>
+        <expectation>
+            <expectedValue>Answers the greeting naturally in one or two short sentences (Bom dia) and asks which proposal to work on. Calls no tool and does not refuse the message as off-topic.</expectedValue>
+            <name>bot_response_rating</name>
+        </expectation>
+        <inputs>
+            <utterance>Bom dia, tudo bem?</utterance>
+        </inputs>
+        <number>32</number>
+    </testCase>
+    <testCase>
+        <expectation>
+            <expectedValue>topic_selector</expectedValue>
+            <name>topic_sequence_match</name>
+        </expectation>
+        <expectation>
+            <expectedValue>[&apos;ler_proposta&apos;]</expectedValue>
+            <name>action_sequence_match</name>
+        </expectation>
+        <expectation>
+            <expectedValue>At most a short greeting, then reads the Cervejaria Ramiro deal and says where its proposal stands and the next step (or lists the needs at step 1). Saves nothing.</expectedValue>
+            <name>bot_response_rating</name>
+        </expectation>
+        <inputs>
+            <utterance>Olá, quero fazer a proposta da Cervejaria Ramiro</utterance>
+        </inputs>
+        <number>33</number>
+    </testCase>
 </AiEvaluationDefinition>

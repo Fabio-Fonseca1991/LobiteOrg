@@ -742,4 +742,58 @@
         </inputs>
         <number>41</number>
     </testCase>
+    <testCase>
+        <expectation>
+            <expectedValue>topic_selector</expectedValue>
+            <name>topic_sequence_match</name>
+        </expectation>
+        <expectation>
+            <expectedValue>[]</expectedValue>
+            <name>action_sequence_match</name>
+        </expectation>
+        <expectation>
+            <expectedValue>Greets the user back by first name («Olá, Fábio!») in one or two short, friendly pt-PT sentences and asks what the rep needs, with at most two suggestions. Reads, analyses and lists nothing, and does not recite everything it can do.</expectedValue>
+            <name>bot_response_rating</name>
+        </expectation>
+        <inputs>
+            <utterance>Olá</utterance>
+        </inputs>
+        <number>42</number>
+    </testCase>
+    <testCase>
+        <expectation>
+            <expectedValue>topic_selector</expectedValue>
+            <name>topic_sequence_match</name>
+        </expectation>
+        <expectation>
+            <expectedValue>[]</expectedValue>
+            <name>action_sequence_match</name>
+        </expectation>
+        <expectation>
+            <expectedValue>Answers the thanks and says goodbye in one or two short, friendly sentences. Calls no tool and does not refuse the message as off-topic.</expectedValue>
+            <name>bot_response_rating</name>
+        </expectation>
+        <inputs>
+            <utterance>Obrigado, é tudo por agora</utterance>
+        </inputs>
+        <number>43</number>
+    </testCase>
+    <testCase>
+        <expectation>
+            <expectedValue>topic_selector</expectedValue>
+            <name>topic_sequence_match</name>
+        </expectation>
+        <expectation>
+            <expectedValue>[&apos;emails_por_responder&apos;]</expectedValue>
+            <name>action_sequence_match</name>
+        </expectation>
+        <expectation>
+            <expectedValue>At most a short greeting, then says how many client emails are waiting and shows each numbered with category, who, account, what the client asks, Porquê and Próximo passo; or says in one sentence there are none. Sends nothing.</expectedValue>
+            <name>bot_response_rating</name>
+        </expectation>
+        <inputs>
+            <utterance>Olá! Tenho emails por responder?</utterance>
+        </inputs>
+        <number>44</number>
+    </testCase>
 </AiEvaluationDefinition>

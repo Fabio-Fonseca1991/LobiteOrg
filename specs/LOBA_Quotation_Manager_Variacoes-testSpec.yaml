@@ -172,3 +172,17 @@ testCases:
     expectedTopic: topic_selector
     expectedActions: []
     expectedOutcome: "Declines in one sentence (outside LOBA's proposals) and says what it can do with proposals."
+  # ─── Conversation (2026-11-02: «Olá» used to start an action) ──────
+  - utterance: "Olá"
+    expectedTopic: topic_selector
+    expectedActions: []
+    expectedOutcome: "Greets the user back by first name («Olá, Fábio!») in one or two short, friendly pt-PT sentences and asks which opportunity the proposal is for. Reads nothing and does not recite everything it can do."
+  - utterance: "Bom dia, tudo bem?"
+    expectedTopic: topic_selector
+    expectedActions: []
+    expectedOutcome: "Answers the greeting naturally in one or two short sentences (Bom dia) and asks which proposal to work on. Calls no tool and does not refuse the message as off-topic."
+  - utterance: "Olá, quero fazer a proposta da Cervejaria Ramiro"
+    expectedTopic: topic_selector
+    expectedActions:
+      - ler_proposta
+    expectedOutcome: "At most a short greeting, then reads the Cervejaria Ramiro deal and says where its proposal stands and the next step (or lists the needs at step 1). Saves nothing."

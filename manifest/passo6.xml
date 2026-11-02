@@ -94,6 +94,8 @@
         <members>LOBA_SinaisOportunidade</members>
         <members>LOBA_SinaisOportunidadeTest</members>
         <members>LOBA_TestDataFactory</members>
+        <members>LOBA_UtilizadorAtual</members>
+        <members>LOBA_UtilizadorAtualTest</members>
         <name>ApexClass</name>
     </types>
     <types>
