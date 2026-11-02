@@ -36,6 +36,15 @@ npm run deploy:passo7   # approval answer, proposal search and selector
 
 In this order: Passo 6 and 7 classes use the Passo 5 constants. Each script runs its tests (the new ones included).
 
+**Before you deploy, the org's own changes:** `deploy:passo5` and `deploy:passo7` also carry `LOBA_Oportunidade_Record_Page`, and `deploy:passo7` the flow `LOBA_Validar_Proposta` and `LOBA_Estabelecimento_Record_Page`, so they put back the repo's versions over what was changed in Setup (the page's `hideUpdateButton`, the flow's required screen field, the stray `Quote__c` on the Estabelecimento page). If the first two were intentional, keep them first:
+
+```powershell
+sf project retrieve start --metadata FlexiPage:LOBA_Oportunidade_Record_Page Flow:LOBA_Validar_Proposta
+git add force-app; git commit -m "Keep the org's changes to the opportunity page and the validation flow"
+```
+
+Losing `Quote__c` from the Estabelecimento page is wanted, and it helps deleting the field: if Setup refuses because a Lightning page uses it, remove it from `LOBA_Entidade_Record_Page` too, in Lightning App Builder.
+
 ## Left to Fábio
 
 **Decisions**
