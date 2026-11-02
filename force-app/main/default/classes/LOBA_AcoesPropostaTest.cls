@@ -244,6 +244,37 @@ private class LOBA_AcoesPropostaTest {
   }
 
   @IsTest
+  static void shouldSayTheApprovalNoLongerHolds_WhenTheQuoteChangedAfterIt() {
+    // Fábio, 2026-11-02 (D3): a change after the approval sends the quote back to Draft, while the approval history
+    // keeps the old decision, which must not read as the current one.
+    User rep = rep(true);
+    Quote big;
+    System.runAs(rep) {
+      big = newQuote(3);
+      validate(big.Id);
+      submit(big.Id, 'submeter');
+    }
+    decide(big.Id, 'Approve', 'OK');
+    update new QuoteLineItem(
+      Id = [SELECT Id FROM QuoteLineItem WHERE QuoteId = :big.Id]
+      .Id,
+      Quantity = 4
+    );
+
+    String answer;
+    System.runAs(rep) {
+      answer = comment(big.Id).comentario;
+    }
+
+    Assert.isTrue(answer.startsWith('Aprovada por '), 'The history: ' + answer);
+    Assert.isTrue(answer.contains('deixou de valer'), 'Undone: ' + answer);
+    Assert.isTrue(
+      answer.contains('ainda não foi validada nem submetida'),
+      'What it needs now: ' + answer
+    );
+  }
+
+  @IsTest
   static void shouldReadTheQuote_WhenThereIsNoApprovalHistory() {
     User rep = rep(true);
     Quote small;

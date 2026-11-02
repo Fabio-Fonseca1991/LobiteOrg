@@ -80,7 +80,7 @@ Validation rules on Quote, each written as `ISCHANGED(Status) && NOT(ISNEW())` s
 3. Accepted and Denied only from Presented.
 4. Denied needs the reason and the client's words.
 
-**Any change after validation clears it.** A change to a line (product, quantity, price, discount) or to the quote's discount fields clears Validada and Aprovada and moves an Approved quote back to Draft (QuoteLineItem and Quote trigger). During In Review the record is locked anyway.
+**Any change after validation clears it.** A change to a line (product, quantity, price, discount) or to the quote's discount fields clears Validada and Aprovada and moves an Approved quote back to Draft (QuoteLineItem and Quote trigger). During In Review the record is locked anyway. **A Presented quote too** (Fábio, 2026-11-02, decision D3 of the end-to-end review): it goes back to Draft, so the rep validates it again and, above the limits, the manager approves it again before it is presented and answered.
 
 **Approval Process** `LOBA_Aprovacao_Proposta` (metadata): approver = the submitter's Manager; initial action Status In Review; approval Status Approved + Aprovada; rejection and recall Status Draft + Validada false; `allowRecall` true, `recordEditability` AdminOnly, `finalApprovalRecordLock` and `finalRejectionRecordLock` false. Submission is the agent's **last write** on a quote (afterwards it is locked). The Quote layout gets the Approval History related list.
 

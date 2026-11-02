@@ -1,4 +1,7 @@
-/** Exercises the chosen policy through real DML: Presented editable, Accepted/Denied commercial content frozen. */
+/**
+ * Exercises the chosen policy through real DML: Presented editable (a line or discount change sends it back to Draft,
+ * LOBA_QuoteHandler), Accepted/Denied commercial content frozen.
+ */
 @IsTest
 private class LOBA_QuoteGuardTest {
   @TestSetup
@@ -22,12 +25,17 @@ private class LOBA_QuoteGuardTest {
   }
 
   @IsTest
-  static void shouldKeepPresentedEditable_AsRequested() {
+  static void shouldKeepPresentedEditable_AndSendItBackToDraftOnALineChange() {
     Quote quote = answered(null);
     update new Quote(
       Id = quote.Id,
       Name = 'Versão apresentada revista',
       Description = 'Correção comercial'
+    );
+    Assert.areEqual(
+      'Presented',
+      [SELECT Status FROM Quote WHERE Id = :quote.Id].Status,
+      'A new name or description keeps it presented'
     );
     QuoteLineItem line = currentLine(quote.Id);
     update new QuoteLineItem(Id = line.Id, Quantity = 2);
@@ -37,9 +45,9 @@ private class LOBA_QuoteGuardTest {
       'Presented stays editable'
     );
     Assert.areEqual(
-      'Presented',
+      'Draft',
       [SELECT Status FROM Quote WHERE Id = :quote.Id].Status,
-      'No implicit reopening'
+      'A line change is validated again (Fábio, 2026-11-02)'
     );
   }
 

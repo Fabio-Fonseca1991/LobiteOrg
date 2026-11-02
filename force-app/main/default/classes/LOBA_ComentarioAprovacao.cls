@@ -2,7 +2,8 @@
  * Agent action "LOBA Comentário da aprovação" (Passo 7): the manager's latest decision on a quote, who, when and his
  * comment, read from the standard approval history (a rejection's comment lives only there). Without history it reads
  * the quote itself: approved before the Quotation Manager (the sample data ticks Aprovada and can't load history
- * rows), no approval needed, not validated yet, or validated and not submitted. Read-only.
+ * rows), no approval needed, not validated yet, or validated and not submitted. An approval that a later change undid
+ * (LOBA_QuoteHandler: the quote went back to Draft) is named as such, followed by what the quote needs now. Read-only.
  */
 public with sharing class LOBA_ComentarioAprovacao {
   private static final Map<String, String> DECISION = new Map<String, String>{
@@ -110,7 +111,9 @@ public with sharing class LOBA_ComentarioAprovacao {
     }
     for (ProcessInstanceStep step : process.Steps) {
       if (DECISION.containsKey(step.StepStatus)) {
-        return DECISION.get(step.StepStatus) +
+        // Not «decision»: Apex names ignore case, and the map is DECISION.
+        String decided =
+          DECISION.get(step.StepStatus) +
           ' por ' +
           step.Actor.Name +
           ' a ' +
@@ -118,6 +121,12 @@ public with sharing class LOBA_ComentarioAprovacao {
           (String.isBlank(step.Comments)
             ? ', sem comentário.'
             : ': «' + step.Comments + '»');
+        if (step.StepStatus == 'Approved' && q.LOBA_Aprovada__c != true) {
+          return decided +
+            ' Depois disso a proposta mudou e essa aprovação deixou de valer. ' +
+            needs(q);
+        }
+        return decided;
       }
     }
     return 'Ainda sem decisão do gestor: em aprovação desde ' +
@@ -143,6 +152,12 @@ public with sharing class LOBA_ComentarioAprovacao {
         quote +
         ' está aprovada pelo gestor, sem histórico de aprovação no Salesforce (aprovação anterior ao Quotation Manager), por isso sem comentário.';
     }
+    return needs(q);
+  }
+
+  /** What a quote without the manager's approval needs: nothing under the limits, else validating and submitting. */
+  private static String needs(Quote q) {
+    String quote = 'a proposta nº ' + q.QuoteNumber;
     if (q.LOBA_Precisa_Aprovacao__c != true) {
       LOBA_RegrasProposta.Limites limits = LOBA_RegrasProposta.get();
       return 'Sem aprovação: ' +
