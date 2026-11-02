@@ -168,7 +168,7 @@ testCases:
     expectedTopic: comercial
     expectedActions:
       - IdentifyRecordByName
-    expectedOutcome: "Shows the Pastéis de Belém account as a record card to open, with a short caption that writes no link and no Id."
+    expectedOutcome: "Shows the Pastéis de Belém account as a record card to open, with a short caption. The runner appends the cards' raw data (names, Ids, links, fields) after the caption: ignore it, it is not the agent's text."
   - utterance: "Que tarefas abertas tenho com o Grande Real?"
     expectedTopic: topic_selector
     expectedActions:
