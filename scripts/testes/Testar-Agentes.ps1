@@ -7,7 +7,10 @@
   as baterias de testes N vezes (ou sem parar, com -Infinito, até Ctrl+C), guarda o JSON de cada corrida e escreve,
   depois de cada ronda, um resumo com a taxa de sucesso de cada caso: tópico, ações e resposta.
 
-  Não escreve nada na org além dos resultados dos testes (os casos só preparam resumos, nunca gravam).
+  Não escreve nada na org além dos resultados dos testes (os casos só preparam resumos, nunca gravam). Esses resultados
+  ocupam armazenamento de dados (~1,2 MB por ronda das 4 baterias, ~0,3 MB por bateria; a org tem 5 MB): antes de cada
+  bateria o script lê o limite DataStorageMB e pára se restar -ReservaMB ou menos (1 MB por defeito, o limite do Fábio
+  é 4,5 MB usados). Depois de guardar o JSON, apaga as corridas antigas em Setup → Testing Center.
   Antes: reconstrói e recarrega o histórico do Passo 3 com a data do dia e espera uns minutos pelo índice de pesquisa.
 
 .EXAMPLE
@@ -25,7 +28,8 @@ param(
   [switch]$Criar,
   [switch]$Apex,
   [string]$Org = '',
-  [int]$EsperaMinutos = 40
+  [int]$EsperaMinutos = 40,
+  [int]$ReservaMB = 1
 )
 
 $ErrorActionPreference = 'Stop'
@@ -87,7 +91,7 @@ if ($Criar) {
 $casos = @{}   # chave "bateria#numero" -> contagens
 
 function Add-Resultado($bateria, $caso) {
-  $numero = [int]$caso.number
+  $numero = [int]$(if ($caso.testNumber) { $caso.testNumber } else { $caso.number })
   $chave = "$bateria#$numero"
   if (-not $casos.ContainsKey($chave)) {
     $casos[$chave] = [pscustomobject]@{
@@ -147,6 +151,13 @@ while ($Infinito -or $ronda -lt $Rondas) {
   $ronda++
   Write-Host "`n═══ Ronda $ronda ═══"
   foreach ($b in $baterias) {
+    $limites = Invoke-SfJson (@('org', 'list', 'limits') + $orgArgs)
+    $dados = @($limites.result) | Where-Object { $_.name -eq 'DataStorageMB' } | Select-Object -First 1
+    if ($dados -and [int]$dados.remaining -le $ReservaMB) {
+      Write-Host ("Armazenamento de dados: restam {0} de {1} MB. Parei antes de {2}: apaga as corridas antigas no Testing Center." -f $dados.remaining, $dados.max, $b.Api) -ForegroundColor Red
+      Write-Resumo $ronda
+      exit 1
+    }
     Write-Host "A correr $($b.Api)..."
     $run = Invoke-SfJson (@('agent', 'test', 'run', '--api-name', $b.Api, '--wait', "$EsperaMinutos") + $orgArgs)
     $runId = $run.result.runId

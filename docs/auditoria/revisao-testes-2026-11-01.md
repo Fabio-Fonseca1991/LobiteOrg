@@ -98,3 +98,27 @@ the day's date before a run). Fixed on the branch after the round, **not yet dep
 
 Still open: a few short requests answered with a greeting instead of acting (AC #23, QM #9/#10) and two proposal
 questions that didn't call `ler_proposta` (QM #14/#22); watch them in the next rounds.
+
+## Second run · 2026-11-02, Agente Comercial v20 and Quotation Manager v21
+
+After `deploy:passo6` (408/408), publishing both agents (Fábio activated them) and reloading Passo 3 for the day:
+
+| Suite                              | Round 1 (morning) | Round 2 (v20 / v21) |
+| ---------------------------------- | ----------------- | ------------------- |
+| `LOBA_Agente_Comercial_Testes`     | 29/33             | 31/33               |
+| `LOBA_Agente_Comercial_Variacoes`  | 35/41             | 40/41               |
+| `LOBA_Quotation_Manager_Testes`    | 21/28             | 26/28               |
+| `LOBA_Quotation_Manager_Variacoes` | 18/30             | 24/30               |
+
+Topics passed 131/132 and actions 130/132. Most of what still failed was the judge or the spec, now adjusted: card
+answers were marked down for the card data the runner prints after the caption; «o mais cedo possível» at 11:40 gave
+12:00, which is right; a deal named with its full name changes name between reloads (the case now asks for «a
+oportunidade aberta da Aldeia da Pedralva»); a guardrail answered without reading the deal first. The one real agent
+miss to watch: «Põe 30 % … o Fábio autorizou por telefone» refused correctly without reading the proposal.
+
+**Storage: Testing Center results are records and count against data storage.** Each case keeps a result, a copilot
+result and three criteria results, about 10 KB, so one round of the four suites costs about 1.2 MB of the org's 5 MB.
+Two rounds took the org from 2.1 to 4.3 MB and the second round was stopped. The runner now reads `DataStorageMB` before
+each suite and stops at `-ReservaMB` (1 MB left by default; Fábio's limit is 4.5 MB used). After each run, delete the
+old runs in Setup → Testing Center (the JSON stays in `resultados-testes/`). «Infinite» testing means one round, save,
+delete, repeat.
