@@ -161,6 +161,7 @@ start_agent propostas:
         set @variables.turno = @variables.turno + 1
         if @variables.nome_comercial == "":
             run @actions.utilizador_atual
+                with fusoHorario = ""
                 set @variables.nome_comercial = @outputs.primeiroNome
                 set @variables.momento_atual = @outputs.momento
 
@@ -450,6 +451,11 @@ start_agent propostas:
             label: "Utilizador atual"
             description: "Primeiro nome do comercial com sessão iniciada."
             target: "apex://LOBA_UtilizadorAtual"
+            inputs:
+                fusoHorario: string
+                    label: "Fuso horário"
+                    description: "Id do fuso horário; vazio para o do comercial"
+                    is_required: False
             outputs:
                 primeiroNome: string
                     label: "Primeiro nome"

@@ -13,7 +13,11 @@ private class LOBA_UtilizadorAtualTest {
 
     List<LOBA_UtilizadorAtual.Response> responses;
     System.runAs(rep) {
-      responses = LOBA_UtilizadorAtual.ler();
+      responses = LOBA_UtilizadorAtual.ler(
+        new List<LOBA_UtilizadorAtual.Request>{
+          new LOBA_UtilizadorAtual.Request()
+        }
+      );
     }
 
     Assert.areEqual(1, responses.size(), 'One response');
@@ -22,6 +26,30 @@ private class LOBA_UtilizadorAtualTest {
       'segunda-feira, 2 de novembro; manhã; primeiro dia útil depois do fim de semana',
       responses[0].momento,
       'Monday morning in Lisbon'
+    );
+  }
+
+  @IsTest
+  static void shouldUseTheTimeZoneAsked() {
+    // 09:00 in Lisbon is 04:00 in New York: still night there.
+    LOBA_UtilizadorAtual.agora = Datetime.newInstanceGmt(2026, 11, 2, 9, 0, 0);
+    LOBA_UtilizadorAtual.Request novaIorque = new LOBA_UtilizadorAtual.Request();
+    novaIorque.fusoHorario = 'America/New_York';
+    LOBA_UtilizadorAtual.Request lisboa = new LOBA_UtilizadorAtual.Request();
+    lisboa.fusoHorario = 'Europe/Lisbon';
+
+    List<LOBA_UtilizadorAtual.Response> responses = LOBA_UtilizadorAtual.ler(
+      new List<LOBA_UtilizadorAtual.Request>{ novaIorque, lisboa }
+    );
+
+    Assert.areEqual(2, responses.size(), 'One response per request');
+    Assert.isTrue(
+      responses[0].momento.startsWith('segunda-feira, 2 de novembro; noite'),
+      responses[0].momento
+    );
+    Assert.isTrue(
+      responses[1].momento.startsWith('segunda-feira, 2 de novembro; manhã'),
+      responses[1].momento
     );
   }
 
@@ -36,7 +64,9 @@ private class LOBA_UtilizadorAtualTest {
 
     List<LOBA_UtilizadorAtual.Response> responses;
     System.runAs(rep) {
-      responses = LOBA_UtilizadorAtual.ler();
+      responses = LOBA_UtilizadorAtual.ler(
+        new List<LOBA_UtilizadorAtual.Request>{ null }
+      );
     }
 
     Assert.areEqual(rep.LastName, responses[0].primeiroNome, 'Last name');

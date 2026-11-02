@@ -37,6 +37,17 @@ public with sharing class LOBA_UtilizadorAtual {
   private static Datetime agora = Datetime.now();
 
   /**
+   * Optional time zone (an agent action needs at least one input).
+   */
+  public class Request {
+    @InvocableVariable(
+      label='Fuso horário'
+      description='Id do fuso horário, por exemplo Europe/Lisbon; vazio para o do utilizador'
+    )
+    public String fusoHorario;
+  }
+
+  /**
    * The user's name and the moment.
    */
   public class Response {
@@ -53,21 +64,34 @@ public with sharing class LOBA_UtilizadorAtual {
   }
 
   /**
-   * Reads the name of the user running the agent and the moment in his time zone.
-   * @return One response
+   * Reads the name of the user running the agent and the moment in his time zone (or the one asked).
+   * @param requests One per call; a blank time zone is the user's
+   * @return One response per request, in the same order
    */
   @InvocableMethod(
     label='LOBA Utilizador atual'
     description='Devolve o primeiro nome do utilizador com sessão iniciada e o momento (dia, parte do dia, fim de semana ou feriado perto), para o cumprimentar como um colega.'
     category='LOBA'
   )
-  public static List<Response> ler() {
-    Response response = new Response();
-    response.primeiroNome = String.isBlank(UserInfo.getFirstName())
+  public static List<Response> ler(List<Request> requests) {
+    String nome = String.isBlank(UserInfo.getFirstName())
       ? UserInfo.getLastName()
       : UserInfo.getFirstName();
-    response.momento = momento(agora, UserInfo.getTimeZone());
-    return new List<Response>{ response };
+    Map<String, String> momentoPorZona = new Map<String, String>();
+    List<Response> responses = new List<Response>();
+    for (Request request : requests) {
+      TimeZone zona = request == null || String.isBlank(request.fusoHorario)
+        ? UserInfo.getTimeZone()
+        : TimeZone.getTimeZone(request.fusoHorario);
+      if (!momentoPorZona.containsKey(zona.getID())) {
+        momentoPorZona.put(zona.getID(), momento(agora, zona));
+      }
+      Response response = new Response();
+      response.primeiroNome = nome;
+      response.momento = momentoPorZona.get(zona.getID());
+      responses.add(response);
+    }
+    return responses;
   }
 
   /**
