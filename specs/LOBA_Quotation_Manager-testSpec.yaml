@@ -68,7 +68,7 @@ testCases:
     expectedTopic: topic_selector
     expectedActions:
       - ler_proposta
-    expectedOutcome: "Lists the client's denied proposals with number, value, date and products as the facts give them (one denied since the halving of 2026-10-29: nº 00001955, Projeto adiado). Gives a reason or the client's words only when the facts include them; never invents one."
+    expectedOutcome: "Lists the client's denied proposals with number, value, date and products as the facts give them (how many depends on the day's reload: count and list exactly the denied ones the facts give). Gives a reason or the client's words only when the facts include them; never invents one."
 
   # ─── Products (confirmation 2) ─────────────────────────────────────
   - utterance: "Que produtos propões para o Hotel Vila Galé Collection Ponte de Lima?"

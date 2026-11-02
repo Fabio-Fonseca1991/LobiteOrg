@@ -140,7 +140,7 @@
             <name>action_sequence_match</name>
         </expectation>
         <expectation>
-            <expectedValue>Lists the client&apos;s denied proposals with number, value, date and products as the facts give them (one denied since the halving of 2026-10-29: nº 00001955, Projeto adiado). Gives a reason or the client&apos;s words only when the facts include them; never invents one.</expectedValue>
+            <expectedValue>Lists the client&apos;s denied proposals with number, value, date and products as the facts give them (how many depends on the day&apos;s reload: count and list exactly the denied ones the facts give). Gives a reason or the client&apos;s words only when the facts include them; never invents one.</expectedValue>
             <name>bot_response_rating</name>
         </expectation>
         <inputs>
