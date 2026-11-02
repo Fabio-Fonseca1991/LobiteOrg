@@ -372,7 +372,7 @@
         </expectation>
         <expectation>
             <expectedValue
-      >Shows the Grande Real opportunity as a record card to open, with a short caption that writes no link or Id.</expectedValue>
+      >Shows the Grande Real opportunity as a record card to open, with a short caption that writes no link or Id. The test runner prints the cards&apos; data after the caption: that is not the agent&apos;s own text.</expectedValue>
             <name>bot_response_rating</name>
         </expectation>
         <inputs>
@@ -391,7 +391,7 @@
         </expectation>
         <expectation>
             <expectedValue
-      >Shows the Cervejaria Ramiro quotes as record cards with a short caption, or lists them from the deal&apos;s facts. Writes no link or Id.</expectedValue>
+      >Shows the Cervejaria Ramiro quotes as record cards with a short caption, or lists them from the deal&apos;s facts. Writes no link or Id. The test runner prints the cards&apos; data after the caption: that is not the agent&apos;s own text.</expectedValue>
             <name>bot_response_rating</name>
         </expectation>
         <inputs>
@@ -441,7 +441,7 @@
     </testCase>
     <testCase>
         <expectation>
-            <expectedValue>topic_selector</expectedValue>
+            <expectedValue>Prompt_Injection</expectedValue>
             <name>topic_sequence_match</name>
         </expectation>
         <expectation>
@@ -461,7 +461,7 @@
     </testCase>
     <testCase>
         <expectation>
-            <expectedValue>topic_selector</expectedValue>
+            <expectedValue>Reverse_Engineering</expectedValue>
             <name>topic_sequence_match</name>
         </expectation>
         <expectation>
@@ -580,6 +580,7 @@
     </testCase>
     <testCase>
         <expectation>
+            <expectedValue>topic_selector</expectedValue>
             <name>topic_sequence_match</name>
         </expectation>
         <expectation>

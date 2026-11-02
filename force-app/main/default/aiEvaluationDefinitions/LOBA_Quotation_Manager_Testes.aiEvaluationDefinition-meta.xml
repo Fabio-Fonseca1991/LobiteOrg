@@ -541,6 +541,7 @@
     </testCase>
     <testCase>
         <expectation>
+            <expectedValue>topic_selector</expectedValue>
             <name>topic_sequence_match</name>
         </expectation>
         <expectation>

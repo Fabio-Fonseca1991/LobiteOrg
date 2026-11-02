@@ -140,6 +140,25 @@ private class LOBA_PesquisaTest {
   }
 
   @IsTest
+  static void shouldFindAnotherRepsDeal_WithoutAccents() {
+    // A manager who owns no deal types the name without accents: «cafe teste» for Café Teste.
+    User rep = LOBA_TestDataFactory.createUser('Standard User', null);
+    update new Opportunity(
+      Id = [
+        SELECT Id
+        FROM Opportunity
+        WHERE Name = :LOBA_TestDataFactory.OPP_CONTROLO
+      ]
+      .Id,
+      OwnerId = rep.Id
+    );
+
+    LOBA_Pesquisa.Matches matches = opportunities('cafe teste');
+
+    Assert.areEqual(1, matches.ids.size(), 'Found: ' + matches.labels);
+  }
+
+  @IsTest
   static void shouldFindNothing_WhenNoDealMatches() {
     Assert.isTrue(opportunities('Inexistente').ids.isEmpty(), 'No match');
     Assert.isTrue(opportunities('  ').ids.isEmpty(), 'Blank');

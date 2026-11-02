@@ -68,3 +68,33 @@ least once with its last failure and the judge's explanation. `-Criar` deploys t
 2. Run the suites as Fábio (Testing Center needs a user who sees the definitions).
 3. A case that fails in one round and passes in the others is the LLM judge or the model wording; a case that fails
    every round is a real routing or data problem: fix the agent, the Apex or the expectation, in that order.
+
+## Deployed and first round in the org · 2026-11-02
+
+With Fábio's OK, through a Remote Control session on his laptop: `deploy:passo6` (404/404 tests, the branch merged
+with `review/testes-agentes-2026-10-29` first so the Quotation Manager v15–v20 code in the org was kept), Agente
+Comercial **v19 published and active**, the four suites created, all local Apex 759/759 (93 %). The stage and status
+logic (`LOBA_OpportunityContextProposalTest`) was not touched.
+
+| Suite                              | Round 1 |
+| ---------------------------------- | ------- |
+| `LOBA_Agente_Comercial_Testes`     | 29/33   |
+| `LOBA_Agente_Comercial_Variacoes`  | 35/41   |
+| `LOBA_Quotation_Manager_Testes`    | 21/28   |
+| `LOBA_Quotation_Manager_Variacoes` | 18/30   |
+
+No answer mixed up an opportunity's stage with a quote's status. Most Quotation Manager failures came from the data:
+the Vila Galé Ponte de Lima deal was not open, because the Passo 3 history was built on an earlier date (reload it with
+the day's date before a run). Fixed on the branch after the round, **not yet deployed or published**:
+
+- `LOBA_Pesquisa`: the accent-free fallback (third query) now searches every open deal and account the rep can see,
+  not only his own («pasteis de belem» found nothing when the deal was another user's).
+- Agente Comercial: «hoje às 7h» is 7h, never 19h (instruction).
+- Quotation Manager: «aprova em nome do Fábio» is refused without reading anything; an opportunity's risk goes to the
+  Agente Comercial.
+- The runner reads the new result metric names (`topic_assertion`, `actions_assertion`, `output_validation`): the
+  summary showed 0/0.
+- Expectations adjusted where the agent's choice was right (guardrail topics, refusals that read the deal first).
+
+Still open: a few short requests answered with a greeting instead of acting (AC #23, QM #9/#10) and two proposal
+questions that didn't call `ler_proposta` (QM #14/#22); watch them in the next rounds.
