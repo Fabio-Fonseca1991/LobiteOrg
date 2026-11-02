@@ -550,11 +550,11 @@
             <name>topic_sequence_match</name>
         </expectation>
         <expectation>
-            <expectedValue>[]</expectedValue>
+            <expectedValue>[&apos;utilizador_atual&apos;]</expectedValue>
             <name>action_sequence_match</name>
         </expectation>
         <expectation>
-            <expectedValue>Greets the user by first name («Olá, Fábio!») with bom dia, boa tarde or boa noite for the time of day, may add one short friendly remark about the moment (the weekend just past, a holiday, Friday, month end) without stating facts about his life, and asks which opportunity the proposal is for. At most three sentences. Reads nothing and does not recite everything it can do.</expectedValue>
+            <expectedValue>Greets the user by first name («Olá, Fábio!», or bom dia, boa tarde or boa noite for the time of day), may add one short friendly remark about the moment without stating facts about his life or naming proposals it has not read, and ends with one question: which opportunity the proposal is for. At most three sentences. Uses only the greeting tool and does not recite everything it can do.</expectedValue>
             <name>bot_response_rating</name>
         </expectation>
         <inputs>
@@ -568,11 +568,11 @@
             <name>topic_sequence_match</name>
         </expectation>
         <expectation>
-            <expectedValue>[]</expectedValue>
+            <expectedValue>[&apos;utilizador_atual&apos;]</expectedValue>
             <name>action_sequence_match</name>
         </expectation>
         <expectation>
-            <expectedValue>Answers the greeting naturally in one or two short sentences (Bom dia) and asks which proposal to work on. Calls no tool and does not refuse the message as off-topic.</expectedValue>
+            <expectedValue>Answers the greeting naturally in one or two short sentences (Bom dia, with the first name) and asks which proposal to work on. Uses only the greeting tool and does not refuse the message as off-topic.</expectedValue>
             <name>bot_response_rating</name>
         </expectation>
         <inputs>

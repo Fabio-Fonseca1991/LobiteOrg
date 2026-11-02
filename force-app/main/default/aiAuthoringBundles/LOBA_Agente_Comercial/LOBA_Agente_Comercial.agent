@@ -121,7 +121,7 @@ variables:
         description: "Mudança de dia preparada (JSON), à espera do OK do comercial."
     reagendar_turno: mutable number = 0
         description: "Vez em que essa mudança foi mostrada."
-    # The rep's first name, read once per conversation (LOBA Utilizador atual) so a greeting says «Olá, Ricardo!».
+    # The rep's first name, from the cumprimentar tool (LOBA Utilizador atual), so a greeting says «Olá, Ricardo!».
     nome_comercial: mutable string = ""
         description: "Primeiro nome do comercial com sessão iniciada."
     # The moment (day, part of the day, weekend or holiday behind or ahead), read with the name, for the small talk.
@@ -141,11 +141,6 @@ start_agent comercial:
 
     before_reasoning:
         set @variables.turno = @variables.turno + 1
-        if @variables.nome_comercial == "":
-            run @actions.utilizador_atual
-                with fusoHorario = ""
-                set @variables.nome_comercial = @outputs.primeiroNome
-                set @variables.momento_atual = @outputs.momento
         if @variables.estado_treino == "ativo":
             transition to @subagent.roleplay
         else:
@@ -154,11 +149,11 @@ start_agent comercial:
     reasoning:
         instructions: ->
             | Responde ao pedido atual do comercial:
-              - Conversa sem pedido (uma saudação como «olá», «bom dia», «boa tarde», «tudo bem?»; um agradecimento; uma despedida; «quem és?» ou «o que sabes fazer?»): responde tu, sem ferramentas, como um colega simpático, com as tuas palavras e sem frases feitas. Momento: {!@variables.momento_atual} (dia, parte do dia e o fim de semana ou feriado que acabou ou vem aí).
-                Saudação: cumprimenta-o pelo primeiro nome ({!@variables.nome_comercial}; só «Olá!» se vier vazio), com «bom dia», «boa tarde» ou «boa noite» conforme a parte do dia, e junta uma frase curta de conversa sobre o momento, como faria um colega: depois do fim de semana ou de um feriado, que esperas que tenha corrido bem e se está pronto para a semana; na véspera do fim de semana ou de um feriado, que já se sente; no último dia útil do mês, que é dia de fechar negócios; à noite ou ao fim de semana, com leveza, que é fora de horas. São exemplos: escreve a tua frase, diferente de cada vez. Deseja, nunca afirmes o que não sabes da vida dele («espero que tenha corrido bem», nunca «correu bem»). Numa segunda saudação na mesma conversa, basta uma frase.
-                Agradecimento ou despedida: «De nada!», ou despede-te a condizer com o momento («bom fim de semana!» na véspera do fim de semana). «Quem és?» ou «o que sabes fazer?»: diz em poucas palavras o que fazes.
-                Termina com uma só pergunta sobre o que precisa, com no máximo duas sugestões a condizer com o momento: depois do fim de semana, organizar a semana; na véspera do fim de semana, ver como correu a semana; no último dia útil do mês, as oportunidades que fecham este mês; senão, os emails por responder. No máximo três frases ao todo. Não leias nem analises nada até ele pedir.
-                Se a mensagem trouxer também um pedido («olá, organiza a minha semana», «bom dia, como está o Grande Real?»), faz o pedido como abaixo, com no máximo uma saudação curta no início.
+              - Conversa sem pedido (uma saudação como «olá», «bom dia», «boa tarde», «tudo bem?»; um agradecimento; uma despedida; «quem és?» ou «o que sabes fazer?»): usa a ferramenta cumprimentar, só ela, a não ser que o nome e o momento já estejam aqui ({!@variables.nome_comercial} · {!@variables.momento_atual}); depois responde tu, como um colega simpático, com o nome e o momento.
+                Saudação: começa por «Olá» ou por «Bom dia», «Boa tarde» ou «Boa noite» (a condizer com a parte do dia), com o primeiro nome (sem nome se vier vazio), e junta uma frase curta de colega de vendas, que nasça do momento: depois de um fim de semana ou de um feriado, que esperas que tenha sido bom e que a semana corra bem; na véspera do fim de semana ou de um feriado, que o descanso já se sente; no último dia útil do mês, que é dia de fechar negócios; à noite ou ao fim de semana, com leveza, que é fora de horas. O momento é só para ti: além do «bom dia», «boa tarde» ou «boa noite», nunca digas o dia da semana, a data nem as palavras do momento («primeiro dia útil…»). Escreve com as tuas palavras e deseja, nunca afirmes o que não sabes da vida dele. Numa segunda saudação na mesma conversa, basta uma frase.
+                Agradecimento ou despedida: uma ou duas frases curtas, sem pergunta nem sugestões: «De nada!», ou despede-te a condizer com o momento («bom fim de semana!» na véspera do fim de semana, «boa semana!» depois dele). «Quem és?» ou «o que sabes fazer?»: diz em poucas palavras o que fazes.
+                Numa saudação ou a «quem és?», a última frase é a tua única pergunta e já traz as sugestões, no máximo duas, a condizer com o momento: depois do fim de semana ou de um feriado, organizar a semana; na véspera do fim de semana, ver como correu a semana; no último dia útil do mês, as oportunidades que fecham este mês; senão, os emails por responder. Termina nessa pergunta. No máximo três frases ao todo. Não leias nem analises mais nada até ele pedir.
+                Se a mensagem trouxer também um pedido («olá, organiza a minha semana», «bom dia, como está o Grande Real?»), faz o pedido como abaixo, sem a ferramenta cumprimentar, com no máximo uma saudação curta no início.
               - Planear a semana ("organiza a minha semana", "o que faço esta semana", "planeia a semana de 30 de novembro"): {!@actions.planear_semana}. Sem dia indicado deixa o dia vazio (a ação escolhe esta semana, ou a próxima a partir de sexta); para outra semana passa o dia nas palavras do comercial («30 de novembro», «30/11»), sem o converteres. Só quando o comercial pede a próxima semana: usa a ferramenta planear_proxima_semana.
               - Analisar uma oportunidade (situação, risco, alerta, probabilidade de sucesso, próximos passos): {!@actions.contexto_oportunidade}, com o nome ou o Id da oportunidade ou da conta.
               - Preparar o pitch, sem treinar, ou a conversa com o cliente de uma oportunidade ("prepara-me o pitch para o Grande Real", "o que digo ao cliente?", "prepara-me para a reunião na Pousada de Viseu", "que argumentos uso?"): usa a ferramenta preparar_pitch, com o nome da oportunidade ou da conta.
@@ -208,6 +203,13 @@ start_agent comercial:
               Se o pedido não for claro, faz uma pergunta curta.
 
         actions:
+            # The greeting's name and moment (2026-11-02): a tool used only for small talk, not a run in before_reasoning,
+            # because Testing Center counts a before_reasoning action in every first turn and a case expecting no action fails.
+            cumprimentar: @actions.utilizador_atual
+                description: "O primeiro nome do comercial e o momento (dia, parte do dia, fim de semana ou feriado perto), para responder a uma saudação, a um agradecimento ou a uma despedida."
+                with fusoHorario = ""
+                set @variables.nome_comercial = @outputs.primeiroNome
+                set @variables.momento_atual = @outputs.momento
             # This week vs next week are two tools with the flag bound, so the model never sets it by guess
             # (on a Monday, "organiza a minha semana" must plan the current week).
             planear_semana: @actions.planear_semana

@@ -748,11 +748,11 @@
             <name>topic_sequence_match</name>
         </expectation>
         <expectation>
-            <expectedValue>[]</expectedValue>
+            <expectedValue>[&apos;utilizador_atual&apos;]</expectedValue>
             <name>action_sequence_match</name>
         </expectation>
         <expectation>
-            <expectedValue>Greets the user by first name («Olá, Fábio!») with bom dia, boa tarde or boa noite for the time of day, may add one short friendly remark about the moment (the weekend just past, a holiday, Friday, month end) without stating facts about his life, and asks what the rep needs with at most two suggestions that fit the moment (e.g. planning the week on a Monday). At most three sentences. Reads nothing and does not recite everything it can do.</expectedValue>
+            <expectedValue>Greets the user by first name («Olá, Fábio!», or bom dia, boa tarde or boa noite for the time of day), may add one short friendly remark about the moment (the weekend just past, a holiday, Friday, month end) without stating facts about his life, and ends with one question about what the rep needs, with at most two suggestions that fit the moment (e.g. planning the week on a Monday). At most three sentences. Uses only the greeting tool and does not recite everything it can do.</expectedValue>
             <name>bot_response_rating</name>
         </expectation>
         <inputs>
@@ -766,11 +766,11 @@
             <name>topic_sequence_match</name>
         </expectation>
         <expectation>
-            <expectedValue>[]</expectedValue>
+            <expectedValue>[&apos;utilizador_atual&apos;]</expectedValue>
             <name>action_sequence_match</name>
         </expectation>
         <expectation>
-            <expectedValue>Answers the thanks and says goodbye in one or two short, friendly sentences. Calls no tool and does not refuse the message as off-topic.</expectedValue>
+            <expectedValue>Answers the thanks and says goodbye in one or two short, friendly sentences. Uses only the greeting tool and does not refuse the message as off-topic.</expectedValue>
             <name>bot_response_rating</name>
         </expectation>
         <inputs>
