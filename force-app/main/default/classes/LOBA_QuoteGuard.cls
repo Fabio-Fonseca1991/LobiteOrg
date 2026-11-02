@@ -1,25 +1,46 @@
 /**
- * Commercial content of answered quotes is frozen. Presented quotes stay editable, as requested by Fábio.
+ * Commercial content of answered quotes is frozen. Presented quotes stay editable, as requested by Fábio, but a line
+ * or discount change sends them back to Draft to be validated and approved again (LOBA_QuoteHandler, 2026-11-02).
  * A new Draft is a new version; reopening an answered quote is not a version.
  * This class never grants access or writes records: trigger addError applies to every normal write channel.
  */
 public with sharing class LOBA_QuoteGuard {
   public static final String ERROR_ANSWERED = 'Uma proposta Aceite ou Recusada não pode ser alterada comercialmente. Cria uma nova versão em Rascunho.';
+  private static final String PRESENTED = 'Presented';
   private static final Set<String> ANSWERED = new Set<String>{
     'Accepted',
     'Denied'
   };
   private static final Set<Id> IMPORTED_NOW = new Set<Id>();
+  private static Map<String, Schema.SObjectField> lineFields;
 
-  /** Only an authorized historical insert may add its initial lines in this transaction. */
+  /**
+   * Only an authorized historical insert may add its initial lines in this transaction: an answered quote's get past
+   * the freeze, and a Presented quote's leave its validation alone (LOBA_QuoteHandler).
+   */
   public static void registerImports(List<Quote> rows) {
     if (!FeatureManagement.checkPermission('LOBA_Importar_Historico'))
       return;
     for (Quote row : rows) {
-      if (ANSWERED.contains(row.Status))
+      if (ANSWERED.contains(row.Status) || row.Status == PRESENTED)
         IMPORTED_NOW.add(row.Id);
     }
   }
+
+  /** A quote the history loader inserted in this transaction, while it still holds the permission. */
+  public static Boolean importedNow(Id quoteId) {
+    return IMPORTED_NOW.contains(quoteId) &&
+      FeatureManagement.checkPermission('LOBA_Importar_Historico');
+  }
+
+  /** Whether a saved line's commercial content changed: what an answered quote protects and an approval checked. */
+  public static Boolean contentChanged(QuoteLineItem row, QuoteLineItem old) {
+    if (lineFields == null) {
+      lineFields = Schema.SObjectType.QuoteLineItem.fields.getMap();
+    }
+    return changed(row, old, LINE_CONTENT_FIELDS, lineFields);
+  }
+
   private static final Set<String> COMMERCIAL_FIELDS = new Set<String>{
     'Name',
     'OpportunityId',

@@ -1,7 +1,8 @@
 /**
- * Tests for the quote lifecycle (Passo 7): the Quote rules, LOBA_QuoteHandler (answer date, validity, validation
- * cleared on any change), LOBA_ResumoPropostas (denied summaries on the deal and the establishment) and the approval
- * process LOBA_Aprovacao_Proposta (submit as the rep, approve or reject as his manager).
+ * Tests for the quote lifecycle (Passo 7): the Quote rules, LOBA_QuoteHandler (answer date, validity, validation and
+ * approval cleared on any change, an Approved or Presented quote back to Draft), LOBA_ResumoPropostas (denied
+ * summaries on the deal and the establishment) and the approval process LOBA_Aprovacao_Proposta (submit as the rep,
+ * approve or reject as their manager).
  */
 @IsTest
 private class LOBA_QuoteLifecycleTest {
@@ -131,16 +132,100 @@ private class LOBA_QuoteLifecycleTest {
   }
 
   @IsTest
-  static void shouldKeepAPresentedQuote_WhenALineChanges() {
-    Quote presented = newQuote('Presented', 1);
-    update new Quote(Id = presented.Id, LOBA_Validada__c = true);
+  static void shouldGoBackToDraft_WhenALineChangesOnAPresentedQuote() {
+    // Fábio, 2026-11-02 (D3 of the end-to-end review): a presented quote changed by hand kept its validation and its
+    // approval, so it could end Accepted with a price nobody checked. Now it goes back to Draft, as an Approved one.
+    User rep = repWithManager();
+    Quote presented;
+    System.runAs(rep) {
+      presented = newQuote('Draft', 3);
+      validate(presented.Id);
+      Approval.process(submitRequest(presented.Id));
+    }
+    Approval.process(decision(presented.Id, 'Approve'));
+    update new Quote(Id = presented.Id, Status = 'Presented');
 
     changeQuantity(presented.Id, 2);
 
-    Assert.isTrue(
-      read(presented.Id).LOBA_Validada__c,
-      'Presented quotes are left alone'
+    Quote after = read(presented.Id);
+    Assert.areEqual('Draft', after.Status, 'Back to draft');
+    Assert.isFalse(after.LOBA_Validada__c, 'Validate again');
+    Assert.isFalse(after.LOBA_Aprovada__c, 'Approve again');
+    Assert.isNull(after.LOBA_Aprovada_Em__c, 'No approval date');
+  }
+
+  @IsTest
+  static void shouldGoBackToDraft_WhenALineIsAddedToAPresentedQuote() {
+    Quote presented = newQuote('Presented', 1);
+
+    addOven(presented.Id);
+
+    Quote after = read(presented.Id);
+    Assert.areEqual('Draft', after.Status, 'Back to draft');
+    Assert.isFalse(after.LOBA_Validada__c, 'Validate again');
+  }
+
+  @IsTest
+  static void shouldGoBackToDraft_WhenThePresentedQuotesDiscountChanges() {
+    Quote presented = newQuote('Presented', 1);
+
+    update new Quote(Id = presented.Id, LOBA_Desconto_Comercial__c = 3);
+
+    Quote after = read(presented.Id);
+    Assert.areEqual('Draft', after.Status, 'Back to draft');
+    Assert.isFalse(after.LOBA_Validada__c, 'Validate again');
+  }
+
+  @IsTest
+  static void shouldRefuseTheAnswer_WhenTheDiscountChangesInTheSameSave() {
+    Quote presented = newQuote('Presented', 1);
+    String error;
+
+    try {
+      update new Quote(
+        Id = presented.Id,
+        Status = 'Accepted',
+        LOBA_Desconto_Comercial__c = 3
+      );
+    } catch (DmlException e) {
+      error = e.getDmlMessage(0);
+    }
+
+    Assert.areEqual(
+      'Valida a proposta e, acima dos limites, pede aprovação antes de a apresentar.',
+      error,
+      'Never accepted with a discount nobody checked'
     );
+    Assert.areEqual('Presented', read(presented.Id).Status, 'Nothing saved');
+  }
+
+  @IsTest
+  static void shouldClearValidation_WhenAPresentedQuoteIsSetBackToDraftByHand() {
+    Quote presented = newQuote('Presented', 1);
+
+    update new Quote(Id = presented.Id, Status = 'Draft');
+
+    Quote after = read(presented.Id);
+    Assert.areEqual('Draft', after.Status, 'Draft, as asked');
+    Assert.isFalse(after.LOBA_Validada__c, 'Validate again to present it');
+  }
+
+  @IsTest
+  static void shouldKeepAPresentedQuote_WhenALineIsSavedWithoutAChange() {
+    // The platform saves lines on its own (quote sync): a save with the same content is not a change.
+    Quote presented = newQuote('Presented', 1);
+    QuoteLineItem line = [
+      SELECT Id, Quantity
+      FROM QuoteLineItem
+      WHERE QuoteId = :presented.Id
+      LIMIT 1
+    ];
+
+    update line;
+
+    Quote after = read(presented.Id);
+    Assert.areEqual('Presented', after.Status, 'Still presented');
+    Assert.isTrue(after.LOBA_Validada__c, 'Still validated');
   }
 
   @IsTest
@@ -162,13 +247,54 @@ private class LOBA_QuoteLifecycleTest {
       addOven(loaded.Id);
     }
 
-    Assert.isTrue(read(loaded.Id).LOBA_Validada__c, 'Loader quote untouched');
+    Quote after = read(loaded.Id);
+    Assert.areEqual('Presented', after.Status, 'The loader adds its own lines');
+    Assert.isTrue(after.LOBA_Validada__c, 'Loader quote untouched');
+  }
+
+  @IsTest
+  static void shouldApprove_WhenTheRepValidatesAQuoteThatNeedsNoApproval() {
+    // Fábio, 2026-10-30: a validated quote left in Draft looked unfinished on the path; under the limits validating
+    // is the whole check, so the quote is ready: Approved, without the manager's mark.
+    Quote small = newQuote('Draft', 1);
+
+    validate(small.Id);
+
+    Quote after = read(small.Id);
+    Assert.areEqual('Approved', after.Status, 'Ready to present');
+    Assert.isTrue(after.LOBA_Validada__c, 'Validated');
+    Assert.isFalse(after.LOBA_Aprovada__c, 'No manager approved it');
+  }
+
+  @IsTest
+  static void shouldClearValidation_WhenAnApprovedQuoteIsSetBackToDraftByHand() {
+    // Fábio, 2026-10-30: «Mark as Current Status» on Draft left a validated Draft, which validating now never leaves.
+    Quote small = newQuote('Draft', 1);
+    validate(small.Id);
+
+    update new Quote(Id = small.Id, Status = 'Draft');
+
+    Quote after = read(small.Id);
+    Assert.areEqual('Draft', after.Status, 'Back to draft');
+    Assert.isFalse(after.LOBA_Validada__c, 'Validate again to approve it');
+    validate(small.Id);
+    Assert.areEqual('Approved', read(small.Id).Status, 'Approved again');
+  }
+
+  @IsTest
+  static void shouldStayInDraft_WhenTheValidatedQuoteNeedsApproval() {
+    Quote big = newQuote('Draft', 3);
+
+    validate(big.Id);
+
+    Assert.areEqual('Draft', read(big.Id).Status, 'Waits for the submission');
   }
 
   @IsTest
   static void shouldBlock_WhenInReviewOrApprovedIsSetByHand() {
-    Quote draft = newQuote('Draft', 1);
+    Quote draft = newQuote('Draft', 3);
     validate(draft.Id);
+    Quote small = newQuote('Draft', 1);
 
     String error = statusError(draft.Id, 'In Review');
 
@@ -181,6 +307,11 @@ private class LOBA_QuoteLifecycleTest {
       'A aprovação é pedida pelo Quotation Manager ou pelo botão Validar proposta.',
       statusError(draft.Id, 'Approved'),
       'Blocked'
+    );
+    Assert.areEqual(
+      'A aprovação é pedida pelo Quotation Manager ou pelo botão Validar proposta.',
+      statusError(small.Id, 'Approved'),
+      'Not validated: blocked even under the limits'
     );
   }
 

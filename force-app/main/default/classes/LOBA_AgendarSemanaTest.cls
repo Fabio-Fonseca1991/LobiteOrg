@@ -142,6 +142,42 @@ private class LOBA_AgendarSemanaTest {
   }
 
   @IsTest
+  static void shouldNotClaimTheAlert_WhenTheNextStepIsTooFarAhead() {
+    LOBA_RiskRules.recordsOverride = LOBA_RiskTestData.riskRules();
+    Date later = Date.today().addDays(LOBA_RiskAlertCheck.nextStepDays() + 3);
+    LOBA_PlanoSemana plan = new LOBA_PlanoSemana();
+    plan.semana = LOBA_PlanoSemana.isoWeek(later);
+    plan.inicio = LOBA_PlanoSemana.mondayOf(later);
+    plan.fim = plan.inicio.addDays(4);
+    plan.geradoEm = Date.today();
+    LOBA_PlanoSemana.Item call = item(
+      LOBA_PlanoSemana.TYPE_CALL,
+      later,
+      null,
+      'Ligar a Rui Matos · Hotel Teste',
+      comercial(),
+      decisionMakerId()
+    );
+    call.alerta = true;
+    plan.itens.add(call);
+    plan.renumber();
+
+    LOBA_AgendarSemana.Response response = schedule(plan);
+
+    Assert.areEqual(1, response.tarefas, 'The call is scheduled');
+    Assert.isFalse(
+      response.mensagem.contains('deixa de escalar'),
+      'Too late to treat the alert: ' + response.mensagem
+    );
+    Assert.isTrue(
+      response.mensagem.contains(
+        'Nas oportunidades com alerta (Hotel Teste) o que agendei fica para depois de'
+      ),
+      response.mensagem
+    );
+  }
+
+  @IsTest
   static void shouldNotCreateTwice_WhenTheRepSaysOkAgain() {
     schedule(samplePlan());
 

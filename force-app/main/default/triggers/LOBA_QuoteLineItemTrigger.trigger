@@ -1,5 +1,6 @@
 /**
- * A changed quote line clears its quote's validation and approval (Passo 7). Logic in LOBA_QuoteHandler.
+ * A changed quote line clears its quote's validation and approval and sends an Approved or Presented quote back to
+ * Draft (Passo 7); an answered quote's lines are frozen. Logic in LOBA_QuoteHandler and LOBA_QuoteGuard.
  */
 trigger LOBA_QuoteLineItemTrigger on QuoteLineItem(
   before insert,
@@ -23,6 +24,10 @@ trigger LOBA_QuoteLineItemTrigger on QuoteLineItem(
       Trigger.oldMap,
       Trigger.operationType
     );
-    LOBA_QuoteHandler.onLines(Trigger.isDelete ? Trigger.old : Trigger.new);
+    LOBA_QuoteHandler.onLines(
+      Trigger.isDelete ? Trigger.old : Trigger.new,
+      Trigger.oldMap,
+      Trigger.operationType
+    );
   }
 }

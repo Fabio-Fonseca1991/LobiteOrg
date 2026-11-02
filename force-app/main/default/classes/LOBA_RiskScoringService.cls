@@ -152,25 +152,20 @@ public with sharing class LOBA_RiskScoringService {
         changed.add(record);
       }
     }
+    List<Database.SaveResult> saveResults = Database.update(
+      changed,
+      false,
+      AccessLevel.USER_MODE
+    );
+    // A deal a rule blocks would keep yesterday's risk without a trace (and never alert): log it for the admin.
+    LOBA_FalhasTecnicas.verificarResultados(
+      LOBA_FalhasTecnicas.RISCO,
+      changed,
+      saveResults
+    );
     Integer saved = 0;
-    for (
-      Database.SaveResult saveResult : Database.update(
-        changed,
-        false,
-        AccessLevel.USER_MODE
-      )
-    ) {
-      if (saveResult.isSuccess()) {
-        saved++;
-      } else {
-        System.debug(
-          LoggingLevel.WARN,
-          'LOBA risco: não foi possível gravar ' +
-            saveResult.getId() +
-            ': ' +
-            saveResult.getErrors()
-        );
-      }
+    for (Database.SaveResult saveResult : saveResults) {
+      saved += saveResult.isSuccess() ? 1 : 0;
     }
     return saved;
   }

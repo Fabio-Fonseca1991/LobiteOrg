@@ -16,6 +16,7 @@ public with sharing class LOBA_SubmeterAprovacao {
   public static final String ERROR_SUBMIT = 'O processo de aprovação não aceitou a proposta: fala com o administrador.';
   private static final String DRAFT = 'Draft';
   private static final String IN_REVIEW = 'In Review';
+  private static final String APPROVED = 'Approved';
   private static final String RECALL = 'retirar';
 
   /** The quote and what to do. */
@@ -87,6 +88,10 @@ public with sharing class LOBA_SubmeterAprovacao {
   public static String motivoParaNaoSubmeter(Quote q) {
     if (q.Status == IN_REVIEW) {
       return ERROR_PENDING;
+    }
+    // Validating approved it (LOBA_QuoteHandler): the reason is that no approval is needed.
+    if (q.Status == APPROVED && q.LOBA_Precisa_Aprovacao__c != true) {
+      return ERROR_NOT_NEEDED;
     }
     if (q.Status != DRAFT) {
       return ERROR_NOT_DRAFT;

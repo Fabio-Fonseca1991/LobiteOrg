@@ -155,12 +155,22 @@ public with sharing class LOBA_RiskAlertService {
     }
     insert as system alerts;
     List<Opportunity> stamped = new List<Opportunity>();
+    List<LOBA_FalhasTecnicas.Falha> failures = new List<LOBA_FalhasTecnicas.Falha>();
     for (LOBA_Alerta__c alert : alerts) {
       Opportunity record = candidates.get(alert.LOBA_Oportunidade__c);
-      notifyOwner(record, messages.get(record.Id));
+      if (!notifyOwner(record, messages.get(record.Id))) {
+        failures.add(
+          new LOBA_FalhasTecnicas.Falha(
+            LOBA_FalhasTecnicas.ALERTA_AVISO,
+            alert.Id,
+            StatusCode.UNKNOWN_EXCEPTION
+          )
+        );
+      }
       stamped.add(new Opportunity(Id = record.Id, LOBA_Ultimo_Alerta__c = now));
     }
     Database.update(stamped, false, AccessLevel.SYSTEM_MODE);
+    LOBA_FalhasTecnicas.registar(failures);
     return alerts.size();
   }
 
@@ -221,13 +231,16 @@ public with sharing class LOBA_RiskAlertService {
     return candidates;
   }
 
-  /** Bell notification to the owner; a failure doesn't stop the other alerts. */
-  private static void notifyOwner(
+  /**
+   * Bell notification to the owner; a failure doesn't stop the other alerts.
+   * @return False when Salesforce refused it (an inactive owner gets none and that is no failure)
+   */
+  private static Boolean notifyOwner(
     Opportunity record,
     LOBA_RiskAlertText.Message message
   ) {
     if (record.Owner?.IsActive != true) {
-      return;
+      return true;
     }
     try {
       Messaging.CustomNotification notification = new Messaging.CustomNotification();
@@ -236,6 +249,7 @@ public with sharing class LOBA_RiskAlertService {
       notification.setBody(message.body);
       notification.setTargetId(record.Id);
       notification.send(new Set<String>{ record.OwnerId });
+      return true;
     } catch (Exception e) {
       System.debug(
         LoggingLevel.WARN,
@@ -244,6 +258,7 @@ public with sharing class LOBA_RiskAlertService {
           ': ' +
           e.getMessage()
       );
+      return false;
     }
   }
 

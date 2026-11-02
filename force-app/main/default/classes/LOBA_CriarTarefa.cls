@@ -59,7 +59,7 @@ public with sharing class LOBA_CriarTarefa {
     public String hora;
     @InvocableVariable(
       label='Cliente'
-      description='A oportunidade ou a conta, pelo nome ou Id'
+      description='A oportunidade ou a conta, pelo nome ou Id; vazio quando só o contacto é dito'
     )
     public String relacionado;
     @InvocableVariable(
@@ -134,6 +134,7 @@ public with sharing class LOBA_CriarTarefa {
   // ─── Resolve: deal or account, contact, address ─────────────────────
 
   private static void resolve(List<LOBA_CriarTarefaTrabalho> works) {
+    LOBA_CriarTarefaCliente.resolve(works);
     List<String> terms = new List<String>();
     for (LOBA_CriarTarefaTrabalho work : works) {
       if (work.preparing()) {

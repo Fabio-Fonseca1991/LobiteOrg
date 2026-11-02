@@ -55,13 +55,24 @@ private class LOBA_PropostaContextoTest {
       LOBA_PropostaContexto.build(deal.Id, Date.today())
     );
 
-    Assert.isTrue(text.contains(' · Rascunho · por validar · '), text);
     Assert.isTrue(
       text.contains(
-        ' · Rascunho · validada pelo comercial · precisa de aprovação do gestor · '
+        ' · estado ' +
+          LOBA_PropostaContexto.ESTADO.get('Draft') +
+          ' · por validar · '
       ),
       text
     );
+    Assert.isTrue(
+      text.contains(
+        ' · estado ' +
+          LOBA_PropostaContexto.ESTADO.get('Draft') +
+          ' · validada pelo comercial · precisa de aprovação do gestor · '
+      ),
+      text
+    );
+    Assert.areEqual(2, text.countMatches('\nPROPOSTA nº '), 'This deal\'s two');
+    Assert.isFalse(text.contains('PROPOSTAS DESTA OPORTUNIDADE'), text);
   }
 
   @IsTest
@@ -121,11 +132,29 @@ private class LOBA_PropostaContextoTest {
     );
     Assert.areEqual(2, text.countMatches('\nREUNIÃO '), text);
     Assert.areEqual(1, text.countMatches('\nCHAMADA '), text);
-    Assert.areEqual(3, text.countMatches('\nPROPOSTA nº '), text);
+    // Fábio, 2026-10-30: «esta opp tem quotes?» listed the client's proposals of other deals as this deal's: they
+    // come under their own name, with their deal first, and the deal says it has none of its own.
+    Assert.areEqual(0, text.countMatches('\nPROPOSTA nº '), text);
+    Assert.areEqual(
+      3,
+      text.countMatches('\nOUTRA PROPOSTA DO CLIENTE nº '),
+      text
+    );
+    Assert.isTrue(
+      text.substringAfter('\nOUTRA PROPOSTA DO CLIENTE nº ')
+        .substringAfter(' · ')
+        .startsWith('oportunidade '),
+      'The other deal right after the number: ' + text
+    );
+    Assert.isTrue(
+      text.contains('\nPROPOSTAS DESTA OPORTUNIDADE: nenhuma'),
+      text
+    );
     Assert.areEqual(
       2,
-      text.countMatches(' · Recusada · ') -
-      text.countMatches('Eficiência energética'),
+      text.countMatches(
+        ' · estado ' + LOBA_PropostaContexto.ESTADO.get('Denied') + ' · '
+      ) - text.countMatches('Eficiência energética'),
       text
     );
     Assert.areEqual(1, text.countMatches('Eficiência energética'), text);

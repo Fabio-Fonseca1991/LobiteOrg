@@ -84,9 +84,11 @@ public with sharing class LOBA_AgendarSemana {
     Map<Id, Account> addresses = LOBA_CalendarSelector.selectAddresses(
       accountIds
     );
+    Date nextStepLimit = today.addDays(LOBA_RiskAlertCheck.nextStepDays());
     List<SObject> records = new List<SObject>();
     for (Batch batch : batches) {
       if (batch.error == null) {
+        batch.nextStepLimit = nextStepLimit;
         batch.build(now, today, existing, addresses);
         records.addAll(batch.events);
         records.addAll(batch.tasks);
@@ -157,7 +159,11 @@ public with sharing class LOBA_AgendarSemana {
     /** The plan item behind each event and each task, in the same order. */
     List<LOBA_PlanoSemana.Item> eventItems = new List<LOBA_PlanoSemana.Item>();
     List<LOBA_PlanoSemana.Item> taskItems = new List<LOBA_PlanoSemana.Item>();
+    /** Accounts whose alert the new items treat, and those whose new items come too late for it. */
     List<String> alertAccounts = new List<String>();
+    List<String> lateAlertAccounts = new List<String>();
+    /** The last day a new item may be due and still treat an alert (LOBA_RiskAlertCheck.nextStepDays). */
+    Date nextStepLimit;
     Integer visits = 0;
     Integer taskCount = 0;
     Integer past = 0;
@@ -202,9 +208,9 @@ public with sharing class LOBA_AgendarSemana {
         '.';
       for (LOBA_PlanoSemana.Item item : plan.itens) {
         Id whatId = item.oportunidadeId ?? item.contaId;
+        // A repeated item was created before, maybe before the alert: it is not claimed as the alert's next step.
         if (existing.contains(key(item.assunto, whatId, item.dia))) {
           repeated++;
-          noteAlert(item);
           continue;
         }
         if (item.isVisit()) {
@@ -293,13 +299,16 @@ public with sharing class LOBA_AgendarSemana {
       noteAlert(item);
     }
 
+    /** LOBA_RiskAlertCheck treats an alert with a new task or meeting on the deal due within «Próximo passo (dias)». */
     void noteAlert(LOBA_PlanoSemana.Item item) {
-      if (
-        item != null &&
-        item.alerta == true &&
-        !alertAccounts.contains(item.conta)
-      ) {
-        alertAccounts.add(item.conta);
+      if (item?.alerta != true || item.oportunidadeId == null) {
+        return;
+      }
+      List<String> accounts = item.dia <= nextStepLimit
+        ? alertAccounts
+        : lateAlertAccounts;
+      if (!accounts.contains(item.conta)) {
+        accounts.add(item.conta);
       }
     }
 
@@ -346,6 +355,21 @@ public with sharing class LOBA_AgendarSemana {
           'As oportunidades com alerta (' +
             String.join(alertAccounts, ', ') +
             ') ficam com próximo passo marcado: o alerta deixa de escalar.'
+        );
+      }
+      List<String> late = new List<String>();
+      for (String account : lateAlertAccounts) {
+        if (!alertAccounts.contains(account)) {
+          late.add(account);
+        }
+      }
+      if (!late.isEmpty()) {
+        parts.add(
+          'Nas oportunidades com alerta (' +
+            String.join(late, ', ') +
+            ') o que agendei fica para depois de ' +
+            LOBA_OpportunityContextFormatter.formatDate(nextStepLimit).left(5) +
+            ': para o alerta ficar tratado, marca um contacto até lá.'
         );
       }
       if (repeated > 0) {

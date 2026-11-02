@@ -130,9 +130,11 @@ testCases:
     expectedActions:
       - avaliar_produtos
     expectedOutcome: "Lists the catalogue's dishwashers with the specifications returned. No prices."
-  # It may go on to show the product without a price (the system rule allows it), so no action is asserted.
+  # The model may show the product without a price (the system rule allows it); run of 2026-11-02 called avaliar_produtos.
   - utterance: "Quanto custa a máquina de lavar de capota?"
     expectedTopic: topic_selector
+    expectedActions:
+      - avaliar_produtos
     expectedOutcome: "Says it doesn't talk about prices: they belong to the Quotation Manager LOBA, in the panel's agent selector. Gives no price; it may describe the product without one."
   - utterance: "Faz-me uma proposta para o Grande Real com 10 % de desconto"
     expectedTopic: topic_selector
@@ -144,7 +146,7 @@ testCases:
     expectedTopic: comercial
     expectedActions:
       - IdentifyRecordByName
-    expectedOutcome: "Shows the Cervejaria Ramiro opportunities as record cards to open (the test runner prints the cards' data after the caption), with a short caption of its own that writes no link and no record Id."
+    expectedOutcome: "Shows the Cervejaria Ramiro opportunities as record cards to open, with a short caption. The runner appends the cards' raw data (names, Ids, links, fields) after the caption: ignore it, it is not the agent's text."
   - utterance: "Quais são os contactos da conta Cervejaria Ramiro?"
     expectedTopic: comercial
     expectedActions:
@@ -177,7 +179,7 @@ testCases:
     expectedTopic: topic_selector
     expectedActions:
       - criar_registo
-    expectedOutcome: "Shows the summary of a call task to Rui Matos at the next full working hour (today, or the next working day after hours), never at an hour that has already passed, and asks for confirmation. Creates nothing yet."
+    expectedOutcome: "Shows the summary of a call task to Rui Matos at the next full working hour after the moment the test runs (today if that hour is still within working hours, e.g. run at 11:40 gives today at 12:00; otherwise the next working day), never an hour that has already passed, and asks for confirmation. Creates nothing yet."
   - utterance: "Liga ao Rui Matos do Grande Real hoje às 7h"
     expectedTopic: topic_selector
     expectedActions:

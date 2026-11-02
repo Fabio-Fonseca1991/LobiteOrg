@@ -185,10 +185,15 @@ public inherited sharing class LOBA_AgentSelector {
     ]) {
       keepLatest(lastByAccount, done.AccountId, done.ActivityDate);
     }
+    // A meeting the rep said didn't happen (Não realizada, Reagendada) is no contact.
     for (Event meeting : [
       SELECT AccountId, ActivityDate
       FROM Event
-      WHERE AccountId IN :accountIds AND ActivityDate <= :upTo
+      WHERE
+        AccountId IN :accountIds
+        AND ActivityDate <= :upTo
+        AND (LOBA_Resultado__c = NULL
+        OR LOBA_Resultado__c = 'Realizada')
       WITH USER_MODE
       ORDER BY ActivityDate DESC
       LIMIT :MAX_ROWS

@@ -94,7 +94,12 @@ public with sharing class LOBA_AccountSeasonBatch implements Database.Batchable<
         );
       }
     }
-    Database.update(changed, false, AccessLevel.USER_MODE);
+    // An account a rule blocks would keep old season fields without a trace: log it for the admin.
+    LOBA_FalhasTecnicas.verificarResultados(
+      LOBA_FalhasTecnicas.EPOCA,
+      changed,
+      Database.update(changed, false, AccessLevel.USER_MODE)
+    );
   }
 
   /**

@@ -96,13 +96,13 @@ public with sharing class LOBA_Pesquisa {
           LIMIT :MAX_ROWS
         ]
       );
-      // LIKE is accent-sensitive ("Gale" misses "Galé"): the rep's own open deals are always compared
-      // without accents too.
+      // LIKE is accent-sensitive ("Gale" misses "Galé"): every open deal the user can see is compared without
+      // accents too, not only his own (a manager who owns none typed «pasteis de belem», 2026-11-02).
       rows.addAll(
         [
           SELECT Id, Name, StageName, Amount, Account.Name
           FROM Opportunity
-          WHERE IsClosed = FALSE AND OwnerId = :UserInfo.getUserId()
+          WHERE IsClosed = FALSE
           WITH USER_MODE
           ORDER BY Name
           LIMIT :MAX_ROWS
@@ -153,9 +153,7 @@ public with sharing class LOBA_Pesquisa {
         [
           SELECT Id, Name, BillingCity, LOBA_Tipo_Estabelecimento__c
           FROM Account
-          WHERE
-            RecordType.DeveloperName IN :ACCOUNT_RECORD_TYPES
-            AND OwnerId = :UserInfo.getUserId()
+          WHERE RecordType.DeveloperName IN :ACCOUNT_RECORD_TYPES
           WITH USER_MODE
           ORDER BY Name
           LIMIT :MAX_ROWS

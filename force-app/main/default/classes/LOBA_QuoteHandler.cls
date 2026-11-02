@@ -1,10 +1,16 @@
 /**
  * The quote lifecycle around the rules and the approval process (Passo 7):
  * - Accepted or Denied: the answer date is today; Presented: valid for LOBA_Regra_Proposta__mdt's days from today.
- * - A change to a quote's discount fields, or to any of its lines, on a quote in Draft or Approved clears the rep's
- *   validation and the manager's approval and sends an Approved quote back to Draft: what was checked changed.
- *   Presented quotes remain editable. Accepted/Denied commercial content is protected by LOBA_QuoteGuard.
- * - Validating stamps who and when (the rep may tick Validada, never these two); clearing it clears them.
+ * - A change to a quote's discount fields, or to any of its lines, on a quote in Draft, Approved or Presented clears
+ *   the rep's validation and the manager's approval and sends an Approved or Presented quote back to Draft: what was
+ *   checked changed, so the rep validates it again and, above the limits, the manager approves it again (Presented
+ *   too since 2026-11-02, Fábio). A discount changed in the same save as a new status keeps that status, and the rules
+ *   refuse Presented or Accepted without the validation. An Approved or Presented quote set back to Draft by hand
+ *   loses them too. A line saved with the same commercial content (the platform's own saves) changes nothing, nor do
+ *   the lines the history loader adds to a Presented quote it inserted in the same transaction.
+ *   Accepted/Denied commercial content is protected by LOBA_QuoteGuard.
+ * - Validating stamps who and when (the rep may tick Validada, never these two); clearing it clears them. A Draft
+ *   that needs no approval is Approved when validated (without Aprovada: no manager approved it).
  * - Every change that touches the denied history refreshes the deal's and the establishment's summaries.
  * Field changes on the saved quote are made in before update; the line case updates its quotes as system, since the
  * rep may not edit the validation and approval fields.
@@ -17,7 +23,11 @@ public with sharing class LOBA_QuoteHandler {
     'Accepted',
     'Denied'
   };
-  private static final Set<String> CHECKED = new Set<String>{ DRAFT, APPROVED };
+  private static final Set<String> RESETTABLE = new Set<String>{
+    DRAFT,
+    APPROVED,
+    PRESENTED
+  };
   private static final List<Schema.SObjectField> DISCOUNT_FIELDS = new List<Schema.SObjectField>{
     Quote.LOBA_Desconto_Regra__c,
     Quote.LOBA_Desconto_Pct__c,
@@ -77,23 +87,50 @@ public with sharing class LOBA_QuoteHandler {
   }
 
   /**
-   * A changed line clears its quote's validation and approval (Draft or Approved quotes only).
-   * @param lines The lines inserted, updated or deleted
+   * A changed line clears its quote's validation and approval and sends an Approved or Presented quote back to Draft.
+   * @param lines The lines inserted, updated, deleted or undeleted
+   * @param olds Trigger.oldMap (null on insert and undelete)
+   * @param operation Trigger.operationType
    */
-  public static void onLines(List<QuoteLineItem> lines) {
+  public static void onLines(
+    List<QuoteLineItem> lines,
+    Map<Id, QuoteLineItem> olds,
+    System.TriggerOperation operation
+  ) {
     Set<Id> quoteIds = new Set<Id>();
     for (QuoteLineItem line : lines) {
+      QuoteLineItem old = operation == System.TriggerOperation.AFTER_UPDATE
+        ? olds.get(line.Id)
+        : null;
+      if (old != null && !LOBA_QuoteGuard.contentChanged(line, old)) {
+        continue;
+      }
       quoteIds.add(line.QuoteId);
+      if (old != null) {
+        quoteIds.add(old.QuoteId);
+      }
     }
+    if (quoteIds.isEmpty()) {
+      return;
+    }
+    Boolean inserted = operation == System.TriggerOperation.AFTER_INSERT;
     List<Quote> reset = new List<Quote>();
     for (Quote q : [
       SELECT Id, Status, LOBA_Validada__c, LOBA_Aprovada__c
       FROM Quote
-      WHERE Id IN :quoteIds AND Status IN :CHECKED
+      WHERE Id IN :quoteIds AND Status IN :RESETTABLE
       WITH SYSTEM_MODE
     ]) {
-      if (q.LOBA_Validada__c || q.LOBA_Aprovada__c || q.Status == APPROVED) {
-        reset.add(clear(new Quote(Id = q.Id), q.Status));
+      // The history loader's own lines on the Presented quote it has just inserted.
+      if (
+        inserted &&
+        q.Status == PRESENTED &&
+        LOBA_QuoteGuard.importedNow(q.Id)
+      ) {
+        continue;
+      }
+      if (q.LOBA_Validada__c || q.LOBA_Aprovada__c || q.Status != DRAFT) {
+        reset.add(clear(new Quote(Id = q.Id), q.Status != DRAFT));
       }
     }
     Database.update(reset, AccessLevel.SYSTEM_MODE);
@@ -117,12 +154,27 @@ public with sharing class LOBA_QuoteHandler {
           LOBA_RegrasProposta.get().validadeDias
         );
       }
+      // What was checked changed. Saved with a new status, the quote keeps it and the rules judge it.
       if (
-        q.Status == old.Status &&
-        CHECKED.contains(q.Status) &&
-        anyChanged(q, old, DISCOUNT_FIELDS)
+        RESETTABLE.contains(old.Status) && anyChanged(q, old, DISCOUNT_FIELDS)
       ) {
-        clear(q, q.Status);
+        clear(q, q.Status == old.Status && q.Status != DRAFT);
+      }
+      // Set back to Draft by hand: what was checked is open again.
+      if (
+        (old.Status == APPROVED || old.Status == PRESENTED) && q.Status == DRAFT
+      ) {
+        clear(q, false);
+      }
+      // Under the limits the rep's validation is the whole check: the quote is ready, as the path shows.
+      if (
+        q.LOBA_Validada__c == true &&
+        old.LOBA_Validada__c != true &&
+        q.Status == DRAFT &&
+        old.Status == DRAFT &&
+        q.LOBA_Precisa_Aprovacao__c != true
+      ) {
+        q.Status = APPROVED;
       }
     }
   }
@@ -132,13 +184,14 @@ public with sharing class LOBA_QuoteHandler {
     q.LOBA_Validada_Em__c = Datetime.now();
   }
 
-  private static Quote clear(Quote q, String status) {
+  /** Clears the rep's validation and the manager's approval and, when asked, sends the quote back to Draft. */
+  private static Quote clear(Quote q, Boolean backToDraft) {
     q.LOBA_Validada__c = false;
     q.LOBA_Validada_Por__c = null;
     q.LOBA_Validada_Em__c = null;
     q.LOBA_Aprovada__c = false;
     q.LOBA_Aprovada_Em__c = null;
-    if (status == APPROVED) {
+    if (backToDraft) {
       q.Status = DRAFT;
     }
     return q;

@@ -21,6 +21,8 @@
         <members>LOBA_ContextoOportunidade</members>
         <members>LOBA_ContextoOportunidadeTest</members>
         <members>LOBA_CriarTarefa</members>
+        <members>LOBA_CriarTarefaCliente</members>
+        <members>LOBA_CriarTarefaClienteTest</members>
         <members>LOBA_CriarTarefaPalavras</members>
         <members>LOBA_CriarTarefaHoraTest</members>
         <members>LOBA_CriarTarefaPalavrasTest</members>
@@ -92,6 +94,8 @@
         <members>LOBA_SinaisOportunidade</members>
         <members>LOBA_SinaisOportunidadeTest</members>
         <members>LOBA_TestDataFactory</members>
+        <members>LOBA_UtilizadorAtual</members>
+        <members>LOBA_UtilizadorAtualTest</members>
         <name>ApexClass</name>
     </types>
     <types>

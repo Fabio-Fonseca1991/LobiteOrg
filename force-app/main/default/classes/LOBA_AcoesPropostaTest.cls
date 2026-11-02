@@ -27,6 +27,13 @@ private class LOBA_AcoesPropostaTest {
     Assert.isTrue(small.sucesso, 'Erro: ' + small.erro);
     Assert.isFalse(small.precisaAprovacao, '17 800 €');
     Assert.isTrue(small.resumo.contains('podes apresentá-la'), small.resumo);
+    Assert.isTrue(
+      small.resumo.contains(
+        'está em ' + LOBA_PropostaContexto.ESTADO.get('Approved')
+      ),
+      'Under the limits validating approves it, as the path then shows: ' +
+      small.resumo
+    );
     Assert.isTrue(big.precisaAprovacao, '53 400 €');
     Assert.isTrue(
       big.resumo.endsWith(
@@ -233,6 +240,74 @@ private class LOBA_AcoesPropostaTest {
     Assert.isTrue(
       comment(big.Id).comentario.contains('sem comentário'),
       comment(big.Id).comentario
+    );
+  }
+
+  @IsTest
+  static void shouldSayTheApprovalNoLongerHolds_WhenTheQuoteChangedAfterIt() {
+    // Fábio, 2026-11-02 (D3): a change after the approval sends the quote back to Draft, while the approval history
+    // keeps the old decision, which must not read as the current one.
+    User rep = rep(true);
+    Quote big;
+    System.runAs(rep) {
+      big = newQuote(3);
+      validate(big.Id);
+      submit(big.Id, 'submeter');
+    }
+    decide(big.Id, 'Approve', 'OK');
+    update new QuoteLineItem(
+      Id = [SELECT Id FROM QuoteLineItem WHERE QuoteId = :big.Id]
+      .Id,
+      Quantity = 4
+    );
+
+    String answer;
+    System.runAs(rep) {
+      answer = comment(big.Id).comentario;
+    }
+
+    Assert.isTrue(answer.startsWith('Aprovada por '), 'The history: ' + answer);
+    Assert.isTrue(answer.contains('deixou de valer'), 'Undone: ' + answer);
+    Assert.isTrue(
+      answer.contains('ainda não foi validada nem submetida'),
+      'What it needs now: ' + answer
+    );
+  }
+
+  @IsTest
+  static void shouldReadTheQuote_WhenThereIsNoApprovalHistory() {
+    User rep = rep(true);
+    Quote small;
+    Quote big;
+    Quote loaded;
+    System.runAs(rep) {
+      small = newQuote(1);
+      big = newQuote(3);
+      loaded = newQuote(3);
+      validate(loaded.Id);
+    }
+    // Approved before Passo 7, as the sample data loads Grande Real: Aprovada ticked, no approval history.
+    update new Quote(Id = loaded.Id, LOBA_Aprovada__c = true);
+
+    String notNeeded;
+    String notValidated;
+    String approved;
+    System.runAs(rep) {
+      notNeeded = comment(small.Id).comentario;
+      notValidated = comment(big.Id).comentario;
+      approved = comment(loaded.Id).comentario;
+    }
+
+    Assert.isTrue(notNeeded.startsWith('Sem aprovação'), notNeeded);
+    Assert.isTrue(notNeeded.contains('40 000 €'), 'The limits: ' + notNeeded);
+    Assert.isTrue(
+      notValidated.contains('ainda não foi validada nem submetida'),
+      notValidated
+    );
+    Assert.isTrue(approved.startsWith('Aprovada'), approved);
+    Assert.isFalse(
+      approved.contains('não foi submetida'),
+      'Never says an approved quote was not submitted: ' + approved
     );
   }
 

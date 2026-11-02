@@ -1,5 +1,5 @@
 /** Platform adapter. Acceptance means the API accepted a request, never proof of delivery or reading. */
-public virtual class LOBA_AlertaTransport {
+public inherited sharing virtual class LOBA_AlertaTransport {
   public class Resultado {
     public Boolean aceite;
     public StatusCode codigo;

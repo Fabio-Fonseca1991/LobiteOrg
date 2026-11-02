@@ -50,3 +50,6 @@ $RECYCLE.BIN/
 # Runtime agent metadata written by `sf agent publish`; the source is aiAuthoringBundles/
 force-app/main/default/aiAgents/
 force-app/main/default/aiAgentDefinitionVersions/
+
+# Agent test runs (scripts/testes/Testar-Agentes.ps1)
+resultados-testes/

@@ -188,7 +188,7 @@ public with sharing class LOBA_PropostaPesquisa {
     return Database.queryWithBinds(
       'SELECT Id, QuoteNumber, Name, Status, TotalPrice, ExpirationDate, CreatedDate, OpportunityId, ' +
         'Opportunity.Name, Opportunity.StageName, Opportunity.SyncedQuoteId, Opportunity.RecordType.DeveloperName, ' +
-        'LOBA_Validada__c, LOBA_Aprovada__c, LOBA_Precisa_Aprovacao__c, LOBA_Substituida__c, ' +
+        'LOBA_Validada__c, LOBA_Aprovada__c, LOBA_Aprovada_Em__c, LOBA_Precisa_Aprovacao__c, LOBA_Substituida__c, ' +
         'LOBA_Motivo_Recusa__c, LOBA_Palavras_Cliente__c FROM Quote WHERE ' +
         clause +
         ' ORDER BY CreatedDate DESC, QuoteNumber DESC LIMIT 2000',

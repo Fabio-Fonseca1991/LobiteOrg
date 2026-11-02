@@ -33,8 +33,9 @@ private class LOBA_PropostasEmMassaTest {
     for (Integer i = 0; i < MANY; i++) {
       Assert.isTrue(validated[i].sucesso, 'Validated: ' + validated[i].erro);
       Assert.isTrue(presented[i].sucesso, 'Presented: ' + presented[i].erro);
+      // Under the limits, with no approval history: the answer reads the quote (review fix F1, 2026-11-02).
       Assert.isTrue(
-        comments[i].comentario.startsWith('Ainda sem decisão'),
+        comments[i].comentario.startsWith('Sem aprovação'),
         comments[i].comentario
       );
     }

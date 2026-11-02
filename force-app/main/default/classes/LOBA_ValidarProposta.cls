@@ -1,7 +1,8 @@
 /**
  * Agent action "LOBA Validar proposta" (also behind the Quote's «Validar proposta» button): the rep confirms he
  * checked the prices, the risks and the doubts; the Draft quote is marked validated, by him, now. It then says whether
- * his manager must approve before he presents it. Only a Draft; any later change to a line or discount clears it.
+ * his manager must approve before he presents it; when not, the Quote trigger has already made it Approved. Only a
+ * Draft; any later change to a line or discount clears it.
  */
 public with sharing class LOBA_ValidarProposta {
   public static final String ERROR_NOT_DRAFT = 'Só se valida uma proposta em Rascunho.';
@@ -134,7 +135,9 @@ public with sharing class LOBA_ValidarProposta {
         ' validada por ti. ' +
         (response.precisaAprovacao
           ? 'Precisa de aprovação do teu gestor antes de a apresentares.'
-          : 'Não precisa de aprovação: podes apresentá-la ao cliente.');
+          : 'Não precisa de aprovação do gestor: está em ' +
+            (LOBA_PropostaContexto.ESTADO.get(after.Status) ?? after.Status) +
+            ' e podes apresentá-la ao cliente.');
       gate(response, after);
     }
     return responses;

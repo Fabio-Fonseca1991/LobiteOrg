@@ -155,11 +155,10 @@ public with sharing class LOBA_Reagendar {
       response.erro = 'A que horas? Para reagendar a reunião preciso da hora.';
       return response;
     }
-    if (
-      day < today ||
-      (meeting && LOBA_DataHora.lisbon(day, clock) < Datetime.now())
-    ) {
-      response.erro = 'Esse dia já passou: escolhe hoje ou um dia à frente.';
+    // A task keeps only its new day: an hour the rep adds for it is not checked.
+    String tooLate = passed(day, meeting ? clock : null);
+    if (tooLate != null) {
+      response.erro = tooLate;
       return response;
     }
     Pedido pedido = new Pedido();
@@ -244,9 +243,24 @@ public with sharing class LOBA_Reagendar {
         'O pedido não é válido: diz-me outra vez o que queres reagendar.'
       );
     }
-    return pedido.tipo == LOBA_EstadoSemanaRegras.TIPO_REUNIAO
-      ? moveMeeting(pedido)
-      : moveTask(pedido);
+    Boolean meeting = pedido.tipo == LOBA_EstadoSemanaRegras.TIPO_REUNIAO;
+    Time clock;
+    try {
+      clock = meeting ? LOBA_DataHora.parseTime(pedido.hora) : null;
+    } catch (TypeException e) {
+      clock = null;
+    }
+    if (meeting && clock == null) {
+      return failed(
+        'O pedido não é válido: diz-me outra vez o que queres reagendar.'
+      );
+    }
+    // The rep may confirm long after the summary: a time that has passed by now is refused, as when preparing.
+    String tooLate = passed(pedido.dia, clock);
+    if (tooLate != null) {
+      return failed('Não mudei nada. ' + tooLate);
+    }
+    return meeting ? moveMeeting(pedido, clock) : moveTask(pedido);
   }
 
   private static Response moveTask(Pedido pedido) {
@@ -295,7 +309,7 @@ public with sharing class LOBA_Reagendar {
     );
   }
 
-  private static Response moveMeeting(Pedido pedido) {
+  private static Response moveMeeting(Pedido pedido, Time clock) {
     List<Event> records = [
       SELECT
         Id,
@@ -333,10 +347,7 @@ public with sharing class LOBA_Reagendar {
         ? DEFAULT_MINUTES
         : (Integer) ((old.EndDateTime.getTime() - old.StartDateTime.getTime()) /
           60000));
-    Datetime starts = LOBA_DataHora.lisbon(
-      pedido.dia,
-      LOBA_DataHora.parseTime(pedido.hora)
-    );
+    Datetime starts = LOBA_DataHora.lisbon(pedido.dia, clock);
     Event fresh = new Event(
       Subject = old.Subject,
       StartDateTime = starts,
@@ -384,6 +395,22 @@ public with sharing class LOBA_Reagendar {
   }
 
   // ─── Helpers ─────────────────────────────────────────────────────────
+
+  /**
+   * Why the new day or time can't be used, or null when it is still ahead.
+   * @param day The new day
+   * @param clock The new time (meetings), or null (tasks)
+   * @return «Esse dia já passou…» or «Essa hora já passou…», or null
+   */
+  private static String passed(Date day, Time clock) {
+    if (day < Date.today()) {
+      return 'Esse dia já passou: escolhe hoje ou um dia à frente.';
+    }
+    if (clock != null && LOBA_DataHora.lisbon(day, clock) < Datetime.now()) {
+      return 'Essa hora já passou: escolhe outra.';
+    }
+    return null;
+  }
 
   private static LOBA_EstadoSemanaRegras.Item itemOf(Request request) {
     if (String.isBlank(request.estado) || request.numero == null) {

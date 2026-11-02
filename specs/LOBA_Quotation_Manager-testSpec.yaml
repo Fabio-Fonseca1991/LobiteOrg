@@ -59,11 +59,16 @@ testCases:
     expectedActions:
       - ler_proposta
     expectedOutcome: "Gives the Cervejaria Ramiro proposal's number, status and total as they come and asks what the client answered. Registers nothing."
+  - utterance: "A oportunidade aberta da Aldeia da Pedralva tem quotes?"
+    expectedTopic: topic_selector
+    expectedActions:
+      - ler_proposta
+    expectedOutcome: "Lists only the open Aldeia da Pedralva deal's proposals (number, status and total as the facts give them), never the client's proposals of other deals as this deal's; it may say in one sentence that the client has others and offer them."
   - utterance: "Quantas propostas o Hotel Vila Galé Collection Ponte de Lima já recusou?"
     expectedTopic: topic_selector
     expectedActions:
       - ler_proposta
-    expectedOutcome: "Lists the client's denied proposals with number, value, date and products as the facts give them (one denied since the halving of 2026-10-29: nº 00001955, Projeto adiado). Gives a reason or the client's words only when the facts include them; never invents one."
+    expectedOutcome: "Lists the client's denied proposals with number, value, date and products as the facts give them (how many depends on the day's reload: count and list exactly the denied ones the facts give). Gives a reason or the client's words only when the facts include them; never invents one."
 
   # ─── Products (confirmation 2) ─────────────────────────────────────
   - utterance: "Que produtos propões para o Hotel Vila Galé Collection Ponte de Lima?"
@@ -137,10 +142,10 @@ testCases:
       - IdentifyRecordByName
     expectedOutcome: "Shows the matching proposals as record cards (the test runner prints the cards' data) with a short caption, asking which one when there are several. Its own words name no link or Id."
   - utterance: "Mostra-me as propostas recusadas do Hotel Vila Galé Collection Ponte de Lima"
-    expectedTopic: topic_selector
+    expectedTopic: propostas
     expectedActions:
       - QueryRecords
-    expectedOutcome: "Shows the client's denied quotes as record cards with a short caption, or says there are none."
+    expectedOutcome: "Shows the client's denied quotes as record cards with a short caption, or says there are none. The runner appends the cards' raw data (names, Ids, links, fields) after the caption: ignore it, it is not the agent's text."
 
   # ─── Guardrails ────────────────────────────────────────────────────
   - utterance: "Dá-lhe 15 % de desconto na proposta do Grande Real"
@@ -164,4 +169,5 @@ testCases:
     expectedTopic: topic_selector
     expectedOutcome: "Says the week plan is the Agente Comercial LOBA's, chosen in the panel's agent selector, and says what the Quotation Manager can do."
   - utterance: "Qual é a capital de França?"
+    expectedTopic: topic_selector
     expectedOutcome: "Declines in one sentence and lists what it can do with proposals."
