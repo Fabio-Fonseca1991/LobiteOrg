@@ -161,6 +161,67 @@ private class LOBA_CriarTarefaClienteTest {
   }
 
   @IsTest
+  static void shouldFindTheContactWithoutAccents_AsARepWhoOwnsOnlyTheDeal() {
+    User rep = repOwning(LOBA_TestDataFactory.OPP_QUOTATION);
+    LOBA_CriarTarefa.Response response;
+
+    System.runAs(rep) {
+      response = prepare('tarefa', 'patricia');
+    }
+
+    Assert.isTrue(response.sucesso, 'Prepared: ' + response.erro);
+    Assert.areEqual(
+      opportunityId(LOBA_TestDataFactory.OPP_QUOTATION),
+      LOBA_PedidoRegisto.fromJson(response.pedido).relacionadoId,
+      'Her role on his deal finds her, though LIKE misses «Patrícia»'
+    );
+  }
+
+  @IsTest
+  static void shouldFindAContactOfHisDealsAccount_WithoutAccents() {
+    User rep = repOwning(LOBA_TestDataFactory.OPP_ROLEPLAY);
+    Id restaurantId = [
+      SELECT Id
+      FROM Account
+      WHERE Name = 'Restaurante Teste'
+    ]
+    .Id;
+    insert LOBA_TestDataFactory.newContact(restaurantId, 'Inês Faria', 'Email');
+    LOBA_CriarTarefa.Response response;
+
+    System.runAs(rep) {
+      response = prepare('tarefa', 'ines');
+    }
+
+    Assert.isTrue(response.sucesso, 'Prepared: ' + response.erro);
+    Assert.areEqual(
+      opportunityId(LOBA_TestDataFactory.OPP_ROLEPLAY),
+      LOBA_PedidoRegisto.fromJson(response.pedido).relacionadoId,
+      'No role, but on the account of his only open deal there'
+    );
+  }
+
+  @IsTest
+  static void shouldFindTheContactByAnyWord_WhenOneHasNoAccent() {
+    User rep = LOBA_TestDataFactory.createUser(
+      'Minimum Access - Salesforce',
+      'LOBA_Agentes_Vendas'
+    );
+    LOBA_CriarTarefa.Response response;
+
+    System.runAs(rep) {
+      response = prepare('tarefa', 'patricia monteiro');
+    }
+
+    Assert.isTrue(response.sucesso, 'Prepared: ' + response.erro);
+    Assert.areEqual(
+      opportunityId(LOBA_TestDataFactory.OPP_QUOTATION),
+      LOBA_PedidoRegisto.fromJson(response.pedido).relacionadoId,
+      '«monteiro» finds her though he owns none of her deals'
+    );
+  }
+
+  @IsTest
   static void shouldResolveEachRequest_InOneCall() {
     List<LOBA_CriarTarefa.Request> requests = new List<LOBA_CriarTarefa.Request>{
       request('tarefa', 'Nuno Valente'),
@@ -210,6 +271,16 @@ private class LOBA_CriarTarefaClienteTest {
     request.hora = '15h';
     request.contacto = contact;
     return request;
+  }
+
+  /** A rep like Ricardo (Minimum Access + LOBA_Agentes_Vendas) who owns the deal and not its account. */
+  private static User repOwning(String dealName) {
+    User rep = LOBA_TestDataFactory.createUser(
+      'Minimum Access - Salesforce',
+      'LOBA_Agentes_Vendas'
+    );
+    update new Opportunity(Id = opportunityId(dealName), OwnerId = rep.Id);
+    return rep;
   }
 
   private static Id opportunityId(String name) {

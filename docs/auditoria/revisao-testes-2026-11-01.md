@@ -36,6 +36,11 @@ The agent's instruction and the input description now say to leave the client em
 contact (`LOBA_Agente_Comercial.agent`, needs a new version, 19). The Apex fix works without it whenever the model
 already leaves the client empty.
 
+**Follow-up after the deploy (2026-11-02):** for Ricardo, a name typed without its accent («patricia monteiro») was
+not found: `LIKE` is accent-sensitive and the fallback read only the rep's own accounts, which are all Fábio's. Fixed
+in the same class (every word a pattern; the fallback by the rep's deals) with 3 more tests as the rep; see
+`docs/passo6/build-notes.md`.
+
 ## New: second suites and a runner that repeats them
 
 | Suite (api name)                   | Spec                                                   | Cases |

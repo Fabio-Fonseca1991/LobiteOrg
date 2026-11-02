@@ -23,7 +23,7 @@ public with sharing class LOBA_CriarTarefaCliente {
     for (LOBA_CriarTarefaTrabalho work : works) {
       if (work.preparing() && String.isBlank(work.relatedText)) {
         waiting.add(work);
-        patterns.add('%' + longestWord(work.request.contacto) + '%');
+        patterns.addAll(wordPatterns(work.request.contacto));
       }
     }
     if (waiting.isEmpty()) {
@@ -88,9 +88,11 @@ public with sharing class LOBA_CriarTarefaCliente {
     }
     List<String> labels = new List<String>();
     for (Contact person : found) {
-      if (labels.size() < MAX_CANDIDATES) {
-        labels.add(person.Name + ' · ' + person.Account?.Name);
-      }
+      labels.add(person.Name + ' · ' + person.Account?.Name);
+    }
+    labels.sort();
+    while (labels.size() > MAX_CANDIDATES) {
+      labels.remove(labels.size() - 1);
     }
     work.error =
       'Há mais do que um «' +
@@ -121,28 +123,53 @@ public with sharing class LOBA_CriarTarefaCliente {
     work.relatedText = deals.isEmpty() ? person.AccountId : deals[0].Id;
   }
 
-  /** The longest word of a name, as typed (LIKE ignores case); the match in Apex then ignores accents too. */
-  private static String longestWord(String name) {
-    String longest = '';
+  /**
+   * "%word%" for each word of a name of 3 letters or more, as typed (LIKE ignores case, not accents: «patricia
+   * monteiro» still finds «Patrícia Monteiro» by «monteiro»); the match in Apex then ignores accents too.
+   */
+  private static List<String> wordPatterns(String name) {
+    List<String> patterns = new List<String>();
     for (String word : (name ?? '').trim().split('\\s+')) {
-      if (word.length() > longest.length()) {
-        longest = word;
+      if (word.length() >= 3) {
+        patterns.add('%' + word.replace('%', '\\%').replace('_', '\\_') + '%');
       }
     }
-    return longest.replace('%', '\\%').replace('_', '\\_');
+    return patterns;
   }
 
   // ─── Queries (user mode: only what the rep can see) ──────────────────
 
-  /** Contacts whose name has one of the words, and every contact of the rep's own accounts (LIKE misses accents). */
+  /**
+   * Contacts whose name has one of the words and, because LIKE misses accents («patricia» misses «Patrícia»), every
+   * contact the rep works with: a role on his deals, the accounts of his deals, his own accounts. Deals, not accounts
+   * alone: in LobiteOrg the reps own the deals and the administrator owns the accounts.
+   */
   private static List<Contact> selectContacts(List<String> patterns) {
-    Map<Id, Contact> people = new Map<Id, Contact>(
+    Id me = UserInfo.getUserId();
+    Map<Id, Contact> people = new Map<Id, Contact>();
+    if (!patterns.isEmpty()) {
+      people.putAll(
+        [
+          SELECT Id, Name, AccountId, Account.Name
+          FROM Contact
+          WHERE Name LIKE :patterns
+          WITH USER_MODE
+          ORDER BY Name
+          LIMIT :MAX_ROWS
+        ]
+      );
+    }
+    people.putAll(
       [
         SELECT Id, Name, AccountId, Account.Name
         FROM Contact
-        WHERE Name LIKE :patterns
+        WHERE
+          Id IN (
+            SELECT ContactId
+            FROM OpportunityContactRole
+            WHERE Opportunity.OwnerId = :me
+          )
         WITH USER_MODE
-        ORDER BY Name
         LIMIT :MAX_ROWS
       ]
     );
@@ -150,9 +177,18 @@ public with sharing class LOBA_CriarTarefaCliente {
       [
         SELECT Id, Name, AccountId, Account.Name
         FROM Contact
-        WHERE Account.OwnerId = :UserInfo.getUserId()
+        WHERE
+          AccountId IN (SELECT AccountId FROM Opportunity WHERE OwnerId = :me)
         WITH USER_MODE
-        ORDER BY Name
+        LIMIT :MAX_ROWS
+      ]
+    );
+    people.putAll(
+      [
+        SELECT Id, Name, AccountId, Account.Name
+        FROM Contact
+        WHERE Account.OwnerId = :me
+        WITH USER_MODE
         LIMIT :MAX_ROWS
       ]
     );
