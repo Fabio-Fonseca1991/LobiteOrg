@@ -173,6 +173,236 @@ private class LOBA_ReagendarTest {
     Assert.isTrue(response.erro.contains('já está feita'), response.erro);
   }
 
+  @IsTest
+  static void shouldRefuse_WhenTheNumberIsNotInTheStatus() {
+    LOBA_Reagendar.Response response = prepare(9, 'quinta', '10h');
+
+    Assert.isFalse(response.sucesso, 'Refused');
+    Assert.isTrue(response.erro.startsWith('Não há o item 9'), response.erro);
+  }
+
+  @IsTest
+  static void shouldRefuse_WhenTheItemIsAlreadyRescheduledOrDone() {
+    List<LOBA_EstadoSemanaRegras.Item> items = (List<LOBA_EstadoSemanaRegras.Item>) JSON.deserialize(
+      estado(),
+      List<LOBA_EstadoSemanaRegras.Item>.class
+    );
+    items[0].estado = LOBA_EstadoSemanaRegras.REAGENDADA;
+    items[1].estado = LOBA_EstadoSemanaRegras.FEITA;
+    String status = JSON.serialize(items);
+
+    Assert.areEqual(
+      '«' + MEETING + '» já está reagendada.',
+      prepareFrom(status, 1, 'quinta', '10h').erro
+    );
+    Assert.areEqual(
+      '«' + TASK + '» já está feita.',
+      prepareFrom(status, 2, 'amanhã', null).erro
+    );
+  }
+
+  @IsTest
+  static void shouldAsk_WhenTheDayOrTheMeetingsHourIsMissingOrUnclear() {
+    LOBA_Reagendar.Response noDay = prepare(2, null, null);
+    LOBA_Reagendar.Response noHour = prepare(1, 'quinta', null);
+    LOBA_Reagendar.Response unclear = prepare(1, 'quinta', 'cedo');
+
+    Assert.isTrue(noDay.erro.startsWith('Para quando?'), noDay.erro);
+    Assert.isTrue(noHour.erro.startsWith('A que horas?'), noHour.erro);
+    Assert.isTrue(unclear.erro.startsWith('Não percebi'), unclear.erro);
+    Assert.isFalse(
+      noDay.sucesso || noHour.sucesso || unclear.sucesso,
+      'Nothing prepared'
+    );
+  }
+
+  @IsTest
+  static void shouldRefuseABrokenRequest_WhenConfirming() {
+    Id meetingId = [SELECT Id FROM Event WHERE Subject = :MEETING].Id;
+    String tomorrow = String.valueOf(Date.today().addDays(1));
+    List<String> broken = new List<String>{
+      'não é um pedido',
+      '{}',
+      // A meeting without its hour, or with one that isn't an hour.
+      JSON.serialize(
+        new Map<String, Object>{
+          'recordId' => meetingId,
+          'tipo' => LOBA_EstadoSemanaRegras.TIPO_REUNIAO,
+          'dia' => tomorrow
+        }
+      ),
+      JSON.serialize(
+        new Map<String, Object>{
+          'recordId' => meetingId,
+          'tipo' => LOBA_EstadoSemanaRegras.TIPO_REUNIAO,
+          'dia' => tomorrow,
+          'hora' => 'cedo'
+        }
+      )
+    };
+
+    for (String pedido : broken) {
+      LOBA_Reagendar.Response response = confirm(pedido);
+      Assert.isFalse(response.sucesso, pedido);
+      Assert.isTrue(
+        response.erro.startsWith('O pedido não é válido'),
+        pedido + ': ' + response.erro
+      );
+    }
+    Assert.areEqual(
+      1,
+      [SELECT COUNT() FROM Event WHERE Subject = :MEETING],
+      'No new meeting'
+    );
+  }
+
+  @IsTest
+  static void shouldNotMoveTheMeeting_WhenTheRepMarkedItHeldMeanwhile() {
+    String pedido = prepare(1, 'quinta', '10h').pedido;
+    update new Event(
+      Id = [SELECT Id FROM Event WHERE Subject = :MEETING]
+      .Id,
+      LOBA_Resultado__c = 'Realizada'
+    );
+
+    LOBA_Reagendar.Response response = confirm(pedido);
+
+    Assert.isFalse(response.sucesso, 'Refused');
+    Assert.isTrue(
+      response.erro.contains('já está marcada como realizada'),
+      response.erro
+    );
+    Assert.areEqual(
+      1,
+      [SELECT COUNT() FROM Event WHERE Subject = :MEETING],
+      'No new meeting'
+    );
+  }
+
+  @IsTest
+  static void shouldSaySo_WhenTheRecordIsGoneBeforeTheConfirmation() {
+    String meetingRequest = prepare(1, 'quinta', '10h').pedido;
+    String taskRequest = prepare(2, 'amanhã', null).pedido;
+    delete [SELECT Id FROM Event WHERE Subject = :MEETING];
+    delete [SELECT Id FROM Task WHERE Subject = :TASK];
+
+    // Not «meeting» and «task»: Apex names ignore case, and those are the subjects MEETING and TASK.
+    LOBA_Reagendar.Response meetingAnswer = confirm(meetingRequest);
+    LOBA_Reagendar.Response taskAnswer = confirm(taskRequest);
+
+    Assert.isTrue(
+      meetingAnswer.erro.startsWith('Já não encontro a reunião'),
+      meetingAnswer.erro
+    );
+    Assert.isTrue(
+      taskAnswer.erro.startsWith('Já não encontro a tarefa'),
+      taskAnswer.erro
+    );
+    Assert.areEqual(
+      0,
+      [SELECT COUNT() FROM Event WHERE Subject = :MEETING],
+      'Nothing recreated'
+    );
+  }
+
+  @IsTest
+  static void shouldMoveTheReminderToo_WhenTheTaskHasOne() {
+    Task missed = [SELECT Id FROM Task WHERE Subject = :TASK];
+    missed.IsReminderSet = true;
+    missed.ReminderDateTime = Datetime.now().addHours(1);
+    update missed;
+    String pedido = prepare(2, 'amanhã', null).pedido;
+
+    LOBA_Reagendar.Response response = confirm(pedido);
+
+    Assert.isTrue(response.sucesso, 'Moved: ' + response.erro);
+    Task moved = [
+      SELECT ActivityDate, ReminderDateTime
+      FROM Task
+      WHERE Id = :missed.Id
+    ];
+    Date tomorrow = Date.today().addDays(1);
+    Assert.areEqual(tomorrow, moved.ActivityDate, 'Due tomorrow');
+    Assert.areEqual(
+      LOBA_DataHora.lisbon(tomorrow, Time.newInstance(9, 0, 0, 0)),
+      moved.ReminderDateTime,
+      'Reminder at 09:00 on the new day'
+    );
+  }
+
+  @IsTest
+  static void shouldKeepTheNotesAndTagTheNewWeek_WhenThePlannedMeetingMoves() {
+    Event missed = [SELECT Id FROM Event WHERE Subject = :MEETING];
+    missed.Description = 'Levar o catálogo.';
+    missed.LOBA_Plano_Semana__c = LOBA_PlanoSemana.isoWeek(
+      Date.today().addDays(-1)
+    );
+    update missed;
+    String pedido = prepare(1, 'quinta', '10h').pedido;
+
+    LOBA_Reagendar.Response response = confirm(pedido);
+
+    Assert.isTrue(response.sucesso, 'Rescheduled: ' + response.erro);
+    Event fresh = [
+      SELECT Description, LOBA_Plano_Semana__c
+      FROM Event
+      WHERE Subject = :MEETING AND Id != :missed.Id
+    ];
+    Assert.isTrue(
+      fresh.Description.startsWith('Levar o catálogo.\n\nReagendada de '),
+      fresh.Description
+    );
+    Assert.areEqual(
+      LOBA_PlanoSemana.isoWeek(
+        LOBA_DataHora.parseDay(
+          'quinta',
+          Date.today(),
+          LOBA_DataHora.Direction.FUTURE
+        )
+      ),
+      fresh.LOBA_Plano_Semana__c,
+      'Tagged with the new week'
+    );
+  }
+
+  @IsTest
+  static void shouldWarnAboutAWeekendAndAtMostTwoClashes() {
+    // Thursday 2 December 2027, 10:00 in Lisbon: three meetings overlap it.
+    Datetime slot = LOBA_DataHora.lisbon(
+      Date.newInstance(2027, 12, 2),
+      Time.newInstance(10, 0, 0, 0)
+    );
+    insert new List<Event>{
+      new Event(
+        Subject = 'Primeira',
+        StartDateTime = slot.addMinutes(-30),
+        EndDateTime = slot.addMinutes(30)
+      ),
+      new Event(
+        Subject = 'Segunda',
+        StartDateTime = slot,
+        EndDateTime = slot.addHours(1)
+      ),
+      new Event(
+        Subject = 'Terceira',
+        StartDateTime = slot.addMinutes(15),
+        EndDateTime = slot.addMinutes(45)
+      )
+    };
+
+    LOBA_Reagendar.Response clashes = prepare(1, '2/12/2027', '10h');
+    LOBA_Reagendar.Response saturday = prepare(2, '4/12/2027', null);
+
+    Assert.isTrue(clashes.sucesso, 'Prepared: ' + clashes.erro);
+    Assert.areEqual(
+      2,
+      clashes.resumo.countMatches('nessa hora já tens'),
+      clashes.resumo
+    );
+    Assert.isTrue(saturday.sucesso, 'Prepared: ' + saturday.erro);
+    Assert.isTrue(saturday.resumo.contains('04/12 é sábado'), saturday.resumo);
+  }
+
   /** A status where item 1 is the missed meeting and item 2 the missed task. */
   private static String estado() {
     LOBA_EstadoSemanaRegras.Item meetingItem = new LOBA_EstadoSemanaRegras.Item();
@@ -197,8 +427,17 @@ private class LOBA_ReagendarTest {
     String day,
     String hour
   ) {
+    return prepareFrom(estado(), numero, day, hour);
+  }
+
+  private static LOBA_Reagendar.Response prepareFrom(
+    String status,
+    Integer numero,
+    String day,
+    String hour
+  ) {
     LOBA_Reagendar.Request request = new LOBA_Reagendar.Request();
-    request.estado = estado();
+    request.estado = status;
     request.numero = numero;
     request.dia = day;
     request.hora = hour;
