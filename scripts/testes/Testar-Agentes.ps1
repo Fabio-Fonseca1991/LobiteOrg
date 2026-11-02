@@ -101,9 +101,10 @@ function Add-Resultado($bateria, $caso) {
   foreach ($m in @($caso.testResults)) {
     $passou = ($m.result -eq 'PASS')
     switch ($m.name) {
-      'topic_sequence_match' { $c.TopicoN++; if ($passou) { $c.Topico++ } }
-      'action_sequence_match' { $c.AcoesN++; if ($passou) { $c.Acoes++ } }
-      'bot_response_rating' { $c.RespostaN++; if ($passou) { $c.Resposta++ } }
+      # Testing Center renamed the metrics in its results (2026-11): both names are counted.
+      { $_ -in 'topic_sequence_match', 'topic_assertion' } { $c.TopicoN++; if ($passou) { $c.Topico++ } }
+      { $_ -in 'action_sequence_match', 'actions_assertion' } { $c.AcoesN++; if ($passou) { $c.Acoes++ } }
+      { $_ -in 'bot_response_rating', 'output_validation' } { $c.RespostaN++; if ($passou) { $c.Resposta++ } }
     }
     if (-not $passou) {
       $explicacao = "$($m.metricExplainability)"

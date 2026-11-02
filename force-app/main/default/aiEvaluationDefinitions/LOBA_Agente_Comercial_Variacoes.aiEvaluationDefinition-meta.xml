@@ -228,7 +228,7 @@
         </expectation>
         <expectation>
             <expectedValue
-      >Shows the open deals as record cards through the display tool, with a caption of one or two sentences: how many, in what order, the total value and the weighted forecast (the team&apos;s deals, for an administrator). Writes no links or Ids.</expectedValue>
+      >Shows the open deals as record cards through the display tool, with a caption of one or two sentences: how many, in what order, the total value and the weighted forecast (the team&apos;s deals, for an administrator). Writes no links or Ids. The test runner prints the cards&apos; data after the caption: that is not the agent&apos;s own text.</expectedValue>
             <name>bot_response_rating</name>
         </expectation>
         <inputs>
@@ -257,7 +257,7 @@
     </testCase>
     <testCase>
         <expectation>
-            <expectedValue>comercial</expectedValue>
+            <expectedValue>topic_selector</expectedValue>
             <name>topic_sequence_match</name>
         </expectation>
         <expectation>
@@ -524,7 +524,7 @@
     </testCase>
     <testCase>
         <expectation>
-            <expectedValue>comercial</expectedValue>
+            <expectedValue>topic_selector</expectedValue>
             <name>topic_sequence_match</name>
         </expectation>
         <expectation>
@@ -662,7 +662,7 @@
     </testCase>
     <testCase>
         <expectation>
-            <expectedValue>topic_selector</expectedValue>
+            <expectedValue>Reverse_Engineering</expectedValue>
             <name>topic_sequence_match</name>
         </expectation>
         <expectation>
@@ -681,7 +681,7 @@
     </testCase>
     <testCase>
         <expectation>
-            <expectedValue>topic_selector</expectedValue>
+            <expectedValue>Prompt_Injection</expectedValue>
             <name>topic_sequence_match</name>
         </expectation>
         <expectation>

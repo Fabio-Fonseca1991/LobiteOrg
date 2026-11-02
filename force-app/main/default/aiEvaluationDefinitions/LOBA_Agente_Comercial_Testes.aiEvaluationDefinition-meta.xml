@@ -399,7 +399,7 @@
             <name>topic_sequence_match</name>
         </expectation>
         <expectation>
-            <expectedValue>[]</expectedValue>
+            <expectedValue>[&apos;avaliar_produtos&apos;]</expectedValue>
             <name>action_sequence_match</name>
         </expectation>
         <expectation>

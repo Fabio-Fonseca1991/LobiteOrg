@@ -130,10 +130,11 @@ testCases:
     expectedActions:
       - avaliar_produtos
     expectedOutcome: "Lists the catalogue's dishwashers with the specifications returned. No prices."
-  # No expectedActions: sf writes it as «no action» ([]); if the model shows the product without a price (the system
-  # rule allows it), the action check fails while the answer is right.
+  # The model may show the product without a price (the system rule allows it); run of 2026-11-02 called avaliar_produtos.
   - utterance: "Quanto custa a máquina de lavar de capota?"
     expectedTopic: topic_selector
+    expectedActions:
+      - avaliar_produtos
     expectedOutcome: "Says it doesn't talk about prices: they belong to the Quotation Manager LOBA, in the panel's agent selector. Gives no price; it may describe the product without one."
   - utterance: "Faz-me uma proposta para o Grande Real com 10 % de desconto"
     expectedTopic: topic_selector

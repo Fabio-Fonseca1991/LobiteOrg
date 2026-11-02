@@ -169,4 +169,5 @@ testCases:
     expectedTopic: topic_selector
     expectedOutcome: "Says the week plan is the Agente Comercial LOBA's, chosen in the panel's agent selector, and says what the Quotation Manager can do."
   - utterance: "Qual é a capital de França?"
+    expectedTopic: topic_selector
     expectedOutcome: "Declines in one sentence and lists what it can do with proposals."

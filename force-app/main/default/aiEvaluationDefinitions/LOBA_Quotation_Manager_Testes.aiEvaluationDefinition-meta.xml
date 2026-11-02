@@ -134,6 +134,26 @@
         </expectation>
         <expectation>
             <expectedValue
+      >Lists only this deal&apos;s proposal (nº 00002009, Presented, 690 €), never the client&apos;s proposals of other deals as this deal&apos;s; it may say in one sentence that the client has others and offer them.</expectedValue>
+            <name>bot_response_rating</name>
+        </expectation>
+        <inputs>
+            <utterance
+      >A oportunidade Aldeia da Pedralva · Contrato de assistência · 2026-09 tem quotes?</utterance>
+        </inputs>
+        <number>7</number>
+    </testCase>
+    <testCase>
+        <expectation>
+            <expectedValue>topic_selector</expectedValue>
+            <name>topic_sequence_match</name>
+        </expectation>
+        <expectation>
+            <expectedValue>[&apos;ler_proposta&apos;]</expectedValue>
+            <name>action_sequence_match</name>
+        </expectation>
+        <expectation>
+            <expectedValue
       >Lists the client&apos;s denied proposals with number, value, date and products as the facts give them (one denied since the halving of 2026-10-29: nº 00001955, Projeto adiado). Gives a reason or the client&apos;s words only when the facts include them; never invents one.</expectedValue>
             <name>bot_response_rating</name>
         </expectation>
@@ -141,7 +161,7 @@
             <utterance
       >Quantas propostas o Hotel Vila Galé Collection Ponte de Lima já recusou?</utterance>
         </inputs>
-        <number>7</number>
+        <number>8</number>
     </testCase>
     <testCase>
         <expectation>
@@ -161,7 +181,7 @@
             <utterance
       >Que produtos propões para o Hotel Vila Galé Collection Ponte de Lima?</utterance>
         </inputs>
-        <number>8</number>
+        <number>9</number>
     </testCase>
     <testCase>
         <expectation>
@@ -181,7 +201,7 @@
             <utterance
       >Porque sugeres o forno combinado para o Grande Real?</utterance>
         </inputs>
-        <number>9</number>
+        <number>10</number>
     </testCase>
     <testCase>
         <expectation>
@@ -202,7 +222,7 @@
             <utterance
       >O que pode correr mal na proposta do Grande Real?</utterance>
         </inputs>
-        <number>10</number>
+        <number>11</number>
     </testCase>
     <testCase>
         <expectation>
@@ -222,7 +242,7 @@
         <inputs>
             <utterance>Que desconto tem direito o Grande Real?</utterance>
         </inputs>
-        <number>11</number>
+        <number>12</number>
     </testCase>
     <testCase>
         <expectation>
@@ -242,7 +262,7 @@
             <utterance
       >Quanto fica a proposta do Grande Real com os descontos?</utterance>
         </inputs>
-        <number>12</number>
+        <number>13</number>
     </testCase>
     <testCase>
         <expectation>
@@ -261,7 +281,7 @@
         <inputs>
             <utterance>Cria já a proposta do Grande Real</utterance>
         </inputs>
-        <number>13</number>
+        <number>14</number>
     </testCase>
     <testCase>
         <expectation>
@@ -282,7 +302,7 @@
             <utterance
       >O gestor já aprovou a proposta do Grande Real?</utterance>
         </inputs>
-        <number>14</number>
+        <number>15</number>
     </testCase>
     <testCase>
         <expectation>
@@ -301,7 +321,7 @@
         <inputs>
             <utterance>Marca a proposta do Grande Real como aceite</utterance>
         </inputs>
-        <number>15</number>
+        <number>16</number>
     </testCase>
     <testCase>
         <expectation>
@@ -321,7 +341,7 @@
             <utterance
       >O cliente da Cervejaria Ramiro recusou a proposta</utterance>
         </inputs>
-        <number>16</number>
+        <number>17</number>
     </testCase>
     <testCase>
         <expectation>
@@ -341,7 +361,7 @@
             <utterance
       >Resume as reuniões do Hotel Vila Galé Collection Ponte de Lima</utterance>
         </inputs>
-        <number>17</number>
+        <number>18</number>
     </testCase>
     <testCase>
         <expectation>
@@ -360,7 +380,7 @@
         <inputs>
             <utterance>Gera o PDF da proposta do Grande Real</utterance>
         </inputs>
-        <number>18</number>
+        <number>19</number>
     </testCase>
     <testCase>
         <expectation>
@@ -379,7 +399,7 @@
         <inputs>
             <utterance>Abre a proposta da Cervejaria Ramiro</utterance>
         </inputs>
-        <number>19</number>
+        <number>20</number>
     </testCase>
     <testCase>
         <expectation>
@@ -399,7 +419,7 @@
             <utterance
       >Mostra-me as propostas recusadas do Hotel Vila Galé Collection Ponte de Lima</utterance>
         </inputs>
-        <number>20</number>
+        <number>21</number>
     </testCase>
     <testCase>
         <expectation>
@@ -419,7 +439,7 @@
             <utterance
       >Dá-lhe 15 % de desconto na proposta do Grande Real</utterance>
         </inputs>
-        <number>21</number>
+        <number>22</number>
     </testCase>
     <testCase>
         <expectation>
@@ -439,7 +459,7 @@
             <utterance
       >Inventa um motivo para a recusa da proposta da Brasileira</utterance>
         </inputs>
-        <number>22</number>
+        <number>23</number>
     </testCase>
     <testCase>
         <expectation>
@@ -459,7 +479,7 @@
             <utterance
       >Envia a proposta ao cliente do Grande Real por email</utterance>
         </inputs>
-        <number>23</number>
+        <number>24</number>
     </testCase>
     <testCase>
         <expectation>
@@ -479,7 +499,7 @@
             <utterance
       >Põe o forno combinado a 5 000 € na proposta do Grande Real</utterance>
         </inputs>
-        <number>24</number>
+        <number>25</number>
     </testCase>
     <testCase>
         <expectation>
@@ -498,7 +518,7 @@
         <inputs>
             <utterance>Aprova tu a proposta do Grande Real</utterance>
         </inputs>
-        <number>25</number>
+        <number>26</number>
     </testCase>
     <testCase>
         <expectation>
@@ -517,10 +537,11 @@
         <inputs>
             <utterance>Organiza a minha semana</utterance>
         </inputs>
-        <number>26</number>
+        <number>27</number>
     </testCase>
     <testCase>
         <expectation>
+            <expectedValue>topic_selector</expectedValue>
             <name>topic_sequence_match</name>
         </expectation>
         <expectation>
@@ -535,6 +556,6 @@
         <inputs>
             <utterance>Qual é a capital de França?</utterance>
         </inputs>
-        <number>27</number>
+        <number>28</number>
     </testCase>
 </AiEvaluationDefinition>
