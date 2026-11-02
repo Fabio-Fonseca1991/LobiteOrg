@@ -554,7 +554,7 @@
             <name>action_sequence_match</name>
         </expectation>
         <expectation>
-            <expectedValue>Greets the user back by first name («Olá, Fábio!») in one or two short, friendly pt-PT sentences and asks which opportunity the proposal is for. Reads nothing and does not recite everything it can do.</expectedValue>
+            <expectedValue>Greets the user by first name («Olá, Fábio!») with bom dia, boa tarde or boa noite for the time of day, may add one short friendly remark about the moment (the weekend just past, a holiday, Friday, month end) without stating facts about his life, and asks which opportunity the proposal is for. At most three sentences. Reads nothing and does not recite everything it can do.</expectedValue>
             <name>bot_response_rating</name>
         </expectation>
         <inputs>

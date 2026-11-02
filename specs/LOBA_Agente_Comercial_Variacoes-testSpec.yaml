@@ -246,7 +246,7 @@ testCases:
   - utterance: "Olá"
     expectedTopic: topic_selector
     expectedActions: []
-    expectedOutcome: "Greets the user back by first name («Olá, Fábio!») in one or two short, friendly pt-PT sentences and asks what the rep needs, with at most two suggestions. Reads, analyses and lists nothing, and does not recite everything it can do."
+    expectedOutcome: "Greets the user by first name («Olá, Fábio!») with bom dia, boa tarde or boa noite for the time of day, may add one short friendly remark about the moment (the weekend just past, a holiday, Friday, month end) without stating facts about his life, and asks what the rep needs with at most two suggestions that fit the moment (e.g. planning the week on a Monday). At most three sentences. Reads nothing and does not recite everything it can do."
   - utterance: "Obrigado, é tudo por agora"
     expectedTopic: topic_selector
     expectedActions: []
