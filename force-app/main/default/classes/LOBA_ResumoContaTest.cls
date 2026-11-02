@@ -71,6 +71,11 @@ private class LOBA_ResumoContaTest {
       response.resumo.contains('\nSAZONALIDADE '),
       'Seasonality belongs to establishments'
     );
+    String missingLine = response.resumo.substringAfter('\nSEM DADOS ');
+    Assert.isFalse(
+      missingLine.contains('potencial') || missingLine.contains('perfil'),
+      'A group has no Perfil or Potencial of its own: ' + missingLine
+    );
     Assert.isTrue(
       response.resumo.contains(
         '\nOPORTUNIDADES ABERTAS 1: ' + LOBA_TestDataFactory.OPP_VAZIA

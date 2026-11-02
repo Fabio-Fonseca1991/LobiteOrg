@@ -191,6 +191,47 @@ private class LOBA_RiskScoringBatchTest {
     return [SELECT Id FROM Opportunity WHERE Name = :name LIMIT 1].Id;
   }
 
+  @IsTest
+  static void shouldLogTheDeal_WhenItsRiskCannotBeSaved() {
+    LOBA_RiskRules.recordsOverride = LOBA_RiskTestData.riskRules();
+    Opportunity comercial = [
+      SELECT Id, AccountId
+      FROM Opportunity
+      WHERE Name = :LOBA_TestDataFactory.OPP_COMERCIAL
+      LIMIT 1
+    ];
+    // LOBA_Conta_Com_Tipologia runs on every save: once the hotel loses its tipologia, no save of the deal passes.
+    update new Account(
+      Id = comercial.AccountId,
+      LOBA_Tipo_Estabelecimento__c = null
+    );
+
+    Test.startTest();
+    Integer saved = LOBA_RiskScoringService.scoreAndSave(
+      new Set<Id>{ comercial.Id }
+    );
+    Test.stopTest();
+
+    Assert.areEqual(0, saved, 'Blocked by the rule');
+    List<LOBA_Falha_Tecnica__c> failures = [
+      SELECT LOBA_Operacao__c, LOBA_Registo_Id__c, LOBA_Codigo__c
+      FROM LOBA_Falha_Tecnica__c
+    ];
+    Assert.isFalse(failures.isEmpty(), 'The failure leaves a trace');
+    for (LOBA_Falha_Tecnica__c failure : failures) {
+      Assert.areEqual(LOBA_FalhasTecnicas.RISCO, failure.LOBA_Operacao__c);
+      Assert.areEqual(
+        String.valueOf(comercial.Id),
+        failure.LOBA_Registo_Id__c,
+        'The deal, not a null Id'
+      );
+      Assert.areEqual(
+        'FIELD_CUSTOM_VALIDATION_EXCEPTION',
+        failure.LOBA_Codigo__c
+      );
+    }
+  }
+
   private static Opportunity risk(String name) {
     return [
       SELECT LOBA_Risco_Score__c, LOBA_Risco_Nivel__c, LOBA_Risco_Motivos__c

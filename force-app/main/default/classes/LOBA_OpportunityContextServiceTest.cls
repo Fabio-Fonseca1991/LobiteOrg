@@ -49,6 +49,28 @@ private class LOBA_OpportunityContextServiceTest {
   }
 
   @IsTest
+  static void shouldIgnoreMeetingsThatDidNotHappen_WhenCountingActivity() {
+    Id quotationId = opportunityId(LOBA_TestDataFactory.OPP_QUOTATION);
+    Event missed = LOBA_TestDataFactory.newMeeting(quotationId, null, 1);
+    missed.LOBA_Resultado__c = 'Nao realizada';
+    Event moved = LOBA_TestDataFactory.newMeeting(quotationId, null, 2);
+    moved.LOBA_Resultado__c = 'Reagendada';
+    insert new List<Event>{ missed, moved };
+
+    Test.startTest();
+    LOBA_OpportunityContext context = LOBA_OpportunityContextService.getContext(
+      quotationId
+    );
+    Test.stopTest();
+
+    Assert.areEqual(
+      LOBA_TestDataFactory.QUOTATION_LAST_MEETING_DAYS_AGO,
+      context.daysSinceLastActivity,
+      'A meeting the rep said did not happen, or moved, is no contact: still the technical visit'
+    );
+  }
+
+  @IsTest
   static void shouldCountDaysInStageFromCreation_WhenStageNeverChanged() {
     Id comercialId = opportunityId(LOBA_TestDataFactory.OPP_COMERCIAL);
 

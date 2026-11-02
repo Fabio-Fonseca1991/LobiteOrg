@@ -310,18 +310,20 @@ public with sharing class LOBA_ResumoContaTexto {
     );
   }
 
+  /** Perfil and Potencial are an establishment's (their formulas read its tipologia): a group never has them. */
   private static List<String> missing(Account record) {
     List<String> missing = new List<String>();
-    if (record.LOBA_Potencial__c == null) {
+    Boolean establishment = record.RecordType?.DeveloperName != ENTITY;
+    if (establishment && record.LOBA_Potencial__c == null) {
       missing.add('potencial');
     }
-    if (String.isBlank(record.LOBA_Perfil__c)) {
+    if (establishment && String.isBlank(record.LOBA_Perfil__c)) {
       missing.add('perfil');
     }
     if (record.LOBA_Regiao__c == null) {
       missing.add('região');
     }
-    if (record.RecordType?.DeveloperName != ENTITY) {
+    if (establishment) {
       if (record.LOBA_Tipo_Estabelecimento__c == null) {
         missing.add('tipo de estabelecimento');
       }

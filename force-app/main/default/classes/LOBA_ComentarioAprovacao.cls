@@ -1,6 +1,8 @@
 /**
  * Agent action "LOBA Comentário da aprovação" (Passo 7): the manager's latest decision on a quote, who, when and his
- * comment, read from the standard approval history (a rejection's comment lives only there). Read-only.
+ * comment, read from the standard approval history (a rejection's comment lives only there). Without history it reads
+ * the quote itself: approved before the Quotation Manager (the sample data ticks Aprovada and can't load history
+ * rows), no approval needed, not validated yet, or validated and not submitted. Read-only.
  */
 public with sharing class LOBA_ComentarioAprovacao {
   private static final Map<String, String> DECISION = new Map<String, String>{
@@ -104,9 +106,7 @@ public with sharing class LOBA_ComentarioAprovacao {
 
   private static String latest(Quote q, ProcessInstance process) {
     if (process == null) {
-      return 'Ainda sem decisão: a proposta nº ' +
-        q.QuoteNumber +
-        ' não foi submetida para aprovação.';
+      return withoutHistory(q);
     }
     for (ProcessInstanceStep step : process.Steps) {
       if (DECISION.containsKey(step.StepStatus)) {
@@ -123,5 +123,43 @@ public with sharing class LOBA_ComentarioAprovacao {
     return 'Ainda sem decisão do gestor: em aprovação desde ' +
       LOBA_OpportunityContextFormatter.formatDate(process.CreatedDate.date()) +
       '.';
+  }
+
+  /**
+   * What the quote itself says when it has no approval history. Grande Real's quote was approved before Passo 7: the
+   * agent must not say it was never submitted (2026-11-02).
+   */
+  private static String withoutHistory(Quote q) {
+    String quote = 'a proposta nº ' + q.QuoteNumber;
+    if (q.LOBA_Aprovada__c == true) {
+      return 'Aprovada' +
+        (q.LOBA_Aprovada_Em__c == null
+          ? ''
+          : ' a ' +
+            LOBA_OpportunityContextFormatter.formatDate(
+              q.LOBA_Aprovada_Em__c.date()
+            )) +
+        ': ' +
+        quote +
+        ' está aprovada pelo gestor, sem histórico de aprovação no Salesforce (aprovação anterior ao Quotation Manager), por isso sem comentário.';
+    }
+    if (q.LOBA_Precisa_Aprovacao__c != true) {
+      LOBA_RegrasProposta.Limites limits = LOBA_RegrasProposta.get();
+      return 'Sem aprovação: ' +
+        quote +
+        ' não precisa de aprovação do gestor (total até ' +
+        LOBA_OpportunityContextFormatter.formatMoney(limits.limiteAprovacao) +
+        ' e descontos até ' +
+        LOBA_PropostaContexto.num(limits.descontoSemAprovacao) +
+        ' %).';
+    }
+    if (q.LOBA_Validada__c != true) {
+      return 'Ainda sem decisão: ' +
+        quote +
+        ' precisa de aprovação do gestor, mas ainda não foi validada nem submetida.';
+    }
+    return 'Ainda sem decisão: ' +
+      quote +
+      ' está validada e precisa de aprovação do gestor, mas ainda não foi submetida.';
   }
 }

@@ -243,6 +243,72 @@ private class LOBA_DataHoraTest {
   }
 
   @IsTest
+  static void shouldReadHoursAndMinutesSaidInWords() {
+    Map<String, Time> expected = new Map<String, Time>{
+      'às duas da tarde' => Time.newInstance(14, 0, 0, 0),
+      'às dez' => Time.newInstance(10, 0, 0, 0),
+      'onze e meia' => Time.newInstance(11, 30, 0, 0),
+      'dez e vinte' => Time.newInstance(10, 20, 0, 0),
+      'três e vinte e cinco da tarde' => Time.newInstance(15, 25, 0, 0),
+      'onze menos um quarto' => Time.newInstance(10, 45, 0, 0),
+      '15 e 20' => Time.newInstance(15, 20, 0, 0),
+      '11 menos 10' => Time.newInstance(10, 50, 0, 0),
+      'meio-dia e cinco' => Time.newInstance(12, 5, 0, 0),
+      '10 e meia.' => Time.newInstance(10, 30, 0, 0)
+    };
+    for (String text : expected.keySet()) {
+      Assert.areEqual(expected.get(text), LOBA_DataHora.parseTime(text), text);
+    }
+  }
+
+  @IsTest
+  static void shouldCountDaysFromToday() {
+    Assert.areEqual(
+      WEDNESDAY.addDays(3),
+      LOBA_DataHora.parseDay('daqui a 3 dias', WEDNESDAY, FUTURE),
+      'In 3 days'
+    );
+    Assert.areEqual(
+      WEDNESDAY.addDays(7),
+      LOBA_DataHora.parseDay('daqui a uma semana', WEDNESDAY, FUTURE),
+      'In a week'
+    );
+    Assert.areEqual(
+      WEDNESDAY.addDays(14),
+      LOBA_DataHora.parseDay('dentro de duas semanas', WEDNESDAY, FUTURE),
+      'In two weeks'
+    );
+  }
+
+  @IsTest
+  static void shouldSkipAHoliday_WhenLookingForTheSoonestHour() {
+    // Tuesday 1 December 2026 is a national holiday (Restauração da Independência), in Business Hours LOBA Portugal.
+    Datetime mondayEvening = LOBA_DataHora.nextWorkingHour(
+      LOBA_DataHora.lisbon(
+        Date.newInstance(2026, 11, 30),
+        Time.newInstance(20, 0, 0, 0)
+      )
+    );
+    Datetime holidayMorning = LOBA_DataHora.nextWorkingHour(
+      LOBA_DataHora.lisbon(
+        Date.newInstance(2026, 12, 1),
+        Time.newInstance(10, 0, 0, 0)
+      )
+    );
+
+    for (
+      Datetime soonest : new List<Datetime>{ mondayEvening, holidayMorning }
+    ) {
+      Assert.areEqual(
+        Date.newInstance(2026, 12, 2),
+        LOBA_DataHora.lisbonDay(soonest),
+        'Wednesday'
+      );
+      Assert.areEqual('09:00', LOBA_DataHora.lisbonTime(soonest), '09:00');
+    }
+  }
+
+  @IsTest
   static void shouldRefuseWordsThatAreNotATime() {
     for (String text : new List<String>{ 'cedo', '25h', '10:75' }) {
       try {

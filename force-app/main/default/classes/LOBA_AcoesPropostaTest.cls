@@ -244,6 +244,43 @@ private class LOBA_AcoesPropostaTest {
   }
 
   @IsTest
+  static void shouldReadTheQuote_WhenThereIsNoApprovalHistory() {
+    User rep = rep(true);
+    Quote small;
+    Quote big;
+    Quote loaded;
+    System.runAs(rep) {
+      small = newQuote(1);
+      big = newQuote(3);
+      loaded = newQuote(3);
+      validate(loaded.Id);
+    }
+    // Approved before Passo 7, as the sample data loads Grande Real: Aprovada ticked, no approval history.
+    update new Quote(Id = loaded.Id, LOBA_Aprovada__c = true);
+
+    String notNeeded;
+    String notValidated;
+    String approved;
+    System.runAs(rep) {
+      notNeeded = comment(small.Id).comentario;
+      notValidated = comment(big.Id).comentario;
+      approved = comment(loaded.Id).comentario;
+    }
+
+    Assert.isTrue(notNeeded.startsWith('Sem aprovação'), notNeeded);
+    Assert.isTrue(notNeeded.contains('40 000 €'), 'The limits: ' + notNeeded);
+    Assert.isTrue(
+      notValidated.contains('ainda não foi validada nem submetida'),
+      notValidated
+    );
+    Assert.isTrue(approved.startsWith('Aprovada'), approved);
+    Assert.isFalse(
+      approved.contains('não foi submetida'),
+      'Never says an approved quote was not submitted: ' + approved
+    );
+  }
+
+  @IsTest
   static void shouldPresentAndDenyWithTheReasonInTheRepsWords() {
     User rep = rep(true);
     Quote small;

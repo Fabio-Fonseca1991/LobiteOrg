@@ -92,10 +92,15 @@ public inherited sharing class LOBA_PropostaSelector {
     Datetime now,
     Integer max
   ) {
+    // Only meetings that took place: not the ones the rep said didn't happen (Não realizada, Reagendada).
     return [
       SELECT Id, Subject, ActivityDateTime, ActivityDate, Description, Who.Name
       FROM Event
-      WHERE WhatId = :opportunityId AND ActivityDateTime < :now
+      WHERE
+        WhatId = :opportunityId
+        AND ActivityDateTime < :now
+        AND (LOBA_Resultado__c = NULL
+        OR LOBA_Resultado__c = 'Realizada')
       WITH USER_MODE
       ORDER BY ActivityDateTime DESC
       LIMIT :max

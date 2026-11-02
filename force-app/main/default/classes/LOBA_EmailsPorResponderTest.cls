@@ -210,6 +210,25 @@ private class LOBA_EmailsPorResponderTest {
   }
 
   @IsTest
+  static void shouldKeepEmail_WhenTheMeetingWithTheSenderDidNotHappen() {
+    Event meeting = LOBA_TestDataFactory.newMeeting(
+      dealIds().get(LOBA_TestDataFactory.OPP_QUOTATION),
+      contactIds().get(PATRICIA),
+      0
+    );
+    meeting.ActivityDateTime = Datetime.now().addMinutes(-30);
+    meeting.LOBA_Resultado__c = 'Nao realizada';
+    insert meeting;
+
+    LOBA_EmailsPorResponder.Response response = listEmails(null);
+
+    Assert.isTrue(
+      response.lista.contains(PATRICIA),
+      'A meeting that did not happen answers nothing: ' + response.lista
+    );
+  }
+
+  @IsTest
   static void shouldDropEmail_WhenMarkedReplied() {
     EmailMessage revision = [
       SELECT Id

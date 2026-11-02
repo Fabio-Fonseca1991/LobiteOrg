@@ -119,7 +119,8 @@ public inherited sharing class LOBA_OpportunityContextSelector {
   }
 
   /**
-   * Meetings on the opportunities up to a date, newest first.
+   * Meetings on the opportunities up to a date, newest first, without the ones the rep said didn't happen
+   * (Resultado «Não realizada» or «Reagendada»): those are no contact with the client.
    * @param opportunityIds Opportunity Ids
    * @param upTo Last meeting date to include (today)
    * @return Events with their date
@@ -134,7 +135,11 @@ public inherited sharing class LOBA_OpportunityContextSelector {
     return [
       SELECT Id, WhatId, ActivityDate
       FROM Event
-      WHERE WhatId IN :opportunityIds AND ActivityDate <= :upTo
+      WHERE
+        WhatId IN :opportunityIds
+        AND ActivityDate <= :upTo
+        AND (LOBA_Resultado__c = NULL
+        OR LOBA_Resultado__c = 'Realizada')
       WITH USER_MODE
       ORDER BY ActivityDate DESC
     ];

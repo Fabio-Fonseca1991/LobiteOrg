@@ -12,6 +12,12 @@ public without sharing class LOBA_FalhasTecnicas {
   public static final String ALERTA_ESTADO = 'ALERTA_ESTADO';
   /** The quote's PDF wasn't rendered or saved (LOBA_GerarPdf); the step holds the exception type. */
   public static final String PDF_PROPOSTA = 'PDF_PROPOSTA';
+  /** The daily risk run couldn't save a deal's score (LOBA_RiskScoringService), e.g. a validation rule blocked it. */
+  public static final String RISCO = 'RISCO';
+  /** The daily season run couldn't save an account's season fields (LOBA_AccountSeasonBatch). */
+  public static final String EPOCA = 'EPOCA';
+  /** The bell sent to the owner when an alert opens wasn't accepted (LOBA_RiskAlertService); not recoverable. */
+  public static final String ALERTA_AVISO = 'ALERTA_AVISO';
   private static final Set<String> OPERATIONS = new Set<String>{
     PROPOSTAS_OPORTUNIDADE,
     PROPOSTAS_CONTA,
@@ -19,7 +25,10 @@ public without sharing class LOBA_FalhasTecnicas {
     ALERTA_EMAIL,
     ALERTA_NOTIFICACAO,
     ALERTA_ESTADO,
-    PDF_PROPOSTA
+    PDF_PROPOSTA,
+    RISCO,
+    EPOCA,
+    ALERTA_AVISO
   };
 
   public class Falha {

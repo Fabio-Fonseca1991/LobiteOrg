@@ -8,6 +8,7 @@
     "test": "npm run test:unit",
     "test:unit": "sfdx-lwc-jest",
     "test:agentes": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/testes/Testar-Agentes.ps1",
+    "demo:reset": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/demo/Repor-Demo.ps1",
     "test:unit:watch": "sfdx-lwc-jest --watch",
     "test:unit:debug": "sfdx-lwc-jest --debug",
     "test:unit:coverage": "sfdx-lwc-jest --coverage",

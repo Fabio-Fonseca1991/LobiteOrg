@@ -63,13 +63,7 @@ public inherited sharing class LOBA_RiskAlertCheck {
         : since;
     }
     Set<Id> opportunityIds = alertsByOpportunity.keySet();
-    Integer nextStepDays = LOBA_RiskRules.load()
-      .setting(
-        LOBA_RiskRules.SETTING_NEXT_STEP_DAYS,
-        null,
-        DEFAULT_NEXT_STEP_DAYS
-      )
-      .intValue();
+    Integer nextStepDays = nextStepDays();
 
     for (Task task : [
       SELECT WhatId, CreatedDate, IsClosed, ActivityDate
@@ -272,6 +266,20 @@ public inherited sharing class LOBA_RiskAlertCheck {
         treatments.put(alert.Id, treatment);
       }
     }
+  }
+
+  /**
+   * How far ahead a new task or meeting may be due and still treat an alert as its next step.
+   * @return «Próximo passo (dias)» from LOBA_Regra_Risco__mdt, 7 by default
+   */
+  public static Integer nextStepDays() {
+    return LOBA_RiskRules.load()
+      .setting(
+        LOBA_RiskRules.SETTING_NEXT_STEP_DAYS,
+        null,
+        DEFAULT_NEXT_STEP_DAYS
+      )
+      .intValue();
   }
 
   private static Boolean isNextStep(

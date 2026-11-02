@@ -46,6 +46,51 @@ public with sharing class LOBA_DataHora {
     'ontem' => -1,
     'anteontem' => -2
   };
+  /** "daqui a 3 dias", "daqui a uma semana", "dentro de duas semanas". */
+  private static final Pattern IN_DAYS = Pattern.compile(
+    '^(?:daqui a|dentro de) ([a-z0-9]+) (dia|dias|semana|semanas)$'
+  );
+  /** Numbers said in words, without accents: hours ("às duas da tarde") and counts ("daqui a três dias"). */
+  private static final Map<String, Integer> NUMBER_WORDS = new Map<String, Integer>{
+    'um' => 1,
+    'uma' => 1,
+    'dois' => 2,
+    'duas' => 2,
+    'tres' => 3,
+    'quatro' => 4,
+    'cinco' => 5,
+    'seis' => 6,
+    'sete' => 7,
+    'oito' => 8,
+    'nove' => 9,
+    'dez' => 10,
+    'onze' => 11,
+    'doze' => 12,
+    'quinze' => 15
+  };
+  /** Minutes said after the hour; the longest phrase found wins ("e vinte e cinco" over "e vinte" and "e cinco"). */
+  private static final Map<String, Integer> MINUTE_WORDS = new Map<String, Integer>{
+    'e cinco' => 5,
+    'e dez' => 10,
+    'e um quarto' => 15,
+    'e quarto' => 15,
+    'e vinte' => 20,
+    'e vinte e cinco' => 25,
+    'e meia' => 30,
+    'e trinta' => 30,
+    'e trinta e cinco' => 35,
+    'e quarenta' => 40,
+    'e quarenta e cinco' => 45,
+    'e tres quartos' => 45,
+    'e cinquenta' => 50,
+    'e cinquenta e cinco' => 55,
+    'menos cinco' => -5,
+    'menos dez' => -10,
+    'menos um quarto' => -15,
+    'menos quarto' => -15,
+    'menos vinte' => -20,
+    'menos vinte e cinco' => -25
+  };
 
   /**
    * Which way a weekday or "dia 22" points: forward for tasks and meetings, back for logging what happened.
@@ -63,10 +108,11 @@ public with sharing class LOBA_DataHora {
    * A day from the rep's words.
    *
    * Accepts "2026-10-22" (also with a time after it), "22/10/2026", "22/10/26", "22/10" or "dia 22/10", "30 de
-   * novembro", "30 nov 2026", "hoje", "amanhã", "depois de amanhã", "ontem", "anteontem", a weekday ("quinta", "na
-   * quinta-feira", "próxima segunda": the next one after today, or with PAST the last one before today) and "dia 22"
-   * (this month; FUTURE moves a passed day to next month, PAST a coming day to last month). A day and month without a
-   * year is the nearest one: "5/1" said in December is next January, "19/10" said on 20/10 is yesterday.
+   * novembro", "30 nov 2026", "hoje", "amanhã", "depois de amanhã", "ontem", "anteontem", "daqui a 3 dias", "daqui a
+   * uma semana", a weekday ("quinta", "na quinta-feira", "próxima segunda": the next one after today, or with PAST the
+   * last one before today) and "dia 22" (this month; FUTURE moves a passed day to next month, PAST a coming day to last
+   * month). A day and month without a year is the nearest one: "5/1" said in December is next January, "19/10" said on
+   * 20/10 is yesterday.
    * @param text What the rep said
    * @param today Today
    * @param towards FUTURE or PAST, for weekdays and "dia N"
@@ -133,7 +179,8 @@ public with sharing class LOBA_DataHora {
 
   /**
    * A time from the rep's words: "15", "15h", "15h30", "15:30", "15.30", "às 9h", "3 da tarde", "8 da noite",
-   * "meio-dia", and the minutes in words: "10 e meia", "10 e um quarto", "10 e três quartos", "11 menos um quarto".
+   * "meio-dia", the hour in words ("às duas da tarde", "às dez") and the minutes in words or after "e" or "menos": "10 e
+   * meia", "10 e um quarto", "10 e três quartos", "11 menos um quarto", "10 e vinte", "15 e 20", "11 menos 10".
    * @param text What the rep said
    * @return The time; null when the text is blank
    * @throws TypeException When the text is not a time
@@ -143,6 +190,9 @@ public with sharing class LOBA_DataHora {
       return null;
     }
     String words = LOBA_Pesquisa.plain(text).replace('-', ' ').normalizeSpace();
+    if (!words.containsAny('0123456789')) {
+      words = hourInDigits(words);
+    }
     Integer hour;
     Integer minute;
     if (words.contains('meio dia')) {
@@ -172,21 +222,41 @@ public with sharing class LOBA_DataHora {
     return Time.newInstance(hour, minute, 0, 0);
   }
 
-  /** Minutes said in words after the hour: "e meia" 30, "e um quarto" 15, "e três quartos" 45, "menos um quarto" -15. */
+  /** "as duas da tarde" → "as 2 da tarde": the first number word becomes the hour; the minutes stay in words. */
+  private static String hourInDigits(String words) {
+    List<String> tokens = words.replaceAll('[^a-z ]', ' ')
+      .normalizeSpace()
+      .split(' ');
+    for (Integer i = 0; i < tokens.size(); i++) {
+      if (NUMBER_WORDS.containsKey(tokens[i])) {
+        tokens[i] = String.valueOf(NUMBER_WORDS.get(tokens[i]));
+        return String.join(tokens, ' ');
+      }
+    }
+    return words;
+  }
+
+  /** Minutes after the hour: "e 20" 20, "menos 10" -10, or in words ("e meia" 30, "menos um quarto" -15); else 0. */
   private static Integer minutesInWords(String words) {
-    if (words.contains('e meia')) {
-      return 30;
+    String plain = words.replaceAll('[^a-z0-9 ]', ' ').normalizeSpace();
+    Matcher digits = Pattern.compile('\\b(e|menos) (\\d{1,2})\\b')
+      .matcher(plain);
+    if (digits.find()) {
+      Integer minutes = Integer.valueOf(digits.group(2));
+      return digits.group(1) == 'e' ? minutes : -minutes;
     }
-    if (words.contains('e tres quartos')) {
-      return 45;
+    String padded = ' ' + plain + ' ';
+    String longest;
+    for (String phrase : MINUTE_WORDS.keySet()) {
+      if (
+        padded.contains(' ' + phrase + ' ') &&
+        (longest == null ||
+        phrase.length() > longest.length())
+      ) {
+        longest = phrase;
+      }
     }
-    if (words.contains('e um quarto') || words.contains('e quarto')) {
-      return 15;
-    }
-    if (words.contains('menos um quarto') || words.contains('menos quarto')) {
-      return -15;
-    }
-    return 0;
+    return longest == null ? 0 : MINUTE_WORDS.get(longest);
   }
 
   /**
@@ -203,22 +273,28 @@ public with sharing class LOBA_DataHora {
   }
 
   /**
-   * «O mais cedo possível»: the next full hour in Lisbon between 09:00 and 19:00 on a weekday; later in the evening or
-   * at the weekend, 09:00 of the next weekday. Never an hour that has passed.
+   * «O mais cedo possível»: the next full hour in Lisbon between 09:00 and 19:00 on a working day; later in the evening,
+   * at the weekend or on a holiday (LOBA_Feriados), 09:00 of the next working day. Never an hour that has passed.
    * @param now Now
    * @return The Lisbon day and time, as an instant
    */
   public static Datetime nextWorkingHour(Datetime now) {
     Date day = Date.valueOf(now.format('yyyy-MM-dd', LISBON));
     Integer hour = Math.max(Integer.valueOf(now.format('H', LISBON)) + 1, 9);
-    if (hour > 19 || LOBA_PlanoSemana.weekdayIndex(day) > 4) {
+    Map<Date, String> holidays = LOBA_Feriados.holidays(day, day.addDays(14));
+    if (hour > 19 || !isWorkingDay(day, holidays)) {
       hour = 9;
       day = day.addDays(1);
-      while (LOBA_PlanoSemana.weekdayIndex(day) > 4) {
+      while (!isWorkingDay(day, holidays)) {
         day = day.addDays(1);
       }
     }
     return lisbon(day, Time.newInstance(hour, 0, 0, 0));
+  }
+
+  private static Boolean isWorkingDay(Date day, Map<Date, String> holidays) {
+    return LOBA_PlanoSemana.weekdayIndex(day) <= 4 &&
+      !holidays.containsKey(day);
   }
 
   /**
@@ -258,9 +334,22 @@ public with sharing class LOBA_DataHora {
 
   private static Date relativeDay(String words, Date today) {
     String key = words.removeStart('para ').removeStart('de ');
-    return DAYS_FROM_TODAY.containsKey(key)
-      ? today.addDays(DAYS_FROM_TODAY.get(key))
-      : null;
+    if (DAYS_FROM_TODAY.containsKey(key)) {
+      return today.addDays(DAYS_FROM_TODAY.get(key));
+    }
+    Matcher ahead = IN_DAYS.matcher(key);
+    if (!ahead.find()) {
+      return null;
+    }
+    Integer count = ahead.group(1).isNumeric()
+      ? Integer.valueOf(ahead.group(1))
+      : NUMBER_WORDS.get(ahead.group(1));
+    if (count == null) {
+      return null;
+    }
+    return today.addDays(
+      ahead.group(2).startsWith('semana') ? count * 7 : count
+    );
   }
 
   /** Index (0 Monday … 6 Sunday) of the first weekday named in the words; null when none. */

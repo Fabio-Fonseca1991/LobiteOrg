@@ -130,6 +130,7 @@ public inherited sharing class LOBA_EmailSelector {
     ]) {
       keepLatest(lastByContact, done.WhoId, momentOf(done));
     }
+    // A meeting the rep said didn't happen (Não realizada, Reagendada) didn't reach the client.
     for (Event meeting : [
       SELECT WhoId, StartDateTime
       FROM Event
@@ -137,6 +138,8 @@ public inherited sharing class LOBA_EmailSelector {
         WhoId IN :contactIds
         AND StartDateTime >= :since
         AND StartDateTime <= :now
+        AND (LOBA_Resultado__c = NULL
+        OR LOBA_Resultado__c = 'Realizada')
       WITH USER_MODE
       LIMIT :MAX_ROWS
     ]) {

@@ -105,6 +105,36 @@ private class LOBA_ReagendarTest {
   }
 
   @IsTest
+  static void shouldNotMoveTheMeeting_WhenItsTimePassedBeforeTheConfirmation() {
+    Map<String, Object> pedido = (Map<String, Object>) JSON.deserializeUntyped(
+      prepare(1, 'quinta', '10h').pedido
+    );
+    // Prepared for a time that was ahead, confirmed when it is already behind.
+    Datetime fiveMinutesAgo = Datetime.now().addMinutes(-5);
+    pedido.put('dia', fiveMinutesAgo.format('yyyy-MM-dd', 'Europe/Lisbon'));
+    pedido.put('hora', LOBA_DataHora.lisbonTime(fiveMinutesAgo));
+
+    LOBA_Reagendar.Response response = confirm(JSON.serialize(pedido));
+
+    Assert.isFalse(response.sucesso, 'Refused');
+    Assert.isTrue(response.erro.contains('já passou'), response.erro);
+    Assert.areEqual(
+      1,
+      [SELECT COUNT() FROM Event WHERE Subject = :MEETING],
+      'No new meeting'
+    );
+    Assert.areEqual(
+      0,
+      [
+        SELECT COUNT()
+        FROM Event
+        WHERE Subject = :MEETING AND LOBA_Resultado__c = 'Reagendada'
+      ],
+      'The missed one keeps its result'
+    );
+  }
+
+  @IsTest
   static void shouldWarnAboutAHolidayAndAClash() {
     Datetime slot = LOBA_DataHora.lisbon(
       Date.newInstance(2027, 12, 1),
