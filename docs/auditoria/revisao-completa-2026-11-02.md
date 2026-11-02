@@ -4,11 +4,11 @@ Asked by Fábio on 2026-11-02: «We need to recheck everything from start to fin
 
 ## Verdict
 
-Ready for the 27 November delivery, with no blocking finding. Both agents are active (Agente Comercial v24, Quotation Manager v25); the data model and the business rules match the approved designs; every LOBA class has tests; the org matches the repo (797 files) except for the drifts in step 10. The important points: a Presented quote could change price or discount and keep its approval (D3: Fábio chose «back to Draft», fixed on this branch); meetings that did not happen counted as contact; Grande Real's approved quote read as «ainda sem decisão»; quote statuses show in English or Brazilian Portuguese (D2); an empty `Account.Quote__c` field created in Setup shows on the record pages; the last full rehearsal was on 2026-10-26, before six agent versions.
+Ready for the 27 November delivery, with no blocking finding. Both agents are active (Agente Comercial v24, Quotation Manager v25); the data model and the business rules match the approved designs; every LOBA class has tests; the org matches the repo (797 files) except for the drifts in step 10. The important points: a Presented quote could change price or discount and keep its approval (D3: Fábio chose «back to Draft», now live); meetings that did not happen counted as contact; Grande Real's approved quote read as «ainda sem decisão»; quote statuses show in English or Brazilian Portuguese (D2); an empty `Account.Quote__c` field created in Setup shows on the record pages; the last full rehearsal was on 2026-10-26, before six agent versions.
 
 ## Fixed on this branch
 
-Apex with tests, checked locally for syntax and format (the cloud session has no org); deploy only with Fábio's OK. No agent script changed, so nothing to publish.
+Apex with tests, **deployed on 2026-11-02 with Fábio's OK** (below). No agent script changed, so nothing to publish.
 
 | #   | Finding                                                                                                                                                                                                                | Fix                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        | Test                                                                                                                                                                                  |
 | --- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -26,7 +26,7 @@ Apex with tests, checked locally for syntax and format (the cloud session has no
 
 Also: `docs/README.md` counts (55 + 15 accounts and the 6 prospects, 38 products, 33 + 44 and 28 + 33 agent test cases).
 
-### Deploy, with Fábio's OK
+### Deploy (done on 2026-11-02, Fábio's OK)
 
 ```powershell
 git pull
@@ -37,7 +37,15 @@ npm run deploy:passo7   # approval answer, proposal search and selector, a chang
 
 In this order: Passo 6 and 7 classes use the Passo 5 constants. Each script runs its tests (the new ones included).
 
-**Before you deploy, the org's own changes:** `deploy:passo5` and `deploy:passo7` also carry `LOBA_Oportunidade_Record_Page`, and `deploy:passo7` the flow `LOBA_Validar_Proposta` and `LOBA_Estabelecimento_Record_Page`, so they put back the repo's versions over what was changed in Setup (the page's `hideUpdateButton`, the flow's required screen field, the stray `Quote__c` on the Estabelecimento page). If the first two were intentional, keep them first:
+| Deploy   | Id                 | Tests         | On the way                                                                                                                                                                                 |
+| -------- | ------------------ | ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `passo5` | 0Afbm00000mJB0wCAG | 144, 0 failed | The first try stopped on `LOBA_RiskScoringBatchTest`: the admin has no access to the log's fields, so the test reads `LOBA_Falha_Tecnica__c` `WITH SYSTEM_MODE`, as the other log tests do |
+| `passo6` | 0Afbm00000mK3ULCA0 | 432, 0 failed | The first try passed every test but left `LOBA_Reagendar` at 74.8 % coverage (`RunSpecifiedTests` needs 75 % per class from the script's tests): nine tests for its refusals and branches  |
+| `passo7` | 0Afbm00000mKJsTCAW | 425, 0 failed | The first try failed `LOBA_PropostasEmMassaTest`, which still expected F1's old wording; it now expects «Sem aprovação»                                                                    |
+
+The daily jobs stayed scheduled and the active agents stayed Agente Comercial v24 and Quotation Manager v25.
+
+**Done first, the org's own changes:** `deploy:passo5` and `deploy:passo7` also carry `LOBA_Oportunidade_Record_Page`, and `deploy:passo7` the flow `LOBA_Validar_Proposta` and `LOBA_Estabelecimento_Record_Page`, so they put back the repo's versions over what was changed in Setup (the page's `hideUpdateButton`, the flow's required screen field, the stray `Quote__c` on the Estabelecimento page). The page and the flow were retrieved and committed before the deploys (the page also had a Quotes tab and Owner read-only, all kept):
 
 ```powershell
 sf project retrieve start --metadata FlexiPage:LOBA_Oportunidade_Record_Page Flow:LOBA_Validar_Proposta
@@ -61,7 +69,7 @@ Losing `Quote__c` from the Estabelecimento page is wanted, and it helps deleting
 **In Setup (only Fábio deletes)**
 
 - `Account.Quote__c`: created in Setup on 2026-10-30, 0 records, on both Account record pages, both LOBA layouts and as a related list on the Quote layout: an empty «Quote» field next to Dimensão UE. Delete it, or say so and it comes into the repo.
-- Drift to settle (retrieve, or redeploy the repo's version): the LOBA Estabelecimento layout (section «Cozinha e sinais de compra» shows as «Detalhes de contrato», Send Email gone), one required screen field in the flow `LOBA_Validar_Proposta`, `hideUpdateButton` on `LOBA_Oportunidade_Record_Page`.
+- Drift to settle (retrieve, or redeploy the repo's version): the LOBA Estabelecimento layout (section «Cozinha e sinais de compra» shows as «Detalhes de contrato», Send Email gone). The flow `LOBA_Validar_Proposta` and `LOBA_Oportunidade_Record_Page` were retrieved into the repo on 2026-11-02.
 - Storage: about 1 MB free; delete the 12:14 Testing Center round before the next one.
 - Access: `LOBA_Testes_CLI` (API access, test-only) is still on Ricardo; Pedro Ferreira has `LOBA_Carga_Dados` (CLAUDE.md says Fábio only); the permission set `AgentforceComercial` is unused.
 
