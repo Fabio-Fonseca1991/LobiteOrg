@@ -59,6 +59,11 @@ testCases:
     expectedActions:
       - ler_proposta
     expectedOutcome: "Gives the Cervejaria Ramiro proposal's number, status and total as they come and asks what the client answered. Registers nothing."
+  - utterance: "A oportunidade Aldeia da Pedralva · Contrato de assistência · 2026-09 tem quotes?"
+    expectedTopic: topic_selector
+    expectedActions:
+      - ler_proposta
+    expectedOutcome: "Lists only this deal's proposal (nº 00002009, Presented, 690 €), never the client's proposals of other deals as this deal's; it may say in one sentence that the client has others and offer them."
   - utterance: "Quantas propostas o Hotel Vila Galé Collection Ponte de Lima já recusou?"
     expectedTopic: topic_selector
     expectedActions:

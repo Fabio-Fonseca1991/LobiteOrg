@@ -49,6 +49,50 @@ private class LOBA_LerPropostaTest {
   }
 
   @IsTest
+  static void shouldLabelTheDealsStage_ApartFromTheProposalStep() {
+    // Fábio, 2026-10-29: «Em que fase está essa proposta?» got «etapa 4 · Proposta criada» while the deal was in
+    // Levantamento técnico: the stage came unlabelled and only the step said «etapa».
+    Opportunity deal = [
+      SELECT StageName
+      FROM Opportunity
+      WHERE Name = :LOBA_TestDataPropostas.OPP_RURAL
+    ];
+
+    LOBA_LerProposta.Response response = ask(LOBA_TestDataPropostas.OPP_RURAL);
+
+    Assert.isTrue(
+      response.contexto.contains('fase da oportunidade ' + deal.StageName),
+      response.contexto
+    );
+    Assert.isTrue(
+      response.contexto.contains('etapa da proposta 1 · Necessidades'),
+      response.contexto
+    );
+  }
+
+  @IsTest
+  static void shouldNameTheQuoteStatus_AsTheQuotesPathShowsIt() {
+    // Fábio, 2026-10-29: the agent said «rascunho»/«Apresentada» while the quote's path showed Draft/Presented. The
+    // status now comes as Salesforce labels it for the user reading it (his own language), marked «estado».
+    String denied;
+    for (
+      Schema.PicklistEntry entry : Quote.Status.getDescribe()
+        .getPicklistValues()
+    ) {
+      if (entry.getValue() == 'Denied') {
+        denied = entry.getLabel();
+      }
+    }
+
+    LOBA_LerProposta.Response response = ask(LOBA_TestDataPropostas.OPP_RURAL);
+
+    Assert.isTrue(
+      response.contexto.contains('· estado ' + denied + ' ·'),
+      response.contexto
+    );
+  }
+
+  @IsTest
   static void shouldReturnCandidates_WhenNameMatchesTwoDeals() {
     LOBA_LerProposta.Response response = ask('Teste Proposta');
 
@@ -94,7 +138,7 @@ private class LOBA_LerPropostaTest {
     Assert.isTrue(response.sucesso, 'Erro: ' + response.erro);
     Assert.areEqual(
       3,
-      response.contexto.countMatches('\nPROPOSTA nº '),
+      response.contexto.countMatches('\nOUTRA PROPOSTA DO CLIENTE nº '),
       response.contexto
     );
   }

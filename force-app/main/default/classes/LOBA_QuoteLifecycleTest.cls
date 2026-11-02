@@ -166,9 +166,48 @@ private class LOBA_QuoteLifecycleTest {
   }
 
   @IsTest
+  static void shouldApprove_WhenTheRepValidatesAQuoteThatNeedsNoApproval() {
+    // Fábio, 2026-10-30: a validated quote left in Draft looked unfinished on the path; under the limits validating
+    // is the whole check, so the quote is ready: Approved, without the manager's mark.
+    Quote small = newQuote('Draft', 1);
+
+    validate(small.Id);
+
+    Quote after = read(small.Id);
+    Assert.areEqual('Approved', after.Status, 'Ready to present');
+    Assert.isTrue(after.LOBA_Validada__c, 'Validated');
+    Assert.isFalse(after.LOBA_Aprovada__c, 'No manager approved it');
+  }
+
+  @IsTest
+  static void shouldClearValidation_WhenAnApprovedQuoteIsSetBackToDraftByHand() {
+    // Fábio, 2026-10-30: «Mark as Current Status» on Draft left a validated Draft, which validating now never leaves.
+    Quote small = newQuote('Draft', 1);
+    validate(small.Id);
+
+    update new Quote(Id = small.Id, Status = 'Draft');
+
+    Quote after = read(small.Id);
+    Assert.areEqual('Draft', after.Status, 'Back to draft');
+    Assert.isFalse(after.LOBA_Validada__c, 'Validate again to approve it');
+    validate(small.Id);
+    Assert.areEqual('Approved', read(small.Id).Status, 'Approved again');
+  }
+
+  @IsTest
+  static void shouldStayInDraft_WhenTheValidatedQuoteNeedsApproval() {
+    Quote big = newQuote('Draft', 3);
+
+    validate(big.Id);
+
+    Assert.areEqual('Draft', read(big.Id).Status, 'Waits for the submission');
+  }
+
+  @IsTest
   static void shouldBlock_WhenInReviewOrApprovedIsSetByHand() {
-    Quote draft = newQuote('Draft', 1);
+    Quote draft = newQuote('Draft', 3);
     validate(draft.Id);
+    Quote small = newQuote('Draft', 1);
 
     String error = statusError(draft.Id, 'In Review');
 
@@ -181,6 +220,11 @@ private class LOBA_QuoteLifecycleTest {
       'A aprovação é pedida pelo Quotation Manager ou pelo botão Validar proposta.',
       statusError(draft.Id, 'Approved'),
       'Blocked'
+    );
+    Assert.areEqual(
+      'A aprovação é pedida pelo Quotation Manager ou pelo botão Validar proposta.',
+      statusError(small.Id, 'Approved'),
+      'Not validated: blocked even under the limits'
     );
   }
 

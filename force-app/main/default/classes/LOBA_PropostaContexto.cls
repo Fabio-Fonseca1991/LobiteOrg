@@ -9,17 +9,11 @@ public with sharing class LOBA_PropostaContexto {
   public static final Integer MAX_ACTIVITIES = 5;
   /** Quotes of the establishment read, latest first. */
   public static final Integer MAX_QUOTES = 20;
-  /** Quote statuses in pt-PT, as the rep reads them. */
-  public static final Map<String, String> ESTADO = new Map<String, String>{
-    'Draft' => 'Rascunho',
-    'In Review' => 'Em aprovação',
-    'Approved' => 'Aprovada',
-    'Presented' => 'Apresentada',
-    'Accepted' => 'Aceite',
-    'Denied' => 'Recusada',
-    'Needs Review' => 'Precisa de revisão',
-    'Rejected' => 'Rejeitada'
-  };
+  /**
+   * Quote statuses as the quote's path shows them to the user reading them (Salesforce's label in his language), so
+   * the agent and the page say the same (Fábio, 2026-10-29: the agent said «rascunho» while the path said Draft).
+   */
+  public static final Map<String, String> ESTADO = statusLabels();
   private static final String RT_CONTRACT = 'LOBA_Contrato';
   private static final String RT_PROJECT = 'LOBA_Projeto_Cozinha';
   private static final String SEP = ' · ';
@@ -117,11 +111,19 @@ public with sharing class LOBA_PropostaContexto {
         )
       );
     }
+    // This deal's proposals and the client's on other deals come under different names: the agent lists the
+    // second only when the rep asks about the client (Fábio, 2026-10-30).
     for (Quote proposal : c.propostasDeal) {
-      lines.add(proposalLine(proposal, null));
+      lines.add('PROPOSTA nº ' + proposalLine(proposal, null));
+    }
+    if (c.propostasDeal.isEmpty()) {
+      lines.add('PROPOSTAS DESTA OPORTUNIDADE: nenhuma');
     }
     for (Quote proposal : c.propostasConta) {
-      lines.add(proposalLine(proposal, proposal.Opportunity.Name));
+      lines.add(
+        'OUTRA PROPOSTA DO CLIENTE nº ' +
+        proposalLine(proposal, proposal.Opportunity.Name)
+      );
     }
     if (String.isNotBlank(deal.LOBA_Necessidades_Validadas__c)) {
       lines.add(
@@ -159,19 +161,31 @@ public with sharing class LOBA_PropostaContexto {
       .replace('.', ',');
   }
 
+  private static Map<String, String> statusLabels() {
+    Map<String, String> labels = new Map<String, String>();
+    for (
+      Schema.PicklistEntry entry : Quote.Status.getDescribe()
+        .getPicklistValues()
+    ) {
+      labels.put(entry.getValue(), entry.getLabel());
+    }
+    return labels;
+  }
+
   private static String dealLine(Opportunity deal) {
     return 'OPORTUNIDADE ' +
       joinParts(
         new List<String>{
           deal.Name,
           deal.RecordType.Name,
-          deal.StageName,
+          // Both labelled: the rep's «fase» is the deal's stage, the step is the Quotation Manager's own.
+          'fase da oportunidade ' + deal.StageName,
           LOBA_OpportunityContextFormatter.formatMoney(deal.Amount),
           deal.CloseDate == null
             ? null
             : 'fecho ' +
               LOBA_OpportunityContextFormatter.formatDate(deal.CloseDate),
-          'etapa ' + deal.LOBA_Etapa_Proposta__c
+          'etapa da proposta ' + deal.LOBA_Etapa_Proposta__c
         }
       );
   }
@@ -303,36 +317,35 @@ public with sharing class LOBA_PropostaContexto {
     }
     Date answered = proposal.LOBA_Data_Resposta__c ??
       proposal.CreatedDate.date();
-    return 'PROPOSTA nº ' +
-      joinParts(
-        new List<String>{
-          proposal.QuoteNumber,
-          ESTADO.get(proposal.Status) ?? proposal.Status,
-          // A draft says whether the rep validated it and whether his manager must approve it: the next step.
-          proposal.Status != QUOTE_DRAFT
-            ? null
-            : proposal.LOBA_Validada__c
-                ? 'validada pelo comercial'
-                : 'por validar',
-          proposal.Status == QUOTE_DRAFT && proposal.LOBA_Precisa_Aprovacao__c
-            ? 'precisa de aprovação do gestor'
-            : null,
-          LOBA_OpportunityContextFormatter.formatMoney(proposal.TotalPrice),
-          LOBA_OpportunityContextFormatter.formatDate(answered),
-          proposal.LOBA_Motivo_Recusa__c == null
-            ? null
-            : LOBA_PicklistLabels.labelOf(
-                Quote.LOBA_Motivo_Recusa__c,
-                proposal.LOBA_Motivo_Recusa__c
-              ),
-          String.isBlank(proposal.LOBA_Palavras_Cliente__c)
-            ? null
-            : '«' + proposal.LOBA_Palavras_Cliente__c + '»',
-          products.isEmpty() ? null : String.join(products, ', '),
-          otherDeal == null ? null : 'oportunidade ' + otherDeal,
-          proposal.LOBA_Substituida__c ? 'substituída' : null
-        }
-      );
+    return joinParts(
+      new List<String>{
+        proposal.QuoteNumber,
+        otherDeal == null ? null : 'oportunidade ' + otherDeal,
+        'estado ' + (ESTADO.get(proposal.Status) ?? proposal.Status),
+        // A draft says whether the rep validated it and whether his manager must approve it: the next step.
+        proposal.Status != QUOTE_DRAFT
+          ? null
+          : proposal.LOBA_Validada__c
+              ? 'validada pelo comercial'
+              : 'por validar',
+        proposal.Status == QUOTE_DRAFT && proposal.LOBA_Precisa_Aprovacao__c
+          ? 'precisa de aprovação do gestor'
+          : null,
+        LOBA_OpportunityContextFormatter.formatMoney(proposal.TotalPrice),
+        LOBA_OpportunityContextFormatter.formatDate(answered),
+        proposal.LOBA_Motivo_Recusa__c == null
+          ? null
+          : LOBA_PicklistLabels.labelOf(
+              Quote.LOBA_Motivo_Recusa__c,
+              proposal.LOBA_Motivo_Recusa__c
+            ),
+        String.isBlank(proposal.LOBA_Palavras_Cliente__c)
+          ? null
+          : '«' + proposal.LOBA_Palavras_Cliente__c + '»',
+        products.isEmpty() ? null : String.join(products, ', '),
+        proposal.LOBA_Substituida__c ? 'substituída' : null
+      }
+    );
   }
 
   private static String linesLine(List<OpportunityLineItem> items) {

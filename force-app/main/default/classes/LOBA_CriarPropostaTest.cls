@@ -366,7 +366,12 @@ private class LOBA_CriarPropostaTest {
       prepared.resumo.startsWith('NOVA VERSÃO a proposta nº '),
       prepared.resumo
     );
-    Assert.isTrue(prepared.resumo.contains(' (Apresentada, '), prepared.resumo);
+    Assert.isTrue(
+      prepared.resumo.contains(
+        ' (' + LOBA_PropostaContexto.ESTADO.get('Presented') + ', '
+      ),
+      prepared.resumo
+    );
   }
 
   @IsTest
