@@ -213,9 +213,11 @@ private class LOBA_RiskScoringBatchTest {
     Test.stopTest();
 
     Assert.areEqual(0, saved, 'Blocked by the rule');
+    // Only LOBA_Administrar_Falhas grants the log's fields, and no one holds it: read as system, as the other tests do.
     List<LOBA_Falha_Tecnica__c> failures = [
       SELECT LOBA_Operacao__c, LOBA_Registo_Id__c, LOBA_Codigo__c
       FROM LOBA_Falha_Tecnica__c
+      WITH SYSTEM_MODE
     ];
     Assert.isFalse(failures.isEmpty(), 'The failure leaves a trace');
     for (LOBA_Falha_Tecnica__c failure : failures) {
