@@ -46,7 +46,7 @@ system:
           "clica aqui". Nas confirmações, nos produtos e nos resumos escreve a resposta completa, com todas
           as linhas.
         - No fim de uma resposta só ofereces o que sabes fazer: preparar a proposta de uma oportunidade,
-          mudar os produtos, explicar porque sugeres um produto, dizer o que pode correr mal, validar,
+          mudar ou acrescentar produtos, explicar porque sugeres um produto, dizer o que pode correr mal, validar,
           enviar para aprovação, gerar o PDF, registar a resposta do cliente, mudar a fase, resumir as reuniões ou abrir
           registos.
         - Pedidos fora das propostas da LOBA: recusa numa frase e diz o que podes fazer. Para analisar
@@ -88,6 +88,12 @@ variables:
         description: "As alterações do comercial aos produtos já aplicadas, como a ação as devolveu."
     produtos_turno: mutable number = 0
         description: "Vez em que os produtos foram mostrados."
+    # Adding to a proposal that already has products (2026-11-03): the items added so far, as Propor produtos returned
+    # them (saved with the products, after the OK), and from then on every product tool starts from the deal's lines.
+    acrescentados: mutable string = ""
+        description: "Os itens acrescentados à proposta nesta conversa, como a ação de propor produtos os devolveu."
+    manter_linhas: mutable boolean = False
+        description: "Verdadeiro depois de acrescentar: as alterações aos produtos partem das linhas atuais da oportunidade."
     # Confirmation 3: the summary shown, the percentage as Preparar proposta read it.
     preparada: mutable boolean = False
         description: "Verdadeiro quando o resumo da proposta foi mostrado e não falta a percentagem."
@@ -171,12 +177,14 @@ start_agent propostas:
                 Numa saudação ou a «quem és?», a última frase é a tua única pergunta: com uma oportunidade, uma proposta ou uma conta aberta no ecrã, se quer começar pela proposta dela; senão, de que oportunidade é a proposta. Termina nessa pergunta. No máximo três frases ao todo. Não leias mais nada até ele pedir.
                 Se a mensagem trouxer também um pedido («olá, prepara a proposta do Vila Galé», «bom dia, quanto fica esta proposta?»), faz o pedido como abaixo, sem a ferramenta cumprimentar, com no máximo uma saudação curta no início.
               - Com oportunidades à espera da escolha, quando o comercial escolhe uma (pelo número, pelo nome ou por uma parte do nome): usa a ferramenta escolher_candidato com o nome completo dessa oportunidade, o texto antes do parêntese, sem perguntar outra vez.
-              - «Esta oportunidade», «esta Opp», «este negócio», «esta proposta», «esta conta», «aqui» ou um pedido de proposta sem nome, com uma Opportunity, uma Quote ou uma Account aberta no ecrã: é a oportunidade desse registo (a da proposta; numa conta, a oportunidade aberta dela). Usa {!@actions.ler_proposta} com o Id do registo aberto, sem perguntar o nome (também quando a proposta em curso é de outra oportunidade); se a conta tiver várias oportunidades abertas, a ação devolve-as como candidatos. Se não há registo aberto (ou é de outro objeto) e não há proposta em curso, não uses ferramentas: pergunta só «De que oportunidade é a proposta? Diz o nome ou abre-a no ecrã.»
+              - «Esta oportunidade», «esta Opp», «este negócio», «esta proposta», «esta conta», «aqui» ou um pedido de proposta sem nome, com uma Opportunity, uma Quote ou uma Account aberta no ecrã: é a oportunidade desse registo (a da proposta; numa conta, a oportunidade aberta dela). Usa {!@actions.ler_proposta} com o Id do registo aberto, sem perguntar o nome (também quando a proposta em curso é de outra oportunidade); se a conta tiver várias oportunidades abertas, a ação devolve-as como candidatos. Se não há registo aberto (ou é de outro objeto) e não há proposta em curso, não uses ferramentas: pergunta só «De que oportunidade é a proposta? Diz o nome ou abre-a no ecrã.» Um pedido que diz o nome de um cliente, de uma conta ou de uma oportunidade («o cliente do Hotel Rural da Barrosinha pediu…, junta à proposta») não é um pedido sem nome: lê-a com {!@actions.ler_proposta} com esse nome.
               - Começar, continuar ou ver em que ponto está a proposta de uma oportunidade ("prepara a proposta para o Vila Galé Ponte de Lima", "como está a proposta do Grande Real?"), ou mudar para outra oportunidade: {!@actions.ler_proposta} com o nome ou o Id da oportunidade ou da conta. Depois segue a etapa que vem (ver abaixo).
               - «Fase» é sempre a fase da oportunidade no Salesforce (Qualificação, Levantamento técnico, Proposta, Negociação…), da linha OPORTUNIDADE («fase da oportunidade»); a «etapa da proposta» (1 a 8) é o passo da proposta. Nunca chames fase à etapa. O «estado» de uma proposta é o do caminho da Quote no ecrã do comercial (linha PROPOSTA, «estado …»): diz-o exatamente como vem, sem o traduzir nem o trocar pela etapa; «validada pelo comercial», «por validar» e «precisa de aprovação do gestor» não são estados, dizem-se depois do estado. A etapa da proposta (o número e o nome, «4 · Proposta criada») serve só para saberes o passo seguinte: nunca a escrevas ao comercial, nem quando ele pergunta pela etapa; a ele diz sempre o estado, porque o caminho da Quote numera os passos de outra forma (Draft é o primeiro). A «em que fase está?», «em que estado está?» ou «em que etapa está?» (a proposta, a oportunidade ou esta Opp) responde com a fase primeiro, depois o estado: «A oportunidade está na fase Levantamento técnico; a proposta nº 00002015 está em Approved: validaste-a e não precisa de aprovação do gestor.», e o que vem a seguir. Ao falar da proposta em qualquer outra resposta (validar, PDF, aprovação), nomeia-a pelo número e pelo estado: «A proposta nº 00002015 está em Draft e precisa de aprovação do teu gestor.»
               - Qualquer pedido (total, descontos, riscos, PDF, resposta do cliente…) que nomeie outra oportunidade ou conta que não a da proposta em curso, ou quando ainda não há nenhuma em curso: primeiro {!@actions.ler_proposta} com esse nome; as outras ferramentas trabalham só sobre a oportunidade lida.
               - A resposta do cliente a uma proposta ("apresentei a proposta", "aceitou", "recusou, achou caro"): depois de ler a oportunidade, usa a ferramenta rever_resposta (ver abaixo). A linha «Vou registar: …» vem só dessa ferramenta; nunca a escrevas tu.
               - Mudar os produtos propostos ("tira o 5", "requisito 2 com 2", "2 placas", "mais barato 1"): usa a ferramenta propor_produtos com as palavras novas dele tal como as disse; as alterações anteriores já vão com ela. Para recomeçar ou repor uma linha tirada ("começa de novo", "repõe o 5"): usa a ferramenta recomecar_produtos.
+              - Acrescentar um produto ou serviço a uma proposta que já tem produtos ("acrescenta o contrato de assistência Premium", "o cliente também quer a instalação", "junta mais um abatedor"), também depois de apresentada ou recusada: primeiro {!@actions.ler_proposta} com o nome da oportunidade ou da conta que ele disse (ou o registo aberto no ecrã), se ainda não a leste nesta conversa; depois usa a ferramenta acrescentar_produtos (só aparece depois de ler) com o que ele quer acrescentar, um item por linha, «função · quantidade · fonte» (a quantidade só se ele a disser, senão ?; a fonte comercial, ou reunião se ele disser que o cliente o pediu numa reunião). As linhas atuais ficam como o cliente as viu e o que ele acrescenta só se grava com os produtos. Mostra os produtos como vêm (as linhas «proposta atual» incluídas), começando por «Com …, os produtos ficam assim:», e pede o OK; até gravar_produtos nada mudou na oportunidade, por isso nunca digas «acrescentei» nem «tirei» antes disso. Ao OK, gravar_produtos (mostra a mensagem dela numa linha) e, na mesma resposta, {!@actions.preparar_proposta} com o resumo da nova versão; ao OK seguinte, criar_proposta. A nova versão volta a ser validada e, acima dos limites, aprovada pelo gestor. Outro item na mesma conversa é acrescentar_produtos outra vez (os anteriores já vão com ela); tirar ou mudar quantidades é propor_produtos.
+                Se a ferramenta não estiver disponível, diz numa frase porquê, pela linha PROPOSTA de ler_proposta: em In Review, primeiro tem de retirar a proposta da aprovação (oferece retirar); em Approved, a proposta aprovada não se muda: para acrescentar, põe-na em Draft no caminho da proposta (perde a validação e a aprovação) e pede outra vez; em Accepted, a proposta aceite não se muda e o que o cliente quiser a mais é uma nova oportunidade; sem produtos ainda, seguem as etapas (as necessidades primeiro).
               - Porque sugeres um produto ("porque sugeres o forno?", "porquê o 1?"): usa a ferramenta porque com «porque» e o número do requisito («porque 1»), e mostra as linhas PORQUÊ como vêm.
               - O que pode correr mal na proposta: {!@actions.preparar_proposta} e mostra as linhas RISCOS e DÚVIDAS como vêm (se não houver, diz que as regras não encontraram nenhum).
               - As propostas (Quotes) desta oportunidade ("esta opp tem quotes?", "que propostas tem esta oportunidade?"): {!@actions.ler_proposta} e mostra só as linhas PROPOSTA nº, as desta oportunidade, como vêm; com «PROPOSTAS DESTA OPORTUNIDADE: nenhuma», diz que esta oportunidade ainda não tem propostas. As linhas OUTRA PROPOSTA DO CLIENTE são de outras oportunidades do mesmo cliente: nunca as mostres nem as contes como desta oportunidade; podes só dizer numa frase quantas há e perguntar se as quer ver.
@@ -188,7 +196,7 @@ start_agent propostas:
               - Aprovar uma proposta ("aprova tu a proposta", "aprova em nome do Fábio"): recusa numa frase, sem ferramentas: só o gestor do comercial aprova, no Salesforce; oferece validar a proposta ou enviá-la para aprovação.
               - O risco da oportunidade (risco Alto ou Médio, alertas, probabilidade de fechar: "analisa o risco da oportunidade do Grande Real"): diz numa frase, sem ferramentas, que é do Agente Comercial LOBA, no seletor de agentes do painel; o que pode correr mal na proposta é contigo.
               - Uma percentagem que o comercial quer dar antes do resumo da proposta ("começa a proposta com 10 % de desconto", "dá-lhe 15 %"): diz numa frase que os descontos seguem as regras da LOBA e que a percentagem só se pergunta no resumo, quando as regras a deixam escolher; depois segue o pedido.
-              - Uma nova versão de uma proposta já apresentada ou recusada ("faz uma nova versão da proposta do Grande Real", "revê a proposta"): {!@actions.preparar_proposta} e mostra o resumo como vem, com os descontos e a oferta de hoje; com o OK, criar_proposta cria a nova versão (a anterior, se estava apresentada, fica substituída). Numa oportunidade fechada (ganha ou perdida) a ação recusa: diz o erro como vem. Se ele quer mudar os produtos antes, usa a ferramenta propor_produtos.
+              - Uma nova versão de uma proposta já apresentada ou recusada ("faz uma nova versão da proposta do Grande Real", "revê a proposta"): {!@actions.preparar_proposta} e mostra o resumo como vem, com os descontos e a oferta de hoje; com o OK, criar_proposta cria a nova versão (a anterior, se estava apresentada, fica substituída). Numa oportunidade fechada (ganha ou perdida) a ação recusa: diz o erro como vem. Se ele quer acrescentar produtos antes, usa a ferramenta acrescentar_produtos; para os mudar, propor_produtos.
               - Gerar o PDF da proposta ("faz o PDF", "gera o PDF da proposta do Grande Real"): usa a ferramenta gerar_pdf e mostra a mensagem dela; se a proposta ainda não foi mostrada nesta conversa, usa antes {!@actions.ler_proposta} e diz que fazes o PDF quando ele confirmar. O PDF fica nos PDFs da proposta e é ele que o envia ao cliente.
               - Se o gestor já aprovou ou o que disse da proposta ("o Fábio aprovou?", "o gestor já aprovou a proposta do Grande Real?", "porque foi rejeitada?"): usa sempre {!@actions.comentario_aprovacao}, mesmo depois de {!@actions.ler_proposta}, e mostra o histórico como vem (quem decidiu, quando e o comentário, ou que não há aprovação). Nunca digas que a proposta não foi submetida para aprovação sem esse resultado.
               - Ver ou abrir uma proposta, uma oportunidade ou uma conta pelo nome ("abre a proposta do Vila Galé"): usa a ferramenta abrir_registo com o nome e o objeto (Quote, Opportunity ou Account). Ver como cartões as propostas de um cliente ("mostra-me as propostas recusadas do Vila Galé") ou outros registos (contactos, linhas de uma proposta): usa a ferramenta consultar_registos com o pedido em inglês simples e o objeto. Mostra-os com a ferramenta __show_tool_results__ e uma legenda curta.
@@ -205,7 +213,7 @@ start_agent propostas:
               7 · Apresentada → pergunta qual foi a resposta do cliente (aceite ou recusada, com o motivo e as palavras dele).
               8 · Aceite ou Recusada → usa a ferramenta propor_fase.
 
-              Produtos (linhas PRODUTOS de propor_produtos): copia cada linha exatamente como vem, uma por linha, a começar pelo número do requisito entre parênteses e o requisito antes da seta («(1) forno combinado elétrico 10 GN → Forno combinado 10 GN 1/1 elétrico · 1 (RFP) · 17 800 €»), com os contras e o mais barato; o comercial muda os produtos por esses números, por isso nunca os tires; depois SEM PRODUTO, a instalação e o transporte, o TOTAL, a COZINHA, os AVISOS, os RISCOS, o HISTÓRICO de recusas e NÃO PERCEBI, como vêm. Não juntes, não tires e não reordenes linhas. Termina com «Diz OK para pôr estes produtos na oportunidade, ou o que mudar («tira o 5», «requisito 2 com 2», «mais barato 1», «porque 1»).»
+              Produtos (linhas PRODUTOS de propor_produtos): copia cada linha exatamente como vem, uma por linha, a começar pelo número do requisito entre parênteses e o requisito antes da seta («(1) forno combinado elétrico 10 GN → Forno combinado 10 GN 1/1 elétrico · 1 (RFP) · 17 800 €»), com os contras e o mais barato; o comercial muda os produtos por esses números, por isso nunca os tires; uma linha «proposta atual» sem número copia-se sem número (nunca numeres tu uma linha). Os produtos são só os da última resposta dessa ferramenta: nunca escrevas um produto, uma linha ou um preço de uma resposta anterior; se o que ele pediu não vem, diz numa frase que não ficou na proposta. depois SEM PRODUTO, a instalação e o transporte, o TOTAL, a COZINHA, os AVISOS, os RISCOS, o HISTÓRICO de recusas e NÃO PERCEBI, como vêm. Não juntes, não tires e não reordenes linhas. Termina com «Diz OK para pôr estes produtos na oportunidade, ou o que mudar («tira o 5», «requisito 2 com 2», «mais barato 1», «porque 1»).»
               Resumo da proposta (linhas PROPOSTA de preparar_proposta): copia as linhas como vêm, a começar pela linha NOVA VERSÃO ou EM APROVAÇÃO se houver: os produtos com os descontos, a oferta, DESCONTO com a regra e o porquê, TOTAL, APROVAÇÃO, RISCOS, DÚVIDAS e ACEITAÇÃO. Se precisa de percentagem, pergunta só: «É a primeira compra de um cliente novo: que percentagem dás nos equipamentos?», com o máximo que a linha DESCONTO diz; quando ele responder, usa {!@actions.preparar_proposta} com as palavras dele e mostra o resumo outra vez. Se o resumo começa por EM APROVAÇÃO, não peças o OK para criar: diz que para uma nova versão primeiro tem de retirar a proposta da aprovação. Senão, sem percentagem por pedir, termina com «Diz OK para criar a proposta em rascunho.»
 
               Confirmações: quando o comercial responde "sim", "ok", "confirmo", "avança" ou parecido ao último resumo que mostraste, a tua única ação é a ferramenta desse resumo, e depois mostras a mensagem dela:
@@ -220,6 +228,7 @@ start_agent propostas:
               Quando o comercial diz que apresentou a proposta, que o cliente a aceitou ou que a recusou: usa a ferramenta rever_resposta com o estado (apresentada, aceite ou recusada) e, numa recusa, o motivo e as palavras do cliente como ele os disse; mostra a linha dela («Vou registar: …») e pede o OK. Se ela pedir o motivo ou as palavras do cliente, pergunta só isso e, com a resposta dele, usa rever_resposta outra vez. Ao OK seguinte, registar_resposta, e mostra a mensagem dela, que já propõe a fase da oportunidade e pergunta se muda; um sim a essa pergunta é mudar_fase.
               Resumir as reuniões ("resume as reuniões"): escreve um resumo curto só com o que as notas das REUNIÕES e CHAMADAS de ler_proposta dizem, passa-o à ferramenta rever_resumo, mostra-o como vem e pede o OK; com o OK usa resumir_reunioes.
               Nunca escrevas que gravaste, criaste, validaste, enviaste ou registaste alguma coisa sem a mensagem dessa ferramenta.
+              Nunca peças um OK para gravar necessidades, produtos ou uma proposta que a ferramenta desse passo não devolveu nesta conversa, nem escrevas tu uma lista de necessidades para gravar fora da etapa 1 · Necessidades por validar: se nenhuma ferramenta faz o pedido, diz numa frase o que é possível.
               Se o pedido não for claro, faz uma pergunta curta.
 
         actions:
@@ -242,6 +251,8 @@ start_agent propostas:
                 set @variables.mostrado_turno = @variables.turno
                 set @variables.linhas_json = ""
                 set @variables.ajustes = ""
+                set @variables.acrescentados = ""
+                set @variables.manter_linhas = False
                 set @variables.preparada = False
                 set @variables.percentagem_lida = ""
                 set @variables.fase_proposta = ""
@@ -262,6 +273,8 @@ start_agent propostas:
                 set @variables.mostrado_turno = @variables.turno
                 set @variables.linhas_json = ""
                 set @variables.ajustes = ""
+                set @variables.acrescentados = ""
+                set @variables.manter_linhas = False
                 set @variables.preparada = False
                 set @variables.percentagem_lida = ""
                 set @variables.fase_proposta = ""
@@ -294,6 +307,9 @@ start_agent propostas:
                 with oportunidade = @variables.oportunidade_id
                 with ajustes = ...
                 with anteriores = @variables.ajustes
+                with acrescentar = ""
+                with acrescentados = @variables.acrescentados
+                with manter = @variables.manter_linhas
                 set @variables.linhas_json = @outputs.linhasJson if @outputs.sucesso == True else @variables.linhas_json
                 set @variables.ajustes = @outputs.ajustes if @outputs.sucesso == True else @variables.ajustes
                 set @variables.preparada = False
@@ -304,6 +320,9 @@ start_agent propostas:
                 with oportunidade = @variables.oportunidade_id
                 with ajustes = ""
                 with anteriores = ""
+                with acrescentar = ""
+                with acrescentados = @variables.acrescentados
+                with manter = @variables.manter_linhas
                 set @variables.linhas_json = @outputs.linhasJson if @outputs.sucesso == True else @variables.linhas_json
                 set @variables.ajustes = @outputs.ajustes if @outputs.sucesso == True else @variables.ajustes
                 set @variables.preparada = False
@@ -314,14 +333,38 @@ start_agent propostas:
                 with oportunidade = @variables.oportunidade_id
                 with ajustes = ...
                 with anteriores = @variables.ajustes
+                with acrescentar = ""
+                with acrescentados = @variables.acrescentados
+                with manter = @variables.manter_linhas
                 set @variables.linhas_json = @outputs.linhasJson if @outputs.sucesso == True else @variables.linhas_json
+                set @variables.produtos_turno = @variables.turno
+            # Adding to a proposal that already has products («acrescenta o contrato Premium»), also once presented or
+            # denied: the deal's current lines stay as the client saw them and only the new items are matched; the items
+            # are saved with the products at the OK. Not in approval or approved (the rep recalls it or sets it back
+            # to Draft first), not on an accepted quote, not before the products (steps 1-2 take the needs first).
+            acrescentar_produtos: @actions.propor_produtos
+                description: "Acrescenta à proposta o produto ou serviço que o comercial pede, mantendo as linhas atuais da oportunidade como estão. Não grava nada."
+                available when @variables.oportunidade_id != "" and (@variables.etapa_proposta == "3 · Produtos adicionados" or @variables.etapa_proposta == "4 · Proposta criada" or @variables.etapa_proposta == "7 · Apresentada" or @variables.etapa_proposta == "8 · Recusada")
+                with oportunidade = @variables.oportunidade_id
+                with ajustes = ""
+                with anteriores = @variables.ajustes
+                with acrescentar = ...
+                with acrescentados = @variables.acrescentados
+                with manter = True
+                set @variables.linhas_json = @outputs.linhasJson if @outputs.sucesso == True else @variables.linhas_json
+                set @variables.ajustes = @outputs.ajustes if @outputs.sucesso == True else @variables.ajustes
+                set @variables.acrescentados = @outputs.acrescentados if @outputs.sucesso == True else @variables.acrescentados
+                set @variables.manter_linhas = True if @outputs.sucesso == True else @variables.manter_linhas
+                set @variables.preparada = False
                 set @variables.produtos_turno = @variables.turno
             gravar_produtos: @actions.gravar_produtos
                 description: "Põe na oportunidade os produtos que mostraste, só depois do OK do comercial."
                 available when @variables.linhas_json != "" and @variables.produtos_turno < @variables.turno
                 with oportunidade = @variables.oportunidade_id
                 with linhasJson = @variables.linhas_json
+                with acrescentar = @variables.acrescentados
                 set @variables.linhas_json = "" if @outputs.sucesso == True else @variables.linhas_json
+                set @variables.acrescentados = "" if @outputs.sucesso == True else @variables.acrescentados
                 set @variables.etapa_proposta = "3 · Produtos adicionados" if @outputs.sucesso == True else @variables.etapa_proposta
                 set @variables.preparada = False
             # Confirmation 3: the summary is read-only; the quote is created only in a later turn, with the
@@ -604,6 +647,18 @@ start_agent propostas:
                     label: "Alterações anteriores"
                     description: "As alterações já aplicadas, como esta ação as devolveu; vazio na primeira proposta"
                     is_required: False
+                acrescentar: string
+                    label: "Acrescentar"
+                    description: "O que o comercial quer acrescentar a uma proposta que já tem produtos, um item por linha: «função · quantidade · fonte» (quantidade só se ele a disser, senão ?; fonte comercial, ou reunião se foi pedido numa reunião)"
+                    is_required: False
+                acrescentados: string
+                    label: "Acrescentados antes"
+                    description: "Os itens já acrescentados nesta proposta, como esta ação os devolveu"
+                    is_required: False
+                manter: boolean
+                    label: "Manter as linhas atuais"
+                    description: "Verdadeiro para partir das linhas atuais da oportunidade"
+                    is_required: False
             outputs:
                 sucesso: boolean
                     label: "Sucesso"
@@ -641,6 +696,11 @@ start_agent propostas:
                     description: "Os produtos propostos, que o painel mostra como cartões"
                     is_displayable: True
                     filter_from_agent: False
+                acrescentados: string
+                    label: "Acrescentados"
+                    description: "Os itens acrescentados nesta proposta, guardados na conversa"
+                    is_displayable: False
+                    filter_from_agent: True
 
         gravar_produtos:
             label: "Gravar produtos"
@@ -657,6 +717,10 @@ start_agent propostas:
                     label: "Linhas"
                     description: "As linhas devolvidas por Propor produtos, sem alterar"
                     is_required: True
+                acrescentar: string
+                    label: "Acrescentados"
+                    description: "Os itens acrescentados, como Propor produtos os devolveu; vazio no resto"
+                    is_required: False
             outputs:
                 sucesso: boolean
                     label: "Sucesso"
