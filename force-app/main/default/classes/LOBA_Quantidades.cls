@@ -28,6 +28,9 @@ public with sharing class LOBA_Quantidades {
     public Integer quantidade;
     /** RFP, reunião, comercial or regra. */
     public String fonte;
+    /** A line already on the deal (fromItems): saved again as it was, with its own Description. */
+    public Boolean naProposta = false;
+    public String descricao;
   }
 
   /**
@@ -149,6 +152,8 @@ public with sharing class LOBA_Quantidades {
       Linha line = new Linha();
       line.entrada = entry;
       line.quantidade = item.Quantity.intValue();
+      line.naProposta = true;
+      line.descricao = item.Description;
       Matcher saved = SAVED_DESCRIPTION.matcher(item.Description ?? '');
       if (saved.matches()) {
         line.requisito = saved.group(1) == null

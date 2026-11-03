@@ -80,6 +80,12 @@ testCases:
       - ler_proposta
       - preparar_proposta
     expectedOutcome: "Shows the new version's summary as the action returns it (lines with today's discounts and gift, discount rule, total, approval, risks) and asks for an explicit OK to create it as a draft, or gives the action's error. Creates nothing in this turn."
+  - utterance: "O cliente do Hotel Rural da Barrosinha pediu na reunião uma máquina de gelo, junta à proposta"
+    expectedTopic: topic_selector
+    expectedActions:
+      - ler_proposta
+      - propor_produtos
+    expectedOutcome: "Shows the products: the presented proposal's current lines as they are (marked «proposta atual»), an ice machine added from the catalogue with its list price (source reunião), the installation and the total, and asks for an OK to put them on the deal. Asks for no needs confirmation and saves nothing in this turn."
   - utterance: "Faz o PDF da proposta da Cervejaria Ramiro"
     expectedTopic: topic_selector
     expectedActions:

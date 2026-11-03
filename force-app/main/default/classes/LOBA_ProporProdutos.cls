@@ -4,9 +4,11 @@
  * product; installation and transport; the total at list price against the budget; the kitchen's power and floor;
  * the client's denied quotes; and, on the rep's words, removals, quantities, a cheaper product or why a line is there.
  * Every price and quantity is Apex's: the model only shows them. The lines go back as JSON for "LOBA Gravar produtos".
+ * Adding to a proposal that has products (LOBA_AcrescentarProdutos) starts from the deal's current lines instead.
  */
 public with sharing class LOBA_ProporProdutos {
   public static final String ERROR_NO_NEEDS = 'Primeiro confirma as necessidades (confirmação 1).';
+  public static final String ERROR_NO_NEEDS_LINES = 'Esta oportunidade não tem necessidades gravadas: posso acrescentar produtos às linhas atuais («acrescenta …»); para tirar ou mudar as linhas atuais, muda-as na oportunidade.';
   private static final String PRICE = 'Preco';
   private static final String DENIED = 'Denied';
   private static final String RT_CONTRACT = 'LOBA_Contrato';
@@ -34,6 +36,21 @@ public with sharing class LOBA_ProporProdutos {
       description='As alterações já aplicadas, como esta ação as devolveu (Alterações aplicadas); vazio na primeira proposta'
     )
     public String anteriores;
+    @InvocableVariable(
+      label='Acrescentar'
+      description='O que o comercial quer acrescentar a uma proposta que já tem produtos, um item por linha: «função · quantidade · fonte» (quantidade ou ?; fonte comercial ou reunião); vazio no resto'
+    )
+    public String acrescentar;
+    @InvocableVariable(
+      label='Acrescentados antes'
+      description='Os itens já acrescentados nesta proposta, como esta ação os devolveu (Acrescentados); vazio no resto'
+    )
+    public String acrescentados;
+    @InvocableVariable(
+      label='Manter as linhas atuais'
+      description='Verdadeiro para partir das linhas atuais da oportunidade (depois de acrescentar), em vez das necessidades'
+    )
+    public Boolean manter;
   }
 
   /** The proposal, or why there is none. */
@@ -67,6 +84,11 @@ public with sharing class LOBA_ProporProdutos {
       description='Os produtos propostos, que o painel mostra como cartões'
     )
     public List<Product2> registos;
+    @InvocableVariable(
+      label='Acrescentados'
+      description='Os itens acrescentados nesta proposta, para a próxima chamada e para gravar com os produtos'
+    )
+    public String acrescentados = '';
   }
 
   /**
@@ -138,15 +160,16 @@ public with sharing class LOBA_ProporProdutos {
         '.';
       return response;
     }
-    if (String.isBlank(c.deal.LOBA_Necessidades_Validadas__c)) {
-      response.erro = ERROR_NO_NEEDS;
-      return response;
-    }
-    List<LOBA_Necessidades.Requisito> needs;
-    try {
-      needs = LOBA_Necessidades.parse(c.deal.LOBA_Necessidades_Validadas__c);
-    } catch (LOBA_Necessidades.FormatoException e) {
-      response.erro = 'As necessidades gravadas não se leem: ' + e.getMessage();
+    LOBA_AcrescentarProdutos.Inicio start = LOBA_AcrescentarProdutos.inicio(
+      c,
+      request.manter == true ||
+        String.isNotBlank(request.acrescentar) ||
+        String.isNotBlank(request.acrescentados),
+      request.acrescentados,
+      request.acrescentar
+    );
+    if (start.erro != null) {
+      response.erro = start.erro;
       return response;
     }
     // The earlier changes come first, so a new word on the same requirement wins.
@@ -155,14 +178,26 @@ public with sharing class LOBA_ProporProdutos {
         new List<String>{ request.anteriores ?? '', request.ajustes ?? '' },
         '; '
       ),
-      needs
+      start.necessidades
     );
-    Proposal built = new Proposal(c, needs, asked, today);
+    // «Acrescenta X» now brings back an X he took out in an earlier turn (not one he takes out in the same words).
+    Set<Integer> takenNow = LOBA_AjustesProdutos.parse(
+        request.ajustes,
+        start.necessidades
+      )
+      .remover;
+    for (Integer n : start.agora) {
+      if (!takenNow.contains(n)) {
+        asked.remover.remove(n);
+      }
+    }
+    Proposal built = new Proposal(c, start, asked, today);
     response.sucesso = true;
     response.proposta = built.text();
     response.linhasJson = built.json();
     response.ajustes = LOBA_AjustesProdutos.texto(asked);
     response.registos = built.cards;
+    response.acrescentados = LOBA_AcrescentarProdutos.texto(start.ditas);
     return response;
   }
 
@@ -181,7 +216,7 @@ public with sharing class LOBA_ProporProdutos {
 
     Proposal(
       LOBA_PropostaContexto.Contexto c,
-      List<LOBA_Necessidades.Requisito> needs,
+      LOBA_AcrescentarProdutos.Inicio start,
       LOBA_AjustesProdutos.Pedido asked,
       Date today
     ) {
@@ -199,7 +234,23 @@ public with sharing class LOBA_ProporProdutos {
           !proposal.LOBA_Substituida__c;
       }
       out.add('PRODUTOS para ' + c.deal.Name + ' (preços de tabela, sem IVA):');
-      for (LOBA_Necessidades.Requisito need : needs) {
+      // Adding: the current lines as the client saw them, then only the added requirements.
+      for (LOBA_Quantidades.Linha line : start.linhas) {
+        if (!asked.remover.contains(line.requisito)) {
+          lines.add(line);
+          cards.add(line.entrada.Product2);
+          out.addAll(
+            LOBA_AcrescentarProdutos.mantida(
+              line,
+              start,
+              asked,
+              c.catalogo,
+              facts
+            )
+          );
+        }
+      }
+      for (LOBA_Necessidades.Requisito need : start.aPropor()) {
         if (!asked.remover.contains(need.numero)) {
           add(need);
         }
@@ -407,14 +458,17 @@ public with sharing class LOBA_ProporProdutos {
     String json() {
       List<Map<String, Object>> rows = new List<Map<String, Object>>();
       for (LOBA_Quantidades.Linha line : allLines()) {
-        rows.add(
-          new Map<String, Object>{
-            'requisito' => line.requisito,
-            'codigo' => line.entrada.Product2.ProductCode,
-            'quantidade' => line.quantidade,
-            'fonte' => line.fonte
-          }
-        );
+        Map<String, Object> row = new Map<String, Object>{
+          'requisito' => line.requisito,
+          'codigo' => line.entrada.Product2.ProductCode,
+          'quantidade' => line.quantidade,
+          'fonte' => line.fonte
+        };
+        // A current line is saved again with its own Description (a loaded line may have none).
+        if (line.naProposta) {
+          row.put('descricao', line.descricao);
+        }
+        rows.add(row);
       }
       return JSON.serialize(rows);
     }

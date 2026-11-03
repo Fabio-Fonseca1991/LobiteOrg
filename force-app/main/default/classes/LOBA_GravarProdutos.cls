@@ -3,6 +3,7 @@
  * product lines with the ones "LOBA Propor produtos" returned, re-checking every code and quantity against the deal's
  * price book and always at list price (the model never sets a price). The deal's Amount then follows its lines, as in
  * standard Salesforce. Refused while the synced quote is in approval or approved: that needs a new version.
+ * Adding to a proposal (LOBA_AcrescentarProdutos): the added items join the saved needs in the same save.
  */
 public with sharing class LOBA_GravarProdutos {
   public static final String ERROR_FORMAT = 'As linhas não vêm no formato de LOBA Propor produtos.';
@@ -26,6 +27,11 @@ public with sharing class LOBA_GravarProdutos {
       required=true
     )
     public String linhasJson;
+    @InvocableVariable(
+      label='Acrescentados'
+      description='Os itens acrescentados, como LOBA Propor produtos os devolveu (Acrescentados): juntam-se às necessidades gravadas; vazio no resto'
+    )
+    public String acrescentar;
   }
 
   /** What was saved, or why not. */
@@ -138,17 +144,21 @@ public with sharing class LOBA_GravarProdutos {
           return response;
         }
         Object requirement = row.get('requisito');
+        // A current line kept while adding carries its own Description (a loaded line may have none).
+        String description = row.containsKey('descricao')
+          ? (String) row.get('descricao')
+          : (requirement == null
+              ? 'Linha derivada'
+              : 'Requisito ' + requirement) +
+            ' · ' +
+            row.get('fonte');
         items.add(
           new OpportunityLineItem(
             OpportunityId = deal.Id,
             PricebookEntryId = entry.Id,
             Quantity = quantity,
             UnitPrice = entry.UnitPrice,
-            Description = (requirement == null
-                ? 'Linha derivada'
-                : 'Requisito ' + requirement) +
-              ' · ' +
-              row.get('fonte')
+            Description = description
           )
         );
         total += entry.UnitPrice * quantity;
@@ -160,6 +170,26 @@ public with sharing class LOBA_GravarProdutos {
     if (items.isEmpty()) {
       response.erro = ERROR_FORMAT;
       return response;
+    }
+    String needs;
+    Integer addedCount = 0;
+    if (String.isNotBlank(request.acrescentar)) {
+      try {
+        // Only the new ones join: a saved requirement said again is already there.
+        List<LOBA_Necessidades.Requisito> added = LOBA_AcrescentarProdutos.itens(
+            LOBA_AcrescentarProdutos.gravadas(deal),
+            null,
+            request.acrescentar
+          )
+          .novas;
+        needs = added.isEmpty()
+          ? null
+          : LOBA_AcrescentarProdutos.juntas(deal, added);
+        addedCount = added.size();
+      } catch (LOBA_Necessidades.FormatoException e) {
+        response.erro = 'As necessidades não se leem: ' + e.getMessage();
+        return response;
+      }
     }
     // All or nothing: a rule that refuses the deal must not leave it without its lines.
     Savepoint before = Database.setSavepoint();
@@ -181,6 +211,16 @@ public with sharing class LOBA_GravarProdutos {
           AccessLevel.USER_MODE
         );
       }
+      if (needs != null) {
+        Database.update(
+          new Opportunity(
+            Id = deal.Id,
+            LOBA_Necessidades_Validadas__c = needs,
+            LOBA_Necessidades_Validadas_Em__c = Datetime.now()
+          ),
+          AccessLevel.USER_MODE
+        );
+      }
       Database.delete(deal.OpportunityLineItems, AccessLevel.USER_MODE);
       Database.insert(items, AccessLevel.USER_MODE);
     } catch (DmlException e) {
@@ -194,7 +234,14 @@ public with sharing class LOBA_GravarProdutos {
       items.size() +
       ' linhas, ' +
       LOBA_OpportunityContextFormatter.formatMoney(total) +
-      ' a preços de tabela, sem IVA.';
+      ' a preços de tabela, sem IVA.' +
+      (addedCount == 0
+        ? ''
+        : ' ' +
+          (addedCount == 1
+            ? '1 necessidade acrescentada'
+            : addedCount + ' necessidades acrescentadas') +
+          ' às necessidades da oportunidade.');
     return response;
   }
 }

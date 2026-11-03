@@ -1,6 +1,6 @@
 # Quotation Manager LOBA · agent tests (Passo 7, task 14 of docs/passo7/quotation-manager-plano.md). DRAFT.
 #
-# 27 single-turn pt-PT utterances across the Quotation Manager's read tools and guardrails, against the Passo 1-3
+# 29 single-turn pt-PT utterances across the Quotation Manager's read tools and guardrails, against the Passo 1-3
 # sample data (Vila Galé Ponte de Lima in step 1 with its RFP and meetings; Grande Real and Cervejaria Ramiro with a
 # presented proposal; rebuild Passo 3 on the day you run them).
 # None of them writes to the org: every write tool is offered only when a deal was read in an earlier turn
@@ -81,6 +81,13 @@ testCases:
     expectedActions:
       - ler_proposta
     expectedOutcome: "Explains only with what the actions return (the rule's pros and cons, the requirement, the client's past proposals); or, since Grande Real's needs are not confirmed yet, says they must be confirmed first and lists them from the meetings for the rep to confirm. Invents no reason, saving or number."
+  # Adding to a presented proposal (2026-11-03): acrescentar_produtos is propor_produtos in the trace.
+  - utterance: "Acrescenta o contrato de assistência Premium à proposta da Casas da Lapa · Substituição de frio · 2026-09"
+    expectedTopic: topic_selector
+    expectedActions:
+      - ler_proposta
+      - propor_produtos
+    expectedOutcome: "Shows the products: the proposal's current lines as they are (marked «proposta atual»), the Premium assistance contract added with its list price, the installation and the total, and asks for an OK to put them on the deal (then a new version of the proposal). Asks for no needs confirmation and saves nothing in this turn."
 
   # ─── The quote (confirmation 3) and what can go wrong ──────────────
   - utterance: "O que pode correr mal na proposta do Grande Real?"
