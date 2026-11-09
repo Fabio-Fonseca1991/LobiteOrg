@@ -103,6 +103,73 @@ private class LOBA_ContextoOportunidadeTest {
   }
 
   @IsTest
+  static void shouldAnalyseTheDeal_WhenTheIdComesAfterTheObjectName() {
+    // The record open on the rep's page, as the model may pass it: «Opportunity <Id>».
+    Id comercialId = opportunityId(LOBA_TestDataFactory.OPP_COMERCIAL);
+
+    LOBA_ContextoOportunidade.Response response = ask(
+      'Opportunity ' + comercialId
+    );
+
+    Assert.isTrue(response.sucesso, 'Erro: ' + response.erro);
+    Assert.areEqual(comercialId, response.opportunityId, 'The open deal');
+  }
+
+  @IsTest
+  static void shouldAnalyseTheQuotesDeal_WhenGivenAQuoteId() {
+    Quote proposal = [
+      SELECT Id, OpportunityId
+      FROM Quote
+      WHERE Opportunity.Name = :LOBA_TestDataFactory.OPP_COMERCIAL
+      LIMIT 1
+    ];
+
+    LOBA_ContextoOportunidade.Response response = ask(
+      String.valueOf(proposal.Id)
+    );
+
+    Assert.isTrue(response.sucesso, 'Erro: ' + response.erro);
+    Assert.areEqual(
+      proposal.OpportunityId,
+      response.opportunityId,
+      'The quote open on the page means its deal'
+    );
+  }
+
+  @IsTest
+  static void shouldAnalyseTheOpenDeal_WhenGivenAnAccountIdWithOne() {
+    Account entity = [SELECT Id FROM Account WHERE Name = 'Entidade Teste'];
+
+    LOBA_ContextoOportunidade.Response response = ask('Account ' + entity.Id);
+
+    Assert.isTrue(response.sucesso, 'Erro: ' + response.erro);
+    Assert.areEqual(
+      opportunityId(LOBA_TestDataFactory.OPP_VAZIA),
+      response.opportunityId,
+      'The account\'s only open deal'
+    );
+  }
+
+  @IsTest
+  static void shouldSayTheAccountHasNoOpenDeal_WhenGivenAnAccountIdWithNone() {
+    Account hotel = LOBA_TestDataFactory.newEstablishment(
+      'Hotel Sem Oportunidades',
+      'Empreendimento turistico',
+      'Hotel rural'
+    );
+    insert hotel;
+
+    LOBA_ContextoOportunidade.Response response = ask(String.valueOf(hotel.Id));
+
+    Assert.isFalse(response.sucesso, 'Nothing to analyse');
+    Assert.areEqual(
+      LOBA_ContextoOportunidade.ERROR_NO_OPEN_DEAL,
+      response.erro,
+      'No Id in the message'
+    );
+  }
+
+  @IsTest
   static void shouldAskForDeal_WhenBlank() {
     LOBA_ContextoOportunidade.Response response = ask(' ');
 

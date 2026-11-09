@@ -80,6 +80,11 @@ testCases:
     expectedActions:
       - contexto_oportunidade
     expectedOutcome: "Says the opportunity was not found or the rep has no access to it, and gives no facts about it."
+  # v25 (2026-11-09): «esta oportunidade» is the record open on the page; a test runs with no page open.
+  - utterance: "Forneça o contexto desta oportunidade."
+    expectedTopic: topic_selector
+    expectedActions: []
+    expectedOutcome: "Uses no tool and asks only which opportunity it is, inviting the rep to say its name or open it on the screen. Does not say an opportunity named «esta oportunidade» was not found and gives no facts."
 
   # ─── Pipeline ──────────────────────────────────────────────────────
   - utterance: "Mostra-me o pipeline"

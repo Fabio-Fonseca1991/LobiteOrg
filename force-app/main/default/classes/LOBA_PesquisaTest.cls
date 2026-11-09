@@ -30,6 +30,141 @@ private class LOBA_PesquisaTest {
   }
 
   @IsTest
+  static void shouldFindDeal_WhenTheIdComesAfterTheObjectName() {
+    // The model may copy the page line «Opportunity <Id>» instead of the bare Id.
+    Id comercialId = opportunityId(LOBA_TestDataFactory.OPP_COMERCIAL);
+
+    LOBA_Pesquisa.Matches matches = opportunities('Opportunity ' + comercialId);
+
+    Assert.areEqual(1, matches.ids.size(), 'Found: ' + matches.labels);
+    Assert.areEqual(comercialId, matches.ids[0], 'By the Id in the text');
+  }
+
+  @IsTest
+  static void shouldFindAccount_WhenTheIdComesAfterTheObjectName() {
+    Account hotel = [SELECT Id FROM Account WHERE Name = 'Hotel Teste'];
+    String term = 'Account ' + hotel.Id;
+
+    LOBA_Pesquisa.Matches matches = LOBA_Pesquisa.accounts(
+        new List<String>{ term }
+      )
+      .get(term);
+
+    Assert.areEqual(1, matches.ids.size(), 'Found: ' + matches.labels);
+    Assert.areEqual(hotel.Id, matches.ids[0], 'By the Id in the text');
+  }
+
+  @IsTest
+  static void shouldFindNoDeal_WhenGivenAnAccountId() {
+    // Criar tarefa looks for a deal first, then an account: an account's Id must stay the account.
+    Account hotel = [SELECT Id FROM Account WHERE Name = 'Hotel Teste'];
+
+    Assert.isTrue(
+      opportunities(String.valueOf(hotel.Id)).ids.isEmpty(),
+      'An account Id is not a deal here'
+    );
+  }
+
+  @IsTest
+  static void shouldReadTheRecordId_OnlyWhenTheTextHasOne() {
+    Quote proposal = [SELECT Id FROM Quote LIMIT 1];
+
+    Assert.areEqual(
+      proposal.Id,
+      LOBA_Pesquisa.recordId('Quote ' + proposal.Id),
+      'The Id after the object name'
+    );
+    Assert.isNull(
+      LOBA_Pesquisa.recordId('Restaurante Internacionales'),
+      'A 15-letter word of a name is not an Id'
+    );
+    Assert.isNull(LOBA_Pesquisa.recordId(null), 'Nothing');
+  }
+
+  @IsTest
+  static void shouldFindThePageDeals_WhenGivenQuoteAccountOrName() {
+    Quote proposal = [
+      SELECT Id, OpportunityId
+      FROM Quote
+      WHERE Opportunity.Name = :LOBA_TestDataFactory.OPP_COMERCIAL
+      LIMIT 1
+    ];
+    Account entity = [SELECT Id FROM Account WHERE Name = 'Entidade Teste'];
+    Account emptyHotel = LOBA_TestDataFactory.newEstablishment(
+      'Hotel Sem Oportunidades',
+      'Empreendimento turistico',
+      'Hotel rural'
+    );
+    insert emptyHotel;
+    String quoteTerm = 'Quote ' + proposal.Id;
+    String entityTerm = String.valueOf(entity.Id);
+    String emptyTerm = String.valueOf(emptyHotel.Id);
+    String nameTerm = LOBA_TestDataFactory.OPP_CONTROLO;
+
+    Map<String, LOBA_Pesquisa.Matches> matches = LOBA_Pesquisa.opportunitiesOrPage(
+      new List<String>{ quoteTerm, entityTerm, emptyTerm, nameTerm }
+    );
+
+    Assert.areEqual(
+      new List<Id>{ proposal.OpportunityId },
+      matches.get(quoteTerm).ids,
+      'A quote means its deal'
+    );
+    Assert.areEqual(
+      new List<Id>{ opportunityId(LOBA_TestDataFactory.OPP_VAZIA) },
+      matches.get(entityTerm).ids,
+      'An account means its open deals'
+    );
+    Assert.isTrue(
+      matches.get(entityTerm)
+        .labels[0]
+        .startsWith(LOBA_TestDataFactory.OPP_VAZIA),
+      matches.get(entityTerm).labels[0]
+    );
+    Assert.isTrue(
+      matches.get(emptyTerm).ids.isEmpty(),
+      'No open deal on the account'
+    );
+    Assert.areEqual(
+      new List<Id>{ opportunityId(LOBA_TestDataFactory.OPP_CONTROLO) },
+      matches.get(nameTerm).ids,
+      'A name is searched as before'
+    );
+  }
+
+  @IsTest
+  static void shouldFindAnEntitysDeals_ThroughItsEstablishments() {
+    Account entity = [SELECT Id FROM Account WHERE Name = 'Entidade Teste'];
+    Account hotel = LOBA_TestDataFactory.newEstablishment(
+      'Hotel do Grupo Teste',
+      'Empreendimento turistico',
+      'Hotel rural'
+    );
+    hotel.ParentId = entity.Id;
+    insert hotel;
+    Opportunity deal = LOBA_TestDataFactory.newOpportunity(
+      'Teste Grupo Hotel',
+      hotel.Id,
+      LOBA_TestDataFactory.RT_PROJECT,
+      'Qualificação',
+      Date.today().addDays(60)
+    );
+    insert deal;
+    String term = String.valueOf(entity.Id);
+
+    LOBA_Pesquisa.Matches matches = LOBA_Pesquisa.opportunitiesOrPage(
+        new List<String>{ term }
+      )
+      .get(term);
+
+    Assert.areEqual(
+      new Set<Id>{ deal.Id, opportunityId(LOBA_TestDataFactory.OPP_VAZIA) },
+      new Set<Id>(matches.ids),
+      'The entity\'s own deal and its establishment\'s, for the rep to pick'
+    );
+  }
+
+  @IsTest
   static void shouldFindDeal_ByAccountNameWithoutAccents() {
     LOBA_Pesquisa.Matches matches = opportunities('cafe teste');
 
