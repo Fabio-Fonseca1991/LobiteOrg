@@ -331,7 +331,7 @@ private class LOBA_EmailsPorResponderTest {
   @IsTest
   static void shouldListNothing_ForRepWhoReceivedNoEmails() {
     User rep = LOBA_TestDataFactory.createUser(
-      'Standard User',
+      'Minimum Access - Salesforce',
       'LOBA_Agentes_Vendas'
     );
     LOBA_EmailsPorResponder.Response response;

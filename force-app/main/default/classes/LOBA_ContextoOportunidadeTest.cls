@@ -200,7 +200,7 @@ private class LOBA_ContextoOportunidadeTest {
   static void shouldGiveFullContext_ToRepWithPermissionSet() {
     LOBA_RiskRules.recordsOverride = LOBA_RiskTestData.riskRules();
     User rep = LOBA_TestDataFactory.createUser(
-      'Standard User',
+      'Minimum Access - Salesforce',
       'LOBA_Agentes_Vendas'
     );
     LOBA_ContextoOportunidade.Response response;

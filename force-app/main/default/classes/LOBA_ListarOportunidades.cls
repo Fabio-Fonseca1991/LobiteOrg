@@ -81,7 +81,7 @@ public with sharing class LOBA_ListarOportunidades {
     public String erro;
     @InvocableVariable(
       label='Lista'
-      description='Uma oportunidade por linha: fase, valor, fecho, probabilidade e risco; no fim o total e a previsão ponderada'
+      description='Uma oportunidade por linha: fase, valor, fecho, probabilidade e risco; no fim, quantas e quanto por fase, o total e a previsão ponderada'
     )
     public String lista;
     @InvocableVariable(
@@ -220,15 +220,19 @@ public with sharing class LOBA_ListarOportunidades {
 
   // ─── Rows ────────────────────────────────────────────────────────────
 
-  /** A user with View All Data (a System Administrator) lists the whole team's deals; a rep, his own. */
+  /** View All Data (an administrator) lists the team's deals; a rep, his own. Who may not read the assignments is a rep. */
   private static Boolean seesTheTeam() {
-    return [
-        SELECT COUNT()
-        FROM PermissionSetAssignment
-        WHERE
-          AssigneeId = :UserInfo.getUserId()
-          AND PermissionSet.PermissionsViewAllData = TRUE
-      ] > 0;
+    try {
+      return [
+          SELECT COUNT()
+          FROM PermissionSetAssignment
+          WHERE
+            AssigneeId = :UserInfo.getUserId()
+            AND PermissionSet.PermissionsViewAllData = TRUE
+        ] > 0;
+    } catch (System.SecurityException e) {
+      return false;
+    }
   }
 
   private static List<Row> rows(Date closeUntil, Date today) {
@@ -359,9 +363,11 @@ public with sharing class LOBA_ListarOportunidades {
     };
     Decimal total = 0;
     Decimal weighted = 0;
+    LOBA_PipelinePorFase stages = new LOBA_PipelinePorFase();
     for (Integer i = 0; i < rows.size(); i++) {
       Row row = rows[i];
       Decimal amount = row.context.amount ?? 0;
+      stages.add(row.context.stage, amount);
       total += amount;
       weighted += amount * (row.probability.percent ?? 0) / 100;
       if (i < maxLines) {
@@ -371,6 +377,7 @@ public with sharing class LOBA_ListarOportunidades {
     if (rows.size() > maxLines) {
       lines.add('… e mais ' + (rows.size() - maxLines));
     }
+    lines.add(stages.line());
     lines.add(
       'Valor total ' +
         LOBA_OpportunityContextFormatter.formatMoney(total) +

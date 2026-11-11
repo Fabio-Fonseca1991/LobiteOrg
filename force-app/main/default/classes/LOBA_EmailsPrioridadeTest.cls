@@ -155,6 +155,33 @@ private class LOBA_EmailsPrioridadeTest {
   }
 
   @IsTest
+  static void shouldQuoteClientDeadline_WhenItIsADayAndAMonth() {
+    LOBA_EmailsPrioridade.Email email = noDeal(
+      'Precisamos da vossa proposta até 27 de novembro, com a extração de fumos incluída.',
+      2
+    );
+    LOBA_EmailsPrioridade.Email other = noDeal(
+      'Podem confirmar a instalação até ao dia 3 de março?',
+      2
+    );
+
+    LOBA_EmailsPrioridade.classify(email, NOW);
+    LOBA_EmailsPrioridade.classify(other, NOW);
+
+    Assert.areEqual(15, email.urgency, 'A deadline');
+    Assert.areEqual(
+      new List<String>{ 'dá um prazo: «até 27 de novembro»' },
+      email.reasons,
+      'The day and the month, as the client wrote them'
+    );
+    Assert.areEqual(
+      new List<String>{ 'dá um prazo: «até ao dia 3 de março»' },
+      other.reasons,
+      'With «ao dia» and an accent in the month'
+    );
+  }
+
+  @IsTest
   static void shouldFlagProposalValidity_WhenItEndsWithinAWeek() {
     LOBA_EmailsPrioridade.Email email = deal(
       'Obrigado pela proposta.',

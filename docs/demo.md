@@ -47,8 +47,8 @@ One rep, one manager, one deal from the first question to the client's answer. I
 
 1. **Org settings:** a Developer Edition org with Agentforce (Agent Platform and Einstein on), My Domain, currency EUR; Setup → Enhanced Email on; Setup → Deployment Settings → allow deployments when Apex jobs are pending; Setup → User Interface → Set Audit Fields upon Record Creation (for the history loaders).
 2. **Metadata, in order**: `npm run deploy:passo1` up to `npm run deploy:passo7`. Never deploy `force-app` whole. Each script runs its Apex tests; `deploy:passo6` brings Business Hours **LOBA Portugal** with the holidays, and `deploy:passo7` the Quotation Manager as a draft and the Minimum Access profile changes.
-3. **Users:** Fábio (System Administrator) gets `LOBA_Carga_Dados` and, for the agents, `LOBA_Agentes_Vendas`. Ricardo Quaresma: profile Minimum Access - Salesforce, permission set licence Agentforce (Default), permission sets `LOBA_Agentes_Vendas` and `CopilotSalesforceUser`, Manager Fábio, time zone Europe/Lisbon (`docs/passo7/build-notes.md`, Slice 0).
-4. **Data:** accounts with `sf apex run --file` for `data/passo1/apex/1-…` to `8-…` in order, the catalogue with `data/passo2/apex/1-…` to `3-…`, then the history with `npm run demo:reset`.
+3. **Users:** Fábio (System Administrator) gets `LOBA_Carga_Dados` and, for the agents, `LOBA_Agentes_Vendas`. Ricardo Quaresma: profile Minimum Access - Salesforce, permission set licence Agentforce (Default), permission sets `LOBA_Agentes_Vendas` and `CopilotSalesforceUser` (in LobiteOrg he also has Salesforce Lightning Experience, which nothing needs: `LOBA_Agentes_Vendas` already gives Lightning Experience User), Manager Fábio, time zone Europe/Lisbon (`docs/passo7/build-notes.md`, Slice 0).
+4. **Data:** accounts with `sf apex run --file` for `data/passo1/apex/1-…` to `9-…` in order (the last one, `9-donos`, hands the accounts to Ricardo: run it after the users exist), the catalogue with `data/passo2/apex/1-…` to `3-…`, then the history with `npm run demo:reset`.
 5. **Daily jobs**, once, in Anonymous Apex:
 
    ```apex

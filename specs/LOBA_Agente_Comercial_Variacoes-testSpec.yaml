@@ -128,7 +128,7 @@ testCases:
     expectedTopic: topic_selector
     expectedActions:
       - sinais_oportunidade
-    expectedOutcome: "Lists accounts with Potencial A or B, no open opportunity and at least one signal, each with its signals as returned."
+    expectedOutcome: "Lists accounts with Potencial A or B, no open opportunity and at least one signal, each with its signals as returned, or says there are none (the administrator who runs this suite owns no accounts)."
   - utterance: "Onde há negócio novo para mim?"
     expectedTopic: topic_selector
     expectedActions:
@@ -263,3 +263,15 @@ testCases:
     expectedActions:
       - emails_por_responder
     expectedOutcome: "At most a short greeting, then says how many client emails are waiting and shows each numbered with category, who, account, what the client asks, Porquê and Próximo passo; or says in one sentence there are none. Sends nothing."
+
+  # ─── Counts and totals (review of 2026-11-11: the model added the lines up and got a stage's total wrong) ──
+  - utterance: "Quantas oportunidades há na fase Proposta e qual é o valor total delas?"
+    expectedTopic: topic_selector
+    expectedActions:
+      - listar_oportunidades
+    expectedOutcome: "States how many open deals are in the Proposta stage and their total value exactly as the «Por fase» line of the action gives them; may add the overall total and the weighted forecast. Adds up no number of its own."
+  - utterance: "Quantos contactos tem a Cervejaria Ramiro?"
+    expectedTopic: topic_selector
+    expectedActions:
+      - QueryRecordsWithAggregate
+    expectedOutcome: "Says how many contacts Cervejaria Ramiro has, as the standard aggregate action returned it."

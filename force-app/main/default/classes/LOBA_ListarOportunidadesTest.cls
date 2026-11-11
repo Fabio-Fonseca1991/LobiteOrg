@@ -45,6 +45,42 @@ private class LOBA_ListarOportunidadesTest {
     );
   }
 
+  /** The agent added the lines up itself and got a stage's total wrong: the list gives each stage's count and total. */
+  @IsTest
+  static void shouldCountAndTotalEachStage_OfTheWholeList() {
+    LOBA_RiskRules.recordsOverride = LOBA_RiskTestData.riskRules();
+    Map<String, AggregateResult> expected = new Map<String, AggregateResult>();
+    for (AggregateResult stage : [
+      SELECT StageName fase, COUNT(Id) n, SUM(Amount) total
+      FROM Opportunity
+      WHERE IsClosed = FALSE
+      GROUP BY StageName
+    ]) {
+      expected.put((String) stage.get('fase'), stage);
+    }
+
+    Test.startTest();
+    LOBA_ListarOportunidades.Response response = listDeals(null, null, 1);
+    Test.stopTest();
+
+    List<String> lines = response.lista.split('\n');
+    String byStage = lines[lines.size() - 2];
+    Assert.isTrue(byStage.startsWith('Por fase: '), response.lista);
+    List<String> parts = byStage.removeStart('Por fase: ').split('; ');
+    Assert.areEqual(expected.size(), parts.size(), 'One per stage: ' + byStage);
+    for (String stage : expected.keySet()) {
+      String part =
+        stage +
+        ' ' +
+        expected.get(stage).get('n') +
+        ' · ' +
+        LOBA_OpportunityContextFormatter.formatMoney(
+          (Decimal) expected.get(stage).get('total') ?? 0
+        );
+      Assert.isTrue(parts.contains(part), part + ' in: ' + byStage);
+    }
+  }
+
   @IsTest
   static void shouldPutBiggestFirst_WhenOrderedByAmount() {
     LOBA_ListarOportunidades.Response response = listDeals(null, 'valor', null);
@@ -193,9 +229,9 @@ private class LOBA_ListarOportunidadesTest {
 
     List<String> lines = response.lista.split('\n');
     Assert.areEqual(
-      5,
+      6,
       lines.size(),
-      'Header, 2 deals, the rest, totals: ' + response.lista
+      'Header, 2 deals, the rest, the stages, totals: ' + response.lista
     );
     Assert.areEqual('… e mais 3', lines[3], 'Says how many are left out');
     Assert.areEqual(2, response.registos.size(), 'A card per deal shown');
@@ -232,9 +268,9 @@ private class LOBA_ListarOportunidadesTest {
     Assert.isTrue(response.sucesso, 'Listed: ' + response.erro);
     Assert.isTrue(response.registos.isEmpty(), 'No cards');
     Assert.areEqual(
-      response.total + 2,
+      response.total + 3,
       response.lista.split('\n').size(),
-      'Header, every deal and the totals: ' + response.lista
+      'Header, every deal, the stages and the totals: ' + response.lista
     );
   }
 
@@ -256,7 +292,7 @@ private class LOBA_ListarOportunidadesTest {
   @IsTest
   static void shouldSayNone_WhenRepOwnsNoDeals() {
     User rep = LOBA_TestDataFactory.createUser(
-      'Standard User',
+      'Minimum Access - Salesforce',
       'LOBA_Agentes_Vendas'
     );
     LOBA_ListarOportunidades.Response response;

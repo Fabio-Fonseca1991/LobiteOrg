@@ -13,7 +13,7 @@ private class LOBA_EstadoSemanaSelectorTest {
     );
     insert client;
     User other = LOBA_TestDataFactory.createUser(
-      'Standard User',
+      'Minimum Access - Salesforce',
       'LOBA_Agentes_Vendas'
     );
     Datetime starts = Datetime.now().addHours(-3);

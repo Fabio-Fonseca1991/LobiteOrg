@@ -53,7 +53,9 @@ public with sharing class LOBA_EmailsPrioridade {
   );
   private static final Pattern CLIENT_DEADLINE = Pattern.compile(
     '\\b(ate (a |ao |o )?(segunda|terca|quarta|quinta|sexta|sabado|domingo)(-feira)?|ate amanha|ate hoje|' +
-    'ate ao fim (do dia|da semana|do mes)|ate (ao )?dia \\d{1,2}|ate \\d{1,2}/\\d{1,2}|(no )?fim do mes|esta semana)\\b'
+    'ate ao fim (do dia|da semana|do mes)|' +
+    'ate (ao )?(dia )?\\d{1,2} de (janeiro|fevereiro|marco|abril|maio|junho|julho|agosto|setembro|outubro|novembro|dezembro)|' +
+    'ate (ao )?dia \\d{1,2}|ate \\d{1,2}/\\d{1,2}|(no )?fim do mes|esta semana)\\b'
   );
   // Words that turn the next ones around ("sem urgência", "não é urgente", "já não está parada"), and how far back
   // they reach in the same sentence.
