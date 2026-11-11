@@ -160,6 +160,26 @@ private class LOBA_EstadoSemanaTest {
     );
   }
 
+  /** The rep's real profile hides Event.Location, which only the permission set gives. */
+  @IsTest
+  static void shouldAnswerARepWithThePermissionSet() {
+    User rep = LOBA_TestDataFactory.createUser(
+      'Minimum Access - Salesforce',
+      'LOBA_Agentes_Vendas'
+    );
+    LOBA_EstadoSemana.Response response;
+
+    System.runAs(rep) {
+      response = ask(null);
+    }
+
+    Assert.isTrue(response.sucesso, 'Read as the rep: ' + response.erro);
+    Assert.isTrue(
+      response.resumo.contains('REUNIÕES realizadas 0'),
+      response.resumo
+    );
+  }
+
   private static LOBA_EstadoSemana.Response ask(String detail) {
     LOBA_EstadoSemana.nowOverride = WEDNESDAY_NOON;
     LOBA_EstadoSemana.Request request = new LOBA_EstadoSemana.Request();
