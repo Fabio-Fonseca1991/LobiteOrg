@@ -246,8 +246,9 @@ private class LOBA_AgendarSemanaTest {
 
   @IsTest
   static void shouldLetARepWithThePermissionSetScheduleOnHisOwnDeals() {
+    // The rep's real profile: it hides Event.Location, which only the permission set gives.
     User rep = LOBA_TestDataFactory.createUser(
-      'Standard User',
+      'Minimum Access - Salesforce',
       'LOBA_Agentes_Vendas'
     );
     Opportunity deal = comercial();

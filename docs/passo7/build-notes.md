@@ -25,6 +25,8 @@ Deploy: `npm run validate:passo7` / `npm run deploy:passo7` (`manifest/passo7.xm
 
 **Still to check, logged in as Ricardo:** the Agentforce panel shows the Agente Comercial; a week plan, a deal analysis and the week status run; his own Task calendar on Due Date (Calendar → gear → New Calendar → Task → Start: Due Date → Open Tasks), as in Passo 6.
 
+**Found on 2026-11-11, in Fábio's first demo run as Ricardo:** «Como vai a minha semana?» answered «Houve um erro»: `No such column 'Location' on entity 'Event'`. The Minimum Access profile hides `Event.Location` and `LOBA_Agentes_Vendas` didn't give it, so the week status (read) and every meeting the agent writes (Criar tarefa, Agendar semana, Reagendar set the address in user mode) failed for the rep; the Passo 6 rep tests didn't catch it because they create the rep with the Standard User profile, which has the field. Fix: read and edit on `Event.Location` in the permission set, test-first with the rep's real profile (`LOBA_EstadoSemanaTest.shouldAnswerARepWithThePermissionSet`, and `LOBA_AgendarSemanaTest`'s rep test moved to Minimum Access; dry-run RED on both, then GREEN 13/13), deployed with Fábio's OK. A comparison of both users' describes against every field named in the LOBA classes found no other hidden field. The other Passo 6 rep tests still use Standard User.
+
 ## Tasks 1–14 · what is built (2026-10-22 to 2026-10-26)
 
 Plan: `quotation-manager-plano.md`; every task test-first (dry-run RED, then GREEN), deployed after a green `validate:passo7` (Fábio's standing OK for Passo 7), and recorded with its rulings in `.superpowers/sdd/quotation-manager-plano/progress.md`.
