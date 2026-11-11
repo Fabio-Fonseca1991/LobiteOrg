@@ -35,6 +35,9 @@
         <members>LOBA_ImportarHistoricoTest</members>
         <members>LOBA_LerProposta</members>
         <members>LOBA_LerPropostaTest</members>
+        <members>LOBA_Equipa</members>
+        <members>LOBA_ListarPropostas</members>
+        <members>LOBA_ListarPropostasTest</members>
         <members>LOBA_Necessidades</members>
         <members>LOBA_NecessidadesTest</members>
         <members>LOBA_OfertaQuimico</members>

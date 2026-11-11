@@ -45,6 +45,7 @@
         <members>LOBA_FeriadosTest</members>
         <members>LOBA_HighSeason</members>
         <members>LOBA_HighSeasonTest</members>
+        <members>LOBA_Equipa</members>
         <members>LOBA_ListarOportunidades</members>
         <members>LOBA_ListarOportunidadesTest</members>
         <members>LOBA_OpportunityContext</members>

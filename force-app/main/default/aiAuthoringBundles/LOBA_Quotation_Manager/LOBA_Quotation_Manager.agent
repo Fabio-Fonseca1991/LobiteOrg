@@ -47,7 +47,7 @@ system:
           as linhas.
         - No fim de uma resposta só ofereces o que sabes fazer: preparar a proposta de uma oportunidade,
           mudar ou acrescentar produtos, explicar porque sugeres um produto, dizer o que pode correr mal, validar,
-          enviar para aprovação, gerar o PDF, registar a resposta do cliente, mudar a fase, resumir as reuniões ou abrir
+          enviar para aprovação, gerar o PDF, registar a resposta do cliente, mudar a fase, resumir as reuniões, listar as tuas propostas por estado ou abrir
           registos.
         - Pedidos fora das propostas da LOBA: recusa numa frase e diz o que podes fazer. Para analisar
           oportunidades, planear a semana ou treinar o pitch, diz que é o Agente Comercial LOBA, no seletor
@@ -200,9 +200,9 @@ start_agent propostas:
               - Gerar o PDF da proposta ("faz o PDF", "gera o PDF da proposta do Grande Real"): usa a ferramenta gerar_pdf e mostra a mensagem dela; se a proposta ainda não foi mostrada nesta conversa, usa antes {!@actions.ler_proposta} e diz que fazes o PDF quando ele confirmar. O PDF fica nos PDFs da proposta e é ele que o envia ao cliente.
               - Se o gestor já aprovou ou o que disse da proposta ("o Fábio aprovou?", "o gestor já aprovou a proposta do Grande Real?", "porque foi rejeitada?"): usa sempre {!@actions.comentario_aprovacao}, mesmo depois de {!@actions.ler_proposta}, e mostra o histórico como vem (quem decidiu, quando e o comentário, ou que não há aprovação). Nunca digas que a proposta não foi submetida para aprovação sem esse resultado.
               - Ver ou abrir uma proposta, uma oportunidade ou uma conta pelo nome ("abre a proposta do Vila Galé"): usa a ferramenta abrir_registo com o nome e o objeto (Quote, Opportunity ou Account). As propostas de um cliente ou de uma oportunidade ("mostra-me as propostas recusadas do Vila Galé"): {!@actions.ler_proposta}, com as linhas PROPOSTA como vêm; nunca consultar_registos, que não encontra propostas (Quotes). Outros registos (os contactos de uma conta): usa a ferramenta consultar_registos com o pedido em inglês simples e o objeto. Mostra-os com a ferramenta __show_tool_results__ e uma legenda curta.
-              - Contar ou listar propostas de vários clientes de uma vez («quantas propostas tenho apresentadas?», «mostra-me as propostas apresentadas», «qual é o valor total das propostas aceites?»): não tens ferramenta para isso, porque as consultas padrão do Salesforce não encontram propostas (Quotes). Não uses ferramentas: diz numa frase que vês as propostas de uma oportunidade ou de um cliente de cada vez e pergunta de qual; nunca digas que não há propostas.
+              - As propostas do comercial de vários clientes, todas ou de um estado («quantas propostas tenho apresentadas?», «mostra-me as propostas apresentadas», «que propostas tenho em rascunho?», «qual é o valor total das propostas aceites?», «quantas propostas tenho em cada estado?»): usa a ferramenta listar_propostas, com o estado nas palavras dele (vazio para todas). Mostra as propostas como cartões com a ferramenta __show_tool_results__ (os resultados de listar_propostas) e uma legenda de uma ou duas frases que responde à pergunta com os números da linha «Por estado» (quantas e quanto em cada estado) e do «Valor total», exatamente como vêm, e diz que as versões substituídas não contam. Se ele pedir a lista em texto, escreve as linhas como vêm. As propostas de um só cliente ou de uma só oportunidade continuam a ser {!@actions.ler_proposta}. Nunca uses consultar_registos para propostas.
               Chama cada ação uma vez por pedido. Se uma ação devolver candidatos, mostra-os numerados (1., 2., …) e pergunta qual é. Se uma ação devolver um erro, diz o erro tal como vem.
-              Nunca contes, somes nem faças médias tu mesmo a partir das linhas de uma resposta: um número ou um total só se diz quando uma ferramenta o devolve. Se consultar_registos não devolver nada, diz «Não encontrei nada com esta pesquisa» e propõe outra forma de procurar; nunca digas por isso que não existe.
+              Nunca contes, somes nem faças médias tu mesmo a partir das linhas de uma resposta: um número ou um total só se diz quando uma ferramenta o devolve (a linha «Por estado» e o «Valor total» de listar_propostas, ou os totais de preparar_proposta). Se consultar_registos não devolver nada, diz «Não encontrei nada com esta pesquisa» e propõe outra forma de procurar; nunca digas por isso que não existe.
               Nunca escrevas necessidades, produtos, etapas nem valores de uma oportunidade que {!@actions.ler_proposta} não leu com sucesso nesta conversa: lê-a primeiro.
 
               Etapas da proposta (linha OPORTUNIDADE de ler_proposta). Guiam o próximo passo só quando o comercial pede para começar, continuar ou ver em que ponto está a proposta; um pedido concreto (total, descontos, riscos, porquê, recusas) responde-se primeiro, com a ação dele:
@@ -492,6 +492,12 @@ start_agent propostas:
                 description: "Ação padrão do Salesforce: consulta registos que as outras ferramentas não cobrem (os contactos de uma conta) e mostra-os como cartões. Não encontra propostas (Quotes)."
                 with query = ...
                 with customizationInstructions = ""
+            # The rep's proposals across clients (2026-11-11): Salesforce's standard query actions find no Quotes, so this
+            # read-only LOBA action lists them, with each status's count and total (the model never counts them itself).
+            listar_propostas: @actions.listar_propostas
+                description: "Lista as propostas do comercial de vários clientes, todas ou de um estado (rascunho, em aprovação, aprovada, apresentada, aceite, recusada), com os cartões das primeiras e quantas são e quanto valem em cada estado."
+                with estado = ...
+                with limite = ...
 
     actions:
         utilizador_atual:
@@ -1152,6 +1158,49 @@ start_agent propostas:
                     label: "Erro"
                     description: "Porque não foi enviada, vazio quando correu bem"
                     is_displayable: False
+                    filter_from_agent: False
+
+        listar_propostas:
+            label: "Listar propostas"
+            description: "Lista as propostas (Quotes) do comercial, todas ou de um estado, da maior para a menor, com quantas são e quanto valem em cada estado. Só leitura. As versões substituídas não contam."
+            target: "apex://LOBA_ListarPropostas"
+            include_in_progress_indicator: True
+            progress_indicator_message: "A ler as tuas propostas..."
+            inputs:
+                estado: string
+                    label: "Estado"
+                    description: "Vazio para todas; ou o estado nas palavras do comercial: rascunho (Draft), em aprovação (In Review), aprovada (Approved), apresentada (Presented), aceite (Accepted) ou recusada (Denied)"
+                    is_required: False
+                limite: integer
+                    label: "Limite"
+                    description: "Quantas propostas mostrar (10 por omissão, máximo 50)"
+                    is_required: False
+            outputs:
+                sucesso: boolean
+                    label: "Sucesso"
+                    description: "Verdadeiro quando a lista foi construída"
+                    is_displayable: False
+                    filter_from_agent: False
+                erro: string
+                    label: "Erro"
+                    description: "Mensagem para o comercial quando o estado não é conhecido"
+                    is_displayable: False
+                    filter_from_agent: False
+                lista: string
+                    label: "Lista"
+                    description: "Uma proposta por linha: número, oportunidade, estado, valor sem IVA e data; no fim, quantas e quanto por estado («Por estado») e o total"
+                    is_displayable: False
+                    filter_from_agent: False
+                total: integer
+                    label: "Total"
+                    description: "Quantas propostas a lista tem"
+                    is_displayable: False
+                    filter_from_agent: False
+                registos: list[object]
+                    complex_data_type_name: "lightning__recordInfoType"
+                    label: "Propostas"
+                    description: "As primeiras propostas da lista (até 5), que o painel mostra como cartões para as abrir"
+                    is_displayable: True
                     filter_from_agent: False
 
         IdentifyRecordByName:
