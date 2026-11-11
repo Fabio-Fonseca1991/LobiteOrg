@@ -19,6 +19,8 @@ The new alerts send Ricardo the bell at once, the «ALERTA» email 6 hours later
 
 ## The story (about 15 minutes)
 
+For a demo on **one client from start to finish** (Vila Galé Ponte de Lima: Agente Comercial, then Quotation Manager, to the deal won), use [demo-vila-gale.md](demo-vila-gale.md) (pt-PT run sheet). The story below shows more features across several clients.
+
 One rep, one manager, one deal from the first question to the client's answer. If a line gets «Desculpe, não posso ajudar com esse pedido», it is Salesforce's own prompt check: say it again.
 
 **Agente Comercial LOBA, as Ricardo** (Lobite app, Agentforce panel):
