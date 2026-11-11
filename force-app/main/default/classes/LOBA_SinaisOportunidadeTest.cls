@@ -65,7 +65,7 @@ private class LOBA_SinaisOportunidadeTest {
   @IsTest
   static void shouldSayNone_WhenRepOwnsNoAccounts() {
     User rep = LOBA_TestDataFactory.createUser(
-      'Standard User',
+      'Minimum Access - Salesforce',
       'LOBA_Agentes_Vendas'
     );
     LOBA_SinaisOportunidade.Response response;

@@ -231,7 +231,7 @@ private class LOBA_PlanearSemanaTest {
   @IsTest
   static void shouldSayThereIsNothingToPlan_WhenTheRepHasNoDeals() {
     User rep = LOBA_TestDataFactory.createUser(
-      'Standard User',
+      'Minimum Access - Salesforce',
       'LOBA_Agentes_Vendas'
     );
     LOBA_PlanearSemana.Response response;

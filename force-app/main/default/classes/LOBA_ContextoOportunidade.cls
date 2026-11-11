@@ -5,12 +5,14 @@
  * factors. A deal in Proposta also gets its pitch (LOBA_Pitch); any open deal gets it when asked. The client emails
  * the rep hasn't answered on the deal come last (LOBA_EmailsPorResponder), with the client's words marked as his; for
  * the pitch practice (treino), whose facts go into the agent's instructions, without them. Finds the deal by Id or
- * name among those the rep can see; several matches come back as candidates.
+ * name among those the rep can see, or from the record open on his page (a quote's deal, an account's open deals);
+ * several matches come back as candidates.
  */
 public with sharing class LOBA_ContextoOportunidade {
   public static final String ERROR_BLANK = 'Indica a oportunidade.';
   public static final String ERROR_NOT_FOUND = 'Oportunidade não encontrada ou sem acesso: ';
   public static final String ERROR_SEVERAL = 'Há várias oportunidades com esse nome. Qual delas?';
+  public static final String ERROR_NO_OPEN_DEAL = 'Esta conta não tem oportunidades abertas.';
 
   /**
    * The deal the rep asks about.
@@ -79,7 +81,7 @@ public with sharing class LOBA_ContextoOportunidade {
     for (Request request : requests) {
       terms.add(request.oportunidade);
     }
-    Map<String, LOBA_Pesquisa.Matches> matches = LOBA_Pesquisa.opportunities(
+    Map<String, LOBA_Pesquisa.Matches> matches = LOBA_Pesquisa.opportunitiesOrPage(
       terms
     );
     Set<Id> found = new Set<Id>();
@@ -115,7 +117,10 @@ public with sharing class LOBA_ContextoOportunidade {
     if (String.isBlank(term)) {
       response.erro = ERROR_BLANK;
     } else if (match == null || match.ids.isEmpty()) {
-      response.erro = ERROR_NOT_FOUND + term.trim() + '.';
+      response.erro = LOBA_Pesquisa.recordId(term)?.getSobjectType() ==
+        Account.SObjectType
+        ? ERROR_NO_OPEN_DEAL
+        : ERROR_NOT_FOUND + term.trim() + '.';
     } else if (match.ids.size() > 1) {
       response.erro = ERROR_SEVERAL;
       response.candidatos = String.join(match.labels, '\n');

@@ -82,7 +82,7 @@ private class LOBA_MarcarAlertaTratadoTest {
   @IsTest
   static void shouldLetRepMark_WhenHeCanSeeTheDeal() {
     User rep = LOBA_TestDataFactory.createUser(
-      'Standard User',
+      'Minimum Access - Salesforce',
       'LOBA_Agentes_Vendas'
     );
     Id opportunityId = opportunityId();

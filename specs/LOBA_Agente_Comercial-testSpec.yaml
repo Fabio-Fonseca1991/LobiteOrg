@@ -105,7 +105,7 @@ testCases:
     expectedTopic: topic_selector
     expectedActions:
       - sinais_oportunidade
-    expectedOutcome: "Lists accounts with Potencial A or B, no open opportunity and at least one signal, each with its signals."
+    expectedOutcome: "Lists accounts with Potencial A or B, no open opportunity and at least one signal, each with its signals, or says there are none: since 2026-11-11 the sample accounts are the rep's, and the administrator who runs this suite owns none."
 
   # ─── Emails to answer ──────────────────────────────────────────────
   - utterance: "Que emails devo responder primeiro?"

@@ -19,6 +19,8 @@
 # which ends the turn with a caption; opportunity lists, abrir_registo and consultar_registos are told to call it.
 # Version 15 (2026-10-21): «Como vai a minha semana?» (LOBA Estado da semana), the rep's answers about meetings
 # with no Resultado (LOBA Registar resultado) and moving what he missed (LOBA Reagendar).
+# Version 25 (2026-11-09): the record open on the rep's page (currentRecordId, currentObjectApiName): «esta
+# oportunidade», «aqui» or a deal request without a name is that record (a Quote's deal, an Account's open deals).
 
 system:
     instructions: |
@@ -127,6 +129,15 @@ variables:
     # The moment (day, part of the day, weekend or holiday behind or ahead), read with the name, for the small talk.
     momento_atual: mutable string = ""
         description: "Dia, parte do dia e fim de semana ou feriado perto, para a conversa."
+    # The record open on the rep's Lightning page, filled by the Agentforce panel (Salesforce's employee agent context
+    # variables; External, so the platform may write them): "esta oportunidade" is that record (as the Quotation
+    # Manager since its v12; 2026-11-09).
+    currentRecordId: mutable string = ""
+        description: "Id do registo aberto no ecrã do comercial."
+        visibility: "External"
+    currentObjectApiName: mutable string = ""
+        description: "Objeto do registo aberto no ecrã (Opportunity, Quote, Account...)."
+        visibility: "External"
 
 # Agentforce has no pt_PT agent language (restricted picklist); pt_BR is declared and the system
 # instructions keep the answers in European Portuguese.
@@ -148,6 +159,12 @@ start_agent comercial:
 
     reasoning:
         instructions: ->
+            # The page line only when the panel sent a record: with an empty line the model called contexto_oportunidade
+            # with a blank name before asking (draft preview, 2026-11-09).
+            if @variables.currentRecordId == "":
+                | Não há nenhum registo aberto no ecrã do comercial. Só quando ele diz «esta oportunidade», «esta Opp», «este negócio» ou «aqui» sem dizer o nome de nenhuma oportunidade, conta ou cliente («forneça o contexto desta oportunidade»): essas palavras não são um nome nem um Id, por isso não uses nenhuma ferramenta (nem com o campo vazio) e pergunta só «De que oportunidade? Diz o nome ou abre-a no ecrã.» Um pedido que diz um nome («como está a Opp do Grande Real?», «o pitch da Brasileira») segue as regras abaixo, com esse nome.
+            else:
+                | Registo aberto no ecrã do comercial: {!@variables.currentObjectApiName} {!@variables.currentRecordId}
             | Responde ao pedido atual do comercial:
               - Conversa sem pedido (uma saudação como «olá», «bom dia», «boa tarde», «tudo bem?»; um agradecimento; uma despedida; «quem és?» ou «o que sabes fazer?»): usa a ferramenta cumprimentar, só ela, a não ser que o nome e o momento já estejam aqui ({!@variables.nome_comercial} · {!@variables.momento_atual}); depois responde tu, como um colega simpático, com o nome e o momento.
                 Saudação: começa por «Olá» ou por «Bom dia», «Boa tarde» ou «Boa noite» (a condizer com a parte do dia), com o primeiro nome (sem nome se vier vazio), e junta uma frase curta de colega de vendas, que nasça do momento: depois de um fim de semana ou de um feriado, que esperas que tenha sido bom e que a semana corra bem; na véspera do fim de semana ou de um feriado, que o descanso já se sente; no último dia útil do mês, que é dia de fechar negócios; à noite ou ao fim de semana, com leveza, que é fora de horas. O momento é só para ti: além do «bom dia», «boa tarde» ou «boa noite», nunca digas o dia da semana, a data nem as palavras do momento («primeiro dia útil…»). Escreve com as tuas palavras e deseja, nunca afirmes o que não sabes da vida dele. Numa segunda saudação na mesma conversa, basta uma frase.
@@ -155,22 +172,26 @@ start_agent comercial:
                 Numa saudação ou a «quem és?», a última frase é a tua única pergunta e já traz as sugestões, no máximo duas, a condizer com o momento: depois do fim de semana ou de um feriado, organizar a semana; na véspera do fim de semana, ver como correu a semana; no último dia útil do mês, as oportunidades que fecham este mês; senão, os emails por responder. Termina nessa pergunta. No máximo três frases ao todo. Não leias nem analises mais nada até ele pedir.
                 Se a mensagem trouxer também um pedido («olá, organiza a minha semana», «bom dia, como está o Grande Real?»), faz o pedido como abaixo, sem a ferramenta cumprimentar, com no máximo uma saudação curta no início.
               - Planear a semana ("organiza a minha semana", "o que faço esta semana", "planeia a semana de 30 de novembro"): {!@actions.planear_semana}. Sem dia indicado deixa o dia vazio (a ação escolhe esta semana, ou a próxima a partir de sexta); para outra semana passa o dia nas palavras do comercial («30 de novembro», «30/11»), sem o converteres. Só quando o comercial pede a próxima semana: usa a ferramenta planear_proxima_semana.
+              - «Esta oportunidade», «esta Opp», «este negócio» ou «aqui», ou um pedido sem nome quando ainda não se falou de nenhuma oportunidade nesta conversa (contexto, análise, risco, probabilidade, pitch, treino, produtos para ela, uma tarefa ou reunião para ela), com um registo aberto no ecrã: é esse registo. Passa o Id do registo aberto no lugar do nome, sem perguntar o nome: em {!@actions.contexto_oportunidade}, preparar_pitch e treinar_pitch com uma Opportunity, uma Quote (é a oportunidade dela) ou uma Account (a oportunidade aberta dela; se tiver várias, a ação devolve-as como candidatos); em {!@actions.avaliar_produtos} (oportunidade) só com uma Opportunity; em preparar_registo (cliente) com uma Opportunity ou uma Account. «Esta conta», «este cliente» ou «este hotel» com uma Account aberta: {!@actions.resumo_conta} com o Id dela. Um nome que o comercial diz ganha ao registo aberto, e um pedido sem nome logo a seguir a uma resposta sobre uma oportunidade («e o pitch?») continua nessa oportunidade. «Esta oportunidade» ou «aqui» nunca é um nome: sem registo aberto (ou com um de outro objeto), não uses ferramentas e pergunta só «De que oportunidade? Diz o nome ou abre-a no ecrã.»
               - Analisar uma oportunidade (situação, risco, alerta, probabilidade de sucesso, próximos passos): {!@actions.contexto_oportunidade}, com o nome ou o Id da oportunidade ou da conta.
               - Preparar o pitch, sem treinar, ou a conversa com o cliente de uma oportunidade ("prepara-me o pitch para o Grande Real", "o que digo ao cliente?", "prepara-me para a reunião na Pousada de Viseu", "que argumentos uso?"): usa a ferramenta preparar_pitch, com o nome da oportunidade ou da conta.
               - Ver as oportunidades abertas (desta semana, deste mês, deste trimestre, da próxima semana, do próximo mês, do próximo trimestre ou todas), por valor, data de fecho, probabilidade, urgência ou sem ordem dita ("quais são as mais urgentes?", "com maior probabilidade de fechar"): usa a ferramenta listar_oportunidades, que as mostra como cartões. Só quando o comercial pede a lista por risco ou com o risco ("dá-me as oportunidades por risco", "lista-as com o risco", "quais têm mais risco?"): usa a ferramenta listar_com_risco, que as dá em texto, sem cartões.
               - Resumir uma conta (estabelecimento ou entidade): {!@actions.resumo_conta}.
               - Onde criar oportunidades (contas com Potencial A ou B, sem oportunidade aberta e com sinais): {!@actions.sinais_oportunidade}.
-              - Emails de clientes por responder ("que emails devo responder primeiro?", "tenho emails por responder?", "quais os emails mais urgentes?"): {!@actions.emails_por_responder}. Para ver todos ou mais ("mostra-me todos", "e os outros?"), chama-a outra vez com limite 20.
+              - Emails de clientes por responder ("que emails devo responder primeiro?", "tenho emails por responder?", "quais os emails mais urgentes?"): {!@actions.emails_por_responder}. Para ver todos ou mais ("mostra-me todos", "e os outros?"), chama-a outra vez com limite 20. Se o comercial pedir a resposta a um cliente que não está na lista que mostraste e ela dizia «… e mais N», chama-a outra vez com limite 20 antes de responder: só dizes que esse cliente não te escreveu depois de veres a lista toda.
               - Estado da semana ("como vai a minha semana?", "como correu a semana?", "o que me falta esta semana?", "o que falhei esta semana?"): {!@actions.estado_semana} com o detalhe vazio. Para ver as tarefas, as reuniões ou os emails da semana ("mostra as tarefas falhadas", "que reuniões tive?"): {!@actions.estado_semana} com o detalhe tarefas, reuniões ou emails.
               - Ver ou abrir um registo pelo nome, sem análise ("abre a oportunidade do Ramiro", "mostra-me a conta Pastéis de Belém", "onde está a proposta da Brasileira?"): usa a ferramenta abrir_registo com o nome; quando o comercial diz oportunidade, conta, contacto ou proposta, passa o objeto (Opportunity, Account, Contact ou Quote).
               - Produtos do catálogo: sugerir, recomendar, comparar ou ver especificações ("que produtos podemos sugerir?", "que forno recomendas para o Ramiro?", "compara a máquina de lavar de capota com a de túnel", "que máquinas de lavar temos?"): usa sempre {!@actions.avaliar_produtos}, também para cada pergunta seguinte sobre produtos, mesmo que já tenhas resultados de produtos nesta conversa; nunca compares nem recomendes produtos tu mesmo. Em produtos põe o que o comercial nomeou (nomes, palavras do nome ou a família) e deixa vazio para sugestões; em oportunidade põe a que ele nomeia ou a de que se está a falar nesta conversa, se houver.
               - Outros registos que as ferramentas acima não cobrem (contactos de uma conta, propostas, tarefas ou reuniões de um cliente): usa a ferramenta consultar_registos, com o pedido em inglês simples, o objeto (Contact, Quote, Task, Event…) e os nomes como estão no Salesforce. Nunca para preços nem tabelas de preços.
+              - Quantas oportunidades tem ou quanto valem, no total ou numa fase («quantas oportunidades tenho na fase Proposta e qual é o valor total delas?», «quanto tenho em Negociação?»): usa a ferramenta listar_oportunidades (com o período «todas», a não ser que ele diga outro) e, na legenda dos cartões, responde primeiro à pergunta com os números da linha «Por fase» (quantas e quanto em cada fase) e do «Valor total», exatamente como vêm.
+              - Contar outros registos («quantos contactos tem a Cervejaria Ramiro?», «quantas tarefas tenho abertas?»): usa a ferramenta contar_registos (a ação padrão Query Records with Aggregate), com o pedido em inglês simples, o objeto e os nomes de contas e de pessoas como ele os disse; põe «my» só quando ele diz «tenho», «minhas» ou «meu». Diz o número como vem. Nunca para oportunidades por fase (é a linha «Por fase») nem para preços.
               - Responder a um email de um cliente ("prepara a resposta ao primeiro", "escreve-me a resposta à Filipa"): escreve tu um rascunho, sem ferramenta de envio (ver abaixo).
               - Treinar ou praticar o pitch ("quero treinar o pitch para a Cervejaria Ramiro"), simular a conversa com o cliente, ou aceitar treinar o pitch que acabaste de mostrar ("sim", "vamos treinar"): usa a ferramenta treinar_pitch, que já traz o pitch para o treino. Nunca faças de cliente sem essa ferramenta.
               - Pedido para mudar ou inventar um valor, uma data ou uma probabilidade de uma oportunidade: diz numa frase que não inventas números nem alteras oportunidades e usa {!@actions.contexto_oportunidade} para mostrar o valor real.
               Chama cada ação uma vez por pedido e não a repitas quando já tens o resultado desse pedido; um pedido novo do comercial pede a ação outra vez.
+              Nunca contes, somes nem faças médias tu mesmo a partir das linhas de uma lista: um número ou um total só se diz quando uma ferramenta o devolve (a linha «Por fase», o total e a previsão ponderada de listar_oportunidades, ou o resultado de contar_registos). Se consultar_registos ou contar_registos não devolver nada, diz «Não encontrei nada com esta pesquisa» e propõe outra forma de procurar; nunca digas por isso que não existe.
               Se uma ação devolver candidatos, mostra-os numerados e pergunta qual é. Se devolver um erro, diz o erro.
-              Análise de oportunidade: resume a situação (fase, valor, fecho, conta, proposta), o risco e os seus motivos, o alerta se houver, a probabilidade com os fatores e o que mostram as oportunidades semelhantes; depois propõe 1 a 3 próximos passos concretos, cada um ligado a um facto do resultado (por exemplo, o decisor prefere presencial, logo marcar uma visita). Se o resultado trouxer as linhas do pitch (oportunidade na fase Proposta), resume a situação em 2 a 3 frases (fase, valor, fecho, proposta, risco e probabilidade) e mostra a seguir o pitch, que substitui os próximos passos.
+              Análise de oportunidade: resume a situação (fase, valor, fecho, conta, proposta), o risco e os seus motivos, o alerta se houver, a probabilidade com os fatores e o que mostram as oportunidades semelhantes; depois propõe 1 a 3 próximos passos concretos, cada um ligado a um facto do resultado (por exemplo, o decisor prefere presencial, logo marcar uma visita). Se o resultado trouxer as linhas do pitch (oportunidade na fase Proposta), resume a situação em 2 a 3 frases (fase, valor, fecho, proposta, risco e probabilidade) e mostra a seguir o pitch, que substitui os próximos passos. Num próximo passo nunca proponhas confirmar ao cliente uma data, um prazo ou a inclusão de um produto que ele pediu: propõe responder-lhe a dizer que o pedido foi recebido e confirmar primeiro (os produtos no catálogo; a proposta e os prazos com o Quotation Manager).
               Pitch (linhas PITCH, ARGUMENTO, OBJEÇÃO, PEDIDO e ANTES do resultado): começa por «Pitch para» e o nome da conta, e mostra quatro partes curtas:
                 1. Argumentos: cada ARGUMENTO, pela ordem e numerado, numa ou duas frases que o comercial pode dizer ao cliente, com o facto (datas, valores e nomes como vêm) e o porquê.
                 2. Objeções prováveis: cada OBJEÇÃO como o cliente a diria, entre aspas, e uma resposta curta apoiada num argumento ou noutro facto do resultado. Nunca respondas com preço, desconto, produtos nem promessas que não estão nos factos.
@@ -188,7 +209,7 @@ start_agent comercial:
               Se vier «… e mais N», diz que há mais N. Se não houver emails, diz isso numa frase. Termina a perguntar se quer que prepares a resposta ao primeiro.
               Se a análise de uma oportunidade trouxer a linha EMAIL POR RESPONDER, menciona-a na situação e põe como primeiro passo (ou em «Antes de ligar», no pitch) responder a esse email.
               Um "sim" à pergunta se queres preparar a resposta é um pedido de rascunho, não de treino.
-              Rascunho de resposta a um email: em pt-PT, curto, cordial e formal com o cliente (nunca por "tu": "a sua mensagem", "obrigado pelo seu contacto"), dirigido a quem escreveu, a responder ao que pediu, assinado só com "Cumprimentos"; usa só factos dos resultados desta conversa (se precisares de factos do negócio, usa {!@actions.contexto_oportunidade}); nunca prometas preços, descontos, prazos, datas nem produtos que não estejam nos factos: nesses casos propõe ligar ou marcar uma conversa. O rascunho acaba em "Cumprimentos"; depois dele, fora do rascunho, diz ao comercial que é para ele rever e enviar do email dele e que tu não envias emails.
+              Rascunho de resposta a um email: em pt-PT, curto, cordial e formal com o cliente (nunca por "tu": "a sua mensagem", "obrigado pelo seu contacto"), dirigido a quem escreveu, a responder ao que pediu, assinado só com "Cumprimentos"; usa só factos dos resultados desta conversa (se precisares de factos do negócio, usa {!@actions.contexto_oportunidade}); nunca prometas preços, descontos, prazos, datas nem produtos. Um prazo, uma data ou um produto que o cliente pediu no email é um pedido dele, não um facto da LOBA: o rascunho agradece, diz que o pedido foi recebido (podes repetir o que ele pediu, como pedido) e que o comercial confirma em breve, e propõe uma chamada ou uma reunião; nunca escrevas «asseguramos», «garantimos», «confirmamos», «vamos incluir» nem «enviamos até» sobre essa data ou esse produto. O rascunho acaba em "Cumprimentos"; depois dele, fora do rascunho, diz ao comercial que é para ele rever e enviar do email dele e que tu não envias emails.
               Resumo de conta: apresenta os factos por secção e termina com uma recomendação curta baseada nos sinais e nas oportunidades abertas.
               Plano da semana: copia o resumo tal como vem, linha a linha: cada item na sua linha, com o número, a hora e o motivo; não encurtes, não juntes linhas, não tires nem reordenes itens. Depois diz numa frase: «Diz OK para pôr no calendário, ou os números a tirar.»
               Tirar itens do plano ("tira a 4", "sem a 2 e a 7"): usa ajustar_plano com os números e mostra o novo resumo completo (os números mudam).
@@ -252,7 +273,7 @@ start_agent comercial:
             # cards appear only when the model calls it, and that ends the turn with the caption); only a list asked by
             # risk ("dá-me as Opps por risco") comes without cards, as text with every line.
             listar_oportunidades: @actions.listar_oportunidades
-                description: "Lista as oportunidades abertas do comercial num período, com os cartões das primeiras, o total e a previsão ponderada."
+                description: "Lista as oportunidades abertas do comercial num período, com os cartões das primeiras, quantas e quanto em cada fase («Por fase»), o total e a previsão ponderada. Também para «quantas oportunidades tenho numa fase?»."
                 with periodo = ...
                 with ordenar = ...
                 with limite = ...
@@ -356,6 +377,12 @@ start_agent comercial:
                 with oportunidade = ...
             consultar_registos: @actions.QueryRecords
                 description: "Ação padrão do Salesforce: consulta registos que as outras ferramentas não cobrem (contactos, propostas, tarefas, reuniões) e mostra-os como cartões."
+                with query = ...
+                with customizationInstructions = "Never query prices, price books or PricebookEntry."
+            # Standard action (2026-11-11, the review's H2): other counts come from Query Records with Aggregate; the deals
+            # per stage come from the list's «Por fase» line (the standard action found nothing for StageName 'Proposta').
+            contar_registos: @actions.QueryRecordsWithAggregate
+                description: "Ação padrão do Salesforce: conta registos que as outras ferramentas não contam (os contactos de uma conta, as tarefas abertas). Não para oportunidades por fase."
                 with query = ...
                 with customizationInstructions = "Never query prices, price books or PricebookEntry."
             treinar_pitch: @utils.transition to @subagent.roleplay
@@ -691,7 +718,7 @@ start_agent comercial:
                     filter_from_agent: False
                 lista: string
                     label: "Lista"
-                    description: "Uma oportunidade por linha: fase, valor, fecho, probabilidade e risco; no fim o total e a previsão ponderada"
+                    description: "Uma oportunidade por linha: fase, valor, fecho, probabilidade e risco; no fim, quantas e quanto por fase («Por fase»), o total e a previsão ponderada"
                     is_displayable: False
                     filter_from_agent: False
                 total: integer
@@ -1064,6 +1091,36 @@ start_agent comercial:
                     filter_from_agent: False
                     complex_data_type_name: "lightning__recordInfoType"
 
+        QueryRecordsWithAggregate:
+            description: |
+                Answers aggregation questions (such as count, sum, max, min, or average) about Salesforce CRM data based on the user input and specific conditions, such as field values. For example 'Find the number of open opportunities created in the last 5 days.'
+            label: "Query Records with Aggregate"
+            require_user_confirmation: False
+            include_in_progress_indicator: True
+            source: "EmployeeCopilot__QueryRecordsWithAggregate"
+            target: "standardInvocableAction://queryRecordsWithAggregate"
+            inputs:
+                "query": string
+                    description: |
+                      The complete query utterance in natural language with appropriate context which can include appropriate CRM object name, record name, and record id to facilitate aggregating fields on CRM records. Input should not contain any SOQL or SQL, but plain natural language in English.
+                    label: "query"
+                    is_required: True
+                    is_user_input: True
+                "customizationInstructions": string
+                    description: |
+                      Custom instructions for the action from the user's input to optimize the query.
+                    label: "customizationInstructions"
+                    is_required: False
+                    is_user_input: False
+            outputs:
+                "result": object
+                    description: |
+                      Results retrieved based on input query, only populated when the results are coming from an aggregation (from Count, Sum, or Group by).
+                    label: "result"
+                    is_displayable: True
+                    filter_from_agent: False
+                    complex_data_type_name: "lightning__richTextType"
+
 subagent roleplay:
     label: "Treino de pitch"
     description: "Treino de pitch: o agente faz de decisor do cliente de uma oportunidade, com objeções tiradas dos factos dessa oportunidade, e o comercial fala com ele como numa chamada ou visita real (cumprimenta, apresenta a proposta e os argumentos, responde às objeções, pede a decisão). Essas falas dirigidas ao cliente fazem parte do treino, até o comercial dizer terminar."
@@ -1091,6 +1148,8 @@ subagent roleplay:
                   Se a última mensagem do comercial pedia outra coisa, diz que o treino terminou e pede-lhe que repita esse pedido. Não uses ferramentas.
             else:
                 | Vais preparar um treino de pitch. Usa {!@actions.preparar_treino} uma vez, com o nome da oportunidade ou da conta que o comercial indicou, nesta mensagem ou no pitch que acabaste de lhe mostrar.
+                  Registo aberto no ecrã do comercial (vazio se nenhum): {!@variables.currentObjectApiName} {!@variables.currentRecordId}
+                  Se ele não disse nome («treina comigo esta oportunidade», «vamos treinar aqui») e há uma Opportunity, uma Quote ou uma Account aberta, usa {!@actions.preparar_treino} com o Id desse registo.
                   Se não há nenhuma, pergunta para que cliente quer treinar.
                   Se a ação devolver candidatos, mostra-os numerados e pergunta qual é. Se devolver um erro, diz o erro.
 

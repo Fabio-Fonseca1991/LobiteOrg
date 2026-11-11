@@ -484,7 +484,7 @@ private class LOBA_OpportunityContextServiceTest {
   static void shouldBuildContext_WhenUserHasAgentPermissionSet() {
     Id comercialId = opportunityId(LOBA_TestDataFactory.OPP_COMERCIAL);
     User seller = LOBA_TestDataFactory.createUser(
-      'Standard User',
+      'Minimum Access - Salesforce',
       'LOBA_Agentes_Vendas'
     );
     LOBA_OpportunityContext context;

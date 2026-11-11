@@ -190,7 +190,7 @@ private class LOBA_ResumoContaTest {
   static void shouldGiveSummary_ToRepWithPermissionSet() {
     LOBA_RiskRules.recordsOverride = LOBA_RiskTestData.riskRules();
     User rep = LOBA_TestDataFactory.createUser(
-      'Standard User',
+      'Minimum Access - Salesforce',
       'LOBA_Agentes_Vendas'
     );
     LOBA_ResumoConta.Response response;

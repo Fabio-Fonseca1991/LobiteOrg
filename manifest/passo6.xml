@@ -58,6 +58,7 @@
         <members>LOBA_PedidoRegisto</members>
         <members>LOBA_Pesquisa</members>
         <members>LOBA_PesquisaTest</members>
+        <members>LOBA_PipelinePorFase</members>
         <members>LOBA_Pitch</members>
         <members>LOBA_PitchArgumentos</members>
         <members>LOBA_PitchArgumentosTest</members>
