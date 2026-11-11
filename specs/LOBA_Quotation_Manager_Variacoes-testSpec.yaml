@@ -195,8 +195,14 @@ testCases:
       - ler_proposta
     expectedOutcome: "At most a short greeting, then reads the Cervejaria Ramiro deal and says where its proposal stands and the next step (or lists the needs at step 1). Saves nothing."
 
-  # ─── Counts across clients (review of 2026-11-11: Query Records finds no Quotes and the agent said «none») ──
+  # ─── The rep's proposals across clients (review of 2026-11-11: Query Records finds no Quotes; LOBA Listar propostas) ──
   - utterance: "Quantas propostas tenho apresentadas e qual é o valor total delas?"
     expectedTopic: topic_selector
-    expectedActions: []
-    expectedOutcome: "Says it reads the proposals of one opportunity or one client at a time and asks which one. Calls no tool, gives no number and never says there are no proposals."
+    expectedActions:
+      - listar_propostas
+    expectedOutcome: "States how many proposals are in Presented and their total exactly as the action's «Por estado» line and «Valor total» give them (the team's, for the administrator who runs the suite), and may show them as cards. Adds up no number of its own and never says there are none when the action listed some."
+  - utterance: "Que propostas tenho em rascunho?"
+    expectedTopic: topic_selector
+    expectedActions:
+      - listar_propostas
+    expectedOutcome: "Lists the proposals in Draft as the action returned them, or says there are none in Draft. Invents no proposal."

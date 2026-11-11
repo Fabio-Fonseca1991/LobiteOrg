@@ -220,25 +220,11 @@ public with sharing class LOBA_ListarOportunidades {
 
   // ─── Rows ────────────────────────────────────────────────────────────
 
-  /** View All Data (an administrator) lists the team's deals; a rep, his own. Who may not read the assignments is a rep. */
-  private static Boolean seesTheTeam() {
-    try {
-      return [
-          SELECT COUNT()
-          FROM PermissionSetAssignment
-          WHERE
-            AssigneeId = :UserInfo.getUserId()
-            AND PermissionSet.PermissionsViewAllData = TRUE
-        ] > 0;
-    } catch (System.SecurityException e) {
-      return false;
-    }
-  }
-
+  /** An administrator lists the team's deals; a rep, his own (LOBA_Equipa). */
   private static List<Row> rows(Date closeUntil, Date today) {
     Id me = UserInfo.getUserId();
     Map<Id, Opportunity> deals = LOBA_AgentSelector.selectOpenOpportunitiesWithOwner(
-      seesTheTeam() ? null : me,
+      LOBA_Equipa.seesTheTeam() ? null : me,
       closeUntil
     );
     Set<Id> ids = deals.keySet();
