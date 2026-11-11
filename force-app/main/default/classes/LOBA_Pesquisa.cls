@@ -1,9 +1,10 @@
 /**
  * Finds the deal or account a sales rep names in a conversation with the Agente Comercial ("a Grande Real",
- * "o Holiday Inn"), among the records the rep can see (user mode). Accepts an Id or part of a name, ignores
+ * "o Holiday Inn"), among the records the rep can see (user mode). Accepts an Id (alone or after its object name,
+ * as the agent copies the record open on the rep's page: «Opportunity 006…») or part of a name, ignores
  * case and accents, finds the rep's own records also by their words in any order ("Vila Galé Ponte de Lima" finds
  * "Hotel Vila Galé Collection Ponte de Lima Vineyards"), and returns the candidates when the name is not unique so
- * the agent can ask which one.
+ * the agent can ask which one. opportunitiesOrPage() also turns the quote or account open on the page into its deals.
  *
  * @example
  * LOBA_Pesquisa.Matches matches = LOBA_Pesquisa.opportunities(new List<String>{ 'Grande Real' }).get('Grande Real');
@@ -119,6 +120,77 @@ public with sharing class LOBA_Pesquisa {
   }
 
   /**
+   * Finds deals like opportunities(), and from the record open on the rep's page: a quote's Id finds its deal (also a
+   * closed one), an account's Id its open deals (an Entidade's also through its establishments), by close date, as
+   * candidates when there are several. Only for the deal tools: opportunities() keeps an account's Id an account.
+   * @param terms What the agent passed, one per request
+   * @return Matches by term (an account without open deals gets an empty result)
+   */
+  public static Map<String, Matches> opportunitiesOrPage(List<String> terms) {
+    Map<String, Id> pageIds = new Map<String, Id>();
+    List<String> searched = new List<String>();
+    for (String term : terms ?? new List<String>()) {
+      Id record = recordId(term);
+      Schema.SObjectType type = record?.getSobjectType();
+      if (type == Quote.SObjectType || type == Account.SObjectType) {
+        pageIds.put(term, record);
+      } else {
+        searched.add(term);
+      }
+    }
+    Map<String, Matches> result = searched.isEmpty()
+      ? new Map<String, Matches>()
+      : opportunities(searched);
+    if (pageIds.isEmpty()) {
+      return result;
+    }
+    Map<Id, List<Opportunity>> dealsByPage = pageDeals(
+      new Set<Id>(pageIds.values())
+    );
+    for (String term : pageIds.keySet()) {
+      Matches matches = new Matches();
+      List<Opportunity> deals = dealsByPage.get(pageIds.get(term));
+      for (Opportunity deal : deals ?? new List<Opportunity>()) {
+        if (matches.ids.size() == MAX_CANDIDATES) {
+          break;
+        }
+        matches.ids.add(deal.Id);
+        matches.labels.add(label(deal));
+      }
+      result.put(term, matches);
+    }
+    return result;
+  }
+
+  /**
+   * The Id of a deal, account or quote in the text, alone or after its object name («Quote 0Q0…»).
+   * @param term What the agent passed
+   * @return The first such Id; null for a name or blank
+   */
+  public static Id recordId(String term) {
+    for (String word : (term ?? '').split('[^a-zA-Z0-9]+')) {
+      if (!Pattern.matches('[a-zA-Z0-9]{15}|[a-zA-Z0-9]{18}', word)) {
+        continue;
+      }
+      try {
+        Id candidate = Id.valueOf(word);
+        Schema.SObjectType type = candidate.getSobjectType();
+        if (
+          type == Opportunity.SObjectType ||
+          type == Account.SObjectType ||
+          type == Quote.SObjectType
+        ) {
+          return candidate;
+        }
+      } catch (Exception e) {
+        // A 15 or 18 letter word that isn't an Id: part of a name.
+        continue;
+      }
+    }
+    return null;
+  }
+
+  /**
    * Finds LOBA accounts (establishments and entities) by Id or name.
    * @param terms What the rep typed, one per request
    * @return Matches by term (blank terms get an empty result)
@@ -190,7 +262,7 @@ public with sharing class LOBA_Pesquisa {
     }
     String wanted = plain(term);
     List<String> words = significantWords(wanted);
-    Id termId = asId(term);
+    Id termId = recordId(term);
     List<SObject> found = new List<SObject>();
     Set<Id> seen = new Set<Id>();
     List<SObject> exact = new List<SObject>();
@@ -298,7 +370,7 @@ public with sharing class LOBA_Pesquisa {
   private static Set<Id> validIds(List<String> terms, Schema.SObjectType type) {
     Set<Id> ids = new Set<Id>();
     for (String term : terms ?? new List<String>()) {
-      Id candidate = asId(term);
+      Id candidate = recordId(term);
       if (candidate != null && candidate.getSObjectType() == type) {
         ids.add(candidate);
       }
@@ -306,16 +378,69 @@ public with sharing class LOBA_Pesquisa {
     return ids;
   }
 
-  private static Id asId(String term) {
-    String trimmed = (term ?? '').trim();
-    if (!Pattern.matches('[a-zA-Z0-9]{15}|[a-zA-Z0-9]{18}', trimmed)) {
-      return null;
+  /** The deals of each quote or account open on a page: a quote's deal, an account's open deals by close date. */
+  private static Map<Id, List<Opportunity>> pageDeals(Set<Id> recordIds) {
+    Set<Id> accountIds = new Set<Id>();
+    for (Id record : recordIds) {
+      if (record.getSobjectType() == Account.SObjectType) {
+        accountIds.add(record);
+      }
     }
+    Map<Id, List<Id>> quotesByDeal = new Map<Id, List<Id>>();
+    Map<Id, List<Opportunity>> byPage = new Map<Id, List<Opportunity>>();
     try {
-      return Id.valueOf(trimmed);
-    } catch (StringException e) {
-      return null;
+      for (Quote proposal : [
+        SELECT Id, OpportunityId
+        FROM Quote
+        WHERE Id IN :recordIds
+        WITH USER_MODE
+      ]) {
+        if (!quotesByDeal.containsKey(proposal.OpportunityId)) {
+          quotesByDeal.put(proposal.OpportunityId, new List<Id>());
+        }
+        quotesByDeal.get(proposal.OpportunityId).add(proposal.Id);
+      }
+      Set<Id> quoteDealIds = quotesByDeal.keySet();
+      for (Opportunity deal : [
+        SELECT
+          Id,
+          Name,
+          StageName,
+          Amount,
+          AccountId,
+          Account.Name,
+          Account.ParentId
+        FROM Opportunity
+        WHERE
+          Id IN :quoteDealIds
+          OR (IsClosed = FALSE
+          AND (AccountId IN :accountIds
+          OR Account.ParentId IN :accountIds))
+        WITH USER_MODE
+        ORDER BY CloseDate, Name
+        LIMIT :MAX_ROWS
+      ]) {
+        List<Id> pages = new List<Id>(
+          quotesByDeal.get(deal.Id) ?? new List<Id>()
+        );
+        if (accountIds.contains(deal.AccountId)) {
+          pages.add(deal.AccountId);
+        }
+        if (accountIds.contains(deal.Account?.ParentId)) {
+          pages.add(deal.Account.ParentId);
+        }
+        for (Id page : pages) {
+          if (!byPage.containsKey(page)) {
+            byPage.put(page, new List<Opportunity>());
+          }
+          byPage.get(page).add(deal);
+        }
+      }
+    } catch (QueryException e) {
+      // The rep can't read quotes or opportunities: the page gives no deal.
+      return new Map<Id, List<Opportunity>>();
     }
+    return byPage;
   }
 
   /** "%term%" for each non-blank term, without the LIKE wildcards the rep may have typed. */
