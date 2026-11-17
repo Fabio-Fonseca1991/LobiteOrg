@@ -1,0 +1,249 @@
+/**
+ * Queries behind the Agente Comercial's emails to answer (Passo 6). Client emails are standard Enhanced Email
+ * records (EmailMessage, Incoming), as Einstein Activity Capture and the Outlook and Gmail integrations save them;
+ * Salesforce links each one to a Task. Every query runs in user mode, so the agent only sees what the rep may see;
+ * empty input gives empty results.
+ */
+public inherited sharing class LOBA_AC_EmailSelector {
+  private static final Integer MAX_ROWS = 200;
+  /** New (0) or Read (1): received and not marked Replied (2). */
+  private static final Set<String> NOT_REPLIED = new Set<String>{ '0', '1' };
+  private static final Set<String> TO_USER = new Set<String>{
+    'ToAddress',
+    'CcAddress'
+  };
+  private static final String FROM_ADDRESS = 'FromAddress';
+
+  /**
+   * Client emails sent to a user since a moment and not marked Replied, oldest first, each with its sender.
+   * @param userId The rep
+   * @param since Oldest message date to include
+   * @return EmailMessages with subject, text, sender, date, related record and the FromAddress relation
+   */
+  public static List<EmailMessage> selectNotReplied(Id userId, Datetime since) {
+    if (userId == null || since == null) {
+      return new List<EmailMessage>();
+    }
+    return [
+      SELECT
+        Id,
+        Subject,
+        TextBody,
+        HtmlBody,
+        FromName,
+        FromAddress,
+        MessageDate,
+        Status,
+        RelatedToId,
+        (
+          SELECT RelationId
+          FROM EmailMessageRelations
+          WHERE RelationType = :FROM_ADDRESS
+          LIMIT 1
+        )
+      FROM EmailMessage
+      WHERE
+        Incoming = TRUE
+        AND Status IN :NOT_REPLIED
+        AND MessageDate >= :since
+        AND Id IN (
+          SELECT EmailMessageId
+          FROM EmailMessageRelation
+          WHERE RelationId = :userId AND RelationType IN :TO_USER
+        )
+      WITH USER_MODE
+      ORDER BY MessageDate
+      LIMIT :MAX_ROWS
+    ];
+  }
+
+  /**
+   * How many client emails a user received since a moment, answered or not (the week status counts the answered ones
+   * as these minus those still to answer).
+   * @param userId The rep
+   * @param since Oldest message date to count
+   * @return The number of emails
+   */
+  public static Integer countClientEmailsSince(Id userId, Datetime since) {
+    if (userId == null || since == null) {
+      return 0;
+    }
+    return [
+      SELECT COUNT()
+      FROM EmailMessage
+      WHERE
+        Incoming = TRUE
+        AND MessageDate >= :since
+        AND Id IN (
+          SELECT EmailMessageId
+          FROM EmailMessageRelation
+          WHERE RelationId = :userId AND RelationType IN :TO_USER
+        )
+      WITH USER_MODE
+    ];
+  }
+
+  /**
+   * When the rep last reached each contact since a moment: an email to him, a completed task (a call, an email
+   * logged as a task; the tasks of received emails don't count) or a meeting that has started.
+   * @param contactIds Contacts
+   * @param since Oldest moment to look at
+   * @param now Now (meetings after it haven't happened)
+   * @return Latest moment by contact Id, only for contacts reached
+   */
+  public static Map<Id, Datetime> selectLastReached(
+    Set<Id> contactIds,
+    Datetime since,
+    Datetime now
+  ) {
+    Map<Id, Datetime> lastByContact = new Map<Id, Datetime>();
+    if (contactIds == null || contactIds.isEmpty() || since == null) {
+      return lastByContact;
+    }
+    for (EmailMessageRelation sent : [
+      SELECT RelationId, EmailMessage.MessageDate
+      FROM EmailMessageRelation
+      WHERE
+        RelationId IN :contactIds
+        AND RelationType IN :TO_USER
+        AND EmailMessage.Incoming = FALSE
+        AND EmailMessage.MessageDate >= :since
+      WITH USER_MODE
+      LIMIT :MAX_ROWS
+    ]) {
+      keepLatest(lastByContact, sent.RelationId, sent.EmailMessage.MessageDate);
+    }
+    for (Task done : [
+      SELECT WhoId, ActivityDate, CreatedDate
+      FROM Task
+      WHERE
+        WhoId IN :contactIds
+        AND IsClosed = TRUE
+        AND ActivityDate >= :since.date()
+        AND Id NOT IN (
+          SELECT ActivityId
+          FROM EmailMessage
+          WHERE Incoming = TRUE
+        )
+      WITH USER_MODE
+      LIMIT :MAX_ROWS
+    ]) {
+      keepLatest(lastByContact, done.WhoId, momentOf(done));
+    }
+    // A meeting the rep said didn't happen (Não realizada, Reagendada) didn't reach the client.
+    for (Event meeting : [
+      SELECT WhoId, StartDateTime
+      FROM Event
+      WHERE
+        WhoId IN :contactIds
+        AND StartDateTime >= :since
+        AND StartDateTime <= :now
+        AND (LOBA_Resultado__c = NULL
+        OR LOBA_Resultado__c = 'Realizada')
+      WITH USER_MODE
+      LIMIT :MAX_ROWS
+    ]) {
+      keepLatest(lastByContact, meeting.WhoId, meeting.StartDateTime);
+    }
+    return lastByContact;
+  }
+
+  /**
+   * Contacts with what the agent says about them.
+   * @param contactIds Contacts
+   * @return Contacts with name, title, preferred channel and account
+   */
+  public static Map<Id, Contact> selectContacts(Set<Id> contactIds) {
+    if (contactIds == null || contactIds.isEmpty()) {
+      return new Map<Id, Contact>();
+    }
+    return new Map<Id, Contact>(
+      [
+        SELECT Id, Name, Title, LOBA_Canal_Preferido__c, AccountId
+        FROM Contact
+        WHERE Id IN :contactIds
+        WITH USER_MODE
+      ]
+    );
+  }
+
+  /**
+   * The contacts' roles on open opportunities, biggest deal first.
+   * @param contactIds Contacts
+   * @return Contact roles with the opportunity Id and the role
+   */
+  public static List<OpportunityContactRole> selectOpenRoles(
+    Set<Id> contactIds
+  ) {
+    if (contactIds == null || contactIds.isEmpty()) {
+      return new List<OpportunityContactRole>();
+    }
+    return [
+      SELECT ContactId, OpportunityId, Role
+      FROM OpportunityContactRole
+      WHERE ContactId IN :contactIds AND Opportunity.IsClosed = FALSE
+      WITH USER_MODE
+      ORDER BY
+        Opportunity.Total_Price__c DESC NULLS LAST,
+        Opportunity.Amount DESC NULLS LAST
+      LIMIT :MAX_ROWS
+    ];
+  }
+
+  /**
+   * Open opportunities with the facts that weigh on an email.
+   * @param opportunityIds Opportunities
+   * @return Open opportunities by Id with name, stage, value, close date, account type and proposal validity
+   */
+  public static Map<Id, Opportunity> selectOpenDeals(Set<Id> opportunityIds) {
+    if (opportunityIds == null || opportunityIds.isEmpty()) {
+      return new Map<Id, Opportunity>();
+    }
+    return new Map<Id, Opportunity>(
+      [
+        SELECT
+          Id,
+          Name,
+          StageName,
+          Amount,
+          Total_Price__c,
+          CloseDate,
+          Account.Type,
+          SyncedQuote.ExpirationDate
+        FROM Opportunity
+        WHERE Id IN :opportunityIds AND IsClosed = FALSE
+        WITH USER_MODE
+      ]
+    );
+  }
+
+  /**
+   * A task's moment: when it was logged if that was on its day, else the end of its day (logged later).
+   */
+  private static Datetime momentOf(Task done) {
+    if (
+      done.CreatedDate != null &&
+      done.CreatedDate.date() == done.ActivityDate
+    ) {
+      return done.CreatedDate;
+    }
+    return Datetime.newInstance(
+      done.ActivityDate,
+      Time.newInstance(23, 59, 0, 0)
+    );
+  }
+
+  private static void keepLatest(
+    Map<Id, Datetime> lastByContact,
+    Id contactId,
+    Datetime candidate
+  ) {
+    if (contactId == null || candidate == null) {
+      return;
+    }
+    Datetime current = lastByContact.get(contactId);
+    if (current == null || candidate > current) {
+      lastByContact.put(contactId, candidate);
+    }
+  }
+}
