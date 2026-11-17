@@ -78,6 +78,7 @@
         <name>CustomObject</name>
     </types>
     <types>
+        <members>LOBA_AC_Campos</members>
         <members>LOBA_Assistente_Comercial</members>
         <name>PermissionSet</name>
     </types>

@@ -1,8 +1,8 @@
 // Assistente Comercial LOBA, sandbox agentsdev: removes ONLY the fictional demo records of 1-dados-exemplo.apex
-// (accounts whose Description is the marker below, and everything under them). Touches no LOBA record.
+// (accounts whose Site (Local da conta) is the marker below, and everything under them). Touches no LOBA record.
 // Run: sf apex run --file data/loba-sandbox/0-limpar.apex --target-org loba
 String MARCA = '[Demo Assistente Comercial]';
-List<Account> contas = [SELECT Id FROM Account WHERE Description = :MARCA];
+List<Account> contas = [SELECT Id FROM Account WHERE Site = :MARCA];
 Set<Id> contaIds = new Map<Id, Account>(contas).keySet();
 Set<Id> negocioIds = new Map<Id, Opportunity>([SELECT Id FROM Opportunity WHERE AccountId IN :contaIds]).keySet();
 delete [SELECT Id FROM EmailMessage WHERE RelatedToId IN :negocioIds];

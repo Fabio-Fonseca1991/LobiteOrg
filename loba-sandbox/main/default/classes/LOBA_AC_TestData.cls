@@ -278,6 +278,7 @@ public class LOBA_AC_TestData {
    * @return The user
    */
   public static User createUser(String profileName, String permissionSetName) {
+    // Standard profile names come back in the running user's language (pt_PT «Utilizador padrão»).
     String uniqueKey = String.valueOf(Crypto.getRandomInteger()).remove('-');
     User newUser = new User(
       FirstName = 'Teste',
@@ -289,8 +290,7 @@ public class LOBA_AC_TestData {
       LocaleSidKey = 'pt_PT',
       EmailEncodingKey = 'UTF-8',
       LanguageLocaleKey = 'en_US',
-      ProfileId = [SELECT Id FROM Profile WHERE Name = :profileName LIMIT 1]
-      .Id
+      ProfileId = profileId(profileName)
     );
     System.runAs(new User(Id = UserInfo.getUserId())) {
       insert newUser;
@@ -309,5 +309,55 @@ public class LOBA_AC_TestData {
       }
     }
     return newUser;
+  }
+
+  /** Profile names Salesforce shows for a standard profile in English, European and Brazilian Portuguese. */
+  private static final Map<String, Set<String>> TRANSLATED = new Map<String, Set<String>>{
+    'Standard User' => new Set<String>{
+      'Standard User',
+      'Utilizador padrão',
+      'Usuário padrão'
+    },
+    'System Administrator' => new Set<String>{
+      'System Administrator',
+      'Administrador do sistema'
+    }
+  };
+
+  /**
+   * A profile's Id by its English name or its translation; for Standard User, any standard Salesforce profile without
+   * admin permissions when no name matches.
+   * @param profileName English profile name
+   * @return The profile Id
+   */
+  public static Id profileId(String profileName) {
+    Set<String> names = TRANSLATED.get(profileName) ??
+      new Set<String>{ profileName };
+    List<Profile> profiles = [
+      SELECT Id
+      FROM Profile
+      WHERE Name IN :names
+      LIMIT 1
+    ];
+    if (profiles.isEmpty() && profileName == 'Standard User') {
+      profiles = [
+        SELECT Id
+        FROM Profile
+        WHERE
+          UserType = 'Standard'
+          AND UserLicense.Name = 'Salesforce'
+          AND PermissionsModifyAllData = FALSE
+          AND PermissionsViewAllData = FALSE
+          AND PermissionsCustomizeApplication = FALSE
+        ORDER BY CreatedDate
+        LIMIT 1
+      ];
+    }
+    if (profiles.isEmpty()) {
+      throw new IllegalArgumentException(
+        'Perfil não encontrado: ' + profileName
+      );
+    }
+    return profiles[0].Id;
   }
 }

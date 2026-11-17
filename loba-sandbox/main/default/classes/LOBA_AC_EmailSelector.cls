@@ -183,7 +183,9 @@ public inherited sharing class LOBA_AC_EmailSelector {
       FROM OpportunityContactRole
       WHERE ContactId IN :contactIds AND Opportunity.IsClosed = FALSE
       WITH USER_MODE
-      ORDER BY Opportunity.Amount DESC NULLS LAST
+      ORDER BY
+        Opportunity.Total_Price__c DESC NULLS LAST,
+        Opportunity.Amount DESC NULLS LAST
       LIMIT :MAX_ROWS
     ];
   }

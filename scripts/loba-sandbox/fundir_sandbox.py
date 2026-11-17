@@ -9,6 +9,7 @@ value the sandbox has, exactly as it is, appends the repo's values the sandbox l
 repo's file (only on your migration branch: never merge it into main).
   - standardValueSets: OpportunityStage, QuoteStatus, AccountType, ContactRole, Product2Family
   - settings/BusinessHours: keeps the sandbox's Default and other hours, adds LOBA Portugal and its holidays
+    (a holiday the sandbox already has, by name, is linked to LOBA Portugal instead)
 Prints what it added. Changes nothing in any org.
 """
 
@@ -59,6 +60,19 @@ def merge_business_hours(theirs: str, ours: str):
         pos = bh_ends[-1].end() if bh_ends else out.index("<", out.index("<BusinessHoursSettings") + 1)
         out = out[:pos] + "".join(b if b.endswith("\n") else b + "\n" for b in our_bh) + out[pos:]
         added += [f"business hours {key(b, 'name')}" for b in our_bh]
+    # A holiday the sandbox already has (same name) is linked to our business hours instead of being added again.
+    our_names = {key(b, "name") for b in blocks(ours, "holidays")}
+    our_hours = sorted({h for b in blocks(ours, "holidays") for h in re.findall(r"<businessHours>(.*?)</businessHours>", b)})
+    for tb in blocks(out, "holidays"):
+        name = key(tb, "name")
+        missing = [h for h in our_hours if f"<businessHours>{h}</businessHours>" not in tb]
+        if name not in our_names or not missing:
+            continue
+        lines = "".join(f"        <businessHours>{h}</businessHours>\n" for h in missing)
+        m = re.search(r"</activityDate>\s*\n", tb)
+        linked = tb[:m.end()] + lines + tb[m.end():] if m else tb.replace("<holidays>\n", "<holidays>\n" + lines, 1)
+        out = out.replace(tb, linked, 1)
+        added.append(f"linked existing holiday {name} to {', '.join(missing)}")
     if our_hol:
         hol_ends = list(re.finditer(r"</holidays>\s*\n?", out))
         pos = hol_ends[-1].end() if hol_ends else out.index("</BusinessHoursSettings>")

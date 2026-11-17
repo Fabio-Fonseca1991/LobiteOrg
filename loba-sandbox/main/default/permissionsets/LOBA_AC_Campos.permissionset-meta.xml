@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<PermissionSet xmlns="http://soap.sforce.com/2006/04/metadata">
+    <description
+  >Campos novos do Assistente Comercial LOBA (resultado das reuniões, plano da semana, canal preferido do contacto): atribuir ao administrador que faz o deploy, antes de validar, para os testes os lerem, e a quem precisar de os ver.</description>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Contact.LOBA_Canal_Preferido__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Event.LOBA_Plano_Semana__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Event.LOBA_Resultado__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Task.LOBA_Plano_Semana__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Task.LOBA_Resultado__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <hasActivationRequired>false</hasActivationRequired>
+    <label>LOBA AC Campos</label>
+</PermissionSet>

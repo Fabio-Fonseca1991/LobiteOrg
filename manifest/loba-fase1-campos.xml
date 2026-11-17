@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes" ?>
+<Package xmlns="http://soap.sforce.com/2006/04/metadata">
+    <types>
+        <members>Contact.LOBA_Canal_Preferido__c</members>
+        <members>Activity.LOBA_Plano_Semana__c</members>
+        <members>Activity.LOBA_Resultado__c</members>
+        <name>CustomField</name>
+    </types>
+    <types>
+        <members>LOBA_AC_Campos</members>
+        <name>PermissionSet</name>
+    </types>
+    <version>67.0</version>
+</Package>

@@ -129,9 +129,6 @@ private class LOBA_AC_ListarOportunidadesTest {
   @IsTest
   static void shouldListOnlyHisOwn_ForARep() {
     User rep = newRep();
-    if (rep == null) {
-      return; // No Standard User profile in this org.
-    }
     insert rep;
     System.runAs(rep) {
       LOBA_AC_ListarOportunidades.Response response = listDeals('', '');
@@ -141,19 +138,10 @@ private class LOBA_AC_ListarOportunidadesTest {
   }
 
   private static User newRep() {
-    List<Profile> profiles = [
-      SELECT Id
-      FROM Profile
-      WHERE Name IN ('Standard User', 'Utilizador padrão')
-      LIMIT 1
-    ];
-    if (profiles.isEmpty()) {
-      return null;
-    }
-    Profile standard = profiles[0];
+    Id standard = LOBA_AC_TestData.profileId('Standard User');
     String unique = String.valueOf(Crypto.getRandomInteger()).replace('-', '');
     return new User(
-      ProfileId = standard.Id,
+      ProfileId = standard,
       LastName = 'Rep AC',
       FirstName = 'Teste',
       Alias = 'repac',

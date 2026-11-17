@@ -77,7 +77,7 @@ private class LOBA_AC_CriarTarefaPalavrasTest {
       'Ligar a Rui Matos · Hotel Teste',
       LOBA_AC_CriarTarefaPalavras.subjectFor(
         LOBA_AC_PedidoRegisto.KIND_TASK,
-        LOBA_PlaneadorSemana.CHANNEL_PHONE,
+        LOBA_AC_PedidoRegisto.CHANNEL_PHONE,
         null,
         'Rui Matos',
         'Hotel Teste'
@@ -88,7 +88,7 @@ private class LOBA_AC_CriarTarefaPalavrasTest {
       'Visita · Hotel Teste',
       LOBA_AC_CriarTarefaPalavras.subjectFor(
         LOBA_AC_PedidoRegisto.KIND_MEETING,
-        LOBA_PlaneadorSemana.CHANNEL_IN_PERSON,
+        LOBA_AC_PedidoRegisto.CHANNEL_IN_PERSON,
         null,
         'Rui Matos',
         'Hotel Teste'

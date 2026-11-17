@@ -76,12 +76,17 @@ git checkout -- force-app/main/default/settings
 The script prints «kept the sandbox's values, added …»; the standard value sets are «not in the sandbox retrieve»
 and stay untouched. The last line puts Lobite's file back: never commit the merged one.
 
-### 2. Validate, then deploy the code
+### 2. The three new fields, then validate and deploy the code
 
 ```powershell
-npm run validate:loba     # dry run with the 18 test classes; changes nothing
+npm run deploy:loba-campos   # the 3 new fields + permission set LOBA_AC_Campos, assigned to you
+npm run validate:loba        # dry run with the 18 test classes; changes nothing
 npm run deploy:loba
 ```
+
+Why the first line: a field created by a deploy is hidden from every profile, the System Administrator included, until a
+permission set gives it. The tests run as you and read those fields, so you need `LOBA_AC_Campos` before validating.
+If `sf org assign permset` says it is already assigned, that is fine.
 
 This is the first validate of this code in a real org: if it fails, copy the errors to the thread and I fix them.
 
@@ -110,7 +115,7 @@ gives the agent in the panel (it can only be deployed after the publish).
 npm run data:loba
 ```
 
-Removes the earlier demo records (only accounts whose Description is `[Demo Assistente Comercial]`) and creates 6
+Removes the earlier demo records (only accounts whose Account Site is `[Demo Assistente Comercial]`) and creates 6
 fictional client accounts, 9 contacts (`@exemplo.invalid`), 10 open deals (Greenfield, Brownfield, Outros), decision
 makers, tasks, meetings (yesterday's without Resultado) and 4 client emails, all owned by the rep, with dates from the
 day it runs. Run it again on demo day. Deals have Amount; if `Total_Price__c` is a formula of LOBA's inputs, it is

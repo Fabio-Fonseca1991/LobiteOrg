@@ -5,9 +5,9 @@
 // Emails end in @exemplo.invalid. Dates are relative to the day it runs: run 0-limpar first, then this, on demo day.
 // Run: sf apex run --file data/loba-sandbox/1-dados-exemplo.apex --target-org loba
 String MARCA = '[Demo Assistente Comercial]';
-String REP = 'fabio.lobatico26@loba.com.agentsdev';
-User rep = [SELECT Id, Email FROM User WHERE Username = :REP LIMIT 1];
-if ([SELECT COUNT() FROM Account WHERE Description = :MARCA] > 0) {
+String REP_USERNAME = 'fabio.lobatico26@loba.com.agentsdev';
+User rep = [SELECT Id, Email FROM User WHERE Username = :REP_USERNAME LIMIT 1];
+if ([SELECT COUNT() FROM Account WHERE Site = :MARCA] > 0) {
     throw new IllegalArgumentException('Os dados de demonstração já existem: corre primeiro 0-limpar.apex');
 }
 Date hoje = Date.today();
@@ -33,7 +33,7 @@ List<List<String>> contasDados = new List<List<String>>{
 };
 List<Account> contas = new List<Account>();
 for (List<String> d : contasDados) {
-    contas.add(new Account(Name = d[0], BillingCity = d[1], BillingCountry = 'Portugal', Type = d[2], Description = MARCA, OwnerId = rep.Id));
+    contas.add(new Account(Name = d[0], BillingCity = d[1], BillingCountry = 'Portugal', Type = d[2], Site = MARCA, Description = MARCA, OwnerId = rep.Id));
 }
 insert contas;
 Map<String, Account> conta = new Map<String, Account>();
