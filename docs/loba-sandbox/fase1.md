@@ -60,6 +60,19 @@ capability a client may want switched off, so it is built router-first:
   **Commit Version**: one positive and one negative message per route, a follow-up, a confirmation, a correction
   and a cancel. The one-block version is commit `9e5d82c`.
 
+### Permission set groups (2026-11-18)
+
+One assignment per person, instead of permission sets one by one (`npm run deploy:loba-grupos`):
+
+| Group                                       | For                                     | Holds                                                                                                                                                            |
+| ------------------------------------------- | --------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Agentforce_Agent_Agente_Comercial`         | sales reps who use the agent            | `CopilotSalesforceUser` (the Agentforce seat), `LOBA_Assistente_Comercial` (actions, config, fields)                                                             |
+| `Agentforce_Agent_Agente_Comercial_Builder` | whoever previews, commits and publishes | the two above, plus `CopilotSalesforceAdmin`, `AgentforceDeveloperAndAdminTools`, `UseSetupWithAgentforce` and `LOBA_AC_Campos`. Never assign it to a sales rep. |
+
+`LOBA_Assistente_Comercial_Agente` (access to the agent itself) can only exist after the agent is published: add it
+to both groups then. The team view (`LOBA_Assistente_Comercial_Equipa`) stays out of the groups: it is a business
+decision per person.
+
 ### How it adapts to LOBA
 
 The org's own words live in **Custom Metadata `LOBA_Config_Org__mdt`** (read by `LOBA_AC_Config`). The agent's

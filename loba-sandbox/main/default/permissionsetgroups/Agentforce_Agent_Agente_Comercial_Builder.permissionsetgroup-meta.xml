@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<PermissionSetGroup xmlns="http://soap.sforce.com/2006/04/metadata">
+    <description
+  >Para quem constrói o Assistente Comercial (pré-visualizar, confirmar a versão, publicar): o que o comercial tem, mais as permissões de administração do Agentforce. Não atribuir a comerciais.</description>
+    <hasActivationRequired>false</hasActivationRequired>
+    <label>Agentforce Agent Agente Comercial Builder</label>
+    <permissionSets>LOBA_AC_Campos</permissionSets>
+    <permissionSets>LOBA_Assistente_Comercial</permissionSets>
+    <permissionSets>force__AgentforceDeveloperAndAdminTools</permissionSets>
+    <permissionSets>force__CopilotSalesforceAdmin</permissionSets>
+    <permissionSets>force__CopilotSalesforceUser</permissionSets>
+    <permissionSets>force__UseSetupWithAgentforce</permissionSets>
+    <status>Updated</status>
+</PermissionSetGroup>
