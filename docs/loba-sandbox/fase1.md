@@ -34,6 +34,32 @@ standard layouts, profiles) is never deployed there.
 Not in Phase 1: week plan, pitch and practice, risk and estimated probability, account summary, signals, products
 (Phase 2: deal analysis and risk; Phase 3: proposals assistant).
 
+### Shape of the agent (router-first, 2026-11-18)
+
+Salesforce's Agent Script guidance makes one block the default and asks for a router with subagents when an agent has
+several genuine domains (different instructions, actions or authority). This agent has them, and each one is a
+capability a client may want switched off, so it is built router-first:
+
+| Block                          | Owns                                                                          | Writes |
+| ------------------------------ | ----------------------------------------------------------------------------- | ------ |
+| `agent_router` (start)         | routes each message to one subagent (HyperClassifier, transition-only)        | no     |
+| `pipeline` Pipeline e negócios | `listar_oportunidades`, `resumo_negocio`, the three standard record actions   | no     |
+| `emails` Emails de clientes    | `emails_por_responder`, reply drafts                                          | no     |
+| `semana` A minha semana        | `estado_semana`, `registar_resultado`, `preparar_reagendamento` / `reagendar` | yes    |
+| `tarefas` Tarefas e reuniões   | `preparar_registo` / `criar_registo`                                          | yes    |
+| `conversa` Conversa            | `cumprimentar`, out-of-scope requests, unclear requests (the fallback)        | no     |
+
+- Every user turn starts at the router, so each message is classified again.
+- The write gates are unchanged (a write tool exists only in the turn right after its summary). In that turn the
+  router offers only the route back to the subagent that prepared the write, so the rep's «ok», a correction or a
+  cancel lands there; a changed subject leaves through `outro_pedido`.
+- A HyperClassifier router has no `before_reasoning`, so each subagent counts the turn when it starts.
+- Leaving a capability out for a client = removing its subagent and its route.
+- **Not yet proven in a preview.** The script compiles (local compiler 2.9.27) and validates against the sandbox,
+  but routing, the hand-back after a summary and the cards must be checked in the builder's preview before
+  **Commit Version**: one positive and one negative message per route, a follow-up, a confirmation, a correction
+  and a cancel. The one-block version is commit `9e5d82c`.
+
 ### How it adapts to LOBA
 
 The org's own words live in **Custom Metadata `LOBA_Config_Org__mdt`** (read by `LOBA_AC_Config`). The agent's
