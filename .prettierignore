@@ -13,3 +13,5 @@ force-app/main/default/profiles/**
 coverage/
 # prettier-plugin-xml formats the content of <flow> elements as JavaScript (Flow) and adds a ";"
 force-app/main/default/permissionsets/LOBA_Agentes_Vendas.permissionset-meta.xml
+# Same <flow> problem as LOBA_Agentes_Vendas above (flowAccesses)
+loba-sandbox/main/default/permissionsets/LOBA_Assistente_Propostas.permissionset-meta.xml

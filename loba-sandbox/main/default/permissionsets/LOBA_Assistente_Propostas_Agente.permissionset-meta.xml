@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<PermissionSet xmlns="http://soap.sforce.com/2006/04/metadata">
+    <agentAccesses>
+        <agentName>LOBA_Assistente_Propostas</agentName>
+        <enabled>true</enabled>
+    </agentAccesses>
+    <description
+  >Acesso ao agente Assistente de Propostas LOBA no painel do Agentforce. Fazer deploy depois de publicar o agente; atribuir com LOBA_Assistente_Propostas.</description>
+    <hasActivationRequired>false</hasActivationRequired>
+    <label>LOBA Assistente Propostas (agente)</label>
+</PermissionSet>
