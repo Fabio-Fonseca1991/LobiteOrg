@@ -7,8 +7,12 @@
     <permissionSets>LOBA_AC_Campos</permissionSets>
     <permissionSets>LOBA_Assistente_Comercial</permissionSets>
     <permissionSets>force__AgentforceDeveloperAndAdminTools</permissionSets>
+    <permissionSets>force__AgentforceServiceAgentBuilder</permissionSets>
     <permissionSets>force__CopilotSalesforceAdmin</permissionSets>
     <permissionSets>force__CopilotSalesforceUser</permissionSets>
+    <permissionSets>force__EinsteinGPTPromptTemplateManager</permissionSets>
+    <permissionSets>force__EinsteinGPTPromptTemplateUser</permissionSets>
+    <permissionSets>force__GenieAdmin</permissionSets>
     <permissionSets>force__UseSetupWithAgentforce</permissionSets>
     <status>Updated</status>
 </PermissionSetGroup>
