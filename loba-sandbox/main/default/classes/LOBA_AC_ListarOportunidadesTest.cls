@@ -49,7 +49,7 @@ private class LOBA_AC_ListarOportunidadesTest {
     LOBA_AC_ListarOportunidades.Response response = listDeals('', '');
     Test.stopTest();
 
-    Assert.isTrue(response.sucesso, response.erro);
+    Assert.isTrue(response.sucesso, 'Erro: ' + response.erro);
     Assert.areEqual(2, response.total, response.lista);
     Assert.isTrue(response.lista.contains('Por fase: '), response.lista);
     Assert.isTrue(
@@ -81,7 +81,7 @@ private class LOBA_AC_ListarOportunidadesTest {
       'fecho'
     );
 
-    Assert.isTrue(response.sucesso, response.erro);
+    Assert.isTrue(response.sucesso, 'Erro: ' + response.erro);
     Assert.areEqual(1, response.total, response.lista);
     Assert.isTrue(response.lista.contains('AC Atrasada'), response.lista);
   }
@@ -93,7 +93,7 @@ private class LOBA_AC_ListarOportunidadesTest {
       'probabilidade'
     );
 
-    Assert.isTrue(response.sucesso, response.erro);
+    Assert.isTrue(response.sucesso, 'Erro: ' + response.erro);
     Assert.areEqual(0, response.total, response.lista);
     Assert.isTrue(
       response.lista.startsWith('Nenhuma oportunidade aberta'),
@@ -144,7 +144,7 @@ private class LOBA_AC_ListarOportunidadesTest {
     System.runAs(rep) {
       Assert.isFalse(LOBA_AC_Equipa.seesTheTeam(), 'A rep has no team view');
       LOBA_AC_ListarOportunidades.Response response = listDeals('', '');
-      Assert.isTrue(response.sucesso, response.erro);
+      Assert.isTrue(response.sucesso, 'Erro: ' + response.erro);
       Assert.areEqual(0, response.total, 'The deals are the admin\'s');
     }
   }
@@ -163,7 +163,7 @@ private class LOBA_AC_ListarOportunidadesTest {
         'View All Data alone is not the team view'
       );
       LOBA_AC_ListarOportunidades.Response response = listDeals('', '');
-      Assert.isTrue(response.sucesso, response.erro);
+      Assert.isTrue(response.sucesso, 'Erro: ' + response.erro);
       Assert.areEqual(0, response.total, 'He owns no deal: ' + response.lista);
     }
   }
@@ -183,7 +183,7 @@ private class LOBA_AC_ListarOportunidadesTest {
         'The permission set grants ' + LOBA_AC_Equipa.TEAM_PERMISSION
       );
       LOBA_AC_ListarOportunidades.Response response = listDeals('', '');
-      Assert.isTrue(response.sucesso, response.erro);
+      Assert.isTrue(response.sucesso, 'Erro: ' + response.erro);
       Assert.areEqual(2, response.total, response.lista);
       Assert.isTrue(response.lista.contains(' da equipa'), response.lista);
       Assert.isTrue(

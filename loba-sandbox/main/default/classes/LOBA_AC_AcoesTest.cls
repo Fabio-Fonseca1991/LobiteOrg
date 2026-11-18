@@ -24,7 +24,7 @@ private class LOBA_AC_AcoesTest {
       words('tarefa', 'telefone', 'amanhã', null, 'Ana')
     );
 
-    Assert.isTrue(prepared.sucesso, prepared.erro);
+    Assert.isTrue(prepared.sucesso, 'Erro: ' + prepared.erro);
     Assert.isTrue(String.isNotBlank(prepared.pedido), 'Request to confirm');
     Assert.areEqual(0, [SELECT COUNT() FROM Task], 'Nothing created yet');
 
@@ -32,7 +32,7 @@ private class LOBA_AC_AcoesTest {
     LOBA_AC_CriarTarefa.Response created = criar(confirmation(prepared));
     Test.stopTest();
 
-    Assert.isTrue(created.sucesso, created.erro);
+    Assert.isTrue(created.sucesso, 'Erro: ' + created.erro);
     Task call = [SELECT Id, WhatId, WhoId FROM Task LIMIT 1];
     Assert.areEqual(
       [SELECT Id FROM Opportunity LIMIT 1].Id,
@@ -56,7 +56,7 @@ private class LOBA_AC_AcoesTest {
       words('reunião', null, 'amanhã', '15h', null)
     );
 
-    Assert.isTrue(prepared.sucesso, prepared.erro);
+    Assert.isTrue(prepared.sucesso, 'Erro: ' + prepared.erro);
     Assert.isTrue(
       prepared.resumo.startsWith(
         'Vou marcar «Reunião com Ana Lopes · ' +
@@ -82,7 +82,7 @@ private class LOBA_AC_AcoesTest {
     LOBA_AC_CriarTarefa.Response created = criar(confirmation(prepared));
     Test.stopTest();
 
-    Assert.isTrue(created.sucesso, created.erro);
+    Assert.isTrue(created.sucesso, 'Erro: ' + created.erro);
     Assert.isTrue(
       created.resumo.startsWith('Marquei «Reunião com Ana Lopes · '),
       created.resumo
@@ -179,7 +179,7 @@ private class LOBA_AC_AcoesTest {
 
     LOBA_AC_CriarTarefa.Response prepared = criar(request);
 
-    Assert.isTrue(prepared.sucesso, prepared.erro);
+    Assert.isTrue(prepared.sucesso, 'Erro: ' + prepared.erro);
     Assert.isTrue(
       prepared.resumo.startsWith(
         'Vou registar «Chamada com Ana Lopes · ' +
@@ -198,7 +198,7 @@ private class LOBA_AC_AcoesTest {
     LOBA_AC_CriarTarefa.Response created = criar(confirmation(prepared));
     Test.stopTest();
 
-    Assert.isTrue(created.sucesso, created.erro);
+    Assert.isTrue(created.sucesso, 'Erro: ' + created.erro);
     Assert.isTrue(
       created.resumo.startsWith('Registei «Chamada com Ana Lopes · '),
       created.resumo
@@ -339,7 +339,7 @@ private class LOBA_AC_AcoesTest {
     LOBA_AC_EmailsPorResponder.Response response = emailsToAnswer(null);
     Test.stopTest();
 
-    Assert.isTrue(response.sucesso, response.erro);
+    Assert.isTrue(response.sucesso, 'Erro: ' + response.erro);
     Assert.areEqual(1, response.total, response.lista);
     Assert.isTrue(
       response.lista.contains('quem escreve decide o negócio'),
@@ -368,7 +368,7 @@ private class LOBA_AC_AcoesTest {
     LOBA_AC_EmailsPorResponder.Response response = emailsToAnswer(1);
     Test.stopTest();
 
-    Assert.isTrue(response.sucesso, response.erro);
+    Assert.isTrue(response.sucesso, 'Erro: ' + response.erro);
     Assert.areEqual(2, response.total, response.lista);
     List<String> lines = response.lista.split('\n');
     Assert.areEqual(
@@ -391,7 +391,7 @@ private class LOBA_AC_AcoesTest {
     LOBA_AC_EmailsPorResponder.Response response = emailsToAnswer(null);
     Test.stopTest();
 
-    Assert.isTrue(response.sucesso, response.erro);
+    Assert.isTrue(response.sucesso, 'Erro: ' + response.erro);
     Assert.areEqual(0, response.total, 'Answered by phone: ' + response.lista);
     Assert.isTrue(
       response.lista.startsWith('EMAILS POR RESPONDER nenhum nos últimos '),
@@ -421,7 +421,7 @@ private class LOBA_AC_AcoesTest {
     LOBA_AC_EmailsPorResponder.Response response = emailsToAnswer(null);
     Test.stopTest();
 
-    Assert.isTrue(response.sucesso, response.erro);
+    Assert.isTrue(response.sucesso, 'Erro: ' + response.erro);
     Assert.areEqual(0, response.total, 'Answered by email: ' + response.lista);
   }
 
@@ -434,7 +434,7 @@ private class LOBA_AC_AcoesTest {
     LOBA_AC_EmailsPorResponder.Response response = emailsToAnswer(null);
     Test.stopTest();
 
-    Assert.isTrue(response.sucesso, response.erro);
+    Assert.isTrue(response.sucesso, 'Erro: ' + response.erro);
     Assert.areEqual(
       0,
       response.total,
@@ -453,7 +453,7 @@ private class LOBA_AC_AcoesTest {
     LOBA_AC_EmailsPorResponder.Response response = emailsToAnswer(null);
     Test.stopTest();
 
-    Assert.isTrue(response.sucesso, response.erro);
+    Assert.isTrue(response.sucesso, 'Erro: ' + response.erro);
     Assert.areEqual(
       1,
       response.total,
