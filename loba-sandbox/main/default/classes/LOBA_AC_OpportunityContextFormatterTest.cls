@@ -240,6 +240,152 @@ private class LOBA_AC_OpportunityContextFormatterTest {
     );
   }
 
+  // ─── Proposal, account, activity, similar deals ──────────────────────
+
+  @IsTest
+  static void shouldDescribeTheProposal_WhenItWasPresented() {
+    LOBA_AC_OpportunityContext context = baseContext();
+    context.proposal = proposal('Apresentada', 'Presented', -7);
+    context.proposalCount = 2;
+
+    Assert.isTrue(
+      LOBA_AC_OpportunityContextFormatter.format(context)
+        .contains(
+          'PROPOSTA nº 00000012 · Apresentada · 45 000 € · enviada a 08/09/2026' +
+          ' · válida até 08/10/2026 (expirou há 7 dias) · 2 versões\n'
+        ),
+      'Number, status, total, sent, validity, versions'
+    );
+  }
+
+  @IsTest
+  static void shouldSayWhenTheProposalExpires_WhileTheClientHasNotAnswered() {
+    LOBA_AC_OpportunityContext context = baseContext();
+    context.proposal = proposal('Apresentada', 'Presented', 0);
+    Assert.isTrue(
+      LOBA_AC_OpportunityContextFormatter.format(context)
+        .contains('(expira hoje)'),
+      'Today'
+    );
+
+    context.proposal.daysToExpiry = 1;
+    Assert.isTrue(
+      LOBA_AC_OpportunityContextFormatter.format(context)
+        .contains('(expira daqui a 1 dia)'),
+      'Tomorrow'
+    );
+
+    context.proposal = proposal('Aceite', 'Accepted', -7);
+    Assert.isFalse(
+      LOBA_AC_OpportunityContextFormatter.format(context)
+        .contains('válida até'),
+      'No validity after the client answered'
+    );
+  }
+
+  @IsTest
+  static void shouldSayNotSentAndNotSynced_WhenTheProposalIsADraft() {
+    LOBA_AC_OpportunityContext context = baseContext();
+    context.proposal = proposal('Rascunho', 'Draft', 20);
+    context.proposal.sentDate = null;
+    context.proposal.synced = false;
+    context.proposalCount = 1;
+
+    Assert.isTrue(
+      LOBA_AC_OpportunityContextFormatter.format(context)
+        .contains(
+          'PROPOSTA nº 00000012 · Rascunho · 45 000 € · ainda não enviada ao cliente' +
+          ' · não sincronizada com a oportunidade\n'
+        ),
+      'A draft has no sent date and no validity'
+    );
+  }
+
+  @IsTest
+  static void shouldDescribeTheAccount_WhenTheDealHasOne() {
+    LOBA_AC_OpportunityContext context = baseContext();
+    context.accountId = '001000000000001AAA';
+    context.accountName = 'Hotel Teste';
+    context.accountProfile = 'Hotel 4 estrelas';
+    context.accountPotential = 'A';
+    context.customerType = 'Customer';
+    context.currentCompetitor = 'Concorrente X';
+    context.lastOrderDate = Date.newInstance(2026, 5, 2);
+
+    Assert.isTrue(
+      LOBA_AC_OpportunityContextFormatter.format(context)
+        .contains(
+          'CONTA Hotel Teste · Hotel 4 estrelas · Potencial A · Customer' +
+          ' · concorrente atual: Concorrente X · última encomenda 02/05/2026\n'
+        ),
+      'Account line'
+    );
+    Assert.isTrue(
+      LOBA_AC_OpportunityContextFormatter.format(baseContext())
+        .contains('CONTA sem conta\n'),
+      'No account'
+    );
+  }
+
+  @IsTest
+  static void shouldSayLastActivityAndTimeInStage_WhenTheDealHasThem() {
+    LOBA_AC_OpportunityContext context = baseContext();
+    context.lastActivityDate = Date.newInstance(2026, 10, 10);
+    context.daysSinceLastActivity = 12;
+    context.daysInStage = 30;
+    context.stageSinceCreation = true;
+
+    Assert.isTrue(
+      LOBA_AC_OpportunityContextFormatter.format(context)
+        .contains(
+          'ATIVIDADE última há 12 dias (10/10/2026) · na fase Renovação há 30 dias (desde a criação)\n'
+        ),
+      'Activity line'
+    );
+
+    context.daysSinceLastActivity = 0;
+    context.daysInStage = 1;
+    context.stageSinceCreation = false;
+    Assert.isTrue(
+      LOBA_AC_OpportunityContextFormatter.format(context)
+        .contains('ATIVIDADE última hoje · na fase Renovação há 1 dia\n'),
+      'Today, one day in the stage'
+    );
+
+    context.isClosed = true;
+    Assert.isTrue(
+      LOBA_AC_OpportunityContextFormatter.format(context)
+        .contains('ATIVIDADE última hoje\n'),
+      'A closed deal has no time in the stage'
+    );
+  }
+
+  @IsTest
+  static void shouldSumUpSimilarDeals_WhenSomeAreClosed() {
+    LOBA_AC_OpportunityContext context = baseContext();
+    context.similarDeals.closedCount = 4;
+    context.similarDeals.wonCount = 1;
+    context.similarDeals.winRatePercent = 25;
+    context.similarDeals.averageCycleDays = 41;
+    context.similarDeals.lossReasons = new List<String>{ 'Preço', 'Prazo' };
+
+    Assert.isTrue(
+      LOBA_AC_OpportunityContextFormatter.format(context)
+        .contains(
+          'SEMELHANTES Contrato em Hotel, 12 meses: 4 fechadas, 1 ganha (25 %), ciclo médio 41 dias;' +
+          ' perdas: Preço, Prazo\n'
+        ),
+      'Similar deals line'
+    );
+
+    context.similarDeals = null;
+    Assert.isTrue(
+      LOBA_AC_OpportunityContextFormatter.format(context)
+        .contains('SEMELHANTES sem dados\n'),
+      'No similar deals read'
+    );
+  }
+
   // ─── Helpers ─────────────────────────────────────────────────────────
 
   private static LOBA_AC_OpportunityContext baseContext() {
@@ -262,5 +408,23 @@ private class LOBA_AC_OpportunityContextFormatterTest {
     context.lastEmailDates = newestFirst;
     context.unopenedEmails = unopened;
     return context;
+  }
+
+  /** A synced proposal of 45 000 €, sent on 8 September 2026 and valid until 8 October. */
+  private static LOBA_AC_OpportunityContext.Proposal proposal(
+    String status,
+    String statusValue,
+    Integer daysToExpiry
+  ) {
+    LOBA_AC_OpportunityContext.Proposal proposal = new LOBA_AC_OpportunityContext.Proposal();
+    proposal.quoteNumber = '00000012';
+    proposal.status = status;
+    proposal.statusValue = statusValue;
+    proposal.total = 45000;
+    proposal.sentDate = Date.newInstance(2026, 9, 8);
+    proposal.expirationDate = Date.newInstance(2026, 10, 8);
+    proposal.daysToExpiry = daysToExpiry;
+    proposal.synced = true;
+    return proposal;
   }
 }

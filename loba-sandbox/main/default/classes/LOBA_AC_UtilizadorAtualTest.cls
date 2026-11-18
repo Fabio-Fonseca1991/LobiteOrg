@@ -1,14 +1,21 @@
 /**
- * Tests for the name and the moment the agents greet with (LOBA_AC_UtilizadorAtual). Holidays come from the Business
- * Hours "LOBA Portugal", visible in tests (see LOBA_FeriadosTest).
+ * Tests for the name and the moment the agents greet with (LOBA_AC_UtilizadorAtual). The holidays are the org's
+ * (LOBA_AC_Feriados) and a test can't create them, so each test whose words depend on them says which days are
+ * holidays (LOBA_AC_Feriados.fixedHolidays); the last test reads the org's own Business Hours, when it has a holiday.
  */
 @IsTest
 private class LOBA_AC_UtilizadorAtualTest {
   private static final TimeZone LISBOA = TimeZone.getTimeZone('Europe/Lisbon');
+  private static final Map<Date, String> NO_HOLIDAYS = new Map<Date, String>();
+  /** Tuesday 1 December 2026. */
+  private static final Map<Date, String> FIRST_OF_DECEMBER = new Map<Date, String>{
+    Date.newInstance(2026, 12, 1) => 'Restauração da Independência'
+  };
 
   @IsTest
   static void shouldReturnFirstNameAndMoment() {
     User rep = LOBA_AC_TestData.createUser('Standard User', null);
+    LOBA_AC_Feriados.fixedHolidays = NO_HOLIDAYS;
     LOBA_AC_UtilizadorAtual.agora = Datetime.newInstanceGmt(
       2026,
       11,
@@ -88,6 +95,8 @@ private class LOBA_AC_UtilizadorAtualTest {
 
   @IsTest
   static void shouldSayFridayAfternoonBeforeTheWeekend() {
+    LOBA_AC_Feriados.fixedHolidays = NO_HOLIDAYS;
+
     String momento = LOBA_AC_UtilizadorAtual.momento(
       Datetime.newInstanceGmt(2026, 11, 6, 15, 0, 0),
       LISBOA
@@ -103,6 +112,8 @@ private class LOBA_AC_UtilizadorAtualTest {
   @IsTest
   static void shouldSayHolidayEveAndMonthEnd() {
     // Monday 30 November 2026: Tuesday 1 December is a holiday, so the next working day is in December.
+    LOBA_AC_Feriados.fixedHolidays = FIRST_OF_DECEMBER;
+
     String momento = LOBA_AC_UtilizadorAtual.momento(
       Datetime.newInstanceGmt(2026, 11, 30, 21, 0, 0),
       LISBOA
@@ -118,6 +129,8 @@ private class LOBA_AC_UtilizadorAtualTest {
 
   @IsTest
   static void shouldSayTheDayAfterAHoliday() {
+    LOBA_AC_Feriados.fixedHolidays = FIRST_OF_DECEMBER;
+
     String momento = LOBA_AC_UtilizadorAtual.momento(
       Datetime.newInstanceGmt(2026, 12, 2, 10, 0, 0),
       LISBOA
@@ -133,6 +146,10 @@ private class LOBA_AC_UtilizadorAtualTest {
   @IsTest
   static void shouldSayTheDayAfterALongWeekend() {
     // Good Friday 2027 is 26 March: the Monday after is the first working day after a long weekend.
+    LOBA_AC_Feriados.fixedHolidays = new Map<Date, String>{
+      Date.newInstance(2027, 3, 26) => 'Sexta-feira Santa 2027'
+    };
+
     String momento = LOBA_AC_UtilizadorAtual.momento(
       Datetime.newInstanceGmt(2027, 3, 29, 9, 0, 0),
       LISBOA
@@ -147,6 +164,8 @@ private class LOBA_AC_UtilizadorAtualTest {
 
   @IsTest
   static void shouldSayWeekendAndHoliday() {
+    LOBA_AC_Feriados.fixedHolidays = FIRST_OF_DECEMBER;
+
     Assert.areEqual(
       'sábado, 7 de novembro; manhã; fim de semana',
       LOBA_AC_UtilizadorAtual.momento(
@@ -162,6 +181,32 @@ private class LOBA_AC_UtilizadorAtualTest {
         LISBOA
       ),
       'Holiday'
+    );
+  }
+
+  @IsTest
+  static void shouldSayTodayIsAHoliday_WhenTheOrgsBusinessHoursHasOne() {
+    // No fixed holidays here: the org's own Business Hours, end to end.
+    Map<Date, String> orgHolidays = LOBA_AC_Feriados.holidays(
+      Date.newInstance(2026, 11, 1),
+      Date.newInstance(2027, 4, 30)
+    );
+    if (orgHolidays.isEmpty()) {
+      // The Business Hours the config points to has no holiday in these six months (LOBA's sandbox has none at all,
+      // 2026-11-18) and a test can't create one: nothing to check. The words for a holiday are checked above.
+      return;
+    }
+    List<Date> days = new List<Date>(orgHolidays.keySet());
+    days.sort();
+
+    String momento = LOBA_AC_UtilizadorAtual.momento(
+      Datetime.newInstanceGmt(days[0], Time.newInstance(12, 0, 0, 0)),
+      TimeZone.getTimeZone('GMT')
+    );
+
+    Assert.isTrue(
+      momento.endsWith('hoje é feriado (' + orgHolidays.get(days[0]) + ')'),
+      momento
     );
   }
 }

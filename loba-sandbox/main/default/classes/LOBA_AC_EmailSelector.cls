@@ -1,8 +1,9 @@
 /**
- * Queries behind the Agente Comercial's emails to answer (Passo 6). Client emails are standard Enhanced Email
+ * Queries behind the Agente Comercial's emails to answer. Client emails are standard Enhanced Email
  * records (EmailMessage, Incoming), as Einstein Activity Capture and the Outlook and Gmail integrations save them;
  * Salesforce links each one to a Task. Every query runs in user mode, so the agent only sees what the rep may see;
- * empty input gives empty results.
+ * empty input gives empty results. The two queries that read a deal's value are dynamic: the value field is the org's
+ * own (LOBA_Config_Org__mdt Campo_Valor, checked against the schema by LOBA_AC_CampoValor), and every value is a bind.
  */
 public inherited sharing class LOBA_AC_EmailSelector {
   private static final Integer MAX_ROWS = 200;
@@ -13,6 +14,15 @@ public inherited sharing class LOBA_AC_EmailSelector {
     'CcAddress'
   };
   private static final String FROM_ADDRESS = 'FromAddress';
+  /** What weighs on an email besides the deal's value (Amount and the org's value field, LOBA_AC_CampoValor). */
+  private static final List<String> DEAL_FIELDS = new List<String>{
+    'Id',
+    'Name',
+    'StageName',
+    'CloseDate',
+    'Account.Type',
+    'SyncedQuote.ExpirationDate'
+  };
 
   /**
    * Client emails sent to a user since a moment and not marked Replied, oldest first, each with its sender.
@@ -178,16 +188,17 @@ public inherited sharing class LOBA_AC_EmailSelector {
     if (contactIds == null || contactIds.isEmpty()) {
       return new List<OpportunityContactRole>();
     }
-    return [
-      SELECT ContactId, OpportunityId, Role
-      FROM OpportunityContactRole
-      WHERE ContactId IN :contactIds AND Opportunity.IsClosed = FALSE
-      WITH USER_MODE
-      ORDER BY
-        Opportunity.Total_Price__c DESC NULLS LAST,
-        Opportunity.Amount DESC NULLS LAST
-      LIMIT :MAX_ROWS
-    ];
+    return Database.queryWithBinds(
+      'SELECT ContactId, OpportunityId, Role FROM OpportunityContactRole' +
+        ' WHERE ContactId IN :contactIds AND Opportunity.IsClosed = FALSE ORDER BY ' +
+        LOBA_AC_CampoValor.orderBy('Opportunity') +
+        ' LIMIT :maxRows',
+      new Map<String, Object>{
+        'contactIds' => contactIds,
+        'maxRows' => MAX_ROWS
+      },
+      AccessLevel.USER_MODE
+    );
   }
 
   /**
@@ -200,20 +211,13 @@ public inherited sharing class LOBA_AC_EmailSelector {
       return new Map<Id, Opportunity>();
     }
     return new Map<Id, Opportunity>(
-      [
-        SELECT
-          Id,
-          Name,
-          StageName,
-          Amount,
-          Total_Price__c,
-          CloseDate,
-          Account.Type,
-          SyncedQuote.ExpirationDate
-        FROM Opportunity
-        WHERE Id IN :opportunityIds AND IsClosed = FALSE
-        WITH USER_MODE
-      ]
+      (List<Opportunity>) Database.queryWithBinds(
+        'SELECT ' +
+          String.join(LOBA_AC_CampoValor.selectFields(DEAL_FIELDS), ', ') +
+          ' FROM Opportunity WHERE Id IN :opportunityIds AND IsClosed = FALSE',
+        new Map<String, Object>{ 'opportunityIds' => opportunityIds },
+        AccessLevel.USER_MODE
+      )
     );
   }
 

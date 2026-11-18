@@ -8,6 +8,6 @@
     <protected>false</protected>
     <values>
         <field>LOBA_Valor__c</field>
-        <value xsi:type="xsd:string">LOBA Portugal</value>
+        <value xsi:type="xsd:string">Padrão</value>
     </values>
 </CustomMetadata>

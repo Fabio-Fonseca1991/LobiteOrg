@@ -1,10 +1,10 @@
 /**
- * Picklist API values to their labels. LOBA picklists use ASCII API names and pt-PT labels
- * ("Confecao" → "Confeção"), so anything shown to a user or a prompt goes through here.
- * Each field is described once per transaction.
+ * Picklist API values to their labels. An org's picklists may carry API names that differ from what users see (ASCII
+ * names with pt-PT labels, "Nao realizada" → "Não realizada"), so anything shown to a user or a prompt goes through
+ * here. Each field is described once per transaction.
  *
  * @example
- * String stage = LOBA_AC_PicklistLabels.labelOf(Opportunity.StageName, 'Levantamento técnico'); // "Levantamento técnico"
+ * String stage = LOBA_AC_PicklistLabels.labelOf(Opportunity.StageName, deal.StageName);
  */
 public with sharing class LOBA_AC_PicklistLabels {
   private static final Map<Schema.SObjectField, Map<String, String>> LABELS_BY_FIELD = new Map<Schema.SObjectField, Map<String, String>>();
@@ -24,26 +24,6 @@ public with sharing class LOBA_AC_PicklistLabels {
       return null;
     }
     return labels(field).get(value) ?? value;
-  }
-
-  /**
-   * Labels of a multi-select picklist value.
-   * @param field Multi-select picklist field token
-   * @param values API values separated by ';'
-   * @return The labels in the same order; empty for a blank value
-   */
-  public static List<String> labelsOf(
-    Schema.SObjectField field,
-    String values
-  ) {
-    List<String> result = new List<String>();
-    if (String.isBlank(values)) {
-      return result;
-    }
-    for (String value : values.split(';')) {
-      result.add(labelOf(field, value));
-    }
-    return result;
   }
 
   private static Map<String, String> labels(Schema.SObjectField field) {

@@ -1,7 +1,8 @@
 /**
  * Tests for the hour of "LOBA Criar tarefa": no task or meeting at an hour that has passed, and «o mais cedo possível»
  * as the next full working hour (Fábio, 2026-10-29: at 14:00 a task was made for 09:00). The clock is fixed: the work
- * class takes today and now.
+ * class takes today and now. So are the holidays where «o mais cedo possível» looks for a working day, because the
+ * org's Business Hours could have one on these dates (LOBA_AC_Feriados.fixedHolidays).
  */
 @IsTest
 private class LOBA_AC_CriarTarefaHoraTest {
@@ -57,6 +58,8 @@ private class LOBA_AC_CriarTarefaHoraTest {
 
   @IsTest
   static void shouldTakeTheNextFullHour_WhenAskedAsSoonAsPossible() {
+    LOBA_AC_Feriados.fixedHolidays = new Map<Date, String>();
+
     LOBA_AC_CriarTarefaTrabalho work = new LOBA_AC_CriarTarefaTrabalho(
       words('tarefa', null, 'o mais cedo possível'),
       WEDNESDAY,
@@ -70,6 +73,8 @@ private class LOBA_AC_CriarTarefaHoraTest {
 
   @IsTest
   static void shouldTakeTheNextWorkdayMorning_WhenAsSoonAsPossibleComesAfterHours() {
+    LOBA_AC_Feriados.fixedHolidays = new Map<Date, String>();
+
     LOBA_AC_CriarTarefaTrabalho afterWork = new LOBA_AC_CriarTarefaTrabalho(
       words('tarefa', 'o quanto antes', null),
       WEDNESDAY,
@@ -88,9 +93,28 @@ private class LOBA_AC_CriarTarefaHoraTest {
   }
 
   @IsTest
+  static void shouldTakeTheMorningAfterAHoliday_WhenAsSoonAsPossibleFallsOnOne() {
+    LOBA_AC_Feriados.fixedHolidays = new Map<Date, String>{
+      WEDNESDAY.addDays(1) => 'Feriado de teste'
+    };
+
+    LOBA_AC_CriarTarefaTrabalho afterWork = new LOBA_AC_CriarTarefaTrabalho(
+      words('tarefa', null, 'o mais cedo possível'),
+      WEDNESDAY,
+      at(WEDNESDAY, 19, 30)
+    );
+
+    Assert.isNull(afterWork.error, 'Accepted: ' + afterWork.error);
+    Assert.areEqual(FRIDAY, afterWork.day, 'Friday: Thursday is a holiday');
+    Assert.areEqual(Time.newInstance(9, 0, 0, 0), afterWork.clock, '09:00');
+  }
+
+  @IsTest
   static void shouldPrepareACall_WhenTheRepSaysLigaAsSoonAsPossible() {
     // Agent test run 2026-10-29: «Liga ao Rui Matos do Grande Real o mais cedo possível» came back asking whether it
     // was a task, a meeting or a log; the model passed his verb as the type.
+    LOBA_AC_Feriados.fixedHolidays = new Map<Date, String>();
+
     for (String said : new List<String>{ 'liga', 'ligação', 'telefonar' }) {
       LOBA_AC_CriarTarefaTrabalho work = new LOBA_AC_CriarTarefaTrabalho(
         words(said, null, 'o mais cedo possível'),

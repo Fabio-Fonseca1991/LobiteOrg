@@ -65,11 +65,13 @@ private class LOBA_AC_ResumoNegocioTest {
     Opportunity record = deal();
     record.NextStep = 'Enviar a proposta revista';
     update record;
-    insert new Task(
-      WhatId = record.Id,
-      Subject = 'Chamada com a Ana',
-      ActivityDate = Date.today().addDays(-2),
-      Status = 'Completed'
+    insert (Task) LOBA_AC_TestData.fillRequired(
+      new Task(
+        WhatId = record.Id,
+        Subject = 'Chamada com a Ana',
+        ActivityDate = Date.today().addDays(-2),
+        Status = 'Completed'
+      )
     );
     insert LOBA_AC_TestData.newMeeting(
       record.Id,

@@ -33,29 +33,37 @@ private class LOBA_AC_EstadoSemanaTest {
     person.Email = 'rita.semana@exemplo.invalid';
     insert person;
     insert new List<Task>{
-      new Task(
-        Subject = 'Feita de teste',
-        ActivityDate = TUESDAY,
-        Status = 'Completed',
-        WhatId = client.Id
+      (Task) LOBA_AC_TestData.fillRequired(
+        new Task(
+          Subject = 'Feita de teste',
+          ActivityDate = TUESDAY,
+          Status = 'Completed',
+          WhatId = client.Id
+        )
       ),
-      new Task(
-        Subject = MISSED_TASK,
-        ActivityDate = TUESDAY,
-        WhatId = client.Id
+      (Task) LOBA_AC_TestData.fillRequired(
+        new Task(
+          Subject = MISSED_TASK,
+          ActivityDate = TUESDAY,
+          WhatId = client.Id
+        )
       ),
-      new Task(
-        Subject = 'Sexta de teste',
-        ActivityDate = TUESDAY.addDays(3),
-        WhatId = client.Id
+      (Task) LOBA_AC_TestData.fillRequired(
+        new Task(
+          Subject = 'Sexta de teste',
+          ActivityDate = TUESDAY.addDays(3),
+          WhatId = client.Id
+        )
       )
     };
     Datetime tuesdayMorning = Datetime.newInstanceGmt(2026, 10, 20, 10, 0, 0);
-    insert new Event(
-      Subject = MEETING,
-      StartDateTime = tuesdayMorning,
-      EndDateTime = tuesdayMorning.addHours(1),
-      WhatId = client.Id
+    insert (Event) LOBA_AC_TestData.fillRequired(
+      new Event(
+        Subject = MEETING,
+        StartDateTime = tuesdayMorning,
+        EndDateTime = tuesdayMorning.addHours(1),
+        WhatId = client.Id
+      )
     );
     EmailMessage answered = LOBA_AC_TestData.newReceivedEmail(
       null,

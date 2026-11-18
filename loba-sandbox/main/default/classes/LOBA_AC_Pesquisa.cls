@@ -1,13 +1,14 @@
 /**
- * Finds the deal or account a sales rep names in a conversation with the Agente Comercial ("a Grande Real",
+ * Finds the deal or account a sales rep names in a conversation with the Agente Comercial ("a Acme",
  * "o Holiday Inn"), among the records the rep can see (user mode). Accepts an Id (alone or after its object name,
  * as the agent copies the record open on the rep's page: «Opportunity 006…») or part of a name, ignores
- * case and accents, finds the rep's own records also by their words in any order ("Vila Galé Ponte de Lima" finds
- * "Hotel Vila Galé Collection Ponte de Lima Vineyards"), and returns the candidates when the name is not unique so
+ * case and accents, finds the rep's own records also by their words in any order ("Acme Sales Cloud" finds
+ * "Acme · Implementação Sales Cloud"), and returns the candidates when the name is not unique so
  * the agent can ask which one. opportunitiesOrPage() also turns the quote or account open on the page into its deals.
+ * A deal's label shows its value: the field the org names in LOBA_Config_Org__mdt Campo_Valor (LOBA_AC_CampoValor).
  *
  * @example
- * LOBA_AC_Pesquisa.Matches matches = LOBA_AC_Pesquisa.opportunities(new List<String>{ 'Grande Real' }).get('Grande Real');
+ * LOBA_AC_Pesquisa.Matches matches = LOBA_AC_Pesquisa.opportunities(new List<String>{ 'Acme' }).get('Acme');
  */
 public with sharing class LOBA_AC_Pesquisa {
   /** Most candidates returned for an ambiguous name. */
@@ -16,6 +17,21 @@ public with sharing class LOBA_AC_Pesquisa {
   public static final Integer MIN_WORD_LENGTH = 3;
 
   private static final Integer MAX_ROWS = 500;
+  /** What a deal's label reads; the value fields are added by LOBA_AC_CampoValor. */
+  private static final List<String> DEAL_FIELDS = new List<String>{
+    'Id',
+    'Name',
+    'StageName',
+    'Account.Name'
+  };
+  private static final List<String> PAGE_DEAL_FIELDS = new List<String>{
+    'Id',
+    'Name',
+    'StageName',
+    'AccountId',
+    'Account.Name',
+    'Account.ParentId'
+  };
   private static final Map<String, String> PLAIN_LETTERS = new Map<String, String>{
     'á' => 'a',
     'à' => 'a',
@@ -70,40 +86,32 @@ public with sharing class LOBA_AC_Pesquisa {
     Map<String, Matches> result = emptyResults(terms);
     List<Opportunity> rows = new List<Opportunity>();
     Set<Id> opportunityIds = validIds(terms, Opportunity.SObjectType);
-    List<String> patterns = likePatterns(terms);
+    Map<String, Object> binds = new Map<String, Object>{
+      'opportunityIds' => opportunityIds,
+      'maxRows' => MAX_ROWS
+    };
+    String named = nameFilter(likePatterns(terms), binds);
     try {
-      rows.addAll(
-        [
-          SELECT Id, Name, StageName, Amount, Total_Price__c, Account.Name
-          FROM Opportunity
-          WHERE Id IN :opportunityIds
-          WITH USER_MODE
-        ]
-      );
-      rows.addAll(
-        [
-          SELECT Id, Name, StageName, Amount, Total_Price__c, Account.Name
-          FROM Opportunity
-          WHERE
-            IsClosed = FALSE
-            AND (Name LIKE :patterns
-            OR Account.Name LIKE :patterns)
-          WITH USER_MODE
-          ORDER BY Name
-          LIMIT :MAX_ROWS
-        ]
-      );
+      if (!opportunityIds.isEmpty()) {
+        rows.addAll(selectDeals(DEAL_FIELDS, 'Id IN :opportunityIds', binds));
+      }
+      if (named != null) {
+        rows.addAll(
+          selectDeals(
+            DEAL_FIELDS,
+            'IsClosed = FALSE AND (' + named + ') ORDER BY Name LIMIT :maxRows',
+            binds
+          )
+        );
+      }
       // LIKE is accent-sensitive ("Gale" misses "Galé"): every open deal the user can see is compared without
       // accents too, not only his own (a manager who owns none typed «pasteis de belem», 2026-11-02).
       rows.addAll(
-        [
-          SELECT Id, Name, StageName, Amount, Total_Price__c, Account.Name
-          FROM Opportunity
-          WHERE IsClosed = FALSE
-          WITH USER_MODE
-          ORDER BY Name
-          LIMIT :MAX_ROWS
-        ]
+        selectDeals(
+          DEAL_FIELDS,
+          'IsClosed = FALSE ORDER BY Name LIMIT :maxRows',
+          binds
+        )
       );
     } catch (QueryException e) {
       // The rep can't read opportunities: every term stays without matches.
@@ -117,7 +125,7 @@ public with sharing class LOBA_AC_Pesquisa {
 
   /**
    * Finds deals like opportunities(), and from the record open on the rep's page: a quote's Id finds its deal (also a
-   * closed one), an account's Id its open deals (an Entidade's also through its establishments), by close date, as
+   * closed one), an account's Id its open deals (a parent account also through its child accounts), by close date, as
    * candidates when there are several. Only for the deal tools: opportunities() keeps an account's Id an account.
    * @param terms What the agent passed, one per request
    * @return Matches by term (an account without open deals gets an empty result)
@@ -187,7 +195,7 @@ public with sharing class LOBA_AC_Pesquisa {
   }
 
   /**
-   * Finds LOBA accounts (establishments and entities) by Id or name.
+   * Finds accounts by Id or name.
    * @param terms What the rep typed, one per request
    * @return Matches by term (blank terms get an empty result)
    */
@@ -391,27 +399,19 @@ public with sharing class LOBA_AC_Pesquisa {
         }
         quotesByDeal.get(proposal.OpportunityId).add(proposal.Id);
       }
-      Set<Id> quoteDealIds = quotesByDeal.keySet();
-      for (Opportunity deal : [
-        SELECT
-          Id,
-          Name,
-          StageName,
-          Amount,
-          Total_Price__c,
-          AccountId,
-          Account.Name,
-          Account.ParentId
-        FROM Opportunity
-        WHERE
-          Id IN :quoteDealIds
-          OR (IsClosed = FALSE
-          AND (AccountId IN :accountIds
-          OR Account.ParentId IN :accountIds))
-        WITH USER_MODE
-        ORDER BY CloseDate, Name
-        LIMIT :MAX_ROWS
-      ]) {
+      Map<String, Object> binds = new Map<String, Object>{
+        'quoteDealIds' => quotesByDeal.keySet(),
+        'accountIds' => accountIds,
+        'maxRows' => MAX_ROWS
+      };
+      for (
+        Opportunity deal : selectDeals(
+          PAGE_DEAL_FIELDS,
+          'Id IN :quoteDealIds OR (IsClosed = FALSE AND (AccountId IN :accountIds' +
+          ' OR Account.ParentId IN :accountIds)) ORDER BY CloseDate, Name LIMIT :maxRows',
+          binds
+        )
+      ) {
         List<Id> pages = new List<Id>(
           quotesByDeal.get(deal.Id) ?? new List<Id>()
         );
@@ -433,6 +433,43 @@ public with sharing class LOBA_AC_Pesquisa {
       return new Map<Id, List<Opportunity>>();
     }
     return byPage;
+  }
+
+  /**
+   * Deals in user mode, with the given fields and the deal's value. The value field is the org's own
+   * (LOBA_Config_Org__mdt Campo_Valor, checked against the schema by LOBA_AC_CampoValor), so the query is dynamic: its
+   * fields and filter are code constants and every value is a bind, never part of the text.
+   */
+  private static List<Opportunity> selectDeals(
+    List<String> fields,
+    String filter,
+    Map<String, Object> binds
+  ) {
+    return Database.queryWithBinds(
+      'SELECT ' +
+        String.join(LOBA_AC_CampoValor.selectFields(fields), ', ') +
+        ' FROM Opportunity WHERE ' +
+        filter,
+      binds,
+      AccessLevel.USER_MODE
+    );
+  }
+
+  /**
+   * "Name LIKE :pattern0 OR Account.Name LIKE :pattern0 OR …": each pattern becomes a bind of its own, added to the
+   * binds; null without patterns.
+   */
+  private static String nameFilter(
+    List<String> patterns,
+    Map<String, Object> binds
+  ) {
+    List<String> filters = new List<String>();
+    for (Integer i = 0; i < patterns.size(); i++) {
+      String bind = 'pattern' + i;
+      binds.put(bind, patterns[i]);
+      filters.add('Name LIKE :' + bind + ' OR Account.Name LIKE :' + bind);
+    }
+    return filters.isEmpty() ? null : String.join(filters, ' OR ');
   }
 
   /** "%term%" for each non-blank term, without the LIKE wildcards the rep may have typed. */

@@ -225,7 +225,7 @@ public with sharing class LOBA_AC_CriarTarefa {
 
   /**
    * The people the rep may name, each once: the account's own contacts, then everyone with a role on the deal
-   * (a group's buyer sits on the Entidade), then the Conta-mãe's contacts.
+   * (a group's buyer sits on the parent account), then the parent account's contacts.
    */
   private static List<Contact> contactsOf(List<List<Contact>> sources) {
     List<Contact> people = new List<Contact>();

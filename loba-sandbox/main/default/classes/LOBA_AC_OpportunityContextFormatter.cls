@@ -24,7 +24,7 @@ public with sharing class LOBA_AC_OpportunityContextFormatter {
   // ─── Public API ──────────────────────────────────────────────────────
 
   /**
-   * Formats a context as prompt text.
+   * Formats a context as prompt text. No Phase 1 action calls it yet: kept for Phase 2 (deal analysis).
    * @param context The context built by LOBA_OpportunityContextService
    * @return One block per line: OPORTUNIDADE, details, PROPOSTA, CONTA, ATIVIDADE, DECISOR, COMPRAS, SEMELHANTES, SEM DADOS
    * @throws IllegalArgumentException when the context is null

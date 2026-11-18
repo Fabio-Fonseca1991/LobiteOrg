@@ -20,11 +20,13 @@ private class LOBA_AC_EstadoSemanaSelectorTest {
     Event othersMeeting = meeting('Do outro', starts, client.Id);
     othersMeeting.OwnerId = other.Id;
     Event noClient = meeting('Almoço', starts, null);
-    Event allDay = new Event(
-      Subject = 'Dia inteiro',
-      IsAllDayEvent = true,
-      ActivityDate = Date.today(),
-      WhatId = client.Id
+    Event allDay = (Event) LOBA_AC_TestData.fillRequired(
+      new Event(
+        Subject = 'Dia inteiro',
+        IsAllDayEvent = true,
+        ActivityDate = Date.today(),
+        WhatId = client.Id
+      )
     );
     insert new List<Event>{
       meeting('Visita', starts, client.Id),
@@ -55,20 +57,24 @@ private class LOBA_AC_EstadoSemanaSelectorTest {
       'Hotel'
     );
     insert client;
-    insert new Task(
-      Subject = 'Ligar',
-      ActivityDate = Date.today(),
-      WhatId = client.Id
+    insert (Task) LOBA_AC_TestData.fillRequired(
+      new Task(
+        Subject = 'Ligar',
+        ActivityDate = Date.today(),
+        WhatId = client.Id
+      )
     );
-    EmailMessage email = new EmailMessage(
-      Subject = 'Pedido',
-      TextBody = 'Olá',
-      Incoming = true,
-      Status = '0',
-      FromAddress = 'cliente@exemplo.invalid',
-      ToAddress = 'comercial@exemplo.invalid',
-      MessageDate = Datetime.now(),
-      RelatedToId = client.Id
+    EmailMessage email = (EmailMessage) LOBA_AC_TestData.fillRequired(
+      new EmailMessage(
+        Subject = 'Pedido',
+        TextBody = 'Olá',
+        Incoming = true,
+        Status = '0',
+        FromAddress = 'cliente@exemplo.invalid',
+        ToAddress = 'comercial@exemplo.invalid',
+        MessageDate = Datetime.now(),
+        RelatedToId = client.Id
+      )
     );
     insert email;
 
@@ -83,11 +89,13 @@ private class LOBA_AC_EstadoSemanaSelectorTest {
   }
 
   private static Event meeting(String subject, Datetime starts, Id whatId) {
-    return new Event(
-      Subject = subject,
-      StartDateTime = starts,
-      EndDateTime = starts.addHours(1),
-      WhatId = whatId
+    return (Event) LOBA_AC_TestData.fillRequired(
+      new Event(
+        Subject = subject,
+        StartDateTime = starts,
+        EndDateTime = starts.addHours(1),
+        WhatId = whatId
+      )
     );
   }
 }

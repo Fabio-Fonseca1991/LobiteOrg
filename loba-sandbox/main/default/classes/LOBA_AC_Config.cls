@@ -1,7 +1,8 @@
 /**
  * The org's own words for the Assistente Comercial (LOBA_Config_Org__mdt): stage names, record types, the
- * decision-maker's contact role, the field that holds a deal's value, the company's Business Hours. Each key has a
- * default (LOBA's sandbox), so a missing record never breaks an action.
+ * decision-maker's contact role, the field that holds a deal's value, the company's Business Hours, the client
+ * contacts' record type. Each key has a default (LOBA's sandbox; blank for the optional ones), so a missing record
+ * never breaks an action.
  *
  * @example
  * String proposal = LOBA_AC_Config.get(LOBA_AC_Config.STAGE_PROPOSAL);
@@ -16,7 +17,14 @@ public with sharing class LOBA_AC_Config {
   public static final String DECISION_MAKER_ROLE = 'Papel_Decisor';
   public static final String VALUE_FIELD = 'Campo_Valor';
   public static final String CLIENT_TYPE = 'Tipo_Cliente';
+  /** Name of the company's Business Hours; blank means the org's default Business Hours. */
   public static final String BUSINESS_HOURS = 'Horario_Empresa';
+  /**
+   * Optional: the DeveloperName of the client contacts' record type (";" between several), for an org that also
+   * keeps other people (its own staff) as contacts. No default: blank means the org has no such split. For now it only
+   * sets the record type of the contacts the tests and the demo loader create; the contact queries do not filter by it.
+   */
+  public static final String CONTACT_RECORD_TYPE = 'Tipo_Registo_Contacto_Cliente';
 
   private static final Map<String, String> DEFAULTS = new Map<String, String>{
     STAGE_QUALIFY => 'Discovery',
@@ -27,7 +35,7 @@ public with sharing class LOBA_AC_Config {
     DECISION_MAKER_ROLE => 'Decisão final',
     VALUE_FIELD => 'Amount',
     CLIENT_TYPE => 'Customer',
-    BUSINESS_HOURS => 'LOBA Portugal'
+    BUSINESS_HOURS => ''
   };
 
   @TestVisible
@@ -83,7 +91,8 @@ public with sharing class LOBA_AC_Config {
   }
 
   /**
-   * A deal's value: the configured field when the record carries it and it isn't 0, else Amount.
+   * A deal's value: the configured field (as LOBA_AC_CampoValor checks it against the schema, so the queries and this
+   * read name the same field) when the record carries it and it isn't 0, else Amount.
    * @param record An Opportunity (or any record with Amount)
    * @return The value; null when neither is filled
    */
@@ -92,10 +101,7 @@ public with sharing class LOBA_AC_Config {
       return null;
     }
     Map<String, Object> fields = record.getPopulatedFieldsAsMap();
-    String field = get(VALUE_FIELD);
-    Decimal configured = String.isBlank(field)
-      ? null
-      : toDecimal(fields.get(field));
+    Decimal configured = toDecimal(fields.get(LOBA_AC_CampoValor.name()));
     Decimal amount = toDecimal(fields.get('Amount'));
     // A formula value field is 0 on a deal without its inputs (hours, rate): Amount, when filled, says more.
     if (configured == null || (configured == 0 && amount != null)) {

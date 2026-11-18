@@ -1,6 +1,7 @@
 /**
- * Agent action "LOBA AC Listar oportunidades": the rep's open deals (for a user with View All Data, the whole team's,
- * each with its owner) closing by the end of this week, month or quarter (overdue ones included), within next week,
+ * Agent action "LOBA AC Listar oportunidades": the rep's open deals (for a user with the custom permission
+ * LOBA_AC_Ver_Equipa, the whole team's, each with its owner; LOBA_AC_Equipa) closing by the end of this week, month
+ * or quarter (overdue ones included), within next week,
  * month or quarter, or all of them, ordered by value, close date or probability, with the count and value per stage,
  * the total and the forecast weighted by the stage's standard probability (Opportunity.Probability). The deal's value
  * is the field named in LOBA_Config_Org__mdt Campo_Valor (LOBA_AC_Config.value). The first deals come as records, one
@@ -190,28 +191,26 @@ public with sharing class LOBA_AC_ListarOportunidades {
 
   /**
    * Open deals of the record types the config names (all when it names none), of one owner or all, with the value
-   * field the config names (dynamic, so the field is the org's own).
+   * field the config names (dynamic, so the field is the org's own; LOBA_AC_CampoValor checks it against the schema,
+   * so a wrong record reads Amount instead of breaking the query).
    */
   private static List<Opportunity> selectOpenDeals(Id ownerId) {
     List<String> recordTypes = LOBA_AC_Config.getList(
       LOBA_AC_Config.RECORD_TYPES
     );
-    Set<String> fields = new Set<String>{
-      'Id',
-      'Name',
-      'StageName',
-      'Amount',
-      'CloseDate',
-      'Probability',
-      'LastActivityDate',
-      'OwnerId',
-      'Owner.Name',
-      'Account.Name'
-    };
-    String valueField = LOBA_AC_Config.get(LOBA_AC_Config.VALUE_FIELD);
-    if (String.isNotBlank(valueField)) {
-      fields.add(String.escapeSingleQuotes(valueField));
-    }
+    List<String> fields = LOBA_AC_CampoValor.selectFields(
+      new List<String>{
+        'Id',
+        'Name',
+        'StageName',
+        'CloseDate',
+        'Probability',
+        'LastActivityDate',
+        'OwnerId',
+        'Owner.Name',
+        'Account.Name'
+      }
+    );
     List<String> filters = new List<String>{ 'IsClosed = FALSE' };
     if (ownerId != null) {
       filters.add('OwnerId = :ownerId');
@@ -223,7 +222,7 @@ public with sharing class LOBA_AC_ListarOportunidades {
     }
     String query =
       'SELECT ' +
-      String.join(new List<String>(fields), ', ') +
+      String.join(fields, ', ') +
       ' FROM Opportunity WHERE ' +
       String.join(filters, ' AND ') +
       ' ORDER BY CloseDate, Name LIMIT :maxRows';

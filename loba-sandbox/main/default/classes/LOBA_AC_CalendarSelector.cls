@@ -1,8 +1,8 @@
 /**
- * Queries on the rep's calendar for the Agente Comercial's write actions (Passo 6, task 5): the events and tasks a
- * week plan created (tagged with LOBA_Plano_Semana__c), meetings that overlap a time, account addresses for visits,
- * the contacts of an account and the decision-maker of a deal. Everything runs in user mode: the agent sees and
- * changes only what the rep could.
+ * Queries on the rep's calendar and clients for the Assistente Comercial's write actions ("LOBA AC Criar tarefa",
+ * "LOBA AC Reagendar"): meetings that overlap a time, account addresses for meetings, the contacts of an account, the
+ * people with a role on a deal and its decision-maker (the contact role of LOBA_AC_Config). Everything runs in user
+ * mode: the agent sees and changes only what the rep could.
  */
 public inherited sharing class LOBA_AC_CalendarSelector {
   private static final Integer MAX_ROWS = 2000;
@@ -12,96 +12,6 @@ public inherited sharing class LOBA_AC_CalendarSelector {
 
   private LOBA_AC_CalendarSelector() {
     // Static methods only.
-  }
-
-  /**
-   * Events a user owns that the week plans created.
-   * @param ownerId User Id
-   * @param weeks Plan weeks (LOBA_Plano_Semana__c, e.g. 2026-W43)
-   * @return Events with Subject, WhatId, ActivityDate, StartDateTime, the week, and when each was created and last
-   *   changed
-   */
-  public static List<Event> selectPlanEvents(Id ownerId, Set<String> weeks) {
-    return [
-      SELECT
-        Id,
-        Subject,
-        WhatId,
-        ActivityDate,
-        StartDateTime,
-        LOBA_Plano_Semana__c,
-        CreatedDate,
-        LastModifiedDate
-      FROM Event
-      WHERE OwnerId = :ownerId AND LOBA_Plano_Semana__c IN :weeks
-      WITH USER_MODE
-      ORDER BY StartDateTime
-      LIMIT :MAX_ROWS
-    ];
-  }
-
-  /**
-   * Tasks a user owns that the week plans created.
-   * @param ownerId User Id
-   * @param weeks Plan weeks
-   * @return Tasks with Subject, WhatId, ActivityDate, IsClosed, the week, and when each was created and last changed
-   */
-  public static List<Task> selectPlanTasks(Id ownerId, Set<String> weeks) {
-    return [
-      SELECT
-        Id,
-        Subject,
-        WhatId,
-        ActivityDate,
-        IsClosed,
-        LOBA_Plano_Semana__c,
-        CreatedDate,
-        LastModifiedDate
-      FROM Task
-      WHERE OwnerId = :ownerId AND LOBA_Plano_Semana__c IN :weeks
-      WITH USER_MODE
-      ORDER BY ActivityDate
-      LIMIT :MAX_ROWS
-    ];
-  }
-
-  /**
-   * The latest plan week that still has a future event or an open task of the user.
-   * @param ownerId User Id
-   * @param now Now
-   * @return The week (e.g. 2026-W43); null when no plan has anything left
-   */
-  public static String selectLatestOpenPlanWeek(Id ownerId, Datetime now) {
-    String latest = null;
-    for (Event planned : [
-      SELECT LOBA_Plano_Semana__c
-      FROM Event
-      WHERE
-        OwnerId = :ownerId
-        AND LOBA_Plano_Semana__c != NULL
-        AND StartDateTime >= :now
-      WITH USER_MODE
-      ORDER BY LOBA_Plano_Semana__c DESC
-      LIMIT 1
-    ]) {
-      latest = planned.LOBA_Plano_Semana__c;
-    }
-    for (Task planned : [
-      SELECT LOBA_Plano_Semana__c
-      FROM Task
-      WHERE
-        OwnerId = :ownerId
-        AND LOBA_Plano_Semana__c != NULL
-        AND IsClosed = FALSE
-      WITH USER_MODE
-      ORDER BY LOBA_Plano_Semana__c DESC
-      LIMIT 1
-    ]) {
-      if (latest == null || planned.LOBA_Plano_Semana__c > latest) {
-        latest = planned.LOBA_Plano_Semana__c;
-      }
-    }
-    return latest;
   }
 
   /**
@@ -130,7 +40,7 @@ public inherited sharing class LOBA_AC_CalendarSelector {
   }
 
   /**
-   * Accounts with their name, billing address and Conta-mãe.
+   * Accounts with their name, billing address and parent account.
    * @param accountIds Account Ids
    * @return Accounts by Id
    */
@@ -180,7 +90,7 @@ public inherited sharing class LOBA_AC_CalendarSelector {
   }
 
   /**
-   * The decision-maker of each deal (contact role Decisor, primary first).
+   * The decision-maker of each deal (the contact role of LOBA_AC_Config.DECISION_MAKER_ROLE, primary first).
    * @param opportunityIds Opportunity Ids
    * @return Contact by opportunity Id, only for deals that have one
    */
@@ -206,7 +116,7 @@ public inherited sharing class LOBA_AC_CalendarSelector {
 
   /**
    * Everyone with a role on each deal (any role, primary first), wherever their account is: a group's buyer sits on
-   * the Entidade, not on the establishment.
+   * the parent account, not on the client's own.
    * @param opportunityIds Opportunity Ids
    * @return Contacts by opportunity Id, only for deals that have one
    */
@@ -239,7 +149,7 @@ public inherited sharing class LOBA_AC_CalendarSelector {
   }
 
   /**
-   * A one-line address for the calendar: "Rua …, 8200-001 Albufeira".
+   * A one-line address for the calendar: "Rua …, 1000-001 Lisboa".
    * @param record Account with billing address fields
    * @return The address; null when it has none
    */

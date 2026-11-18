@@ -53,3 +53,6 @@ force-app/main/default/aiAgentDefinitionVersions/
 
 # Agent test runs (scripts/testes/Testar-Agentes.ps1)
 resultados-testes/
+
+# Sandbox retrieves for the clash check (docs/loba-sandbox/): another org's metadata, never committed
+clash-check/

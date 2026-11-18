@@ -7,12 +7,15 @@
     <types>
         <members>LOBA_AC_AcoesTest</members>
         <members>LOBA_AC_CalendarSelector</members>
+        <members>LOBA_AC_CampoValor</members>
+        <members>LOBA_AC_CampoValorTest</members>
         <members>LOBA_AC_Cartoes</members>
         <members>LOBA_AC_CartoesTest</members>
         <members>LOBA_AC_Config</members>
         <members>LOBA_AC_ConfigTest</members>
         <members>LOBA_AC_CriarTarefa</members>
         <members>LOBA_AC_CriarTarefaCliente</members>
+        <members>LOBA_AC_CriarTarefaClienteTest</members>
         <members>LOBA_AC_CriarTarefaHoraTest</members>
         <members>LOBA_AC_CriarTarefaPalavras</members>
         <members>LOBA_AC_CriarTarefaPalavrasTest</members>
@@ -23,6 +26,7 @@
         <members>LOBA_AC_EmailsPorResponder</members>
         <members>LOBA_AC_EmailsPrioridade</members>
         <members>LOBA_AC_EmailsPrioridadeTest</members>
+        <members>LOBA_AC_EmailsPrioridadeTextoTest</members>
         <members>LOBA_AC_Equipa</members>
         <members>LOBA_AC_EstadoSemana</members>
         <members>LOBA_AC_EstadoSemanaRegras</members>
@@ -39,6 +43,7 @@
         <members>LOBA_AC_OpportunityContextFormatterTest</members>
         <members>LOBA_AC_PedidoRegisto</members>
         <members>LOBA_AC_Pesquisa</members>
+        <members>LOBA_AC_PesquisaTest</members>
         <members>LOBA_AC_PicklistLabels</members>
         <members>LOBA_AC_PipelinePorFase</members>
         <members>LOBA_AC_PlanoSemana</members>
@@ -70,6 +75,7 @@
         <members>LOBA_Config_Org.Horario_Empresa</members>
         <members>LOBA_Config_Org.Papel_Decisor</members>
         <members>LOBA_Config_Org.Tipo_Cliente</members>
+        <members>LOBA_Config_Org.Tipo_Registo_Contacto_Cliente</members>
         <members>LOBA_Config_Org.Tipos_Registo</members>
         <name>CustomMetadata</name>
     </types>
@@ -78,8 +84,13 @@
         <name>CustomObject</name>
     </types>
     <types>
+        <members>LOBA_AC_Ver_Equipa</members>
+        <name>CustomPermission</name>
+    </types>
+    <types>
         <members>LOBA_AC_Campos</members>
         <members>LOBA_Assistente_Comercial</members>
+        <members>LOBA_Assistente_Comercial_Equipa</members>
         <name>PermissionSet</name>
     </types>
     <version>67.0</version>
