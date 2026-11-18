@@ -3,7 +3,7 @@
  * the day, a weekend or holiday just behind or ahead, the month's last working day), read once per conversation so
  * the agent greets him like a colleague: «Olá, Ricardo! Espero que o fim de semana tenha corrido bem.» The agent
  * writes the words; this only gives it the facts (the panel's welcome message is rendered before any variable is
- * set). Holidays come from the Business Hours "LOBA Portugal" (LOBA_AC_Feriados).
+ * set). Holidays come from the Business Hours the config names, else the org's default (LOBA_AC_Feriados).
  */
 public with sharing class LOBA_AC_UtilizadorAtual {
   private static final List<String> DIAS = new List<String>{

@@ -158,13 +158,15 @@ public with sharing class LOBA_AC_ResumoNegocio {
     );
   }
 
-  /** The deal with the value field the config names (dynamic, so the field is the org's own). */
+  /**
+   * The deal with the value field the config names (dynamic, so the field is the org's own; LOBA_AC_CampoValor checks
+   * it against the schema, so a wrong record reads Amount instead of breaking the query).
+   */
   private static Opportunity selectDeal(Id dealId) {
-    Set<String> fields = new Set<String>{
+    List<String> fields = new List<String>{
       'Id',
       'Name',
       'StageName',
-      'Amount',
       'CloseDate',
       'Probability',
       'NextStep',
@@ -179,13 +181,9 @@ public with sharing class LOBA_AC_ResumoNegocio {
       'SyncedQuote.GrandTotal',
       'SyncedQuote.ExpirationDate'
     };
-    String valueField = LOBA_AC_Config.get(LOBA_AC_Config.VALUE_FIELD);
-    if (String.isNotBlank(valueField)) {
-      fields.add(String.escapeSingleQuotes(valueField));
-    }
     List<Opportunity> rows = Database.queryWithBinds(
       'SELECT ' +
-        String.join(new List<String>(fields), ', ') +
+        String.join(LOBA_AC_CampoValor.selectFields(fields), ', ') +
         ' FROM Opportunity WHERE Id = :dealId LIMIT 1',
       new Map<String, Object>{ 'dealId' => dealId },
       AccessLevel.USER_MODE

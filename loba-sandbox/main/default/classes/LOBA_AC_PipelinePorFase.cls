@@ -43,7 +43,12 @@ public with sharing class LOBA_AC_PipelinePorFase {
   }
 
   private String part(String stage) {
+    // The configured proposal stage is tagged, so the model need not guess which stage holds the proposals.
+    String tag = stage == LOBA_AC_Config.get(LOBA_AC_Config.STAGE_PROPOSAL)
+      ? ' (fase de proposta)'
+      : '';
     return stage +
+      tag +
       ' ' +
       counts.get(stage) +
       ' · ' +

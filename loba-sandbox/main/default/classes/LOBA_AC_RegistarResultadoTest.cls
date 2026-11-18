@@ -16,17 +16,21 @@ private class LOBA_AC_RegistarResultadoTest {
     );
     insert client;
     Datetime yesterday = Datetime.now().addDays(-1);
-    insert new Event(
-      Subject = MEETING,
-      StartDateTime = yesterday,
-      EndDateTime = yesterday.addHours(1),
-      WhatId = client.Id
+    insert (Event) LOBA_AC_TestData.fillRequired(
+      new Event(
+        Subject = MEETING,
+        StartDateTime = yesterday,
+        EndDateTime = yesterday.addHours(1),
+        WhatId = client.Id
+      )
     );
-    insert new Event(
-      Subject = NEXT_MEETING,
-      StartDateTime = yesterday.addHours(2),
-      EndDateTime = yesterday.addHours(3),
-      WhatId = client.Id
+    insert (Event) LOBA_AC_TestData.fillRequired(
+      new Event(
+        Subject = NEXT_MEETING,
+        StartDateTime = yesterday.addHours(2),
+        EndDateTime = yesterday.addHours(3),
+        WhatId = client.Id
+      )
     );
   }
 

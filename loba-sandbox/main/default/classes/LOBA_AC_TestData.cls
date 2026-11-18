@@ -1,12 +1,15 @@
 /**
  * Test records for the Assistente Comercial on LOBA's own model: a client account, contacts, deals of the configured
  * record types and stages (LOBA_AC_Config), meetings, tasks and client emails. Values stay in Amount: tests point the
- * value field at Amount (useAmount), so they don't depend on how the org computes its own value field.
+ * value field at Amount (useAmount), so they don't depend on how the org computes its own value field. fillRequired
+ * gives every record what the org's own required fields ask for; contacts take the configured client record type.
  */
 @IsTest
 public class LOBA_AC_TestData {
   public static final String ACCOUNT = 'Cliente Teste AC';
   public static final String DEAL = 'Implementação Sales Cloud Teste';
+  /** Optional LOBA_Config_Org key: the DeveloperName of the client contacts' record type (blank = none is set). */
+  public static final String CONTACT_RECORD_TYPE = LOBA_AC_Config.CONTACT_RECORD_TYPE;
 
   /** Points the deal value at Amount for this test (the org's value field may be a formula). */
   public static void useAmount() {
@@ -19,16 +22,18 @@ public class LOBA_AC_TestData {
    * @return The account
    */
   public static Account newAccount(String name) {
-    return new Account(
-      Name = name,
-      Type = LOBA_AC_Config.get(LOBA_AC_Config.CLIENT_TYPE),
-      BillingCity = 'Lisboa',
-      BillingCountry = 'Portugal'
+    return (Account) fillRequired(
+      new Account(
+        Name = name,
+        Type = LOBA_AC_Config.get(LOBA_AC_Config.CLIENT_TYPE),
+        BillingCity = 'Lisboa',
+        BillingCountry = 'Portugal'
+      )
     );
   }
 
   /**
-   * A contact (not inserted), as the Lobite factory makes it.
+   * A client contact (not inserted), as the Lobite factory makes it, of the configured client record type.
    * @param accountId The account
    * @param fullName First and last name
    * @param channel Preferred channel (LOBA_Canal_Preferido__c), or null
@@ -41,15 +46,48 @@ public class LOBA_AC_TestData {
   ) {
     String firstName = fullName.substringBefore(' ');
     String lastName = fullName.substringAfter(' ');
-    return new Contact(
+    Contact person = new Contact(
       AccountId = accountId,
       FirstName = firstName,
       LastName = lastName,
       Title = 'Diretor de TI',
-      Email = (firstName + '.' + lastName).toLowerCase().replace(' ', '.') +
-        '@exemplo.invalid',
+      Email = LOBA_AC_Pesquisa.plain(firstName + '.' + lastName)
+          .replace(' ', '.') + '@exemplo.invalid',
       LOBA_Canal_Preferido__c = channel
     );
+    setRecordType(person, contactRecordTypeId());
+    return (Contact) fillRequired(person);
+  }
+
+  /**
+   * The client contacts' record type: the first active DeveloperName in the config key CONTACT_RECORD_TYPE, which an
+   * org fills when it also keeps other people (its own staff) as contacts of another record type.
+   * @return The record type Id; null when the key is blank
+   */
+  public static Id contactRecordTypeId() {
+    List<String> names = LOBA_AC_Config.getList(CONTACT_RECORD_TYPE);
+    Map<String, Schema.RecordTypeInfo> byDeveloperName = Contact.SObjectType.getDescribe()
+      .getRecordTypeInfosByDeveloperName();
+    for (String name : names) {
+      Schema.RecordTypeInfo info = byDeveloperName.get(name);
+      if (info != null && info.isActive() && info.isAvailable()) {
+        return info.getRecordTypeId();
+      }
+    }
+    if (!names.isEmpty()) {
+      throw new IllegalArgumentException(
+        'Tipo de registo de contacto inexistente ou indisponível para o utilizador: ' +
+        String.join(names, ', ')
+      );
+    }
+    return null;
+  }
+
+  /** Sets a record type by field name: an object without record types has no RecordTypeId to compile against. */
+  private static void setRecordType(SObject record, Id recordTypeId) {
+    if (recordTypeId != null) {
+      record.put('RecordTypeId', recordTypeId);
+    }
   }
 
   /**
@@ -118,11 +156,8 @@ public class LOBA_AC_TestData {
       Amount = amount,
       CloseDate = closeDate
     );
-    Id recordTypeId = recordTypeId();
-    if (recordTypeId != null) {
-      deal.RecordTypeId = recordTypeId;
-    }
-    return deal;
+    setRecordType(deal, recordTypeId());
+    return (Opportunity) fillRequired(deal);
   }
 
   /** The first configured Opportunity record type that exists, by developer name or name; null when none. */
@@ -149,11 +184,13 @@ public class LOBA_AC_TestData {
    * @return The event (one hour)
    */
   public static Event newMeeting(Id whatId, String subject, Datetime starts) {
-    return new Event(
-      WhatId = whatId,
-      Subject = subject,
-      StartDateTime = starts,
-      EndDateTime = starts.addHours(1)
+    return (Event) fillRequired(
+      new Event(
+        WhatId = whatId,
+        Subject = subject,
+        StartDateTime = starts,
+        EndDateTime = starts.addHours(1)
+      )
     );
   }
 
@@ -203,11 +240,13 @@ public class LOBA_AC_TestData {
       Date.today().addDays(20)
     );
     insert deal;
-    insert new OpportunityContactRole(
-      OpportunityId = deal.Id,
-      ContactId = decisionMaker.Id,
-      Role = LOBA_AC_Config.get(LOBA_AC_Config.DECISION_MAKER_ROLE),
-      IsPrimary = true
+    insert fillRequired(
+      new OpportunityContactRole(
+        OpportunityId = deal.Id,
+        ContactId = decisionMaker.Id,
+        Role = LOBA_AC_Config.get(LOBA_AC_Config.DECISION_MAKER_ROLE),
+        IsPrimary = true
+      )
     );
     return deal;
   }
@@ -269,6 +308,104 @@ public class LOBA_AC_TestData {
       }
     }
     insert relations;
+  }
+
+  /** Whole words that say tax number in a field's API name or label (NIF__c, «N Contribuinte», VatNumber). */
+  private static final String TAX_WORDS = '.* (nif|nipc|vat|tin|tax|contribuinte|fiscal) .*';
+  /** What a required field gets when its type alone decides. */
+  private static final Map<Schema.DisplayType, Object> FIXED = new Map<Schema.DisplayType, Object>{
+    Schema.DisplayType.PHONE => '+351210000000',
+    Schema.DisplayType.URL => 'https://exemplo.invalid',
+    Schema.DisplayType.DATE => Date.today(),
+    Schema.DisplayType.DATETIME => Datetime.now(),
+    Schema.DisplayType.TIME => Time.newInstance(9, 0, 0, 0),
+    Schema.DisplayType.INTEGER => 1
+  };
+  private static Map<Schema.SObjectType, List<Schema.DescribeFieldResult>> required = new Map<Schema.SObjectType, List<Schema.DescribeFieldResult>>();
+  private static Integer sequence = 0;
+
+  /**
+   * Fills what the org requires and the record doesn't carry yet: every createable field that can't be null and has
+   * no default gets a plausible value of its type, read from the describe, so no client field is named here. A
+   * required lookup can't be invented (the caller sets it) and a validation rule's own format isn't read.
+   * @param record An unsaved record
+   * @return The same record
+   */
+  public static SObject fillRequired(SObject record) {
+    Schema.SObjectType objectType = record.getSObjectType();
+    if (!required.containsKey(objectType)) {
+      required.put(objectType, new List<Schema.DescribeFieldResult>());
+      Schema.DescribeSObjectResult describe = objectType.getDescribe();
+      for (Schema.SObjectField token : describe.fields.getMap().values()) {
+        Schema.DescribeFieldResult field = token.getDescribe();
+        Boolean optional = field.isNillable() || field.isDefaultedOnCreate();
+        if (field.isCreateable() && !optional) {
+          required.get(objectType).add(field);
+        }
+      }
+    }
+    for (Schema.DescribeFieldResult field : required.get(objectType)) {
+      String name = field.getName();
+      Object value = record.get(name) == null ? plausible(field) : null;
+      if (value != null) {
+        record.put(name, value);
+      }
+    }
+    return record;
+  }
+
+  /** A value of the field's type (digits for a tax number); null for a type that can't be invented (a lookup). */
+  private static Object plausible(Schema.DescribeFieldResult field) {
+    Integer n = ++sequence;
+    switch on field.getType() {
+      when STRING, TEXTAREA, ENCRYPTEDSTRING, COMBOBOX {
+        String text = isTaxNumber(field) ? taxNumber(n) : 'Teste ' + n;
+        return text.right(field.getLength());
+      }
+      when EMAIL {
+        return 'teste' + n + '@exemplo.invalid';
+      }
+      when PICKLIST, MULTIPICKLIST {
+        for (Schema.PicklistEntry entry : field.getPicklistValues()) {
+          if (entry.isActive()) {
+            return entry.getValue();
+          }
+        }
+        return null;
+      }
+      when DOUBLE, CURRENCY, PERCENT {
+        Decimal one = field.getPrecision() > field.getScale() ? 1 : 0;
+        Boolean wide = field.getScale() == 0 && field.getPrecision() >= 9;
+        return wide && isTaxNumber(field) ? Decimal.valueOf(taxNumber(n)) : one;
+      }
+      when else {
+        return FIXED.get(field.getType());
+      }
+    }
+  }
+
+  /** True for a tax-number field, by its words: camel case split, letters only, then TAX_WORDS. */
+  private static Boolean isTaxNumber(Schema.DescribeFieldResult field) {
+    String name = field.getName() + ' ' + field.getLabel();
+    String words = name.replaceAll('([a-z])([A-Z])', '$1 $2')
+      .replaceAll('([A-Z]+)([A-Z][a-z])', '$1 $2')
+      .replaceAll('[^A-Za-z]+', ' ');
+    return Pattern.matches(TAX_WORDS, ' ' + words.toLowerCase() + ' ');
+  }
+
+  /**
+   * A made-up Portuguese tax number (NIF) that passes the check digit (mod 11), outside the ranges given to people:
+   * from the top of the 99 range down, one for each n (n = 0 gives 999999990, the generic «consumidor final» number).
+   */
+  @TestVisible
+  private static String taxNumber(Integer n) {
+    String body = String.valueOf(99999999 - n);
+    Integer sum = 0;
+    for (Integer i = 0; i < 8; i++) {
+      sum += Integer.valueOf(body.substring(i, i + 1)) * (9 - i);
+    }
+    Integer rest = Math.mod(sum, 11);
+    return body + (rest < 2 ? 0 : 11 - rest);
   }
 
   /**

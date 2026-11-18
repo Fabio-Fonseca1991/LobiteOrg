@@ -298,7 +298,12 @@ private class LOBA_AC_DataHoraTest {
 
   @IsTest
   static void shouldSkipAHoliday_WhenLookingForTheSoonestHour() {
-    // Tuesday 1 December 2026 is a national holiday (Restauração da Independência), in Business Hours LOBA Portugal.
+    // Tuesday 1 December 2026 as a holiday. The test says so: the org's Business Hours may have no holidays and a
+    // test can't create them.
+    LOBA_AC_Feriados.fixedHolidays = new Map<Date, String>{
+      Date.newInstance(2026, 12, 1) => 'Restauração da Independência'
+    };
+
     Datetime mondayEvening = LOBA_AC_DataHora.nextWorkingHour(
       LOBA_AC_DataHora.lisbon(
         Date.newInstance(2026, 11, 30),
@@ -322,6 +327,39 @@ private class LOBA_AC_DataHoraTest {
       );
       Assert.areEqual('09:00', LOBA_AC_DataHora.lisbonTime(soonest), '09:00');
     }
+  }
+
+  @IsTest
+  static void shouldSkipTheOrgsOwnHoliday_WhenItsBusinessHoursHasOne() {
+    // No fixed holidays here: the org's own Business Hours, end to end.
+    Map<Date, String> orgHolidays = LOBA_AC_Feriados.holidays(
+      Date.newInstance(2026, 11, 1),
+      Date.newInstance(2027, 4, 30)
+    );
+    if (orgHolidays.isEmpty()) {
+      // The Business Hours the config points to has no holiday in these six months (LOBA's sandbox has none at all,
+      // 2026-11-18) and a test can't create one: nothing to check. Skipping a holiday is checked above.
+      return;
+    }
+    List<Date> days = new List<Date>(orgHolidays.keySet());
+    days.sort();
+    Date holiday = days[0];
+
+    Datetime soonest = LOBA_AC_DataHora.nextWorkingHour(
+      LOBA_AC_DataHora.lisbon(holiday, Time.newInstance(10, 0, 0, 0))
+    );
+
+    Date landed = LOBA_AC_DataHora.lisbonDay(soonest);
+    Assert.isTrue(landed > holiday, 'A later day: ' + landed);
+    Assert.isTrue(
+      LOBA_AC_PlanoSemana.weekdayIndex(landed) < 5,
+      'A weekday: ' + landed
+    );
+    Assert.isFalse(
+      LOBA_AC_Feriados.holidays(landed, landed).containsKey(landed),
+      'Not another holiday: ' + landed
+    );
+    Assert.areEqual('09:00', LOBA_AC_DataHora.lisbonTime(soonest), '09:00');
   }
 
   @IsTest

@@ -1,23 +1,28 @@
-"""Merge the sandbox's own standard picklists and Business Hours with Lobite's, so a deploy ADDS our values and never
-removes LOBA's. Inactive values and Lobite's leftover stages are not added.
+"""Merge a client org's own Business Hours file with Lobite's, so a Settings deploy ADDS "LOBA Portugal" and its
+holidays and never removes or changes the org's own hours.
 
-Usage (from the repo root, after the clash check of the migration guide, step 3b):
-    python -I fundir_sandbox.py clash-check force-app/main/default
+PREFERRED WAY: create the Business Hours by hand in Setup (docs/loba-sandbox/fase1.md, step 1): a new, non-default
+Business Hours with its holidays linked only to it. Settings:BusinessHours is one org-wide file, so even a merged
+deploy rewrites the whole of it; use this script only in an org of our own, where nobody else's hours are at stake,
+never in a client's or a shared org.
 
-For each file below, it reads the sandbox's version (anywhere under clash-check) and the repo's version, keeps every
-value the sandbox has, exactly as it is, appends the repo's values the sandbox lacks, and writes the result over the
-repo's file (only on your migration branch: never merge it into main).
-  - standardValueSets: OpportunityStage, QuoteStatus, AccountType, ContactRole, Product2Family
-  - settings/BusinessHours: keeps the sandbox's Default and other hours, adds LOBA Portugal and its holidays
-    (a holiday the sandbox already has, by name, is linked to LOBA Portugal instead)
+This script merges Business Hours and nothing else. It never touches standard value sets (stages, quote statuses,
+account types, contact roles, product families): a client's picklists are the client's, and the agents read their
+values from configuration (LOBA_Config_Org__mdt) instead of adding ours.
+
+Usage (from the repo root, after retrieving Settings:BusinessHours from the org into clash-check/):
+    python -I scripts/loba-sandbox/fundir_sandbox.py clash-check force-app/main/default
+
+It reads the org's version (anywhere under clash-check) and the repo's version of settings/BusinessHours, keeps every
+value the org has, exactly as it is (its Default and other hours), appends LOBA Portugal and its holidays (a holiday
+the org already has, by name, is linked to LOBA Portugal instead), and writes the result over the repo's file. That
+file is Lobite's (force-app): never commit the merged one.
 Prints what it added. Changes nothing in any org.
 """
 
 import pathlib
 import re
 import sys
-
-SETS = ["OpportunityStage", "QuoteStatus", "AccountType", "ContactRole", "Product2Family"]
 
 
 def find(root: pathlib.Path, name: str):
@@ -34,18 +39,6 @@ def key(block: str, tag: str):
     return m.group(1).strip() if m else None
 
 
-def merge_value_set(theirs: str, ours: str, wanted=None):
-    have = {key(b, "fullName") for b in blocks(theirs, "standardValue")}
-    add = [b for b in blocks(ours, "standardValue") if key(b, "fullName") not in have
-           and "<isActive>false</isActive>" not in b and (wanted is None or key(b, "fullName") in wanted)]
-    if not add:
-        return theirs, []
-    last = list(re.finditer(r"</standardValue>\s*\n?", theirs))
-    pos = last[-1].end() if last else theirs.index("</StandardValueSet>")
-    merged = theirs[:pos] + "".join(b if b.endswith("\n") else b + "\n" for b in add) + theirs[pos:]
-    return merged, [key(b, "fullName") for b in add]
-
-
 def merge_business_hours(theirs: str, ours: str):
     added = []
     have_bh = {key(b, "name") for b in blocks(theirs, "businessHours") if "<active>" in b}
@@ -60,7 +53,7 @@ def merge_business_hours(theirs: str, ours: str):
         pos = bh_ends[-1].end() if bh_ends else out.index("<", out.index("<BusinessHoursSettings") + 1)
         out = out[:pos] + "".join(b if b.endswith("\n") else b + "\n" for b in our_bh) + out[pos:]
         added += [f"business hours {key(b, 'name')}" for b in our_bh]
-    # A holiday the sandbox already has (same name) is linked to our business hours instead of being added again.
+    # A holiday the org already has (same name) is linked to our business hours instead of being added again.
     our_names = {key(b, "name") for b in blocks(ours, "holidays")}
     our_hours = sorted({h for b in blocks(ours, "holidays") for h in re.findall(r"<businessHours>(.*?)</businessHours>", b)})
     for tb in blocks(out, "holidays"):
@@ -85,25 +78,16 @@ def main():
     if len(sys.argv) != 3:
         sys.exit(__doc__)
     sandbox, repo = pathlib.Path(sys.argv[1]), pathlib.Path(sys.argv[2])
-    # Stages: only the ones the LOBA sales processes use (not Lobite's leftover English stages).
-    stages = set()
-    for bp in (repo / "objects" / "Opportunity" / "businessProcesses").glob("LOBA_*.businessProcess-meta.xml"):
-        stages |= {v.strip() for v in re.findall(r"<fullName>(.*?)</fullName>", bp.read_text(encoding="utf-8"))}
-    jobs = []
-    for s in SETS:
-        wanted = stages if s == "OpportunityStage" else None
-        jobs.append((f"{s}.standardValueSet-meta.xml", repo / "standardValueSets",
-                     lambda a, b, w=wanted: merge_value_set(a, b, w)))
-    jobs.append(("BusinessHours.settings-meta.xml", repo / "settings", merge_business_hours))
+    jobs = [("BusinessHours.settings-meta.xml", repo / "settings", merge_business_hours)]
     for name, folder, fn in jobs:
         mine = folder / name
         theirs_path = find(sandbox, name)
         if theirs_path is None:
-            print(f"{name}: not in the sandbox retrieve, repo file left as it is (check it before deploying)")
+            print(f"{name}: not in the org retrieve, repo file left as it is (check it before deploying)")
             continue
         merged, added = fn(theirs_path.read_text(encoding="utf-8"), mine.read_text(encoding="utf-8"))
         mine.write_text(merged, encoding="utf-8", newline="\n")
-        print(f"{name}: kept the sandbox's values, added {len(added)}" + (f": {', '.join(added)}" if added else ""))
+        print(f"{name}: kept the org's values, added {len(added)}" + (f": {', '.join(added)}" if added else ""))
 
 
 if __name__ == "__main__":

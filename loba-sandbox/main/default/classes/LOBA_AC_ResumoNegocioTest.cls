@@ -27,7 +27,7 @@ private class LOBA_AC_ResumoNegocioTest {
     LOBA_AC_ResumoNegocio.Response response = summarise('Sales Cloud Teste');
     Test.stopTest();
 
-    Assert.isTrue(response.sucesso, response.erro);
+    Assert.isTrue(response.sucesso, 'Erro: ' + response.erro);
     Assert.isTrue(
       response.resumo.startsWith(LOBA_AC_TestData.DEAL),
       response.resumo
@@ -57,7 +57,7 @@ private class LOBA_AC_ResumoNegocioTest {
   static void shouldFindTheDeal_FromItsAccountPage() {
     LOBA_AC_ResumoNegocio.Response response = summarise(deal().AccountId);
 
-    Assert.isTrue(response.sucesso, response.erro);
+    Assert.isTrue(response.sucesso, 'Erro: ' + response.erro);
   }
 
   @IsTest
@@ -65,11 +65,13 @@ private class LOBA_AC_ResumoNegocioTest {
     Opportunity record = deal();
     record.NextStep = 'Enviar a proposta revista';
     update record;
-    insert new Task(
-      WhatId = record.Id,
-      Subject = 'Chamada com a Ana',
-      ActivityDate = Date.today().addDays(-2),
-      Status = 'Completed'
+    insert (Task) LOBA_AC_TestData.fillRequired(
+      new Task(
+        WhatId = record.Id,
+        Subject = 'Chamada com a Ana',
+        ActivityDate = Date.today().addDays(-2),
+        Status = 'Completed'
+      )
     );
     insert LOBA_AC_TestData.newMeeting(
       record.Id,
@@ -79,7 +81,7 @@ private class LOBA_AC_ResumoNegocioTest {
 
     LOBA_AC_ResumoNegocio.Response response = summarise(record.Id);
 
-    Assert.isTrue(response.sucesso, response.erro);
+    Assert.isTrue(response.sucesso, 'Erro: ' + response.erro);
     Assert.isTrue(
       response.resumo.contains('Próximo passo: Enviar a proposta revista'),
       response.resumo

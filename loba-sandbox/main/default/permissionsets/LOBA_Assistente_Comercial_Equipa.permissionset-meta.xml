@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<PermissionSet xmlns="http://soap.sforce.com/2006/04/metadata">
+    <customPermissions>
+        <enabled>true</enabled>
+        <name>LOBA_AC_Ver_Equipa</name>
+    </customPermissions>
+    <description
+  >Vista de equipa nos assistentes LOBA, para gestores comerciais: listam as oportunidades da equipa a que têm acesso, não só as suas. Atribuir além de LOBA_Assistente_Comercial. Não é atribuído no deploy e não dá acesso a registos.</description>
+    <hasActivationRequired>false</hasActivationRequired>
+    <label>LOBA Assistente Comercial (equipa)</label>
+</PermissionSet>

@@ -1,5 +1,5 @@
 /**
- * Records the Agente Comercial returns for their cards (Passo 6): an action output of the standard record type
+ * Records the Assistente Comercial returns for their cards: an action output of the standard record type
  * (lightning__recordInfoType), shown in the conversation, makes the Agentforce panel draw Salesforce's record card,
  * which opens the record. Built in memory from facts already read, so a card costs no query.
  */
@@ -8,7 +8,7 @@ public with sharing class LOBA_AC_Cartoes {
   public static final Integer MAX_CARDS = 5;
 
   /**
-   * The deal of a context as a record for its card.
+   * The deal of a context as a record for its card. No Phase 1 action calls it yet: kept for Phase 2 (deal analysis).
    * @param context The deal's context
    * @return The opportunity with Id, name, stage, amount and close date; null without a context
    */
@@ -26,26 +26,10 @@ public with sharing class LOBA_AC_Cartoes {
   }
 
   /**
-   * The first deals of an answer, in its order, as records for their cards.
-   * @param contexts The deals' contexts in the order the answer shows them
-   * @return At most MAX_CARDS opportunities, without repeats
-   */
-  public static List<Opportunity> fromContexts(
-    List<LOBA_AC_OpportunityContext> contexts
-  ) {
-    List<Opportunity> records = new List<Opportunity>();
-    for (
-      LOBA_AC_OpportunityContext context : contexts ??
-        new List<LOBA_AC_OpportunityContext>()
-    ) {
-      records.add(opportunity(context));
-    }
-    return fromRecords(records);
-  }
-
-  /**
-   * The first deals of an answer, in its order, as records for their cards.
-   * @param records Deals with Id, Name, StageName, Amount and CloseDate, in the order the answer shows them
+   * The first deals of an answer, in its order, as records for their cards. A card's Amount is the deal's value as
+   * the org counts it (LOBA_AC_Config.value: the configured value field, else Amount).
+   * @param records Deals with Id, Name, StageName, the value field or Amount, and CloseDate, in the order the answer
+   *   shows them
    * @return At most MAX_CARDS opportunities, without repeats or blanks
    */
   public static List<Opportunity> fromRecords(List<Opportunity> records) {

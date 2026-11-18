@@ -16,18 +16,22 @@ private class LOBA_AC_ReagendarTest {
     );
     insert client;
     Datetime yesterday = Datetime.now().addDays(-1);
-    insert new Event(
-      Subject = MEETING,
-      StartDateTime = yesterday,
-      EndDateTime = yesterday.addMinutes(90),
-      WhatId = client.Id,
-      Location = 'Na receção',
-      LOBA_Resultado__c = 'Nao realizada'
+    insert (Event) LOBA_AC_TestData.fillRequired(
+      new Event(
+        Subject = MEETING,
+        StartDateTime = yesterday,
+        EndDateTime = yesterday.addMinutes(90),
+        WhatId = client.Id,
+        Location = 'Na receção',
+        LOBA_Resultado__c = 'Nao realizada'
+      )
     );
-    insert new Task(
-      Subject = TASK,
-      ActivityDate = Date.today().addDays(-1),
-      WhatId = client.Id
+    insert (Task) LOBA_AC_TestData.fillRequired(
+      new Task(
+        Subject = TASK,
+        ActivityDate = Date.today().addDays(-1),
+        WhatId = client.Id
+      )
     );
   }
 
@@ -136,14 +140,21 @@ private class LOBA_AC_ReagendarTest {
 
   @IsTest
   static void shouldWarnAboutAHolidayAndAClash() {
+    // Wednesday 1 December 2027 as a holiday. The test says so: the org's Business Hours may have no holidays and a
+    // test can't create them.
+    LOBA_AC_Feriados.fixedHolidays = new Map<Date, String>{
+      Date.newInstance(2027, 12, 1) => 'Restauração da Independência'
+    };
     Datetime slot = LOBA_AC_DataHora.lisbon(
       Date.newInstance(2027, 12, 1),
       Time.newInstance(10, 30, 0, 0)
     );
-    insert new Event(
-      Subject = 'Outra reunião',
-      StartDateTime = slot,
-      EndDateTime = slot.addHours(1)
+    insert (Event) LOBA_AC_TestData.fillRequired(
+      new Event(
+        Subject = 'Outra reunião',
+        StartDateTime = slot,
+        EndDateTime = slot.addHours(1)
+      )
     );
 
     LOBA_AC_Reagendar.Response response = prepare(
@@ -153,7 +164,12 @@ private class LOBA_AC_ReagendarTest {
     );
 
     Assert.isTrue(response.sucesso, 'Prepared: ' + response.erro);
-    Assert.isTrue(response.resumo.contains('é feriado'), response.resumo);
+    Assert.isTrue(
+      response.resumo.contains(
+        '01/12 é feriado (Restauração da Independência)'
+      ),
+      response.resumo
+    );
     Assert.isTrue(
       response.resumo.contains('já tens «Outra reunião»'),
       response.resumo
@@ -373,20 +389,26 @@ private class LOBA_AC_ReagendarTest {
       Time.newInstance(10, 0, 0, 0)
     );
     insert new List<Event>{
-      new Event(
-        Subject = 'Primeira',
-        StartDateTime = slot.addMinutes(-30),
-        EndDateTime = slot.addMinutes(30)
+      (Event) LOBA_AC_TestData.fillRequired(
+        new Event(
+          Subject = 'Primeira',
+          StartDateTime = slot.addMinutes(-30),
+          EndDateTime = slot.addMinutes(30)
+        )
       ),
-      new Event(
-        Subject = 'Segunda',
-        StartDateTime = slot,
-        EndDateTime = slot.addHours(1)
+      (Event) LOBA_AC_TestData.fillRequired(
+        new Event(
+          Subject = 'Segunda',
+          StartDateTime = slot,
+          EndDateTime = slot.addHours(1)
+        )
       ),
-      new Event(
-        Subject = 'Terceira',
-        StartDateTime = slot.addMinutes(15),
-        EndDateTime = slot.addMinutes(45)
+      (Event) LOBA_AC_TestData.fillRequired(
+        new Event(
+          Subject = 'Terceira',
+          StartDateTime = slot.addMinutes(15),
+          EndDateTime = slot.addMinutes(45)
+        )
       )
     };
 

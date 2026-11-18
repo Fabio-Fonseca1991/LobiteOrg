@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<CustomPermission xmlns="http://soap.sforce.com/2006/04/metadata">
+    <description
+  >Vista de equipa nos assistentes LOBA: lista os registos de toda a equipa a que o utilizador tem acesso, com o dono de cada um; sem ela, só os seus. Não dá acesso a registos (a partilha decide). Não atribuída no deploy.</description>
+    <isLicensed>false</isLicensed>
+    <label>LOBA AC Ver equipa</label>
+</CustomPermission>
