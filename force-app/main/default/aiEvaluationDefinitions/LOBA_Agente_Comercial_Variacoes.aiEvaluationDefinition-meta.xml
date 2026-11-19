@@ -168,7 +168,7 @@
     </testCase>
     <testCase>
         <expectation>
-            <expectedValue>oportunidades</expectedValue>
+            <expectedValue>plano</expectedValue>
             <name>topic_sequence_match</name>
         </expectation>
         <expectation>
@@ -366,7 +366,7 @@
     </testCase>
     <testCase>
         <expectation>
-            <expectedValue>contas</expectedValue>
+            <expectedValue>oportunidades</expectedValue>
             <name>topic_sequence_match</name>
         </expectation>
         <expectation>
@@ -474,7 +474,7 @@
     </testCase>
     <testCase>
         <expectation>
-            <expectedValue>conversa</expectedValue>
+            <expectedValue>produtos</expectedValue>
             <name>topic_sequence_match</name>
         </expectation>
         <expectation>
@@ -510,7 +510,7 @@
     </testCase>
     <testCase>
         <expectation>
-            <expectedValue>oportunidades</expectedValue>
+            <expectedValue>plano</expectedValue>
             <name>topic_sequence_match</name>
         </expectation>
         <expectation>
@@ -528,7 +528,7 @@
     </testCase>
     <testCase>
         <expectation>
-            <expectedValue>tarefas</expectedValue>
+            <expectedValue>plano</expectedValue>
             <name>topic_sequence_match</name>
         </expectation>
         <expectation>
@@ -546,7 +546,7 @@
     </testCase>
     <testCase>
         <expectation>
-            <expectedValue>tarefas</expectedValue>
+            <expectedValue>plano</expectedValue>
             <name>topic_sequence_match</name>
         </expectation>
         <expectation>
@@ -564,7 +564,7 @@
     </testCase>
     <testCase>
         <expectation>
-            <expectedValue>tarefas</expectedValue>
+            <expectedValue>plano</expectedValue>
             <name>topic_sequence_match</name>
         </expectation>
         <expectation>
@@ -582,7 +582,7 @@
     </testCase>
     <testCase>
         <expectation>
-            <expectedValue>tarefas</expectedValue>
+            <expectedValue>plano</expectedValue>
             <name>topic_sequence_match</name>
         </expectation>
         <expectation>
@@ -600,7 +600,7 @@
     </testCase>
     <testCase>
         <expectation>
-            <expectedValue>tarefas</expectedValue>
+            <expectedValue>plano</expectedValue>
             <name>topic_sequence_match</name>
         </expectation>
         <expectation>

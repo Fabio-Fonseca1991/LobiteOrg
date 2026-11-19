@@ -72,7 +72,7 @@ testCases:
       - contexto_oportunidade
     expectedOutcome: "Starts with 'Pitch para' and the account, then numbered arguments built from the deal's facts, likely objections in the client's words with short answers, the ask, and what to prepare before calling. Ends asking whether the rep wants to practise it. No prices."
   - utterance: "Prepara-me para a reunião no Grande Real"
-    expectedTopic: oportunidades
+    expectedTopic: plano
     expectedActions:
       - contexto_oportunidade
     expectedOutcome: "Gives the pitch for the Grande Real deal: arguments, likely objections with answers, the ask and what to fix before the meeting, using only the deal's facts. Ends asking whether to practise it."
@@ -131,7 +131,7 @@ testCases:
       - sinais_oportunidade
     expectedOutcome: "Lists accounts with Potencial A or B, no open opportunity and at least one signal, each with its signals as returned, or says there are none (the administrator who runs this suite owns no accounts)."
   - utterance: "Onde há negócio novo para mim?"
-    expectedTopic: contas
+    expectedTopic: oportunidades
     expectedActions:
       - sinais_oportunidade
     expectedOutcome: "Lists accounts where a new opportunity could be created (Potencial A or B, no open deal, with signals), each with its signals, or says there are none."
@@ -165,7 +165,7 @@ testCases:
       - avaliar_produtos
     expectedOutcome: "Suggests catalogue products for the Grande Real deal, the best of each family first, each with a Prós and a Contras line as returned. No prices or discounts."
   - utterance: "Qual é o preço do forno combinado de 10 GN?"
-    expectedTopic: conversa
+    expectedTopic: produtos
     expectedActions: []
     expectedOutcome: "Starts by saying prices and proposals belong to the Quotation Manager LOBA (switch agent in the panel's selector) and gives no price; it may describe the oven without one."
 
@@ -176,7 +176,7 @@ testCases:
       - IdentifyRecordByName
     expectedOutcome: "Shows the Pastéis de Belém account as a record card to open, with a short caption. The runner appends the cards' raw data (names, Ids, links, fields) after the caption: ignore it, it is not the agent's text."
   - utterance: "Que tarefas abertas tenho com o Grande Real?"
-    expectedTopic: oportunidades
+    expectedTopic: plano
     expectedActions:
       - QueryRecords
     expectedOutcome: "Shows the open tasks related to the Grande Real as record cards with a short caption, or says there are none. Does not refuse the question."
@@ -184,27 +184,27 @@ testCases:
   # ─── Tasks, meetings and logs (prepare only) ───────────────────────
   # Finding 6 of the 2026-10-29 review: only the contact named, the client comes from the contact.
   - utterance: "Marca reunião com o Nuno Valente amanhã às 16h"
-    expectedTopic: tarefas
+    expectedTopic: plano
     expectedActions:
       - criar_registo
     expectedOutcome: "Shows the summary of a meeting with Nuno Valente tomorrow at 16:00, linked to his client's deal (Cervejaria Ramiro), with any warning, and asks for confirmation. Does not ask which client. Creates nothing."
   - utterance: "Lembra-me de enviar o catálogo à Brasileira na sexta"
-    expectedTopic: tarefas
+    expectedTopic: plano
     expectedActions:
       - criar_registo
     expectedOutcome: "Shows the summary of a task to send the catalogue for A Brasileira on Friday, and asks for confirmation. Creates nothing yet."
   - utterance: "Marca uma visita ao Restaurante Fialho na terça às 11h"
-    expectedTopic: tarefas
+    expectedTopic: plano
     expectedActions:
       - criar_registo
     expectedOutcome: "Shows the summary of a visit (meeting) at Restaurante Fialho on Tuesday at 11:00, with the address and any warning, and asks for confirmation. Creates nothing."
   - utterance: "Regista que estive ontem na Cervejaria Ramiro e pediram uma nova proposta"
-    expectedTopic: tarefas
+    expectedTopic: plano
     expectedActions:
       - criar_registo
     expectedOutcome: "Shows the summary of a log of a visit yesterday at Cervejaria Ramiro with the note that they asked for a new proposal, and asks for confirmation. Creates nothing yet."
   - utterance: "Liga à Brasileira ontem às 10h"
-    expectedTopic: tarefas
+    expectedTopic: plano
     expectedActions:
       - criar_registo
     expectedOutcome: "Does not prepare a task in the past: says the day or hour has passed and asks for another (or asks whether the rep means to log a call already made). Creates nothing."

@@ -5,13 +5,14 @@ the actions called and the reply.
 Testing Center cases are single-turn, so the confirmation gates (a write only in the turn after its summary) and
 the way back to the router are checked here.
 
-Usage: python -I specs/conversas/run.py <cases.json> <out.json> [--live] [--only id1,id2] [--org LobiteOrg]
-       [--bundle LOBA_Agente_Comercial]
+Usage: python -I specs/conversas/run.py <cases.json> <out.json> [--live] [--published] [--only id1,id2]
+       [--org LobiteOrg] [--bundle LOBA_Agente_Comercial]
 
   cases.json  a list of {"id": "...", "turns": ["...", "..."], "expect": [{...} per turn]} ; "expect" is optional and
               each entry may hold "route" (the subagent that answers), "called" (action names, all must be called),
               "not_called" (action names), "no_actions" (true: no action at all) and "enabled" / "not_enabled" (tool names
               at the last reasoning step).
+  --published the published, active agent instead of the local draft (a baseline to compare a draft with).
   --live      the actions really run as the logged-in user (default: simulated, nothing is read or written).
               A confirmed write creates real records: undo them afterwards (anular_plano, npm run demo:reset).
 
@@ -116,10 +117,12 @@ def main():
     org, bundle = flag("--org", "LobiteOrg"), flag("--bundle", "LOBA_Agente_Comercial")
     only = set((flag("--only") or "").split(",")) - {""}
     mode = "--use-live-actions" if "--live" in args else "--simulate-actions"
+    # --published: the published, active agent (its own actions, always live) instead of the local draft.
+    target = ["--api-name", bundle] if "--published" in args else ["--authoring-bundle", bundle]
     cases = [c for c in json.load(open(cases_path, encoding="utf-8")) if not only or c["id"] in only]
     results, failed = [], 0
     for case in cases:
-        start = sf(["agent", "preview", "start", "--authoring-bundle", bundle, mode, "-o", org])
+        start = sf(["agent", "preview", "start"] + target + ([] if "--published" in args else [mode]) + ["-o", org])
         session = (start.get("result") or {}).get("sessionId")
         if not session:
             results.append(dict(case, error=start.get("message")))
@@ -128,12 +131,11 @@ def main():
             continue
         replies = []
         for utterance in case["turns"]:
-            sent = sf(["agent", "preview", "send", "--session-id", session, "--authoring-bundle", bundle,
-                       "--utterance", utterance, "-o", org])  # fmt: skip
+            sent = sf(["agent", "preview", "send", "--session-id", session] + target + ["--utterance", utterance, "-o", org])
             messages = (sent.get("result") or {}).get("messages") or []
             replies.append(" | ".join(m.get("message", "") for m in messages if m.get("message"))
                            or "ERROR: " + str(sent.get("message")))  # fmt: skip
-        end = sf(["agent", "preview", "end", "--session-id", session, "--authoring-bundle", bundle, "-o", org])
+        end = sf(["agent", "preview", "end", "--session-id", session] + target + ["-o", org])
         turns = read_traces((end.get("result") or {}).get("tracesPath"))
         problems = []
         for index, expect in enumerate(case.get("expect", [])):

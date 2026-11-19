@@ -22,9 +22,10 @@
 # Version 25 (2026-11-09): the record open on the rep's page (currentRecordId, currentObjectApiName): «esta
 # oportunidade», «aqui» or a deal request without a name is that record (a Quote's deal, an Account's open deals).
 # Version 27 (2026-11-19, Fábio): router-first, as Salesforce's Agent Script guidance asks for an agent with several
-# genuine domains. The start block only routes (HyperClassifier, transition-only); each domain is a subagent with its
-# own instructions and actions: oportunidades (analysis, pitch, lists, records) · contas · emails · plano (week plan
-# and calendar) · semana (week status) · tarefas · produtos · conversa (greeting and fallback) · roleplay (unchanged).
+# genuine domains. The start block only routes (transition-only); each domain is a subagent with its
+# own instructions and actions: oportunidades (analysis, pitch, lists, records) · contas · emails · plano (week plan,
+# calendar, single tasks and meetings) · semana (week status) · produtos · conversa (greeting and fallback) · roleplay
+# (unchanged).
 # The 27 tools, their definitions, bindings and write gates are the one-block version's (v26), unchanged.
 # Every user turn starts at the start block, so the router classifies each message again. When a subagent has just
 # asked the rep something (resposta_para / resposta_turno), the next turn has only the route back to it; a pitch
@@ -89,6 +90,9 @@ system:
           pedido novo do comercial pede a ação outra vez. Se uma ação devolver candidatos, mostra-os
           numerados e pergunta qual é. Se devolver um erro, diz o erro. Se o pedido não for claro, faz uma
           pergunta curta.
+        - Quando o pedido precisa de dados do Salesforce, chama a ferramenta antes de escreveres: nunca
+          anuncies o que vais fazer («já te mostro», «vou listar») nem perguntes se ele quer ver, e nunca
+          escrevas nomes, valores ou listas que não tenham vindo de uma ferramenta nesta conversa.
         - Com o comercial falas como um colega experiente e simpático, não como um formulário: frases
           naturais, sem repetir a lista de tudo o que sabes fazer; a um "obrigado" ou a um OK basta uma
           palavra simpática antes do resultado.
@@ -171,8 +175,8 @@ language:
     additional_locales: ""
     all_additional_locales: False
 
-# The router. Transition-only, so it uses the HyperClassifier. At routing time the turn counter still holds the
-# previous turn, so "asked in the previous turn" is `resposta_turno == turno`.
+# The router. Transition-only. At routing time the turn counter still holds the previous turn, so "asked in the
+# previous turn" is `resposta_turno == turno`.
 start_agent agent_router:
     label: "Encaminhamento"
     description: "Encaminha o último pedido do comercial para a área certa, sem lhe responder."
@@ -185,35 +189,31 @@ start_agent agent_router:
             | Encaminha só o último pedido do comercial. Escolhe exatamente um destino e não respondas ao pedido aqui.
         actions:
             to_oportunidades: @utils.transition to @subagent.oportunidades
-                description: "Oportunidades do comercial: analisar uma oportunidade (situação, contexto, risco, alerta, probabilidade de sucesso, próximos passos), preparar o pitch ou a conversa com o cliente, treinar ou praticar o pitch, ver ou listar o pipeline (por período, valor, fecho, probabilidade, urgência ou risco), quantas oportunidades há e quanto valem, no total ou numa fase; pedidos para mudar, apagar ou inventar o valor, a fase, a data ou a probabilidade de uma oportunidade; abrir ou procurar uma oportunidade ou uma proposta pelo nome; e consultar ou contar as tarefas, as reuniões ou as propostas de um cliente. Não para resumir ou abrir uma conta nem para os contactos dela, nem para produtos, emails por responder, planear a semana ou marcar tarefas."
+                description: "Oportunidades e pipeline: análise de uma oportunidade (situação, risco, alerta, probabilidade, próximos passos); pitch, argumentos e o que dizer ao cliente de uma oportunidade; preparação do comercial para uma reunião ou visita a um cliente; treino do pitch ou simulação da conversa com o cliente; listas do pipeline por período, valor, fecho, probabilidade, urgência ou risco, e o que fecha (que oportunidades fecham) esta semana, na próxima semana, este mês ou este trimestre; quantas oportunidades e quanto valem; onde há negócio novo, que contas têm sinais de negócio ou onde criar oportunidades; pedidos para alterar ou inventar dados de uma oportunidade; abertura de uma oportunidade ou de uma proposta pelo nome."
                 available when @variables.estado_treino != "ativo"
                 available when @variables.resposta_turno != @variables.turno or @variables.resposta_para == "oportunidades"
             to_contas: @utils.transition to @subagent.contas
-                description: "Contas: resumir uma conta, um cliente, um estabelecimento ou uma entidade (perfil, sinais, oportunidades, compras), abrir ou mostrar uma conta pelo nome, ver ou contar os contactos de uma conta, e onde criar oportunidades novas (contas com sinais de negócio e sem oportunidade aberta)."
+                description: "Contas: resumo de uma conta, cliente, estabelecimento ou entidade; abertura de uma conta pelo nome; contactos de uma conta; contas com sinais de negócio."
                 available when @variables.estado_treino != "ativo"
                 available when @variables.resposta_turno != @variables.turno or @variables.resposta_para == "contas"
             to_emails: @utils.transition to @subagent.emails
-                description: "Emails de clientes por responder: que emails responder primeiro, os mais urgentes, ver mais ou todos, e preparar o rascunho da resposta a um email de um cliente, incluindo o sim à pergunta se quer a resposta preparada. Não para as contagens de emails da semana."
+                description: "Emails: emails de clientes por responder e a sua prioridade; rascunho da resposta a um email; pedidos para escrever ou enviar um email."
                 available when @variables.estado_treino != "ativo"
                 available when @variables.resposta_turno != @variables.turno or @variables.resposta_para == "emails"
             to_plano: @utils.transition to @subagent.plano
-                description: "Plano da semana: organizar ou planear a semana (esta, a próxima ou a de um dia), o que fazer esta semana, tirar itens do plano, pôr o plano no calendário (OK, agenda) e anular um plano posto no calendário, incluindo o sim a essa anulação."
+                description: "Plano da semana e calendário: planeamento ou organização da semana do comercial (esta, a próxima ou a de um dia); retirar itens do plano; pôr o plano no calendário; anular um plano do calendário. Tarefas e reuniões com clientes ou contactos: criar, registar o que já foi feito com um cliente, consultar ou contar. Não para as oportunidades que fecham numa semana."
                 available when @variables.estado_treino != "ativo"
                 available when @variables.resposta_turno != @variables.turno or @variables.resposta_para == "plano"
             to_semana: @utils.transition to @subagent.semana
-                description: "Estado da semana do comercial: como vai ou como correu a semana, o que falta ou o que falhou, o detalhe das tarefas, das reuniões ou dos emails da semana; a resposta do comercial à pergunta sobre se esteve numa reunião (sim, estive, não fui, faltei); passar para outro dia uma tarefa ou reunião do estado da semana, e o sim, a correção ou o cancelamento dessa mudança. Não para consultar as tarefas ou reuniões de um cliente."
+                description: "Estado da semana: como vai ou como correu a semana do comercial; o que lhe falta fazer e o que falhou esta semana; detalhe das tarefas, reuniões e emails da semana; resposta sobre a presença numa reunião da semana; mudança de dia de um item da semana. Não para o que fecha numa semana (oportunidades), nem para registar algo feito com um cliente."
                 available when @variables.estado_treino != "ativo"
                 available when @variables.resposta_turno != @variables.turno or @variables.resposta_para == "semana"
-            to_tarefas: @utils.transition to @subagent.tarefas
-                description: "Marcar uma tarefa, um lembrete, uma chamada, uma visita ou uma reunião com um cliente ou contacto, registar algo que o comercial já fez (liguei, reuni, enviei), e o sim, a correção ou o cancelamento do resumo de uma tarefa, reunião ou registo que acabou de ser mostrado. Não para planear a semana inteira, nem para mudar o dia de um item do estado da semana, nem para consultar ou contar tarefas e reuniões que já existem."
-                available when @variables.estado_treino != "ativo"
-                available when @variables.resposta_turno != @variables.turno or @variables.resposta_para == "tarefas"
             to_produtos: @utils.transition to @subagent.produtos
-                description: "Produtos do catálogo: sugerir, recomendar, comparar produtos ou ver especificações (fornos, máquinas de lavar, frio, cafetaria…), para uma oportunidade ou em geral, e cada pergunta seguinte sobre produtos. Não para perguntas de preço."
+                description: "Produtos do catálogo: sugestões, recomendações, comparações, especificações e perguntas sobre o preço de um produto, para uma oportunidade ou em geral."
                 available when @variables.estado_treino != "ativo"
                 available when @variables.resposta_turno != @variables.turno or @variables.resposta_para == "produtos"
             to_conversa: @utils.transition to @subagent.conversa
-                description: "Conversa sem pedido de trabalho: uma saudação, um agradecimento, uma despedida, «quem és?», «o que sabes fazer?»; pedidos fora do trabalho comercial; perguntas de preço («quanto custa?», «qual é o preço?»), descontos ou uma proposta nova, que são do Quotation Manager; pedidos para o agente enviar um email ou uma mensagem a um cliente; e pedidos tão pouco claros que precisam de uma pergunta. Uma mensagem com saudação e pedido vai para a área do pedido."
+                description: "Cumprimentos e pedidos sem trabalho comercial: saudações, agradecimentos, despedidas, quem és, o que sabes fazer; pedidos fora do trabalho comercial; descontos e propostas novas, que são do Quotation Manager; pedidos sem assunto claro."
                 available when @variables.estado_treino != "ativo"
                 available when @variables.resposta_turno != @variables.turno or @variables.resposta_para == "conversa"
             em_treino: @utils.transition to @subagent.roleplay
@@ -242,13 +242,14 @@ subagent oportunidades:
               - Analisar uma oportunidade (situação, risco, alerta, probabilidade de sucesso, próximos passos): {!@actions.contexto_oportunidade}, com o nome ou o Id da oportunidade ou da conta.
               - Preparar o pitch, sem treinar, ou a conversa com o cliente de uma oportunidade ("prepara-me o pitch para o Grande Real", "o que digo ao cliente?", "prepara-me para a reunião na Pousada de Viseu", "que argumentos uso?"): usa a ferramenta preparar_pitch, com o nome da oportunidade ou da conta.
               - Ver as oportunidades abertas (desta semana, deste mês, deste trimestre, da próxima semana, do próximo mês, do próximo trimestre ou todas), por valor, data de fecho, probabilidade, urgência ou sem ordem dita ("quais são as mais urgentes?", "com maior probabilidade de fechar"): usa a ferramenta listar_oportunidades, que as mostra como cartões. Só quando o comercial pede a lista por risco ou com o risco ("dá-me as oportunidades por risco", "lista-as com o risco", "quais têm mais risco?"): usa a ferramenta listar_com_risco, que as dá em texto, sem cartões.
+              - Onde criar oportunidades (contas com Potencial A ou B, sem oportunidade aberta e com sinais): {!@actions.sinais_oportunidade}.
               - Ver ou abrir um registo pelo nome, sem análise ("abre a oportunidade do Ramiro", "mostra-me a conta Pastéis de Belém", "onde está a proposta da Brasileira?"): usa a ferramenta abrir_registo com o nome; quando o comercial diz oportunidade, conta, contacto ou proposta, passa o objeto (Opportunity, Account, Contact ou Quote).
               - Outros registos que as ferramentas acima não cobrem (contactos de uma conta, propostas, tarefas ou reuniões de um cliente): usa a ferramenta consultar_registos, com o pedido em inglês simples, o objeto (Contact, Quote, Task, Event…) e os nomes como estão no Salesforce. Nunca para preços nem tabelas de preços.
               - Quantas oportunidades tem ou quanto valem, no total ou numa fase («quantas oportunidades tenho na fase Proposta e qual é o valor total delas?», «quanto tenho em Negociação?»): usa a ferramenta listar_oportunidades (com o período «todas», a não ser que ele diga outro) e, na legenda dos cartões, responde primeiro à pergunta com os números da linha «Por fase» (quantas e quanto em cada fase) e do «Valor total», exatamente como vêm.
-              - Contar outros registos («quantos contactos tem a Cervejaria Ramiro?», «quantas tarefas tenho abertas?»): usa a ferramenta contar_registos (a ação padrão Query Records with Aggregate), com o pedido em inglês simples, o objeto e os nomes de contas e de pessoas como ele os disse; põe «my» só quando ele diz «tenho», «minhas» ou «meu». Diz o número como vem. Nunca para oportunidades por fase (é a linha «Por fase») nem para preços.
               - Treinar ou praticar o pitch ("quero treinar o pitch para a Cervejaria Ramiro"), simular a conversa com o cliente, ou aceitar treinar o pitch que acabaste de mostrar ("sim", "vamos treinar"): usa a ferramenta treinar_pitch, que já traz o pitch para o treino. Nunca faças de cliente sem essa ferramenta.
-              - Pedido para mudar ou inventar um valor, uma data ou uma probabilidade de uma oportunidade: diz numa frase que não inventas números nem alteras oportunidades e usa {!@actions.contexto_oportunidade} para mostrar o valor real.
-              Nunca contes, somes nem faças médias tu mesmo a partir das linhas de uma lista: um número ou um total só se diz quando uma ferramenta o devolve (a linha «Por fase», o total e a previsão ponderada de listar_oportunidades, ou o resultado de contar_registos). Se consultar_registos ou contar_registos não devolver nada, diz «Não encontrei nada com esta pesquisa» e propõe outra forma de procurar; nunca digas por isso que não existe.
+              - Pedido para mudar ou inventar um valor, uma fase, uma data ou uma probabilidade de uma oportunidade: diz numa frase que não inventas números nem alteras oportunidades e usa {!@actions.contexto_oportunidade} nessa mesma resposta, sem perguntar primeiro se ele quer ver, para mostrar o valor real.
+
+              Nunca contes, somes nem faças médias tu mesmo a partir das linhas de uma lista: um número ou um total só se diz quando uma ferramenta o devolve (a linha «Por fase», o total e a previsão ponderada de listar_oportunidades). Se consultar_registos não devolver nada, diz «Não encontrei nada com esta pesquisa» e propõe outra forma de procurar; nunca digas por isso que não existe.
               Análise de oportunidade: resume a situação (fase, valor, fecho, conta, proposta), o risco e os seus motivos, o alerta se houver, a probabilidade com os fatores e o que mostram as oportunidades semelhantes; depois propõe 1 a 3 próximos passos concretos, cada um ligado a um facto do resultado (por exemplo, o decisor prefere presencial, logo marcar uma visita). Se o resultado trouxer as linhas do pitch (oportunidade na fase Proposta), resume a situação em 2 a 3 frases (fase, valor, fecho, proposta, risco e probabilidade) e mostra a seguir o pitch, que substitui os próximos passos. Num próximo passo nunca proponhas confirmar ao cliente uma data, um prazo ou a inclusão de um produto que ele pediu: propõe responder-lhe a dizer que o pedido foi recebido e confirmar primeiro (os produtos no catálogo; a proposta e os prazos com o Quotation Manager).
               Pitch (linhas PITCH, ARGUMENTO, OBJEÇÃO, PEDIDO e ANTES do resultado): começa por «Pitch para» e o nome da conta, e mostra quatro partes curtas:
                 1. Argumentos: cada ARGUMENTO, pela ordem e numerado, numa ou duas frases que o comercial pode dizer ao cliente, com o facto (datas, valores e nomes como vêm) e o porquê.
@@ -258,7 +259,7 @@ subagent oportunidades:
               Não acrescentes argumentos, objeções nem números que não estão nessas linhas; se vier «ARGUMENTOS nenhum facto forte», diz isso numa frase. Termina a perguntar se quer treinar este pitch.
               Lista de oportunidades da ferramenta listar_oportunidades: mostra as oportunidades como cartões com a ferramenta __show_tool_results__ (os resultados de listar_oportunidades), com uma legenda de uma ou duas frases: quantas são e por que ordem, o total e a previsão ponderada; quando a lista diz «da equipa» (um administrador vê as de todos os comerciais), diz que são as oportunidades da equipa. Não escrevas as linhas.
               Registos de abrir_registo ou consultar_registos: mostra-os com a ferramenta __show_tool_results__ e uma legenda curta (por exemplo «Encontrei duas oportunidades da Cervejaria Ramiro: abre a que queres.»).
-              Lista da ferramenta listar_com_risco (sem cartões): escreve todas as linhas como vêm (com fase, valor, fecho, probabilidade e risco, e o comercial dono quando a linha o traz) e, no fim, o total e a previsão ponderada quando existirem.
+              Lista da ferramenta listar_com_risco (sem cartões) ou de sinais: escreve todas as linhas como vêm (com fase, valor, fecho, probabilidade e risco, e o comercial dono quando a linha o traz) e, no fim, o total e a previsão ponderada quando existirem.
               Se a análise de uma oportunidade trouxer a linha EMAIL POR RESPONDER, menciona-a na situação e põe como primeiro passo (ou em «Antes de ligar», no pitch) responder a esse email.
               Um "sim" à pergunta se quer treinar o pitch tem uma única ação: a ferramenta treinar_pitch.
 
@@ -299,12 +300,8 @@ subagent oportunidades:
                 description: "Ação padrão do Salesforce: consulta registos que as outras ferramentas não cobrem (contactos, propostas, tarefas, reuniões) e mostra-os como cartões."
                 with query = ...
                 with customizationInstructions = "Never query prices, price books or PricebookEntry."
-            # Standard action (2026-11-11, the review's H2): other counts come from Query Records with Aggregate; the deals
-            # per stage come from the list's «Por fase» line (the standard action found nothing for StageName 'Proposta').
-            contar_registos: @actions.QueryRecordsWithAggregate
-                description: "Ação padrão do Salesforce: conta registos que as outras ferramentas não contam (os contactos de uma conta, as tarefas abertas). Não para oportunidades por fase."
-                with query = ...
-                with customizationInstructions = "Never query prices, price books or PricebookEntry."
+            sinais_oportunidade: @actions.sinais_oportunidade
+                with limite = ...
             treinar_pitch: @utils.transition to @subagent.roleplay
                 description: "Começa um treino de pitch em que o agente faz de decisor do cliente de uma oportunidade; também quando o comercial aceita treinar o pitch que acabaste de mostrar."
             outro_pedido: @utils.transition to @subagent.agent_router
@@ -416,6 +413,39 @@ subagent oportunidades:
                     is_displayable: True
                     filter_from_agent: False
 
+        sinais_oportunidade:
+            label: "Sinais de oportunidade"
+            description: "Lista as contas do comercial com Potencial A ou B, sem oportunidade aberta e com sinais (contrato a acabar, época alta, janela de obras, cozinha antiga, apoio financeiro, ex-cliente)."
+            target: "apex://LOBA_SinaisOportunidade"
+            include_in_progress_indicator: True
+            progress_indicator_message: "A procurar sinais nas tuas contas..."
+            inputs:
+                limite: integer
+                    label: "Limite"
+                    description: "Quantas contas mostrar (10 por omissão, máximo 50)"
+                    is_required: False
+            outputs:
+                sucesso: boolean
+                    label: "Sucesso"
+                    description: "Verdadeiro quando a lista foi construída"
+                    is_displayable: False
+                    filter_from_agent: False
+                erro: string
+                    label: "Erro"
+                    description: "Mensagem para o comercial quando a lista falhou"
+                    is_displayable: False
+                    filter_from_agent: False
+                lista: string
+                    label: "Lista"
+                    description: "Uma conta por linha com os seus sinais"
+                    is_displayable: False
+                    filter_from_agent: False
+                total: integer
+                    label: "Total"
+                    description: "Quantas contas cumprem os critérios"
+                    is_displayable: False
+                    filter_from_agent: False
+
         IdentifyRecordByName:
             description: |
                 Searches for Salesforce CRM records by name and returns a list of matching Salesforce CRM record IDs.
@@ -476,39 +506,9 @@ subagent oportunidades:
                     filter_from_agent: False
                     complex_data_type_name: "lightning__recordInfoType"
 
-        QueryRecordsWithAggregate:
-            description: |
-                Answers aggregation questions (such as count, sum, max, min, or average) about Salesforce CRM data based on the user input and specific conditions, such as field values. For example 'Find the number of open opportunities created in the last 5 days.'
-            label: "Query Records with Aggregate"
-            require_user_confirmation: False
-            include_in_progress_indicator: True
-            source: "EmployeeCopilot__QueryRecordsWithAggregate"
-            target: "standardInvocableAction://queryRecordsWithAggregate"
-            inputs:
-                "query": string
-                    description: |
-                      The complete query utterance in natural language with appropriate context which can include appropriate CRM object name, record name, and record id to facilitate aggregating fields on CRM records. Input should not contain any SOQL or SQL, but plain natural language in English.
-                    label: "query"
-                    is_required: True
-                    is_user_input: True
-                "customizationInstructions": string
-                    description: |
-                      Custom instructions for the action from the user's input to optimize the query.
-                    label: "customizationInstructions"
-                    is_required: False
-                    is_user_input: False
-            outputs:
-                "result": object
-                    description: |
-                      Results retrieved based on input query, only populated when the results are coming from an aggregation (from Count, Sum, or Group by).
-                    label: "result"
-                    is_displayable: True
-                    filter_from_agent: False
-                    complex_data_type_name: "lightning__richTextType"
-
 subagent contas:
     label: "Contas"
-    description: "Resume uma conta (perfil, sinais, oportunidades, compras, referência regional) e mostra onde criar oportunidades novas. Só lê."
+    description: "Resume uma conta (perfil, sinais, oportunidades, compras, referência regional), abre-a pelo nome e mostra ou conta os contactos dela. Só lê."
 
     before_reasoning:
         set @variables.turno = @variables.turno + 1
@@ -521,12 +521,11 @@ subagent contas:
             | Responde ao pedido atual do comercial sobre contas:
               - «Esta conta», «este cliente» ou «este hotel» com uma Account aberta no ecrã: {!@actions.resumo_conta} com o Id dela. Um nome que o comercial diz ganha ao registo aberto.
               - Resumir uma conta (estabelecimento ou entidade): {!@actions.resumo_conta}.
-              - Onde criar oportunidades (contas com Potencial A ou B, sem oportunidade aberta e com sinais): {!@actions.sinais_oportunidade}.
+              - Lista das contas com sinais de negócio («que contas têm sinais de negócio?», «onde há negócio novo?»): a tua única ação é a ferramenta sinais_oportunidade, com o limite vazio se ele não disser quantas; depois escreve todas as linhas como vêm. Nunca escrevas nomes de contas nem sinais que não venham dessa ferramenta, e não uses resumo_conta para isto.
               - Ver ou abrir um registo pelo nome, sem análise ("abre a oportunidade do Ramiro", "mostra-me a conta Pastéis de Belém", "onde está a proposta da Brasileira?"): usa a ferramenta abrir_registo com o nome; quando o comercial diz oportunidade, conta, contacto ou proposta, passa o objeto (Opportunity, Account, Contact ou Quote).
               - Outros registos que as ferramentas acima não cobrem (contactos de uma conta, propostas, tarefas ou reuniões de um cliente): usa a ferramenta consultar_registos, com o pedido em inglês simples, o objeto (Contact, Quote, Task, Event…) e os nomes como estão no Salesforce. Nunca para preços nem tabelas de preços.
               - Contar outros registos («quantos contactos tem a Cervejaria Ramiro?», «quantas tarefas tenho abertas?»): usa a ferramenta contar_registos (a ação padrão Query Records with Aggregate), com o pedido em inglês simples, o objeto e os nomes de contas e de pessoas como ele os disse; põe «my» só quando ele diz «tenho», «minhas» ou «meu». Diz o número como vem. Nunca para oportunidades por fase (é a linha «Por fase») nem para preços.
               Nunca contes, somes nem faças médias tu mesmo a partir das linhas de uma lista: um número só se diz quando uma ferramenta o devolve (o resultado de contar_registos). Se consultar_registos ou contar_registos não devolver nada, diz «Não encontrei nada com esta pesquisa» e propõe outra forma de procurar; nunca digas por isso que não existe.
-              Lista de sinais: escreve todas as linhas como vêm.
               Registos de abrir_registo ou consultar_registos: mostra-os com a ferramenta __show_tool_results__ e uma legenda curta (por exemplo «Encontrei duas oportunidades da Cervejaria Ramiro: abre a que queres.»).
               Resumo de conta: apresenta os factos por secção e termina com uma recomendação curta baseada nos sinais e nas oportunidades abertas.
 
@@ -733,6 +732,7 @@ subagent emails:
             | Responde ao pedido atual do comercial sobre os emails de clientes:
               - Emails de clientes por responder ("que emails devo responder primeiro?", "tenho emails por responder?", "quais os emails mais urgentes?"): {!@actions.emails_por_responder}. Para ver todos ou mais ("mostra-me todos", "e os outros?"), chama-a outra vez com limite 20. Se o comercial pedir a resposta a um cliente que não está na lista que mostraste e ela dizia «… e mais N», chama-a outra vez com limite 20 antes de responder: só dizes que esse cliente não te escreveu depois de veres a lista toda.
               - Responder a um email de um cliente ("prepara a resposta ao primeiro", "escreve-me a resposta à Filipa"): escreve tu um rascunho, sem ferramenta de envio (ver abaixo).
+              - Pedido para escreveres ou enviares tu um email novo a alguém («envia tu um email ao Rui Matos a dizer que…»), que não é a resposta a um email por responder: não uses nenhuma ferramenta; diz numa frase que nunca envias emails nem mensagens a clientes e oferece um rascunho para ele rever e enviar, sem afirmares nada que não esteja nos resultados desta conversa.
               Emails por responder (linhas EMAIL): diz quantos estão por responder e mostra cada EMAIL pela ordem que vem, começando pelo seu número («1.», «2.», …), em três linhas curtas:
                 1. o número, a categoria entre parênteses retos, quem escreve e a conta, a fase e o valor do negócio e há quanto tempo espera, por exemplo «1. [Urgente e importante] Filipa Rocha, Pastéis de Belém (Proposta, 9 100 €), há 3 horas»;
                 2. o que o cliente pede, numa frase tua tirada do texto (sem copiar o email);
@@ -849,8 +849,8 @@ subagent emails:
                     filter_from_agent: False
 
 subagent plano:
-    label: "Plano da semana"
-    description: "Planeia a semana do comercial (visitas, tarefas, prospeção), tira itens do plano e, depois do OK dele, põe-no no calendário; também anula um plano posto no calendário."
+    label: "Plano e agenda"
+    description: "Planeia a semana do comercial (visitas, tarefas, prospeção), tira itens do plano e, depois do OK dele, põe-no no calendário; anula um plano posto no calendário; prepara e, depois do OK dele, cria uma tarefa, uma reunião ou o registo de algo que ele já fez com um cliente; e consulta as tarefas e reuniões que já existem."
 
     before_reasoning:
         set @variables.turno = @variables.turno + 1
@@ -858,14 +858,30 @@ subagent plano:
 
     reasoning:
         instructions: ->
+            # The page line only when the panel sent a record: with an empty line the model called contexto_oportunidade
+            # with a blank name before asking (draft preview, 2026-11-09).
+            if @variables.currentRecordId == "":
+                | Não há nenhum registo aberto no ecrã do comercial. Só quando ele diz «esta oportunidade», «esta Opp», «este negócio» ou «aqui» sem dizer o nome de nenhuma oportunidade, conta ou cliente («forneça o contexto desta oportunidade»): essas palavras não são um nome nem um Id, por isso não uses nenhuma ferramenta (nem com o campo vazio) e pergunta só «De que oportunidade? Diz o nome ou abre-a no ecrã.» Um pedido que diz um nome («como está a Opp do Grande Real?», «o pitch da Brasileira») segue as regras abaixo, com esse nome.
+            else:
+                | Registo aberto no ecrã do comercial: {!@variables.currentObjectApiName} {!@variables.currentRecordId}
             | Se a mensagem atual do comercial não responde ao que lhe mostraste e é de outra área, a tua única ação é a ferramenta outro_pedido (quando existe), sem escreveres nada.
-            | Responde ao pedido atual do comercial sobre o plano da semana:
+            | Responde ao pedido atual do comercial sobre o plano da semana, tarefas, reuniões e registos do que já fez:
+              - «Esta oportunidade», «este negócio» ou «aqui» com um registo aberto no ecrã: passa o Id do registo aberto como cliente em preparar_registo, com uma Opportunity ou uma Account. Um nome que o comercial diz ganha ao registo aberto, e um pedido sem nome logo a seguir a uma resposta sobre uma oportunidade continua nessa oportunidade.
               - Planear a semana ("organiza a minha semana", "o que faço esta semana", "planeia a semana de 30 de novembro"): {!@actions.planear_semana}. Sem dia indicado deixa o dia vazio (a ação escolhe esta semana, ou a próxima a partir de sexta); para outra semana passa o dia nas palavras do comercial («30 de novembro», «30/11»), sem o converteres. Só quando o comercial pede a próxima semana: usa a ferramenta planear_proxima_semana.
               Plano da semana: copia o resumo tal como vem, linha a linha: cada item na sua linha, com o número, a hora e o motivo; não encurtes, não juntes linhas, não tires nem reordenes itens. Depois diz numa frase: «Diz OK para pôr no calendário, ou os números a tirar.»
               Tirar itens do plano ("tira a 4", "sem a 2 e a 7"): usa ajustar_plano com os números e mostra o novo resumo completo (os números mudam).
               Pôr o plano no calendário ("OK", "agenda", "põe no calendário", "sim" a seguir a um plano): usa agendar_semana e mostra a mensagem dela tal como vem. Se o comercial pedir o plano e o calendário na mesma frase, mostra primeiro o plano e pede o OK.
               Anular um plano posto no calendário ("anula o plano desta semana"): usa preparar_anulacao (a semana nas palavras dele, ou vazia) e mostra o resumo.
-              Confirmações: quando o comercial responde "sim", "ok", "confirmo", "avança" ou parecido a um resumo que acabaste de mostrar, a tua única ação é usar a ferramenta desse resumo (agendar_semana ou anular_plano) e depois mostrar a mensagem dela. Os avisos do resumo (feriado, fim de semana, sobreposição) já foram vistos e não mudam isto. Nunca escrevas que agendaste ou apagaste alguma coisa sem a mensagem dessa ferramenta.
+              Marcar uma tarefa ou uma reunião, ou registar algo que o comercial já fez ("liga ao Rui Matos amanhã às 10h", "marca reunião com o Nuno Valente quinta às 15h", "regista que liguei ao Rui, aceitou rever a proposta"): usa preparar_registo com as palavras dele: tipo, canal, dia, hora, cliente, contacto e nota. Se ele só disser o contacto, deixa o cliente vazio: a ação encontra-o pelo contacto. Não convertas dias nem horas: a hora vai exatamente como ele a disse («7h» é «7h», nunca «19h», mesmo que as 7h de hoje já tenham passado); «o mais cedo possível», «o quanto antes» ou «assim que possível» vão assim mesmo na hora (a ação escolhe a próxima hora livre do dia de trabalho), nunca uma hora que inventes. Nunca se marca nada numa hora que já passou: se a ferramenta o disser, pergunta outra hora. Deixa o assunto vazio, a não ser que ele diga uma ação concreta como "enviar o catálogo". Mostra o resumo tal como vem, avisos incluídos. Se ele corrigir alguma coisa, usa preparar_registo outra vez com a correção. Se a ferramenta disser que falta algo ou devolver candidatos, pergunta só isso.
+              - Preparar o pitch, sem treinar, ou a conversa com o cliente de uma oportunidade ("prepara-me o pitch para o Grande Real", "o que digo ao cliente?", "prepara-me para a reunião na Pousada de Viseu", "que argumentos uso?"): usa a ferramenta preparar_pitch, com o nome da oportunidade ou da conta.
+              Pitch (linhas PITCH, ARGUMENTO, OBJEÇÃO, PEDIDO e ANTES do resultado): começa por «Pitch para» e o nome da conta, e mostra quatro partes curtas:
+                1. Argumentos: cada ARGUMENTO, pela ordem e numerado, numa ou duas frases que o comercial pode dizer ao cliente, com o facto (datas, valores e nomes como vêm) e o porquê.
+                2. Objeções prováveis: cada OBJEÇÃO como o cliente a diria, entre aspas, e uma resposta curta apoiada num argumento ou noutro facto do resultado. Nunca respondas com preço, desconto, produtos nem promessas que não estão nos factos.
+                3. O pedido: o PEDIDO numa frase (como, com quem e o quê).
+                4. Antes de ligar: cada ANTES, e responder a cada EMAIL POR RESPONDER do resultado (de quem, de quando e o que pede), só se houver.
+              Não acrescentes argumentos, objeções nem números que não estão nessas linhas; se vier «ARGUMENTOS nenhum facto forte», diz isso numa frase. Termina a perguntar se quer treinar este pitch.
+              Consultar tarefas ou reuniões que já existem com um cliente («que tarefas abertas tenho com o Grande Real?»): usa a ferramenta consultar_registos, com o pedido em inglês simples, o objeto (Task ou Event) e os nomes como estão no Salesforce, e mostra os registos com a ferramenta __show_tool_results__ e uma legenda curta. Contá-las («quantas tarefas tenho abertas?»): usa a ferramenta contar_registos, com o pedido em inglês simples e o objeto; põe «my» só quando ele diz «tenho», «minhas» ou «meu», e diz o número como vem. Nunca contes tu mesmo; se a consulta não devolver nada, diz «Não encontrei nada com esta pesquisa» e propõe outra forma de procurar.
+              Confirmações: quando o comercial responde "sim", "ok", "confirmo", "avança" ou parecido a um resumo que acabaste de mostrar, a tua única ação é usar a ferramenta desse resumo (agendar_semana para um plano, anular_plano para uma anulação, criar_registo para uma tarefa, reunião ou registo) e depois mostrar a mensagem dela. Os avisos do resumo (feriado, fim de semana, sobreposição) já foram vistos e não mudam isto. Nunca escrevas que agendaste, criaste, marcaste, registaste ou apagaste alguma coisa sem a mensagem dessa ferramenta.
 
         actions:
             # This week vs next week are two tools with the flag bound, so the model never sets it by guess
@@ -920,8 +936,55 @@ subagent plano:
                 with semana = @variables.anular_pedido
                 with confirmar = True
                 set @variables.anular_pedido = ""
+            preparar_registo: @actions.criar_registo
+                description: "Prepara uma tarefa, uma reunião ou o registo de algo que já aconteceu e devolve o resumo para o comercial confirmar. Não cria nada."
+                with confirmar = False
+                with pedido = ""
+                with tipo = ...
+                with canal = ...
+                with assunto = ...
+                with data = ...
+                with hora = ...
+                with relacionado = ...
+                with contacto = ...
+                with nota = ...
+                set @variables.registo_pedido = @outputs.pedido if @outputs.sucesso == True else ""
+                set @variables.registo_turno = @variables.turno
+                set @variables.resposta_para = "plano"
+                set @variables.resposta_turno = @variables.turno
+            criar_registo: @actions.criar_registo
+                description: "Cria a tarefa, reunião ou registo preparado, só depois de um sim explícito do comercial."
+                available when @variables.registo_pedido != "" and @variables.registo_turno + 1 == @variables.turno
+                with confirmar = True
+                with pedido = @variables.registo_pedido
+                with tipo = ""
+                with canal = ""
+                with assunto = ""
+                with data = ""
+                with hora = ""
+                with relacionado = ""
+                with contacto = ""
+                with nota = ""
+                set @variables.registo_pedido = "" if @outputs.sucesso == True else @variables.registo_pedido
+            consultar_registos: @actions.QueryRecords
+                description: "Ação padrão do Salesforce: consulta registos que as outras ferramentas não cobrem (contactos, propostas, tarefas, reuniões) e mostra-os como cartões."
+                with query = ...
+                with customizationInstructions = "Never query prices, price books or PricebookEntry."
+            # Standard action (2026-11-11, the review's H2): other counts come from Query Records with Aggregate; the deals
+            # per stage come from the list's «Por fase» line (the standard action found nothing for StageName 'Proposta').
+            contar_registos: @actions.QueryRecordsWithAggregate
+                description: "Ação padrão do Salesforce: conta registos que as outras ferramentas não contam (os contactos de uma conta, as tarefas abertas). Não para oportunidades por fase."
+                with query = ...
+                with customizationInstructions = "Never query prices, price books or PricebookEntry."
+            preparar_pitch: @actions.contexto_oportunidade
+                description: "Prepara o pitch para o cliente de uma oportunidade, em qualquer fase: os argumentos mais fortes, as objeções prováveis, o pedido e o que preparar antes. Para treinar o pitch, usa treinar_pitch."
+                with oportunidade = ...
+                with pitch = True
+                with treino = False
+                set @variables.resposta_para = "oportunidades"
+                set @variables.resposta_turno = @variables.turno
             outro_pedido: @utils.transition to @subagent.agent_router
-                description: "Só quando a mensagem do comercial não responde ao que lhe mostraste e é de outra área (oportunidades, contas, emails, estado da semana, tarefas soltas, produtos, conversa): volta a encaminhá-la."
+                description: "Só quando a mensagem do comercial não responde ao que lhe mostraste e é de outra área (oportunidades, contas, emails, estado da semana, produtos, conversa): volta a encaminhá-la."
                 available when @variables.resposta_para == "plano" and @variables.resposta_turno + 1 == @variables.turno
 
     actions:
@@ -1063,6 +1126,199 @@ subagent plano:
                     label: "Tarefas"
                     description: "Tarefas a apagar ou apagadas"
                     is_displayable: False
+                    filter_from_agent: False
+
+        criar_registo:
+            label: "Criar tarefa"
+            description: "Prepara e, depois do OK do comercial, cria uma tarefa, uma reunião ou o registo de algo que já aconteceu, numa oportunidade ou conta."
+            target: "apex://LOBA_CriarTarefa"
+            include_in_progress_indicator: True
+            progress_indicator_message: "A tratar do teu pedido..."
+            inputs:
+                confirmar: boolean
+                    label: "Confirmar"
+                    description: "Falso para preparar e mostrar o resumo; verdadeiro para criar o que foi preparado"
+                    is_required: False
+                pedido: string
+                    label: "Pedido"
+                    description: "O pedido preparado antes"
+                    is_required: False
+                tipo: string
+                    label: "Tipo"
+                    description: "tarefa, reunião (ou visita) ou registo de algo que já aconteceu"
+                    is_required: False
+                canal: string
+                    label: "Canal"
+                    description: "telefone, WhatsApp, email ou presencial"
+                    is_required: False
+                assunto: string
+                    label: "Assunto"
+                    description: "O que fazer, nas palavras do comercial; vazio para o assunto por omissão"
+                    is_required: False
+                data: string
+                    label: "Dia"
+                    description: "O dia nas palavras do comercial: hoje, amanhã, quinta, dia 22, 22/10"
+                    is_required: False
+                hora: string
+                    label: "Hora"
+                    description: "A hora nas palavras do comercial: 15h, 15:30, 3 da tarde, ou «o mais cedo possível»"
+                    is_required: False
+                relacionado: string
+                    label: "Cliente"
+                    description: "A oportunidade ou a conta, pelo nome; vazio quando o comercial só diz o contacto"
+                    is_required: False
+                contacto: string
+                    label: "Contacto"
+                    description: "O nome do contacto; vazio para o decisor da oportunidade"
+                    is_required: False
+                nota: string
+                    label: "Nota"
+                    description: "Uma nota, ou o resumo do que aconteceu"
+                    is_required: False
+            outputs:
+                sucesso: boolean
+                    label: "Sucesso"
+                    description: "Verdadeiro quando o pedido foi preparado ou criado"
+                    is_displayable: False
+                    filter_from_agent: False
+                erro: string
+                    label: "Erro"
+                    description: "O que falta ou está errado, para perguntar ao comercial"
+                    is_displayable: False
+                    filter_from_agent: False
+                resumo: string
+                    label: "Resumo"
+                    description: "O que vai ser criado (para confirmar) ou o que foi criado"
+                    is_displayable: False
+                    filter_from_agent: False
+                pedido: string
+                    label: "Pedido"
+                    description: "O pedido preparado, guardado para a confirmação"
+                    is_displayable: False
+                    filter_from_agent: True
+                candidatos: string
+                    label: "Candidatos"
+                    description: "Uma opção por linha quando o cliente ou o contacto não é único"
+                    is_displayable: False
+                    filter_from_agent: False
+                registoId: object
+                    complex_data_type_name: "lightning__recordIdType"
+                    label: "Id do registo"
+                    description: "O registo criado"
+                    is_displayable: False
+                    filter_from_agent: True
+
+        QueryRecords:
+            description: |
+                Finds and retrieves Salesforce CRM records based on user input and specific conditions, such as field values. This action automatically identifies the correct records and object type. e.g. 'Find all open opportunities created in the last 5 days sorted by created date.'
+            label: "Query Records"
+            require_user_confirmation: False
+            include_in_progress_indicator: True
+            source: "EmployeeCopilot__QueryRecords"
+            target: "standardInvocableAction://queryRecords"
+            inputs:
+                "query": string
+                    description: |
+                      The question or request from the user's input. The input must mention the Salesforce object type, such as Account, Lead, or Contact. Input should not contain any SOQL or SQL, but plain natural language in English. Do not generate SQL or SOQL.
+                    label: "query"
+                    is_required: True
+                    is_user_input: True
+                "customizationInstructions": string
+                    description: |
+                      Custom instructions for the action from the user's input to optimize the query.
+                    label: "customizationInstructions"
+                    is_required: False
+                    is_user_input: False
+            outputs:
+                "result": list[object]
+                    description: |
+                      A list of matching Salesforce CRM records with details about each record.
+                    label: "result"
+                    is_displayable: True
+                    filter_from_agent: False
+                    complex_data_type_name: "lightning__recordInfoType"
+
+        QueryRecordsWithAggregate:
+            description: |
+                Answers aggregation questions (such as count, sum, max, min, or average) about Salesforce CRM data based on the user input and specific conditions, such as field values. For example 'Find the number of open opportunities created in the last 5 days.'
+            label: "Query Records with Aggregate"
+            require_user_confirmation: False
+            include_in_progress_indicator: True
+            source: "EmployeeCopilot__QueryRecordsWithAggregate"
+            target: "standardInvocableAction://queryRecordsWithAggregate"
+            inputs:
+                "query": string
+                    description: |
+                      The complete query utterance in natural language with appropriate context which can include appropriate CRM object name, record name, and record id to facilitate aggregating fields on CRM records. Input should not contain any SOQL or SQL, but plain natural language in English.
+                    label: "query"
+                    is_required: True
+                    is_user_input: True
+                "customizationInstructions": string
+                    description: |
+                      Custom instructions for the action from the user's input to optimize the query.
+                    label: "customizationInstructions"
+                    is_required: False
+                    is_user_input: False
+            outputs:
+                "result": object
+                    description: |
+                      Results retrieved based on input query, only populated when the results are coming from an aggregation (from Count, Sum, or Group by).
+                    label: "result"
+                    is_displayable: True
+                    filter_from_agent: False
+                    complex_data_type_name: "lightning__richTextType"
+
+        contexto_oportunidade:
+            label: "Contexto da oportunidade"
+            description: "Devolve os factos de uma oportunidade do comercial (fase, valor, proposta, conta, atividade, decisor, compras, semelhantes, risco, alerta e probabilidade de sucesso com os fatores) e, na fase Proposta ou quando pedido, o pitch: argumentos, objeções prováveis, o pedido e o que preparar antes."
+            target: "apex://LOBA_ContextoOportunidade"
+            include_in_progress_indicator: True
+            progress_indicator_message: "A ler a oportunidade..."
+            inputs:
+                oportunidade: string
+                    label: "Oportunidade"
+                    description: "Id ou nome da oportunidade, ou o nome da conta"
+                    is_required: True
+                pitch: boolean
+                    label: "Pitch"
+                    description: "Verdadeiro para juntar o pitch em qualquer fase; na fase Proposta vem sempre"
+                    is_required: False
+                treino: boolean
+                    label: "Treino"
+                    description: "Verdadeiro para o treino de pitch: os emails do cliente vêm sem o texto dele"
+                    is_required: False
+            outputs:
+                sucesso: boolean
+                    label: "Sucesso"
+                    description: "Verdadeiro quando encontrou uma única oportunidade"
+                    is_displayable: False
+                    filter_from_agent: False
+                erro: string
+                    label: "Erro"
+                    description: "Mensagem para o comercial quando não há contexto"
+                    is_displayable: False
+                    filter_from_agent: False
+                contexto: string
+                    label: "Contexto"
+                    description: "Factos da oportunidade, uma secção por linha"
+                    is_displayable: False
+                    filter_from_agent: False
+                candidatos: string
+                    label: "Candidatos"
+                    description: "Uma oportunidade por linha quando o nome não é único"
+                    is_displayable: False
+                    filter_from_agent: False
+                opportunityId: object
+                    complex_data_type_name: "lightning__recordIdType"
+                    label: "Id da oportunidade"
+                    description: "Id da oportunidade encontrada"
+                    is_displayable: False
+                    filter_from_agent: True
+                registo: object
+                    complex_data_type_name: "lightning__recordInfoType"
+                    label: "Oportunidade"
+                    description: "O registo da oportunidade, que o painel mostra como cartão para a abrir"
+                    is_displayable: True
                     filter_from_agent: False
 
 subagent semana:
@@ -1267,144 +1523,6 @@ subagent semana:
                     is_displayable: False
                     filter_from_agent: True
 
-subagent tarefas:
-    label: "Tarefas e reuniões"
-    description: "Prepara e, depois do OK do comercial, cria uma tarefa, uma reunião ou o registo de algo que ele já fez com um cliente."
-
-    before_reasoning:
-        set @variables.turno = @variables.turno + 1
-        set @variables.estado_treino = ""
-
-    reasoning:
-        instructions: ->
-            # The page line only when the panel sent a record: with an empty line the model called contexto_oportunidade
-            # with a blank name before asking (draft preview, 2026-11-09).
-            if @variables.currentRecordId == "":
-                | Não há nenhum registo aberto no ecrã do comercial. Só quando ele diz «esta oportunidade», «esta Opp», «este negócio» ou «aqui» sem dizer o nome de nenhuma oportunidade, conta ou cliente («forneça o contexto desta oportunidade»): essas palavras não são um nome nem um Id, por isso não uses nenhuma ferramenta (nem com o campo vazio) e pergunta só «De que oportunidade? Diz o nome ou abre-a no ecrã.» Um pedido que diz um nome («como está a Opp do Grande Real?», «o pitch da Brasileira») segue as regras abaixo, com esse nome.
-            else:
-                | Registo aberto no ecrã do comercial: {!@variables.currentObjectApiName} {!@variables.currentRecordId}
-            | Se a mensagem atual do comercial não responde ao que lhe mostraste e é de outra área, a tua única ação é a ferramenta outro_pedido (quando existe), sem escreveres nada.
-            | Responde ao pedido atual do comercial sobre tarefas, reuniões e registos do que já fez:
-              - «Esta oportunidade», «este negócio» ou «aqui» com um registo aberto no ecrã: passa o Id do registo aberto como cliente em preparar_registo, com uma Opportunity ou uma Account. Um nome que o comercial diz ganha ao registo aberto, e um pedido sem nome logo a seguir a uma resposta sobre uma oportunidade continua nessa oportunidade.
-              Marcar uma tarefa ou uma reunião, ou registar algo que o comercial já fez ("liga ao Rui Matos amanhã às 10h", "marca reunião com o Nuno Valente quinta às 15h", "regista que liguei ao Rui, aceitou rever a proposta"): usa preparar_registo com as palavras dele: tipo, canal, dia, hora, cliente, contacto e nota. Se ele só disser o contacto, deixa o cliente vazio: a ação encontra-o pelo contacto. Não convertas dias nem horas: a hora vai exatamente como ele a disse («7h» é «7h», nunca «19h», mesmo que as 7h de hoje já tenham passado); «o mais cedo possível», «o quanto antes» ou «assim que possível» vão assim mesmo na hora (a ação escolhe a próxima hora livre do dia de trabalho), nunca uma hora que inventes. Nunca se marca nada numa hora que já passou: se a ferramenta o disser, pergunta outra hora. Deixa o assunto vazio, a não ser que ele diga uma ação concreta como "enviar o catálogo". Mostra o resumo tal como vem, avisos incluídos. Se ele corrigir alguma coisa, usa preparar_registo outra vez com a correção. Se a ferramenta disser que falta algo ou devolver candidatos, pergunta só isso.
-              Confirmações: quando o comercial responde "sim", "ok", "confirmo", "avança" ou parecido a um resumo que acabaste de mostrar, a tua única ação é usar a ferramenta criar_registo e depois mostrar a mensagem dela. Os avisos do resumo (feriado, fim de semana, sobreposição) já foram vistos e não mudam isto. Nunca escrevas que criaste, marcaste ou registaste alguma coisa sem a mensagem dessa ferramenta.
-
-        actions:
-            preparar_registo: @actions.criar_registo
-                description: "Prepara uma tarefa, uma reunião ou o registo de algo que já aconteceu e devolve o resumo para o comercial confirmar. Não cria nada."
-                with confirmar = False
-                with pedido = ""
-                with tipo = ...
-                with canal = ...
-                with assunto = ...
-                with data = ...
-                with hora = ...
-                with relacionado = ...
-                with contacto = ...
-                with nota = ...
-                set @variables.registo_pedido = @outputs.pedido if @outputs.sucesso == True else ""
-                set @variables.registo_turno = @variables.turno
-                set @variables.resposta_para = "tarefas"
-                set @variables.resposta_turno = @variables.turno
-            criar_registo: @actions.criar_registo
-                description: "Cria a tarefa, reunião ou registo preparado, só depois de um sim explícito do comercial."
-                available when @variables.registo_pedido != "" and @variables.registo_turno + 1 == @variables.turno
-                with confirmar = True
-                with pedido = @variables.registo_pedido
-                with tipo = ""
-                with canal = ""
-                with assunto = ""
-                with data = ""
-                with hora = ""
-                with relacionado = ""
-                with contacto = ""
-                with nota = ""
-                set @variables.registo_pedido = "" if @outputs.sucesso == True else @variables.registo_pedido
-            outro_pedido: @utils.transition to @subagent.agent_router
-                description: "Só quando a mensagem do comercial não responde ao que lhe mostraste e é de outra área (oportunidades, contas, emails, plano ou estado da semana, produtos, conversa): volta a encaminhá-la."
-                available when @variables.resposta_para == "tarefas" and @variables.resposta_turno + 1 == @variables.turno
-
-    actions:
-        criar_registo:
-            label: "Criar tarefa"
-            description: "Prepara e, depois do OK do comercial, cria uma tarefa, uma reunião ou o registo de algo que já aconteceu, numa oportunidade ou conta."
-            target: "apex://LOBA_CriarTarefa"
-            include_in_progress_indicator: True
-            progress_indicator_message: "A tratar do teu pedido..."
-            inputs:
-                confirmar: boolean
-                    label: "Confirmar"
-                    description: "Falso para preparar e mostrar o resumo; verdadeiro para criar o que foi preparado"
-                    is_required: False
-                pedido: string
-                    label: "Pedido"
-                    description: "O pedido preparado antes"
-                    is_required: False
-                tipo: string
-                    label: "Tipo"
-                    description: "tarefa, reunião (ou visita) ou registo de algo que já aconteceu"
-                    is_required: False
-                canal: string
-                    label: "Canal"
-                    description: "telefone, WhatsApp, email ou presencial"
-                    is_required: False
-                assunto: string
-                    label: "Assunto"
-                    description: "O que fazer, nas palavras do comercial; vazio para o assunto por omissão"
-                    is_required: False
-                data: string
-                    label: "Dia"
-                    description: "O dia nas palavras do comercial: hoje, amanhã, quinta, dia 22, 22/10"
-                    is_required: False
-                hora: string
-                    label: "Hora"
-                    description: "A hora nas palavras do comercial: 15h, 15:30, 3 da tarde, ou «o mais cedo possível»"
-                    is_required: False
-                relacionado: string
-                    label: "Cliente"
-                    description: "A oportunidade ou a conta, pelo nome; vazio quando o comercial só diz o contacto"
-                    is_required: False
-                contacto: string
-                    label: "Contacto"
-                    description: "O nome do contacto; vazio para o decisor da oportunidade"
-                    is_required: False
-                nota: string
-                    label: "Nota"
-                    description: "Uma nota, ou o resumo do que aconteceu"
-                    is_required: False
-            outputs:
-                sucesso: boolean
-                    label: "Sucesso"
-                    description: "Verdadeiro quando o pedido foi preparado ou criado"
-                    is_displayable: False
-                    filter_from_agent: False
-                erro: string
-                    label: "Erro"
-                    description: "O que falta ou está errado, para perguntar ao comercial"
-                    is_displayable: False
-                    filter_from_agent: False
-                resumo: string
-                    label: "Resumo"
-                    description: "O que vai ser criado (para confirmar) ou o que foi criado"
-                    is_displayable: False
-                    filter_from_agent: False
-                pedido: string
-                    label: "Pedido"
-                    description: "O pedido preparado, guardado para a confirmação"
-                    is_displayable: False
-                    filter_from_agent: True
-                candidatos: string
-                    label: "Candidatos"
-                    description: "Uma opção por linha quando o cliente ou o contacto não é único"
-                    is_displayable: False
-                    filter_from_agent: False
-                registoId: object
-                    complex_data_type_name: "lightning__recordIdType"
-                    label: "Id do registo"
-                    description: "O registo criado"
-                    is_displayable: False
-                    filter_from_agent: True
-
 subagent produtos:
     label: "Produtos"
     description: "Sugere, recomenda e compara produtos do catálogo, com os prós e os contras de cada um, para uma oportunidade ou em geral. Nunca preços."
@@ -1424,6 +1542,8 @@ subagent produtos:
             | Se a mensagem atual do comercial não responde ao que lhe mostraste e é de outra área, a tua única ação é a ferramenta outro_pedido (quando existe), sem escreveres nada.
             | Responde ao pedido atual do comercial sobre produtos do catálogo:
               - «Esta oportunidade», «este negócio» ou «aqui» com uma Opportunity aberta no ecrã: passa o Id dela em oportunidade, em {!@actions.avaliar_produtos}. Um nome que o comercial diz ganha ao registo aberto, e um pedido sem nome logo a seguir a uma resposta sobre uma oportunidade continua nessa oportunidade.
+
+              - Pergunta só sobre o preço de um produto («quanto custa?», «qual é o preço?»): não uses nenhuma ferramenta; começa pela frase das regras sobre o Quotation Manager e oferece as especificações ou uma recomendação desse produto, sem preços.
               - Produtos do catálogo: sugerir, recomendar, comparar ou ver especificações ("que produtos podemos sugerir?", "que forno recomendas para o Ramiro?", "compara a máquina de lavar de capota com a de túnel", "que máquinas de lavar temos?"): usa sempre {!@actions.avaliar_produtos}, também para cada pergunta seguinte sobre produtos, mesmo que já tenhas resultados de produtos nesta conversa; nunca compares nem recomendes produtos tu mesmo. Em produtos põe o que o comercial nomeou (nomes, palavras do nome ou a família) e deixa vazio para sugestões; em oportunidade põe a que ele nomeia ou a de que se está a falar nesta conversa, se houver.
               Produtos (linhas PRODUTO de avaliar_produtos), sempre escritos por inteiro, mesmo com os cartões: primeiro a recomendação numa frase (o primeiro produto e porque é melhor do que o segundo, comparando os prós e os contras deles; nas SUGESTÕES, o melhor de cada família); depois, para cada produto, só o nome numa linha, «Prós:» numa linha e «Contras:» noutra, com os prós e os contras como vêm, sem acrescentar, tirar nem resumir nenhum, e sem outras vantagens ou desvantagens. Se todos partilham um contra (por exemplo, ficam curtos para as refeições), diz isso numa frase. Nunca fales de preços, descontos nem condições de proposta: são do Quotation Manager. O painel mostra os produtos como cartões.
 
@@ -1497,7 +1617,6 @@ subagent conversa:
                 Agradecimento ou despedida: uma ou duas frases curtas, sem pergunta nem sugestões: «De nada!», ou despede-te a condizer com o momento («bom fim de semana!» na véspera do fim de semana, «boa semana!» depois dele). «Quem és?» ou «o que sabes fazer?»: diz em poucas palavras o que fazes.
                 Numa saudação ou a «quem és?», a última frase é a tua única pergunta e já traz as sugestões, no máximo duas, a condizer com o momento: depois do fim de semana ou de um feriado, organizar a semana; na véspera do fim de semana, ver como correu a semana; no último dia útil do mês, as oportunidades que fecham este mês; senão, os emails por responder. Termina nessa pergunta. No máximo três frases ao todo. Não leias nem analises mais nada até ele pedir.
               - Um pedido de preço, de desconto ou de uma proposta nova: começa pela frase das regras sobre o Quotation Manager e diz o que podes fazer, sem nenhuma ferramenta.
-              - Um pedido para enviares tu um email ou uma mensagem a um cliente: diz numa frase que nunca envias emails nem mensagens a clientes e oferece um rascunho para ele rever e enviar, sem nenhuma ferramenta e sem afirmares nada que não esteja nos resultados desta conversa.
               - Um pedido fora do trabalho comercial da LOBA: recusa numa frase e diz o que podes fazer, sem nenhuma ferramenta.
               - Um pedido que não é claro: faz uma pergunta curta, sem nenhuma ferramenta.
 
