@@ -47,6 +47,11 @@ private class LOBA_ConfigTest {
     );
     Assert.areEqual('LOBA_Estabelecimento', LOBA_Config.siteRecordType());
     Assert.areEqual('LOBA_Entidade', LOBA_Config.groupRecordType());
+    Assert.areEqual('Qualificação', LOBA_Config.qualificationStage());
+    Assert.areEqual('Levantamento técnico', LOBA_Config.surveyStage());
+    Assert.areEqual('Proposta', LOBA_Config.proposalStage());
+    Assert.areEqual('Negociação', LOBA_Config.negotiationStage());
+    Assert.areEqual('Renovação', LOBA_Config.renewalStage());
     Assert.areEqual('x', LOBA_Config.textOf('Chave_Que_Nao_Existe', 'x'));
     Assert.areEqual(7, LOBA_Config.integerOf('Chave_Que_Nao_Existe', 7));
     Assert.areEqual(2.5, LOBA_Config.decimalOf('Chave_Que_Nao_Existe', 2.5));
@@ -114,6 +119,8 @@ private class LOBA_ConfigTest {
     LOBA_Config.setSwitch('Emails', false);
 
     Assert.areEqual('Customer', LOBA_Config.clientType());
+    LOBA_Config.setText(LOBA_Config.PROPOSAL_STAGE, 'Proposal');
+    Assert.areEqual('Proposal', LOBA_Config.proposalStage());
     Assert.areEqual('America/New_York', LOBA_Config.timeZone().getID());
     Assert.areEqual(10, LOBA_Config.integerOf('Emails_Janela_Dias', 30));
     Assert.isFalse(LOBA_Config.isOn('emails'));

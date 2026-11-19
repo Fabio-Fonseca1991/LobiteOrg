@@ -38,6 +38,41 @@ public with sharing class LOBA_ConfigVerificar {
     );
     checkEach(
       found,
+      LOBA_Config.QUALIFICATION_STAGE,
+      new Set<String>{ LOBA_Config.qualificationStage() },
+      stages,
+      'fase de oportunidade'
+    );
+    checkEach(
+      found,
+      LOBA_Config.SURVEY_STAGE,
+      new Set<String>{ LOBA_Config.surveyStage() },
+      stages,
+      'fase de oportunidade'
+    );
+    checkEach(
+      found,
+      LOBA_Config.PROPOSAL_STAGE,
+      new Set<String>{ LOBA_Config.proposalStage() },
+      stages,
+      'fase de oportunidade'
+    );
+    checkEach(
+      found,
+      LOBA_Config.NEGOTIATION_STAGE,
+      new Set<String>{ LOBA_Config.negotiationStage() },
+      stages,
+      'fase de oportunidade'
+    );
+    checkEach(
+      found,
+      LOBA_Config.RENEWAL_STAGE,
+      new Set<String>{ LOBA_Config.renewalStage() },
+      stages,
+      'fase de oportunidade'
+    );
+    checkEach(
+      found,
       LOBA_Config.DECISION_MAKER_ROLE,
       new Set<String>{ LOBA_Config.decisionMakerRole() },
       values(OpportunityContactRole.Role),

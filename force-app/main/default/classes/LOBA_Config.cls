@@ -33,6 +33,16 @@ public with sharing class LOBA_Config {
   public static final String TIME_ZONE = 'Fuso_Horario';
   /** Currency symbol written after an amount. */
   public static final String CURRENCY_SYMBOL = 'Moeda_Simbolo';
+  /** Stage where the need is being qualified. */
+  public static final String QUALIFICATION_STAGE = 'Etapa_Qualificacao';
+  /** Stage of the on-site survey, which always gets a visit. */
+  public static final String SURVEY_STAGE = 'Etapa_Levantamento';
+  /** Stage where the client has the proposal: the pitch comes with the analysis. */
+  public static final String PROPOSAL_STAGE = 'Etapa_Proposta';
+  /** Stage of the negotiation. */
+  public static final String NEGOTIATION_STAGE = 'Etapa_Negociacao';
+  /** Stage of a contract renewal. */
+  public static final String RENEWAL_STAGE = 'Etapa_Renovacao';
   /** Opportunity field that holds a deal's value. */
   public static final String VALUE_FIELD = 'Campo_Valor';
   /** Opportunity record types (DeveloperName) the agents work with. */
@@ -229,6 +239,31 @@ public with sharing class LOBA_Config {
   /** Account record type of a group (Lobite: LOBA_Entidade). */
   public static String groupRecordType() {
     return textOf(GROUP_RECORD_TYPE, 'LOBA_Entidade');
+  }
+
+  /** Stage where the need is being qualified (Lobite: Qualificação). */
+  public static String qualificationStage() {
+    return textOf(QUALIFICATION_STAGE, 'Qualificação');
+  }
+
+  /** Stage of the on-site survey, which always gets a visit (Lobite: Levantamento técnico). */
+  public static String surveyStage() {
+    return textOf(SURVEY_STAGE, 'Levantamento técnico');
+  }
+
+  /** Stage where the client has the proposal: the pitch comes with the analysis (Lobite: Proposta). */
+  public static String proposalStage() {
+    return textOf(PROPOSAL_STAGE, 'Proposta');
+  }
+
+  /** Stage of the negotiation (Lobite: Negociação). */
+  public static String negotiationStage() {
+    return textOf(NEGOTIATION_STAGE, 'Negociação');
+  }
+
+  /** Stage of a contract renewal (Lobite: Renovação). */
+  public static String renewalStage() {
+    return textOf(RENEWAL_STAGE, 'Renovação');
   }
 
   /** Sets a word or a list for the running test. */

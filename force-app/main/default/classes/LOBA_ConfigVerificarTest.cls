@@ -38,11 +38,16 @@ private class LOBA_ConfigVerificarTest {
     LOBA_Config.setText(LOBA_Config.CLIENT_TYPE, 'Tipo que não existe');
     LOBA_Config.setText(LOBA_Config.BUSINESS_HOURS, 'Horário que não existe');
     LOBA_Config.setText(LOBA_Config.TIME_ZONE, 'Marte/Fobos');
+    LOBA_Config.setText(LOBA_Config.SURVEY_STAGE, 'Visita que não existe');
     LOBA_Config.setText(LOBA_Config.CONTRACT_RECORD_TYPE, 'Tipo_Que_Nao_Existe');
     LOBA_Config.setText(LOBA_Config.SITE_RECORD_TYPE, 'Outro_Que_Nao_Existe');
 
     List<String> problems = LOBA_ConfigVerificar.problems();
 
+    Assert.isTrue(
+      mentions(problems, 'Etapa_Levantamento: «Visita que não existe»'),
+      'Stage role: ' + problems
+    );
     Assert.isTrue(
       mentions(problems, 'Tipo_Oportunidade_Contrato: «Tipo_Que_Nao_Existe»'),
       'Deal record type: ' + problems
