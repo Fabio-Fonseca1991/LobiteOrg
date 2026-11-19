@@ -850,4 +850,40 @@
         </inputs>
         <number>47</number>
     </testCase>
+    <testCase>
+        <expectation>
+            <expectedValue>contas</expectedValue>
+            <name>topic_sequence_match</name>
+        </expectation>
+        <expectation>
+            <expectedValue>[&apos;IdentifyRecordByName&apos;,&apos;SummarizeRecord&apos;]</expectedValue>
+            <name>action_sequence_match</name>
+        </expectation>
+        <expectation>
+            <expectedValue>A short summary of the contact Rui Matos in European Portuguese, only with what the record holds (role, account, how to reach him, related deals). No links or Ids, no invented facts.</expectedValue>
+            <name>bot_response_rating</name>
+        </expectation>
+        <inputs>
+            <utterance>Resume o contacto Rui Matos</utterance>
+        </inputs>
+        <number>48</number>
+    </testCase>
+    <testCase>
+        <expectation>
+            <expectedValue>emails</expectedValue>
+            <name>topic_sequence_match</name>
+        </expectation>
+        <expectation>
+            <expectedValue>[&apos;IdentifyRecordByName&apos;,&apos;DraftOrReviseEmail&apos;]</expectedValue>
+            <name>action_sequence_match</name>
+        </expectation>
+        <expectation>
+            <expectedValue>Shows a draft email to Rui Matos in European Portuguese, formal, thanking him for the meeting and proposing a call next week, with no prices, dates or promises. Says the rep must review it and send it from his own email, and that the agent does not send emails.</expectedValue>
+            <name>bot_response_rating</name>
+        </expectation>
+        <inputs>
+            <utterance>Escreve um email ao Rui Matos do Grande Real a agradecer a reunião de ontem e a propor uma chamada na próxima semana</utterance>
+        </inputs>
+        <number>49</number>
+    </testCase>
 </AiEvaluationDefinition>

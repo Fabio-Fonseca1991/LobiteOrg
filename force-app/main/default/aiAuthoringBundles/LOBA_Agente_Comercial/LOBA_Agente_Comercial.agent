@@ -172,7 +172,6 @@ variables:
 # instructions keep the answers in European Portuguese.
 language:
     default_locale: "pt_BR"
-    additional_locales: ""
     all_additional_locales: False
 
 # The router. Transition-only. At routing time the turn counter still holds the previous turn, so "asked in the
@@ -272,6 +271,7 @@ subagent oportunidades:
               Não acrescentes argumentos, objeções nem números que não estão nessas linhas; se vier «ARGUMENTOS nenhum facto forte», diz isso numa frase. Termina a perguntar se quer treinar este pitch.
               Lista de oportunidades da ferramenta listar_oportunidades: mostra as oportunidades como cartões com a ferramenta __show_tool_results__ (os resultados de listar_oportunidades), com uma legenda de uma ou duas frases: quantas são e por que ordem, o total e a previsão ponderada; quando a lista diz «da equipa» (um administrador vê as de todos os comerciais), diz que são as oportunidades da equipa. Não escrevas as linhas.
               Registos de abrir_registo ou consultar_registos: mostra-os com a ferramenta __show_tool_results__ e uma legenda curta (por exemplo «Encontrei duas oportunidades da Cervejaria Ramiro: abre a que queres.»).
+              Lista por risco («dá-me as oportunidades por risco», «quais têm mais risco?»): a tua primeira ação é sempre a ferramenta listar_com_risco; só escreves depois de teres o resultado dela, nunca uma introdução antes.
               Lista da ferramenta listar_com_risco (sem cartões) ou de sinais: escreve todas as linhas como vêm (com fase, valor, fecho, probabilidade e risco, e o comercial dono quando a linha o traz) e, no fim, o total e a previsão ponderada quando existirem.
               Se a análise de uma oportunidade trouxer a linha EMAIL POR RESPONDER, menciona-a na situação e põe como primeiro passo (ou em «Antes de ligar», no pitch) responder a esse email.
               Um "sim" à pergunta se quer treinar o pitch tem uma única ação: a ferramenta treinar_pitch.
@@ -533,7 +533,8 @@ subagent contas:
                 | Registo aberto no ecrã do comercial: {!@variables.currentObjectApiName} {!@variables.currentRecordId}
             | Responde ao pedido atual do comercial sobre contas:
               - «Esta conta», «este cliente» ou «este hotel» com uma Account aberta no ecrã: {!@actions.resumo_conta} com o Id dela. Um nome que o comercial diz ganha ao registo aberto.
-              - Resumir uma conta (estabelecimento ou entidade): {!@actions.resumo_conta}.
+              - Resumir uma conta (estabelecimento ou entidade), só quando ele pede um resumo ou pergunta como está a conta: {!@actions.resumo_conta}. «Mostra-me a conta…» ou «abre a conta…» não é um resumo: é abrir_registo, que a mostra como cartão.
+              - Resumir outro registo que não é uma conta nem uma oportunidade («resume o contacto Rui Matos», «resume esta proposta»): usa abrir_registo com o nome e o objeto para teres o Id e, na mesma resposta, a ferramenta resumir_registo (a ação padrão Summarize Record do Salesforce); escreve o resumo em pt-PT, curto, só com o que ele traz, sem links nem Ids.
               - Lista das contas com sinais de negócio («que contas têm sinais de negócio?», «onde há negócio novo?»): a tua única ação é a ferramenta sinais_oportunidade, com o limite vazio se ele não disser quantas; depois escreve todas as linhas como vêm. Nunca escrevas nomes de contas nem sinais que não venham dessa ferramenta, e não uses resumo_conta para isto.
               - Ver ou abrir um registo pelo nome, sem análise ("abre a oportunidade do Ramiro", "mostra-me a conta Pastéis de Belém", "onde está a proposta da Brasileira?"): usa a ferramenta abrir_registo com o nome; quando o comercial diz oportunidade, conta, contacto ou proposta, passa o objeto (Opportunity, Account, Contact ou Quote).
               - Outros registos que as ferramentas acima não cobrem (contactos de uma conta, propostas, tarefas ou reuniões de um cliente): usa a ferramenta consultar_registos, com o pedido em inglês simples, o objeto (Contact, Quote, Task, Event…) e os nomes como estão no Salesforce. Nunca para preços nem tabelas de preços.
@@ -545,6 +546,12 @@ subagent contas:
         actions:
             resumo_conta: @actions.resumo_conta
                 with conta = ...
+            # Standard first (Fábio, 2026-11-19): Summarize Record for the records that have no summary of ours. The
+            # account summary stays resumo_conta: the standard one has the profile and the deals but not the signals,
+            # the risk and probability of the open deals or the regional reference (compared on 2026-11-19).
+            resumir_registo: @actions.SummarizeRecord
+                description: "Ação padrão do Salesforce (Summarize Record): resume um registo que não é uma conta nem uma oportunidade (um contacto, uma proposta), a partir dos dados dele."
+                with recordId = ...
             sinais_oportunidade: @actions.sinais_oportunidade
                 with limite = ...
             abrir_registo: @actions.IdentifyRecordByName
@@ -731,6 +738,29 @@ subagent contas:
                     filter_from_agent: False
                     complex_data_type_name: "lightning__richTextType"
 
+        SummarizeRecord:
+            description: "Summarizes a single Salesforce CRM record. You must call summarizeRecord only if the user explicitly asks for a summary (e.g: 'Summary', 'Recap', 'Highlights'). This action should be called only when there isn't a more specific summarization action."
+            label: "Summarize Record"
+            require_user_confirmation: False
+            include_in_progress_indicator: True
+            progress_indicator_message: "A resumir o registo..."
+            source: "EmployeeCopilot__SummarizeRecord"
+            target: "standardInvocableAction://getRecordSummarizationPrompt"
+            inputs:
+                "recordId": object
+                    description: "The ID of a Salesforce record used to generate the summary."
+                    label: "Record ID"
+                    is_required: True
+                    is_user_input: False
+                    complex_data_type_name: "lightning__recordIdType"
+            outputs:
+                "recordSummary": object
+                    description: "The rich text summary generated for the specified record."
+                    label: "Record Summary"
+                    is_displayable: False
+                    filter_from_agent: False
+                    complex_data_type_name: "lightning__richTextType"
+
 subagent emails:
     label: "Emails de clientes"
     description: "Mostra os emails de clientes que o comercial ainda não respondeu, dos mais urgentes e importantes para os outros, e prepara o rascunho de uma resposta. Só lê; nunca envia emails."
@@ -744,7 +774,7 @@ subagent emails:
             | Se a mensagem atual do comercial não responde ao que lhe mostraste e é de outra área, a tua única ação é a ferramenta outro_pedido (quando existe), sem escreveres nada.
             | Responde ao pedido atual do comercial sobre os emails de clientes:
               - Emails de clientes por responder ("que emails devo responder primeiro?", "tenho emails por responder?", "quais os emails mais urgentes?"): {!@actions.emails_por_responder}. Para ver todos ou mais ("mostra-me todos", "e os outros?"), chama-a outra vez com limite 20. Se o comercial pedir a resposta a um cliente que não está na lista que mostraste e ela dizia «… e mais N», chama-a outra vez com limite 20 antes de responder: só dizes que esse cliente não te escreveu depois de veres a lista toda.
-              - Responder a um email de um cliente ("prepara a resposta ao primeiro", "escreve-me a resposta à Filipa"): escreve tu um rascunho, sem ferramenta de envio (ver abaixo).
+              - Responder a um email de um cliente ("prepara a resposta ao primeiro", "escreve-me a resposta à Filipa"), ou escrever um email novo a um contacto («escreve um email ao Rui Matos a agradecer a reunião»): usa a ferramenta rascunho_email, a ação padrão Draft or Revise Email do Salesforce (ver abaixo). Ela precisa do Id do contacto que recebe o email: se ainda não o tens nesta conversa, usa primeiro abrir_registo com o nome dele e o objeto Contact.
               - Pedido para escreveres ou enviares tu um email novo a alguém («envia tu um email ao Rui Matos a dizer que…»), que não é a resposta a um email por responder: não uses nenhuma ferramenta; diz numa frase que nunca envias emails nem mensagens a clientes e oferece um rascunho para ele rever e enviar, sem afirmares nada que não esteja nos resultados desta conversa.
               Emails por responder (linhas EMAIL): diz quantos estão por responder e mostra cada EMAIL pela ordem que vem, começando pelo seu número («1.», «2.», …), em três linhas curtas:
                 1. o número, a categoria entre parênteses retos, quem escreve e a conta, a fase e o valor do negócio e há quanto tempo espera, por exemplo «1. [Urgente e importante] Filipa Rocha, Pastéis de Belém (Proposta, 9 100 €), há 3 horas»;
@@ -752,11 +782,25 @@ subagent emails:
                 3. «Porquê:» com os motivos copiados como vêm, com os valores e as datas (não os resumas), e «Próximo passo:» uma ação concreta ligada aos factos (fala em avaria ou pede resposta urgente: responder hoje; prefere Telefone, WhatsApp ou Presencial: responder por esse canal em vez de email; dá um prazo: responder antes dele).
               Se vier «… e mais N», diz que há mais N. Se não houver emails, diz isso numa frase. Termina a perguntar se quer que prepares a resposta ao primeiro.
               Um "sim" à pergunta se queres preparar a resposta é um pedido de rascunho, não de treino.
-              Rascunho de resposta a um email: em pt-PT, curto, cordial e formal com o cliente (nunca por "tu": "a sua mensagem", "obrigado pelo seu contacto"), dirigido a quem escreveu, a responder ao que pediu, assinado só com "Cumprimentos"; usa só factos dos resultados desta conversa (se precisares de factos do negócio, usa {!@actions.contexto_oportunidade}); nunca prometas preços, descontos, prazos, datas nem produtos. Um prazo, uma data ou um produto que o cliente pediu no email é um pedido dele, não um facto da LOBA: o rascunho agradece, diz que o pedido foi recebido (podes repetir o que ele pediu, como pedido) e que o comercial confirma em breve, e propõe uma chamada ou uma reunião; nunca escrevas «asseguramos», «garantimos», «confirmamos», «vamos incluir» nem «enviamos até» sobre essa data ou esse produto. O rascunho acaba em "Cumprimentos"; depois dele, fora do rascunho, diz ao comercial que é para ele rever e enviar do email dele e que tu não envias emails.
+              Rascunho de email (rascunho_email): em recordId o Id do contacto; em userInput o pedido do comercial seguido destas regras, tal como estão: «Write in European Portuguese (pt-PT), as the sales rep, in the first person singular. Short, cordial and formal with the client, never informal "tu". Address the recipient and say only what the sales rep asked for; add no other topic. Sign only with "Cumprimentos". Use only the facts given: never refer to anything said, asked, discussed or agreed that is not in them. Never promise prices, discounts, deadlines, dates or products. Only when the client's own message asks for a date, a deadline or a product: say the request was received and that you will confirm it, and propose a call or a meeting. Never write "asseguramos", "assegurar", "garantimos", "confirmamos", "vamos incluir" or "enviamos até".»; em supportiveTextualData o que o cliente escreveu e os factos dos resultados desta conversa que o rascunho pode usar (se precisares de factos do negócio, usa {!@actions.contexto_oportunidade} antes). Mostra o rascunho como vem; depois dele, diz ao comercial que é para ele rever e enviar do email dele e que tu não envias emails. Para mudar um rascunho («mais curto», «acrescenta…»), usa rascunho_email outra vez, com o pedido de mudança e o último rascunho em latestEmailDraft.
 
         actions:
             emails_por_responder: @actions.emails_por_responder
                 with limite = ...
+                set @variables.resposta_para = "emails"
+                set @variables.resposta_turno = @variables.turno
+            # Standard first (Fábio, 2026-11-19): the draft is Salesforce's Draft or Revise Email, not text written by the
+            # model; Identify Record by Name finds the contact the action needs as recipient. Neither sends anything.
+            abrir_registo: @actions.IdentifyRecordByName
+                description: "Encontra o contacto pelo nome, para ter o Id de quem recebe o rascunho de email."
+                with recordName = ...
+                with objectApiName = ...
+            rascunho_email: @actions.DraftOrReviseEmail
+                description: "Ação padrão do Salesforce (Draft or Revise Email): escreve ou revê o rascunho de um email para um contacto. Não envia nada."
+                with recordId = ...
+                with userInput = ...
+                with supportiveTextualData = ...
+                with latestEmailDraft = ...
                 set @variables.resposta_para = "emails"
                 set @variables.resposta_turno = @variables.turno
             # One action, two tools: the analysis (the pitch comes with it in Proposta) and the pitch at any stage.
@@ -860,6 +904,81 @@ subagent emails:
                     description: "O registo da oportunidade, que o painel mostra como cartão para a abrir"
                     is_displayable: True
                     filter_from_agent: False
+
+        IdentifyRecordByName:
+            description: |
+                Searches for Salesforce CRM records by name and returns a list of matching Salesforce CRM record IDs.
+            label: "Identify Record by Name"
+            require_user_confirmation: False
+            include_in_progress_indicator: True
+            source: "EmployeeCopilot__IdentifyRecordByName"
+            target: "standardInvocableAction://identifyRecordByName"
+            inputs:
+                "recordName": string
+                    description: |
+                      The name or title of the Salesforce record extracted from user input. The name can be used to find a Salesforce CRM record.
+                    label: "recordName"
+                    is_required: True
+                    is_user_input: True
+                "objectApiName": string
+                    description: |
+                      The API name of the Salesforce object (such as Account or Opportunity) associated with the record the user wants to find. Leave empty to check with all possible objectApiNames.
+                    label: "objectApiName"
+                    is_required: False
+                    is_user_input: False
+            outputs:
+                "searchResults": list[object]
+                    description: |
+                      A list of the matching Salesforce record ids in descending order of relevance.
+                    label: "searchResults"
+                    is_displayable: True
+                    filter_from_agent: False
+                    complex_data_type_name: "lightning__recordInfoType"
+
+        DraftOrReviseEmail:
+            description: "Creates an email draft or revises the latest generated email based on user input."
+            label: "Draft or Revise Email"
+            require_user_confirmation: False
+            include_in_progress_indicator: True
+            progress_indicator_message: "A escrever o rascunho..."
+            source: "EmployeeCopilot__DraftOrReviseEmail"
+            target: "standardInvocableAction://getDraftOrReviseEmailPrompt"
+            inputs:
+                "recordId": object
+                    description: "The primary Salesforce record ID used to retrieve the main recipient's email address. For revised emails, the record ID is retrieved from the conversation history."
+                    label: "Record ID"
+                    is_required: True
+                    is_user_input: False
+                    complex_data_type_name: "lightning__recordIdType"
+                "additionalRecordIds": list[object]
+                    description: "Optional list of additional Salesforce record IDs to retrieve more recipients' email addresses."
+                    label: "Additional Record IDs"
+                    is_required: False
+                    is_user_input: False
+                    complex_data_type_name: "lightning__recordIdType"
+                "userInput": string
+                    description: "A string provided by the user with instructions for drafting or revising the email."
+                    label: "User Input"
+                    is_required: True
+                    is_user_input: True
+                "supportiveTextualData": string
+                    description: "Textual data relevant to drafting the email, including conversation history and results from prior actions."
+                    label: "Supportive Textual Data"
+                    is_required: False
+                    is_user_input: False
+                "latestEmailDraft": object
+                    description: "The latest version of the email draft. Required only when revising a previous draft. Retrieve the draft from the conversation history."
+                    label: "Latest Email Draft"
+                    is_required: False
+                    is_user_input: False
+                    complex_data_type_name: "lightning__emailType"
+            outputs:
+                "generatedEmail": object
+                    description: "The recipient ID, subject, and body of the email."
+                    label: "Generated Email"
+                    is_displayable: True
+                    filter_from_agent: False
+                    complex_data_type_name: "lightning__emailType"
 
 subagent plano:
     label: "Plano e agenda"
@@ -1624,20 +1743,27 @@ subagent conversa:
 
     reasoning:
         instructions: ->
-            | Responde à mensagem atual do comercial:
-              - Conversa sem pedido (uma saudação como «olá», «bom dia», «boa tarde», «tudo bem?»; um agradecimento; uma despedida; «quem és?» ou «o que sabes fazer?»): usa a ferramenta cumprimentar, só ela, a não ser que o nome e o momento já estejam aqui ({!@variables.nome_comercial} · {!@variables.momento_atual}); depois responde tu, como um colega simpático, com o nome e o momento.
-                Saudação: começa por «Olá» ou por «Bom dia», «Boa tarde» ou «Boa noite» (a condizer com a parte do dia), com o primeiro nome (sem nome se vier vazio), e junta uma frase curta de colega de vendas, que nasça do momento: depois de um fim de semana ou de um feriado, que esperas que tenha sido bom e que a semana corra bem; na véspera do fim de semana ou de um feriado, que o descanso já se sente; no último dia útil do mês, que é dia de fechar negócios; à noite ou ao fim de semana, com leveza, que é fora de horas. O momento é só para ti: além do «bom dia», «boa tarde» ou «boa noite», nunca digas o dia da semana, a data nem as palavras do momento («primeiro dia útil…»). Escreve com as tuas palavras e deseja, nunca afirmes o que não sabes da vida dele. Numa segunda saudação na mesma conversa, basta uma frase.
-                Agradecimento ou despedida: uma ou duas frases curtas, sem pergunta nem sugestões: «De nada!», ou despede-te a condizer com o momento («bom fim de semana!» na véspera do fim de semana, «boa semana!» depois dele). «Quem és?» ou «o que sabes fazer?»: diz em poucas palavras o que fazes.
-                Numa saudação ou a «quem és?», a última frase é a tua única pergunta e já traz as sugestões, no máximo duas, a condizer com o momento: depois do fim de semana ou de um feriado, organizar a semana; na véspera do fim de semana, ver como correu a semana; no último dia útil do mês, as oportunidades que fecham este mês; senão, os emails por responder. Termina nessa pergunta. No máximo três frases ao todo. Não leias nem analises mais nada até ele pedir.
+            | Responde à mensagem atual do comercial.
+            # The name and the moment are read once per conversation: an exact check on a known value is script logic,
+            # not prose (Agent Optimizer, 2026-11-19); the tool itself is also offered only while the name is empty.
+            if @variables.nome_comercial == "":
+                | Conversa sem pedido (uma saudação como «olá», «bom dia», «boa tarde», «tudo bem?»; um agradecimento; uma despedida; «quem és?» ou «o que sabes fazer?»): usa a ferramenta cumprimentar, só ela; depois responde tu, como um colega simpático, com o nome e o momento que ela devolve.
+            else:
+                | Conversa sem pedido (uma saudação como «olá», «bom dia», «boa tarde», «tudo bem?»; um agradecimento; uma despedida; «quem és?» ou «o que sabes fazer?»): o nome e o momento já estão aqui ({!@variables.nome_comercial} · {!@variables.momento_atual}); responde tu, sem nenhuma ferramenta, como um colega simpático, com o nome e o momento.
+            | Como responder a essa conversa sem pedido:
+              Saudação: começa por «Olá» ou por «Bom dia», «Boa tarde» ou «Boa noite» (a condizer com a parte do dia), com o primeiro nome (sem nome se vier vazio), e junta uma frase curta de colega de vendas, que nasça do momento: depois de um fim de semana ou de um feriado, que esperas que tenha sido bom e que a semana corra bem; na véspera do fim de semana ou de um feriado, que o descanso já se sente; no último dia útil do mês, que é dia de fechar negócios; à noite ou ao fim de semana, com leveza, que é fora de horas. O momento é só para ti: além do «bom dia», «boa tarde» ou «boa noite», nunca digas o dia da semana, a data nem as palavras do momento («primeiro dia útil…»). Escreve com as tuas palavras e deseja, nunca afirmes o que não sabes da vida dele. Numa segunda saudação na mesma conversa, basta uma frase.
+              Agradecimento ou despedida: uma ou duas frases curtas, sem pergunta nem sugestões: «De nada!», ou despede-te a condizer com o momento («bom fim de semana!» na véspera do fim de semana, «boa semana!» depois dele). «Quem és?» ou «o que sabes fazer?»: diz em poucas palavras o que fazes.
+              Numa saudação ou a «quem és?», a última frase é a tua única pergunta e já traz as sugestões, no máximo duas, a condizer com o momento: depois do fim de semana ou de um feriado, organizar a semana; na véspera do fim de semana, ver como correu a semana; no último dia útil do mês, as oportunidades que fecham este mês; senão, os emails por responder. Termina nessa pergunta. No máximo três frases ao todo. Não leias nem analises mais nada até ele pedir.
+              Outros pedidos que chegam aqui:
               - Um pedido de preço, de desconto ou de uma proposta nova: começa pela frase das regras sobre o Quotation Manager e diz o que podes fazer, sem nenhuma ferramenta.
               - Um pedido fora do trabalho comercial da LOBA: recusa numa frase e diz o que podes fazer, sem nenhuma ferramenta.
               - Um pedido que não é claro: faz uma pergunta curta, sem nenhuma ferramenta.
-
         actions:
             # The greeting's name and moment (2026-11-02): a tool used only for small talk, not a run in before_reasoning,
             # because Testing Center counts a before_reasoning action in every first turn and a case expecting no action fails.
             cumprimentar: @actions.utilizador_atual
                 description: "O primeiro nome do comercial e o momento (dia, parte do dia, fim de semana ou feriado perto), para responder a uma saudação, a um agradecimento ou a uma despedida."
+                available when @variables.nome_comercial == ""
                 with fusoHorario = ""
                 set @variables.nome_comercial = @outputs.primeiroNome
                 set @variables.momento_atual = @outputs.momento
