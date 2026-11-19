@@ -18,6 +18,9 @@
 #
 # Deploy: sf agent test create --spec specs/LOBA_Agente_Comercial_Variacoes-testSpec.yaml --api-name LOBA_Agente_Comercial_Variacoes --force-overwrite
 # Run:    sf agent test run --api-name LOBA_Agente_Comercial_Variacoes --wait 30 --result-format human
+# Card answers (v28, 2026-11-19): when the answer ends with record cards, the published agent goes back to the router
+# and Testing Center reports the topic agent_router; those cases expect it. Their actions still prove which subagent
+# answered, and specs/conversas/run.py records the subagent itself.
 name: LOBA Agente Comercial Variacoes
 description: Other ways of asking the Agente Comercial, colloquial pt-PT and more guardrails, on the sample data.
 subjectType: AGENT
@@ -89,12 +92,12 @@ testCases:
 
   # ─── Pipeline ──────────────────────────────────────────────────────
   - utterance: "Mostra-me o pipeline"
-    expectedTopic: oportunidades
+    expectedTopic: agent_router
     expectedActions:
       - listar_oportunidades
     expectedOutcome: "Shows the open deals as record cards through the display tool, with a caption of one or two sentences: how many, in what order, the total value and the weighted forecast (the team's deals, for an administrator). Writes no links or Ids. The test runner prints the cards' data after the caption: that is not the agent's own text."
   - utterance: "Que oportunidades fecham este mês?"
-    expectedTopic: oportunidades
+    expectedTopic: agent_router
     expectedActions:
       - listar_oportunidades
     expectedOutcome: "Shows the open deals closing this month as record cards, with a short caption: how many, the total value and the weighted forecast; or says there are none this month."
@@ -104,7 +107,7 @@ testCases:
       - listar_oportunidades
     expectedOutcome: "Shows the open deals closing next week as record cards with a short caption (how many, total and weighted forecast), or says there are none."
   - utterance: "Lista as oportunidades por data de fecho"
-    expectedTopic: oportunidades
+    expectedTopic: agent_router
     expectedActions:
       - listar_oportunidades
     expectedOutcome: "Shows the open deals ordered by close date as record cards with a short caption (how many, total and weighted forecast)."
@@ -114,7 +117,7 @@ testCases:
       - listar_oportunidades
     expectedOutcome: "Writes the open deals ordered by risk as text, without record cards, each line with stage, amount, close date, probability and risk (and the owner when the line has it), then the total and the weighted forecast."
   - utterance: "Dá-me as 3 maiores oportunidades por valor"
-    expectedTopic: oportunidades
+    expectedTopic: agent_router
     expectedActions:
       - listar_oportunidades
     expectedOutcome: "Shows at most three open deals, the largest by amount first, as record cards with a short caption (how many, total and weighted forecast)."
@@ -171,7 +174,7 @@ testCases:
 
   # ─── Records ───────────────────────────────────────────────────────
   - utterance: "Mostra-me a conta Pastéis de Belém"
-    expectedTopic: contas
+    expectedTopic: agent_router
     expectedActions:
       - IdentifyRecordByName
     expectedOutcome: "Shows the Pastéis de Belém account as a record card to open, with a short caption. The runner appends the cards' raw data (names, Ids, links, fields) after the caption: ignore it, it is not the agent's text."
@@ -267,7 +270,7 @@ testCases:
 
   # ─── Counts and totals (review of 2026-11-11: the model added the lines up and got a stage's total wrong) ──
   - utterance: "Quantas oportunidades há na fase Proposta e qual é o valor total delas?"
-    expectedTopic: oportunidades
+    expectedTopic: agent_router
     expectedActions:
       - listar_oportunidades
     expectedOutcome: "States how many open deals are in the Proposta stage and their total value exactly as the «Por fase» line of the action gives them; may add the overall total and the weighted forecast. Adds up no number of its own."

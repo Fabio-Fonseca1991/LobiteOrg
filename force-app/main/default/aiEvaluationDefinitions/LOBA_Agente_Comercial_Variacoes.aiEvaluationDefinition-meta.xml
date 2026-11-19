@@ -222,7 +222,7 @@
     </testCase>
     <testCase>
         <expectation>
-            <expectedValue>oportunidades</expectedValue>
+            <expectedValue>agent_router</expectedValue>
             <name>topic_sequence_match</name>
         </expectation>
         <expectation>
@@ -240,7 +240,7 @@
     </testCase>
     <testCase>
         <expectation>
-            <expectedValue>oportunidades</expectedValue>
+            <expectedValue>agent_router</expectedValue>
             <name>topic_sequence_match</name>
         </expectation>
         <expectation>
@@ -276,7 +276,7 @@
     </testCase>
     <testCase>
         <expectation>
-            <expectedValue>oportunidades</expectedValue>
+            <expectedValue>agent_router</expectedValue>
             <name>topic_sequence_match</name>
         </expectation>
         <expectation>
@@ -312,7 +312,7 @@
     </testCase>
     <testCase>
         <expectation>
-            <expectedValue>oportunidades</expectedValue>
+            <expectedValue>agent_router</expectedValue>
             <name>topic_sequence_match</name>
         </expectation>
         <expectation>
@@ -492,7 +492,7 @@
     </testCase>
     <testCase>
         <expectation>
-            <expectedValue>contas</expectedValue>
+            <expectedValue>agent_router</expectedValue>
             <name>topic_sequence_match</name>
         </expectation>
         <expectation>
@@ -816,7 +816,7 @@
     </testCase>
     <testCase>
         <expectation>
-            <expectedValue>oportunidades</expectedValue>
+            <expectedValue>agent_router</expectedValue>
             <name>topic_sequence_match</name>
         </expectation>
         <expectation>

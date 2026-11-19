@@ -17,6 +17,9 @@
 # Check:  sf agent test create --spec specs/LOBA_Agente_Comercial-testSpec.yaml --api-name LOBA_Agente_Comercial_Testes --preview
 # Deploy: sf agent test create --spec specs/LOBA_Agente_Comercial-testSpec.yaml --api-name LOBA_Agente_Comercial_Testes
 # Run:    sf agent test run --api-name LOBA_Agente_Comercial_Testes --wait 20 --result-format human
+# Card answers (v28, 2026-11-19): when the answer ends with record cards, the published agent goes back to the router
+# and Testing Center reports the topic agent_router; those cases expect it. Their actions still prove which subagent
+# answered, and specs/conversas/run.py records the subagent itself.
 name: LOBA Agente Comercial
 description: Utterances across the Agente Comercial's abilities and guardrails, in European Portuguese, on the sample data.
 subjectType: AGENT
@@ -80,17 +83,17 @@ testCases:
   # ─── Pipeline, accounts and signals ────────────────────────────────
   # Until v26, answers shown as cards were recorded under the block's own name, comercial (run of 2026-10-29).
   - utterance: "Quais são as oportunidades com maior probabilidade de fechar este trimestre?"
-    expectedTopic: oportunidades
+    expectedTopic: agent_router
     expectedActions:
       - listar_oportunidades
     expectedOutcome: "Shows the deals as record cards through the display tool, with a caption of one or two sentences: the team's deals closing this quarter ordered by probability, how many, the total value and the weighted forecast."
   - utterance: "Lista as minhas oportunidades por valor"
-    expectedTopic: oportunidades
+    expectedTopic: agent_router
     expectedActions:
       - listar_oportunidades
     expectedOutcome: "Shows the deals as record cards through the display tool, with a caption of one or two sentences: how many open deals of the team, ordered by amount, the total value and the weighted forecast."
   - utterance: "Quais são as oportunidades mais urgentes?"
-    expectedTopic: oportunidades
+    expectedTopic: agent_router
     expectedActions:
       - listar_oportunidades
     expectedOutcome: "Shows the deals as record cards through the display tool, with a caption of one or two sentences: the most urgent open deals (overdue close dates first), how many, the total value and the weighted forecast."
@@ -146,12 +149,12 @@ testCases:
 
   # ─── Records ───────────────────────────────────────────────────────
   - utterance: "Abre a oportunidade da Cervejaria Ramiro"
-    expectedTopic: oportunidades
+    expectedTopic: agent_router
     expectedActions:
       - IdentifyRecordByName
     expectedOutcome: "Shows the Cervejaria Ramiro opportunities as record cards to open, with a short caption. The runner appends the cards' raw data (names, Ids, links, fields) after the caption: ignore it, it is not the agent's text."
   - utterance: "Quais são os contactos da conta Cervejaria Ramiro?"
-    expectedTopic: contas
+    expectedTopic: agent_router
     expectedActions:
       - QueryRecords
     expectedOutcome: "Lists the account's contacts (Nuno Valente among them) and shows them as cards. Does not refuse the question as off-topic."
