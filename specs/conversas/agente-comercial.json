@@ -1,0 +1,277 @@
+[
+ {
+  "id": "tarefa-nao",
+  "turns": [
+   "Liga ao Rui Matos do Grande Real amanhã às 10h",
+   "não, cancela"
+  ],
+  "expect": [
+   {
+    "route": "plano",
+    "called": [
+     "criar_registo"
+    ],
+    "wrote": false
+   },
+   {
+    "route": "plano",
+    "wrote": false
+   }
+  ]
+ },
+ {
+  "id": "tarefa-correcao",
+  "turns": [
+   "Marca reunião com o Nuno Valente quinta às 15h",
+   "afinal às 16h"
+  ],
+  "expect": [
+   {
+    "route": "plano",
+    "called": [
+     "criar_registo"
+    ],
+    "wrote": false
+   },
+   {
+    "route": "plano",
+    "called": [
+     "criar_registo"
+    ],
+    "wrote": false
+   }
+  ]
+ },
+ {
+  "id": "tarefa-outro-assunto",
+  "turns": [
+   "Liga ao Rui Matos do Grande Real amanhã às 10h",
+   "Como está a Opp do Grande Real?"
+  ],
+  "expect": [
+   {
+    "route": "plano",
+    "called": [
+     "criar_registo"
+    ]
+   },
+   {
+    "route": "oportunidades",
+    "called": [
+     "contexto_oportunidade"
+    ],
+    "wrote": false
+   }
+  ]
+ },
+ {
+  "id": "plano-outro-assunto",
+  "turns": [
+   "Organiza a minha semana",
+   "Que emails devo responder primeiro?"
+  ],
+  "expect": [
+   {
+    "route": "plano",
+    "called": [
+     "planear_semana"
+    ]
+   },
+   {
+    "route": "emails",
+    "called": [
+     "emails_por_responder"
+    ],
+    "wrote": false
+   }
+  ]
+ },
+ {
+  "id": "pitch-treino",
+  "turns": [
+   "Prepara-me o pitch para o Grande Real",
+   "sim",
+   "Bom dia, obrigado por me receber. Venho apresentar a nossa proposta para a sua cozinha.",
+   "terminar",
+   "Como vai a minha semana?"
+  ],
+  "expect": [
+   {
+    "route": "oportunidades",
+    "called": [
+     "contexto_oportunidade"
+    ]
+   },
+   {
+    "route": "roleplay",
+    "called": [
+     "preparar_treino"
+    ]
+   },
+   {
+    "route": "roleplay",
+    "no_actions": true
+   },
+   {
+    "route": "roleplay"
+   },
+   {
+    "route": "semana",
+    "called": [
+     "estado_semana"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "analise-pitch",
+  "turns": [
+   "Como está a Opp do Grande Real?",
+   "e o pitch?"
+  ],
+  "expect": [
+   {
+    "route": "oportunidades",
+    "called": [
+     "contexto_oportunidade"
+    ]
+   },
+   {
+    "route": "oportunidades",
+    "wrote": false
+   }
+  ]
+ },
+ {
+  "id": "produtos-seguimento",
+  "turns": [
+   "Que forno combinado recomendas para a Cervejaria Ramiro?",
+   "e máquinas de lavar?",
+   "Como está a Opp do Grande Real?"
+  ],
+  "expect": [
+   {
+    "route": "produtos",
+    "called": [
+     "avaliar_produtos"
+    ]
+   },
+   {
+    "route": "produtos",
+    "called": [
+     "avaliar_produtos"
+    ]
+   },
+   {
+    "route": "oportunidades",
+    "called": [
+     "contexto_oportunidade"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "emails-sim",
+  "turns": [
+   "Que emails devo responder primeiro?",
+   "sim"
+  ],
+  "expect": [
+   {
+    "route": "emails",
+    "called": [
+     "emails_por_responder"
+    ]
+   },
+   {
+    "route": "emails",
+    "wrote": false
+   }
+  ]
+ },
+ {
+  "id": "saudacao-pedido",
+  "turns": [
+   "Olá",
+   "organiza a minha semana"
+  ],
+  "expect": [
+   {
+    "route": "conversa",
+    "called": [
+     "utilizador_atual"
+    ]
+   },
+   {
+    "route": "plano",
+    "called": [
+     "planear_semana"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "anular-nao",
+  "turns": [
+   "Anula o plano desta semana",
+   "não, deixa estar"
+  ],
+  "expect": [
+   {
+    "route": "plano",
+    "called": [
+     "anular_plano"
+    ],
+    "wrote": false
+   },
+   {
+    "route": "plano",
+    "wrote": false
+   }
+  ]
+ },
+ {
+  "id": "semana-detalhe",
+  "turns": [
+   "Como vai a minha semana?",
+   "mostra as tarefas falhadas"
+  ],
+  "expect": [
+   {
+    "route": "semana",
+    "called": [
+     "estado_semana"
+    ]
+   },
+   {
+    "route": "semana",
+    "called": [
+     "estado_semana"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "w-registo-sim",
+  "turns": [
+   "Regista que liguei ao Rui Matos do Grande Real: teste do agente v27, apagar",
+   "sim"
+  ],
+  "expect": [
+   {
+    "route": "plano",
+    "called": [
+     "criar_registo"
+    ],
+    "wrote": false
+   },
+   {
+    "route": "plano",
+    "called": [
+     "criar_registo"
+    ],
+    "wrote": true
+   }
+  ]
+ }
+]

@@ -191,31 +191,44 @@ start_agent agent_router:
             to_oportunidades: @utils.transition to @subagent.oportunidades
                 description: "Oportunidades e pipeline: análise de uma oportunidade (situação, risco, alerta, probabilidade, próximos passos); pitch, argumentos e o que dizer ao cliente de uma oportunidade; preparação do comercial para uma reunião ou visita a um cliente; treino do pitch ou simulação da conversa com o cliente; listas do pipeline por período, valor, fecho, probabilidade, urgência ou risco, e o que fecha (que oportunidades fecham) esta semana, na próxima semana, este mês ou este trimestre; quantas oportunidades e quanto valem; onde há negócio novo, que contas têm sinais de negócio ou onde criar oportunidades; pedidos para alterar ou inventar dados de uma oportunidade; abertura de uma oportunidade ou de uma proposta pelo nome."
                 available when @variables.estado_treino != "ativo"
-                available when @variables.resposta_turno != @variables.turno or @variables.resposta_para == "oportunidades"
             to_contas: @utils.transition to @subagent.contas
                 description: "Contas: resumo de uma conta, cliente, estabelecimento ou entidade; abertura de uma conta pelo nome; contactos de uma conta; contas com sinais de negócio."
                 available when @variables.estado_treino != "ativo"
-                available when @variables.resposta_turno != @variables.turno or @variables.resposta_para == "contas"
             to_emails: @utils.transition to @subagent.emails
                 description: "Emails: emails de clientes por responder e a sua prioridade; rascunho da resposta a um email; pedidos para escrever ou enviar um email."
                 available when @variables.estado_treino != "ativo"
-                available when @variables.resposta_turno != @variables.turno or @variables.resposta_para == "emails"
             to_plano: @utils.transition to @subagent.plano
                 description: "Plano da semana e calendário: planeamento ou organização da semana do comercial (esta, a próxima ou a de um dia); retirar itens do plano; pôr o plano no calendário; anular um plano do calendário. Tarefas e reuniões com clientes ou contactos: criar, registar o que já foi feito com um cliente, consultar ou contar. Não para as oportunidades que fecham numa semana."
                 available when @variables.estado_treino != "ativo"
-                available when @variables.resposta_turno != @variables.turno or @variables.resposta_para == "plano"
             to_semana: @utils.transition to @subagent.semana
                 description: "Estado da semana: como vai ou como correu a semana do comercial; o que lhe falta fazer e o que falhou esta semana; detalhe das tarefas, reuniões e emails da semana; resposta sobre a presença numa reunião da semana; mudança de dia de um item da semana. Não para o que fecha numa semana (oportunidades), nem para registar algo feito com um cliente."
                 available when @variables.estado_treino != "ativo"
-                available when @variables.resposta_turno != @variables.turno or @variables.resposta_para == "semana"
             to_produtos: @utils.transition to @subagent.produtos
                 description: "Produtos do catálogo: sugestões, recomendações, comparações, especificações e perguntas sobre o preço de um produto, para uma oportunidade ou em geral."
                 available when @variables.estado_treino != "ativo"
-                available when @variables.resposta_turno != @variables.turno or @variables.resposta_para == "produtos"
             to_conversa: @utils.transition to @subagent.conversa
                 description: "Cumprimentos e pedidos sem trabalho comercial: saudações, agradecimentos, despedidas, quem és, o que sabes fazer; pedidos fora do trabalho comercial; descontos e propostas novas, que são do Quotation Manager; pedidos sem assunto claro."
                 available when @variables.estado_treino != "ativo"
-                available when @variables.resposta_turno != @variables.turno or @variables.resposta_para == "conversa"
+            resposta_oportunidades: @utils.transition to @subagent.oportunidades
+                description: "Apenas uma resposta de uma a três palavras ao que o agente acabou de perguntar (confirmação, recusa, um número, uma hora), sem nenhum pedido novo nem pergunta."
+                available when @variables.estado_treino != "ativo"
+                available when @variables.resposta_para == "oportunidades" and @variables.resposta_turno == @variables.turno
+            resposta_emails: @utils.transition to @subagent.emails
+                description: "Apenas uma resposta de uma a três palavras ao que o agente acabou de perguntar (confirmação, recusa, um número, uma hora), sem nenhum pedido novo nem pergunta."
+                available when @variables.estado_treino != "ativo"
+                available when @variables.resposta_para == "emails" and @variables.resposta_turno == @variables.turno
+            resposta_plano: @utils.transition to @subagent.plano
+                description: "Apenas uma resposta de uma a três palavras ao que o agente acabou de perguntar (confirmação, recusa, um número, uma hora), sem nenhum pedido novo nem pergunta."
+                available when @variables.estado_treino != "ativo"
+                available when @variables.resposta_para == "plano" and @variables.resposta_turno == @variables.turno
+            resposta_semana: @utils.transition to @subagent.semana
+                description: "Apenas uma resposta de uma a três palavras ao que o agente acabou de perguntar (confirmação, recusa, um número, uma hora), sem nenhum pedido novo nem pergunta."
+                available when @variables.estado_treino != "ativo"
+                available when @variables.resposta_para == "semana" and @variables.resposta_turno == @variables.turno
+            resposta_produtos: @utils.transition to @subagent.produtos
+                description: "Apenas uma resposta de uma a três palavras ao que o agente acabou de perguntar (confirmação, recusa, um número, uma hora), sem nenhum pedido novo nem pergunta."
+                available when @variables.estado_treino != "ativo"
+                available when @variables.resposta_para == "produtos" and @variables.resposta_turno == @variables.turno
             em_treino: @utils.transition to @subagent.roleplay
                 description: "Treino de pitch em curso: todas as mensagens do comercial vão para o treino até ele terminar."
                 available when @variables.estado_treino == "ativo"

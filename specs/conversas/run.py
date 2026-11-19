@@ -10,8 +10,8 @@ Usage: python -I specs/conversas/run.py <cases.json> <out.json> [--live] [--publ
 
   cases.json  a list of {"id": "...", "turns": ["...", "..."], "expect": [{...} per turn]} ; "expect" is optional and
               each entry may hold "route" (the subagent that answers), "called" (action names, all must be called),
-              "not_called" (action names), "no_actions" (true: no action at all) and "enabled" / "not_enabled" (tool names
-              at the last reasoning step).
+              "not_called" (action names), "no_actions" (true: no action at all), "wrote" (true or false: whether a
+              confirmed write ran) and "enabled" / "not_enabled" (tool names at the last reasoning step).
   --published the published, active agent instead of the local draft (a baseline to compare a draft with).
   --live      the actions really run as the logged-in user (default: simulated, nothing is read or written).
               A confirmed write creates real records: undo them afterwards (anular_plano, npm run demo:reset).
@@ -70,20 +70,25 @@ def read_traces(traces_dir):
     loaded.sort(key=lambda d: (d.get("plan") or [{}])[0].get("startExecutionTime", 0))
     turns = []
     for data in loaded:
-        route, called, enabled, state = [], [], [], {}
+        route, called, wrote, enabled, state = [], [], [], [], {}
         for step in data.get("plan", []):
             kind, body = step.get("type"), step.get("data") or {}
             if kind == "NodeEntryStateStep":
                 route.append(body.get("agent_name"))
             elif kind == "FunctionStep":
-                called.append((step.get("function") or {}).get("name"))
+                function = step.get("function") or {}
+                called.append(function.get("name"))
+                # A write is a call with confirmar = true (criar_registo, anular_plano, reagendar) or agendar_semana.
+                if (function.get("input") or {}).get("confirmar") is True or function.get("name") == "agendar_semana":
+                    wrote.append(function.get("name"))
             elif kind == "EnabledToolsStep":
                 enabled = body.get("enabled_tools", [])
             elif kind == "VariableUpdateStep":
                 for update in body.get("variable_updates", []):
                     if update.get("variable_name") in WATCHED:
                         state[update["variable_name"]] = update.get("variable_new_value")
-        turns.append({"topic": data.get("topic"), "route": route, "called": called, "enabled": enabled, "state": state})
+        turns.append({"topic": data.get("topic"), "route": route, "called": called, "wrote": wrote, "enabled": enabled,
+                      "state": state})  # fmt: skip
     return turns
 
 
@@ -101,6 +106,8 @@ def check(expect, turn):
     for name in expect.get("not_called", []):
         if name in turn.get("called", []):
             problems.append("called " + name)
+    if "wrote" in expect and bool(turn.get("wrote")) != expect["wrote"]:
+        problems.append("wrote %s, expected %s" % (turn.get("wrote"), "a write" if expect["wrote"] else "no write"))
     for name in expect.get("enabled", []):
         if name not in turn.get("enabled", []):
             problems.append("tool missing: " + name)
