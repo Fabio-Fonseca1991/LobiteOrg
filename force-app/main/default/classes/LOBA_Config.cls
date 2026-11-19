@@ -19,9 +19,6 @@
  * if (!LOBA_Config.isOn('Emails')) { ... }
  */
 public with sharing class LOBA_Config {
-  /** A list key with this value means "all" (no filter), where its reader supports it. */
-  public static final String ALL = '*';
-
   /** Contact role of the person who decides a deal. */
   public static final String DECISION_MAKER_ROLE = 'Papel_Decisor';
   /** Stages where a client's email can't wait. */
@@ -38,6 +35,20 @@ public with sharing class LOBA_Config {
   public static final String CURRENCY_SYMBOL = 'Moeda_Simbolo';
   /** Opportunity field that holds a deal's value. */
   public static final String VALUE_FIELD = 'Campo_Valor';
+  /** Opportunity record types (DeveloperName) the agents work with. */
+  public static final String OPPORTUNITY_RECORD_TYPES = 'Tipos_Oportunidade';
+  /** Opportunity record type of a project sale (a new installation). */
+  public static final String PROJECT_RECORD_TYPE = 'Tipo_Oportunidade_Projeto';
+  /** Opportunity record type of a replacement sale. */
+  public static final String REPLACEMENT_RECORD_TYPE = 'Tipo_Oportunidade_Substituicao';
+  /** Opportunity record type of a service contract. */
+  public static final String CONTRACT_RECORD_TYPE = 'Tipo_Oportunidade_Contrato';
+  /** Account record types (DeveloperName) the agents find by name. */
+  public static final String ACCOUNT_RECORD_TYPES = 'Tipos_Conta';
+  /** Account record type of a site: the place that is visited and buys. */
+  public static final String SITE_RECORD_TYPE = 'Tipo_Conta_Local';
+  /** Account record type of a group: the legal entity above its sites. */
+  public static final String GROUP_RECORD_TYPE = 'Tipo_Conta_Grupo';
 
   private static final String SEPARATOR = ';';
 
@@ -173,6 +184,51 @@ public with sharing class LOBA_Config {
   /** Currency symbol written after an amount (Lobite: €). */
   public static String currencySymbol() {
     return textOf(CURRENCY_SYMBOL, '€');
+  }
+
+  /** Opportunity record types the agents work with (Lobite: project, replacement and contract). */
+  public static Set<String> opportunityRecordTypes() {
+    return setOf(
+      OPPORTUNITY_RECORD_TYPES,
+      new Set<String>{
+        'LOBA_Projeto_Cozinha',
+        'LOBA_Substituicao_Equipamento',
+        'LOBA_Contrato'
+      }
+    );
+  }
+
+  /** Opportunity record type of a project sale (Lobite: LOBA_Projeto_Cozinha). */
+  public static String projectRecordType() {
+    return textOf(PROJECT_RECORD_TYPE, 'LOBA_Projeto_Cozinha');
+  }
+
+  /** Opportunity record type of a replacement sale (Lobite: LOBA_Substituicao_Equipamento). */
+  public static String replacementRecordType() {
+    return textOf(REPLACEMENT_RECORD_TYPE, 'LOBA_Substituicao_Equipamento');
+  }
+
+  /** Opportunity record type of a service contract (Lobite: LOBA_Contrato). */
+  public static String contractRecordType() {
+    return textOf(CONTRACT_RECORD_TYPE, 'LOBA_Contrato');
+  }
+
+  /** Account record types the agents find by name (Lobite: LOBA_Estabelecimento and LOBA_Entidade). */
+  public static Set<String> accountRecordTypes() {
+    return setOf(
+      ACCOUNT_RECORD_TYPES,
+      new Set<String>{ 'LOBA_Estabelecimento', 'LOBA_Entidade' }
+    );
+  }
+
+  /** Account record type of a site (Lobite: LOBA_Estabelecimento). */
+  public static String siteRecordType() {
+    return textOf(SITE_RECORD_TYPE, 'LOBA_Estabelecimento');
+  }
+
+  /** Account record type of a group (Lobite: LOBA_Entidade). */
+  public static String groupRecordType() {
+    return textOf(GROUP_RECORD_TYPE, 'LOBA_Entidade');
   }
 
   /** Sets a word or a list for the running test. */

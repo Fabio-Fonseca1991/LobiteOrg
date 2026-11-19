@@ -50,6 +50,61 @@ public with sharing class LOBA_ConfigVerificar {
       values(Account.Type),
       'tipo de conta'
     );
+    Set<String> dealTypes = Schema.SObjectType.Opportunity.getRecordTypeInfosByDeveloperName()
+      .keySet();
+    Set<String> accountTypes = Schema.SObjectType.Account.getRecordTypeInfosByDeveloperName()
+      .keySet();
+    String dealType = 'tipo de registo de oportunidade';
+    String accountType = 'tipo de registo de conta';
+    checkEach(
+      found,
+      LOBA_Config.OPPORTUNITY_RECORD_TYPES,
+      LOBA_Config.opportunityRecordTypes(),
+      dealTypes,
+      dealType
+    );
+    checkEach(
+      found,
+      LOBA_Config.PROJECT_RECORD_TYPE,
+      new Set<String>{ LOBA_Config.projectRecordType() },
+      dealTypes,
+      dealType
+    );
+    checkEach(
+      found,
+      LOBA_Config.REPLACEMENT_RECORD_TYPE,
+      new Set<String>{ LOBA_Config.replacementRecordType() },
+      dealTypes,
+      dealType
+    );
+    checkEach(
+      found,
+      LOBA_Config.CONTRACT_RECORD_TYPE,
+      new Set<String>{ LOBA_Config.contractRecordType() },
+      dealTypes,
+      dealType
+    );
+    checkEach(
+      found,
+      LOBA_Config.ACCOUNT_RECORD_TYPES,
+      LOBA_Config.accountRecordTypes(),
+      accountTypes,
+      accountType
+    );
+    checkEach(
+      found,
+      LOBA_Config.SITE_RECORD_TYPE,
+      new Set<String>{ LOBA_Config.siteRecordType() },
+      accountTypes,
+      accountType
+    );
+    checkEach(
+      found,
+      LOBA_Config.GROUP_RECORD_TYPE,
+      new Set<String>{ LOBA_Config.groupRecordType() },
+      accountTypes,
+      accountType
+    );
     checkBusinessHours(found);
     checkTimeZone(found);
     return found;
@@ -62,8 +117,13 @@ public with sharing class LOBA_ConfigVerificar {
     Set<String> existing,
     String what
   ) {
+    // Compared without case: the platform matches record type names and picklist values that way too.
+    Set<String> known = new Set<String>();
+    for (String value : existing) {
+      known.add(value.toLowerCase());
+    }
     for (String value : configured) {
-      if (!existing.contains(value)) {
+      if (!known.contains(value.toLowerCase())) {
         found.add(
           key +
             ': «' +

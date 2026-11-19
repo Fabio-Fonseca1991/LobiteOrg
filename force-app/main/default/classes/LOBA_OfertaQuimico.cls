@@ -6,7 +6,11 @@
  */
 public with sharing class LOBA_OfertaQuimico {
   public static final String GIFT = 'Oferta';
-  private static final String RT_REPLACEMENT = 'LOBA_Substituicao_Equipamento';
+  private static String RT_REPLACEMENT {
+    get {
+      return LOBA_Config.replacementRecordType();
+    }
+  }
   private static final String PREMIUM = 'Premium';
   private static final String EQUIPMENT = 'Equipamento';
 

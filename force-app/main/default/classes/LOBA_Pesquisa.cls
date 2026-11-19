@@ -16,10 +16,11 @@ public with sharing class LOBA_Pesquisa {
   public static final Integer MIN_WORD_LENGTH = 3;
 
   private static final Integer MAX_ROWS = 500;
-  private static final Set<String> ACCOUNT_RECORD_TYPES = new Set<String>{
-    'LOBA_Estabelecimento',
-    'LOBA_Entidade'
-  };
+  private static Set<String> ACCOUNT_RECORD_TYPES {
+    get {
+      return LOBA_Config.accountRecordTypes();
+    }
+  }
   private static final Map<String, String> PLAIN_LETTERS = new Map<String, String>{
     'á' => 'a',
     'à' => 'a',

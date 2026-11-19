@@ -27,6 +27,26 @@ private class LOBA_ConfigTest {
     Assert.areEqual('Europe/Lisbon', LOBA_Config.timeZoneId());
     Assert.areEqual('Europe/Lisbon', LOBA_Config.timeZone().getID());
     Assert.areEqual('€', LOBA_Config.currencySymbol());
+    Assert.areEqual(
+      new Set<String>{
+        'LOBA_Projeto_Cozinha',
+        'LOBA_Substituicao_Equipamento',
+        'LOBA_Contrato'
+      },
+      LOBA_Config.opportunityRecordTypes()
+    );
+    Assert.areEqual('LOBA_Projeto_Cozinha', LOBA_Config.projectRecordType());
+    Assert.areEqual(
+      'LOBA_Substituicao_Equipamento',
+      LOBA_Config.replacementRecordType()
+    );
+    Assert.areEqual('LOBA_Contrato', LOBA_Config.contractRecordType());
+    Assert.areEqual(
+      new Set<String>{ 'LOBA_Estabelecimento', 'LOBA_Entidade' },
+      LOBA_Config.accountRecordTypes()
+    );
+    Assert.areEqual('LOBA_Estabelecimento', LOBA_Config.siteRecordType());
+    Assert.areEqual('LOBA_Entidade', LOBA_Config.groupRecordType());
     Assert.areEqual('x', LOBA_Config.textOf('Chave_Que_Nao_Existe', 'x'));
     Assert.areEqual(7, LOBA_Config.integerOf('Chave_Que_Nao_Existe', 7));
     Assert.areEqual(2.5, LOBA_Config.decimalOf('Chave_Que_Nao_Existe', 2.5));

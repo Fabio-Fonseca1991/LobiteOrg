@@ -19,7 +19,11 @@ public with sharing class LOBA_Pitch {
   public static final String STAGE_RENEWAL = 'Renovação';
   public static final String CLOSED_TEXT = 'PITCH — oportunidade fechada: sem pitch';
 
-  private static final String RT_PROJECT = 'LOBA_Projeto_Cozinha';
+  private static String RT_PROJECT {
+    get {
+      return LOBA_Config.projectRecordType();
+    }
+  }
   private static final String COMPETITION = 'Concorrência';
   private static final String EX_CLIENT = 'Ex-cliente';
   private static final String IN_PERSON = 'Presencial';

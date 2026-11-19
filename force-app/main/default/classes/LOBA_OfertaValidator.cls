@@ -6,7 +6,11 @@
  * writes records or exposes the queried catalogue/customer history to callers.
  */
 public without sharing class LOBA_OfertaValidator {
-  private static final String REPLACEMENT = 'LOBA_Substituicao_Equipamento';
+  private static String REPLACEMENT {
+    get {
+      return LOBA_Config.replacementRecordType();
+    }
+  }
   private static final List<Schema.SObjectField> FIELDS = new List<Schema.SObjectField>{
     QuoteLineItem.QuoteId,
     QuoteLineItem.PricebookEntryId,

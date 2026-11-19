@@ -14,8 +14,16 @@ public with sharing class LOBA_PropostaContexto {
    * the agent and the page say the same (Fábio, 2026-10-29: the agent said «rascunho» while the path said Draft).
    */
   public static final Map<String, String> ESTADO = statusLabels();
-  private static final String RT_CONTRACT = 'LOBA_Contrato';
-  private static final String RT_PROJECT = 'LOBA_Projeto_Cozinha';
+  private static String RT_CONTRACT {
+    get {
+      return LOBA_Config.contractRecordType();
+    }
+  }
+  private static String RT_PROJECT {
+    get {
+      return LOBA_Config.projectRecordType();
+    }
+  }
   private static final String SEP = ' · ';
   private static final String QUOTE_DRAFT = 'Draft';
 

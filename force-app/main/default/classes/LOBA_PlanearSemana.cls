@@ -12,7 +12,11 @@
  * "Tira a 3 e a 7" → remover "3, 7", planoAnterior = the plan JSON returned before
  */
 public with sharing class LOBA_PlanearSemana {
-  private static final String ESTABLISHMENT = 'LOBA_Estabelecimento';
+  private static String ESTABLISHMENT {
+    get {
+      return LOBA_Config.siteRecordType();
+    }
+  }
   private static final Integer PURCHASE_DAYS = 365;
   /** Fridays (index 4) and weekends plan the next week. */
   private static final Integer FIRST_DAY_OF_NEXT_WEEK = 4;
