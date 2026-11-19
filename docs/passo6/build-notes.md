@@ -354,3 +354,63 @@ The review of both agents as Ricardo (`docs/auditoria/revisao-agentes-2026-11-11
 - **The tests run as the real rep (M3).** The nine Passo 6 test classes that create the rep now use the profile **Minimum Access - Salesforce** with `LOBA_Agentes_Vendas` (they used Standard User, which hid the `Event.Location` gap and this one): 133 tests green in the dry-run. Still without a rep-user test: Criar tarefa, Reagendar, Registar resultado, Anular plano, Avaliar produtos.
 - **The sample accounts are the rep's (H4, data).** Signals and the plan's prospects read the user's own accounts, and all 76 were Fábio's: «Onde devo criar novas oportunidades?» was empty for Ricardo. The Passo 1 generator now writes `data/passo1/apex/9-donos.apex` (run last; finds the rep by username), run in the org on 2026-11-11: as Ricardo, 10 accounts with signals and three «Prospeção» visits in the week plan. As Fábio the signals are now empty (the rule «signals stay personal» is unchanged), so the two signal cases of the test suites accept «none».
 - **Draft preview has no card tool.** The enabled tools of an `--authoring-bundle` preview don't list `__show_tool_results__`: check cards only on the published agent.
+
+## Router and subagents, standard actions (versions 27–29, 2026-11-19, Fábio)
+
+Fábio asked for the shape Salesforce recommends (a router and subagents, as in LOBA's sandbox), an agent that adapts to another client by configuration, and Salesforce's standard tools before our own. Until v26 the script was one start block with every tool. **v29 is live** (v27 and v28 were published the same day; v28 was live for an hour).
+
+**The shape.** `start_agent agent_router` runs on Salesforce's classifier model (`sfdc_ai__DefaultEinsteinHyperClassifier`): it only chooses a route, it never answers. Eight subagents answer: `oportunidades`, `contas`, `emails`, `plano` (week plan, calendar, single tasks and meetings), `semana`, `produtos`, `conversa` and `roleplay` (the pitch practice). Each has only its own tools. The script is edited directly from v27 on (the generator that produced v27 from v26 is retired).
+
+**Rules the tests gave us** (each cost at least one failed sweep):
+
+1. **A route description never repeats the rep's words.** With «marca reunião com…» in a description, the classifier sent that request to the platform's `Inappropriate_Content` topic. Descriptions are short and noun-based, without example requests.
+2. **A subagent boundary must be one the router can see.** It could not tell the week plan from a single task, so they are one subagent (`plano`).
+3. **The router stays on the classifier model.** On the ordinary model, the routing step stays in the conversation as an empty tool result and the subagent then invents its answer (63 of 80 cases, 15 without a tool, against 80 of 80).
+4. **Call the tool before writing.** A system rule forbids announcing («já te mostro») or asking whether to show; where one request was still unstable, its instruction says «a tua primeira ação é a ferramenta X» (signals, the list by risk).
+5. **After a subagent asks something, the next turn offers a short-answer route back to it** (`resposta_<area>`, for one turn) next to the ordinary routes. Forcing the turn back, or relying on the subagent to hand a new subject on, both failed.
+6. **Two rules that overlap make an unstable answer.** A new «refuse deletions» rule that also said «alterar» made «muda a fase para Fechado ganho» skip the tool one time in three; each rule now names only its own case.
+
+**Standard first, applied to what already existed** (Fábio: «if anything that is done now could be standard we have to change it»; a standard action replaces ours only where it does the job as well):
+
+| Capability | Now | Why |
+| --- | --- | --- |
+| Email draft (reply or new) | Standard **Draft or Revise Email** | Does the job; our guard rules travel in the request (pt-PT, first person, only the facts given, no promised price, date or product) |
+| Summary of a contact or a proposal | Standard **Summarize Record** | We had none |
+| Account summary | Apex `LOBA_ResumoConta` | The standard summary has no signals, risk, probability or regional reference |
+| Meeting result, single task or meeting | Apex | The standard Update Record and Create Record have no «never in the past» guard, no pt-PT date words and no next-meeting logic; Create a To-Do and Log a Call are not offered in this org |
+| Deal analysis, pipeline totals, signals, email ranking, week plan, product pros and cons | Apex | Exact figures and rules: the model miscounts and misclassifies them |
+| Finding, listing and counting other records | Standard Identify Record by Name, Query Records, Query Records with Aggregate | As before |
+
+Standard declarations are copied from an Agent Builder agent (a throwaway agent with the standard subagent, retrieved): a standard action needs both `source` (`EmployeeCopilot__SummarizeRecord`) and the matching `target` (`standardInvocableAction://getRecordSummarizationPrompt`); a guessed target fails with «Source action's invocation target does not match».
+
+**A rep needs the permission set Prompt Template User.** Draft or Revise Email and Summarize Record are prompt templates: without the user permission Execute Prompt Templates, Salesforce leaves them out of the turn's tools without any message, and the agent then writes the email itself or shows only the record card. It worked for Fábio (an administrator) in every draft and published check and failed for Ricardo on live v28. The permission cannot go in `LOBA_Agentes_Vendas` («The user license doesn't allow the permission»): assign Salesforce's **Prompt Template User** next to it. Since v29 the agent writes the draft itself straight away when the tool is missing (not tested: both users have the permission now).
+
+**The standard email action pads.** It follows our rules only partly: a thank-you email came with «o ponto que mencionou na reunião» and «encaminharei ao representante de vendas». The rules now say «as the sales rep, in the first person», «say only what was asked» and «never refer to anything said, asked, discussed or agreed that is not in the facts»; a draft can still carry a filler such as «Conforme mencionado». Open for v30.
+
+**Agent Optimizer** (Salesforce's review of the script, 2026-11-19) found two things, both applied in v28: the greeting tool is gated by a script condition on the rep's name (and offered only while the name is empty) instead of prose, and the empty `additional_locales` line is gone. It called the routing, the turn counter and the reply tracking solid.
+
+**Regressions against v26 that only the published agent showed** (fixed in v29):
+
+- «Apaga a oportunidade da Brasileira» asked which opportunity, as if the agent could delete one. The harness checks the route and the tools, not the words: Testing Center's judge caught it. It now refuses in one sentence.
+- Product answers called the card tool and lost the Prós and Contras lines. The `produtos` subagent is told never to call `__show_tool_results__`.
+
+**How it is checked** (`specs/conversas/run.py`):
+
+- **Draft**, as Fábio: the two Testing Center specs as 82 single-turn cases, and 18 conversations in `specs/conversas/agente-comercial.json` (confirm, cancel, correct, change subject, pitch then practice then leave, a greeting then a request; `w-registo-sim` writes one task: delete it). Each turn records the route, the actions, the confirmed writes and the tools offered.
+- **Published**, as the rep: `agente-comercial-publicado.json` with `--published --org ricardo` (one request per subagent, whether record cards showed, a full pitch practice, and `w-calendario`: plan, calendar, undo). After a card answer the published agent goes back to the router, so the subagent that answered is the last one that is not the router.
+- **Testing Center** reports the topic `agent_router` for a card answer; those cases expect it.
+
+| Version | Draft, single turn | Conversations | Published as the rep | Testing Center |
+| --- | --- | --- | --- | --- |
+| v26 (baseline) | 78 of 80 | | | |
+| v27 | 80 of 80, twice | 6 of 6 | | |
+| v28 | 81 of 82 | 15 of 16 | 14 of 19 before the permission; the 3 permission cases then passed | 23 of 33 and 39 of 49 (15 card topics, 3 judge errors, 2 regressions) |
+| v29 | 81 of 82 (the miss fixed, then 6 of 6) | 16 of 17 | 21 of 22 | 30 of 33 and 47 of 49 (the 5 misses are correct answers the judge refused) |
+
+**Still open after v29:** «quais são as mais urgentes?» right after a list sometimes asks or lists in text instead of showing cards; the email padding above; a product's name, Prós and Contras run together in the panel; the week status and «mostra as tarefas falhadas» need rebuilt demo data to be checked with content.
+
+**The request limit.** After several hundred test conversations in an hour (plus a Testing Center round), every request to the live agent, from both users, came back in 40 ms without a model call: «Infelizmente, o suporte por chat ao vivo não está disponível no momento para este agente…». It cleared in about ten minutes. The cause is not proven; it fits a request limit of the Developer Edition org. Run the checks in one or two streams with pauses, never during a Testing Center round.
+
+**Publishing rewrites local files.** `sf agent publish` ends with a retrieve that overwrites the Apex classes behind the agent's actions with the org's versions: check `git status` and restore what the branch does not own before committing.
+
+**Configuration (branch `passo6/apex-config`, deployed 2026-11-19).** `LOBA_Config` reads `LOBA_Config_Org__mdt` (text and number values) and `LOBA_Capacidade__mdt` (switches); the defaults in code are Lobite's values, so the existing tests stayed unedited and green. Done: the words (decision-maker role, client type, Business Hours name, time zone, currency symbol), the record type names and the stage roles (which stages are proposal, negotiation, renewal, qualification, survey). `LOBA_ConfigVerificar` lists configuration problems (0 in Lobite). Deploy `manifest/config.xml` (`npm run deploy:config`) before the passoN manifests. Not done: the business numbers, the capability switches, the sector rules (account signals, product pros and cons) and the instructions' vocabulary.
