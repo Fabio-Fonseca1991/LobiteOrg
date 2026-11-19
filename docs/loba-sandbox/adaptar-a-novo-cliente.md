@@ -84,6 +84,29 @@ function Get-SfFields($object) {
 }
 ```
 
+### 2.0 First of all: can the org create employee agents?
+
+Both assistants are **employee agents** (`agent_type: "AgentforceEmployeeAgent"`): they run as the logged-in rep, so
+Salesforce's own sharing decides what the agent sees and who creates each record. Check this before anything else,
+because no permission or deploy can make up for it.
+
+1. In the client org: Agentforce Studio (or Setup → Agentforce Agents) → **New Agent**. The template list must offer
+   **Agentforce Employee Agent**. A template marked "In the Works" is not available to that org.
+2. Ask the client how they pay for Agentforce. **Employee agents need Flex Credits.** An org that does not use Flex
+   Credits cannot create them.
+3. List what exists: `sf data query --target-org <alias> --query "SELECT DeveloperName, Type, AgentType FROM BotDefinition"`.
+   Our type shows as `AgentforceEmployeeAgent`. `Employee` is only the built-in default assistant, and
+   `EinsteinServiceAgent` is a service agent.
+
+What it looks like when the type is missing (LOBA's sandbox `agentsdev`, November 2026): the script validates and
+deploys, the builder's preview answers "Something went wrong", and **Commit Version** fails with «Looks like you
+don't have access to agent templates associated with the AgentforceEmployeeAgent agent type». It reads like a
+permission problem and is not one: we gave the builder every Agentforce permission set before finding the cause.
+
+If the client cannot enable it: a service agent (no `agent_type`, an `access.default_agent_user`) runs as its own
+agent user in a messaging channel. That is a demo stand-in at most for the sales assistant, which mostly reads, and
+not an option for the proposals assistant, whose writes and approvals depend on acting as the rep.
+
 ### 2.1 The org itself
 
 ```powershell
