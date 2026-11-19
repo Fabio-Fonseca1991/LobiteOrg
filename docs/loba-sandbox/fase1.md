@@ -34,6 +34,15 @@ standard layouts, profiles) is never deployed there.
 Not in Phase 1: week plan, pitch and practice, risk and estimated probability, account summary, signals, products
 (Phase 2: deal analysis and risk; Phase 3: proposals assistant).
 
+### Blocker in agentsdev: no employee agents without Flex Credits (found 2026-11-19)
+
+The agent cannot be previewed, committed or published in `agentsdev`. LOBA's sandbox does not use Flex Credits, and
+employee agents (`agent_type: "AgentforceEmployeeAgent"`, which this agent and the proposals assistant both are)
+need them. Signs: the **New Agent** screen has no "Agentforce Employee Agent" template, and **Commit Version**
+answers «Looks like you don't have access to agent templates associated with the AgentforceEmployeeAgent agent
+type». No permission set fixes it. Until LOBA enables the type, everything up to step 2 below is done (code
+deployed, 224 of 224 tests passing) and step 3 (publish and activate) cannot be.
+
 ### Shape of the agent (router-first, 2026-11-18)
 
 Salesforce's Agent Script guidance makes one block the default and asks for a router with subagents when an agent has
