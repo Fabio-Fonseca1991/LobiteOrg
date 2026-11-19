@@ -24,7 +24,11 @@ public inherited sharing class LOBA_RiskAlertCheck {
   public static final String HOW_DECISION_MAKER = 'Decisor adicionado';
   public static final String HOW_MARKED = 'Marcado como tratado';
 
-  private static final String ROLE_DECISION_MAKER = 'Decisor';
+  private static String ROLE_DECISION_MAKER {
+    get {
+      return LOBA_Config.decisionMakerRole();
+    }
+  }
   private static final Decimal DEFAULT_NEXT_STEP_DAYS = 7;
 
   /**

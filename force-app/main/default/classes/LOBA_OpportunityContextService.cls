@@ -22,7 +22,11 @@ public with sharing class LOBA_OpportunityContextService {
   @TestVisible
   private static final Integer MAX_PURCHASES = 5;
   private static final Integer LAST_EMAILS = 2;
-  private static final String ROLE_DECISION_MAKER = 'Decisor';
+  private static String ROLE_DECISION_MAKER {
+    get {
+      return LOBA_Config.decisionMakerRole();
+    }
+  }
   private static final String SUBTYPE_EMAIL = 'Email';
   private static final String REPLACED = ', substituída';
   private static final String ERROR_NO_ID = 'Indica a oportunidade.';

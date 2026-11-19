@@ -15,7 +15,11 @@ public with sharing class LOBA_AccountSeasonBatch implements Database.Batchable<
   public static final String CRON_DAILY = '0 0 6 * * ?';
   @TestVisible
   private static final Integer BATCH_SIZE = 200;
-  private static final String ESTABLISHMENT = 'LOBA_Estabelecimento';
+  private static String ESTABLISHMENT {
+    get {
+      return LOBA_Config.siteRecordType();
+    }
+  }
 
   /**
    * Schedules the daily run.

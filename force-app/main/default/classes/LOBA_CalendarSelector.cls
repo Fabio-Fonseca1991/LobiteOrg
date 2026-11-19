@@ -6,7 +6,11 @@
  */
 public inherited sharing class LOBA_CalendarSelector {
   private static final Integer MAX_ROWS = 2000;
-  private static final String DECISION_MAKER = 'Decisor';
+  private static String DECISION_MAKER {
+    get {
+      return LOBA_Config.decisionMakerRole();
+    }
+  }
 
   private LOBA_CalendarSelector() {
     // Static methods only.

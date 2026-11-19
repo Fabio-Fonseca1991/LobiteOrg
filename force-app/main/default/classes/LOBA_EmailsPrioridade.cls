@@ -10,12 +10,18 @@ public with sharing class LOBA_EmailsPrioridade {
   public static final String URGENT = 'Urgente';
   public static final String IMPORTANT = 'Importante';
   public static final String CAN_WAIT = 'Pode esperar';
-  public static final String ROLE_DECISION_MAKER = 'Decisor';
-  public static final Set<String> KEY_STAGES = new Set<String>{
-    'Proposta',
-    'Negociação',
-    'Renovação'
-  };
+  /** The decision-maker's contact role in this org (LOBA_Config; Lobite: Decisor). */
+  public static String ROLE_DECISION_MAKER {
+    get {
+      return LOBA_Config.decisionMakerRole();
+    }
+  }
+  /** The stages where a client's email can't wait (LOBA_Config; Lobite: Proposta, Negociação, Renovação). */
+  public static Set<String> KEY_STAGES {
+    get {
+      return LOBA_Config.keyStages();
+    }
+  }
 
   @TestVisible
   private static final Integer IMPORTANT_FROM = 30;
@@ -41,7 +47,11 @@ public with sharing class LOBA_EmailsPrioridade {
   private static final Integer WAIT_HOURS = 24;
   private static final Integer MAX_BODY = 280;
   private static final Integer MAX_SUBJECT = 100;
-  private static final String CLIENT_TYPE = 'Cliente';
+  private static String CLIENT_TYPE {
+    get {
+      return LOBA_Config.clientType();
+    }
+  }
   private static final String HIGH_RISK = 'Alto';
 
   // Matched on the text without case or accents (LOBA_Pesquisa.plain), whole words only.
@@ -341,7 +351,7 @@ public with sharing class LOBA_EmailsPrioridade {
       sender(email),
       dealPhrase(email),
       'recebido ' +
-      email.received.format('dd/MM HH:mm', 'Europe/Lisbon') +
+      email.received.format('dd/MM HH:mm', LOBA_Config.timeZoneId()) +
       ', há ' +
       waitPhrase(hoursWaiting(email.received, now)),
       'assunto: «' +
@@ -386,7 +396,7 @@ public with sharing class LOBA_EmailsPrioridade {
       'EMAIL POR RESPONDER de ' +
       email.senderName +
       ', recebido ' +
-      email.received.format('dd/MM HH:mm', 'Europe/Lisbon') +
+      email.received.format('dd/MM HH:mm', LOBA_Config.timeZoneId()) +
       ' (há ' +
       waitPhrase(hoursWaiting(email.received, now)) +
       ')';

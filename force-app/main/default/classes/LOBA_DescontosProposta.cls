@@ -15,7 +15,11 @@ public with sharing class LOBA_DescontosProposta {
   public static final String LOYALTY = 'Fidelização';
   public static final String FIRST_PURCHASE = 'Primeira compra';
   public static final String RULE_CONTRACT = 'Contrato plurianual';
-  private static final String RT_CONTRACT = 'LOBA_Contrato';
+  private static String RT_CONTRACT {
+    get {
+      return LOBA_Config.contractRecordType();
+    }
+  }
   private static final String CLASS_EQUIPMENT = 'Equipamento';
   private static final String CLASS_CONTRACT = 'Contrato';
 

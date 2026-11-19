@@ -11,8 +11,12 @@
  * // {2026-12-01 => 'Restauração da Independência'}
  */
 public with sharing class LOBA_Feriados {
-  /** Name of the Business Hours whose holidays the plan respects. */
-  public static final String BUSINESS_HOURS = 'LOBA Portugal';
+  /** Name of the Business Hours whose holidays the plan respects (LOBA_Config; Lobite: LOBA Portugal). */
+  public static String BUSINESS_HOURS {
+    get {
+      return LOBA_Config.businessHoursName();
+    }
+  }
   private static final String UNNAMED = 'feriado';
   private static final String YEARLY = 'RecursYearly';
   private static final List<String> MONTHS = new List<String>{

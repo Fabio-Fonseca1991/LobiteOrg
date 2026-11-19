@@ -228,7 +228,7 @@ public without sharing class LOBA_AlertaEnvios {
       (escalation
         ? rep + ' recebeu este alerta em '
         : 'Ainda não há nenhuma ação registada desde o alerta de ') +
-      alert.CreatedDate.format('dd/MM/yyyy HH:mm', 'Europe/Lisbon') +
+      alert.CreatedDate.format('dd/MM/yyyy HH:mm', LOBA_Config.timeZoneId()) +
       '.\n';
     message.setPlainTextBody(
       alert.LOBA_Texto__c +

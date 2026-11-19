@@ -4,7 +4,11 @@
  * DADOS), from what LOBA_ResumoContaFactos loaded; the regional reference comes from its custom metadata. No queries.
  */
 public with sharing class LOBA_ResumoContaTexto {
-  private static final String ENTITY = 'LOBA_Entidade';
+  private static String ENTITY {
+    get {
+      return LOBA_Config.groupRecordType();
+    }
+  }
   private static final String NATIONAL = 'Portugal';
   private static final String NONE = 'sem dados';
 

@@ -44,7 +44,11 @@ public with sharing class LOBA_PlaneadorSemana {
     'RA Madeira'
   };
   /** Stage of a project's site survey: always a visit. */
-  public static final String SURVEY_STAGE = 'Levantamento técnico';
+  public static String SURVEY_STAGE {
+    get {
+      return LOBA_Config.surveyStage();
+    }
+  }
   /** LOBA_Canal_Preferido__c values. */
   public static final String CHANNEL_IN_PERSON = 'Presencial';
   public static final String CHANNEL_PHONE = 'Telefone';

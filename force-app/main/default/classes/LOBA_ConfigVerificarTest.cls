@@ -1,0 +1,116 @@
+/**
+ * LOBA_ConfigVerificar: each kind of wrong value is reported with its key, and a right one is not.
+ */
+@IsTest
+private class LOBA_ConfigVerificarTest {
+  private static Boolean mentions(List<String> problems, String text) {
+    for (String problem : problems) {
+      if (problem.contains(text)) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  private static String firstActiveStage() {
+    for (
+      Schema.PicklistEntry entry : Opportunity.StageName.getDescribe()
+        .getPicklistValues()
+    ) {
+      if (entry.isActive()) {
+        return entry.getValue();
+      }
+    }
+    return null;
+  }
+
+  @IsTest
+  static void wrongValuesAreReportedWithTheirKey() {
+    LOBA_Config.setText(LOBA_Config.KEY_STAGES, 'Fase que não existe');
+    LOBA_Config.setText(
+      LOBA_Config.PROPOSAL_STAGES,
+      'Outra fase que não existe'
+    );
+    LOBA_Config.setText(
+      LOBA_Config.DECISION_MAKER_ROLE,
+      'Papel que não existe'
+    );
+    LOBA_Config.setText(LOBA_Config.CLIENT_TYPE, 'Tipo que não existe');
+    LOBA_Config.setText(LOBA_Config.BUSINESS_HOURS, 'Horário que não existe');
+    LOBA_Config.setText(LOBA_Config.TIME_ZONE, 'Marte/Fobos');
+    LOBA_Config.setText(LOBA_Config.SURVEY_STAGE, 'Visita que não existe');
+    LOBA_Config.setText(LOBA_Config.CONTRACT_RECORD_TYPE, 'Tipo_Que_Nao_Existe');
+    LOBA_Config.setText(LOBA_Config.SITE_RECORD_TYPE, 'Outro_Que_Nao_Existe');
+
+    List<String> problems = LOBA_ConfigVerificar.problems();
+
+    Assert.isTrue(
+      mentions(problems, 'Etapa_Levantamento: «Visita que não existe»'),
+      'Stage role: ' + problems
+    );
+    Assert.isTrue(
+      mentions(problems, 'Tipo_Oportunidade_Contrato: «Tipo_Que_Nao_Existe»'),
+      'Deal record type: ' + problems
+    );
+    Assert.isTrue(
+      mentions(problems, 'Tipo_Conta_Local: «Outro_Que_Nao_Existe»'),
+      'Account record type: ' + problems
+    );
+
+    Assert.isTrue(
+      mentions(problems, 'Etapas_Chave: «Fase que não existe»'),
+      'Key stage: ' + problems
+    );
+    Assert.isTrue(
+      mentions(problems, 'Etapas_Com_Proposta: «Outra fase que não existe»'),
+      'Proposal stage: ' + problems
+    );
+    Assert.isTrue(
+      mentions(problems, 'Papel_Decisor: «Papel que não existe»'),
+      'Role: ' + problems
+    );
+    Assert.isTrue(
+      mentions(problems, 'Tipo_Cliente: «Tipo que não existe»'),
+      'Account type: ' + problems
+    );
+    Assert.isTrue(
+      mentions(problems, 'Horario_Empresa: '),
+      'Business Hours: ' + problems
+    );
+    Assert.isTrue(
+      mentions(problems, 'Fuso_Horario: «Marte/Fobos»'),
+      'Time zone: ' + problems
+    );
+  }
+
+  @IsTest
+  static void rightValuesAreNotReported() {
+    String stage = firstActiveStage();
+    LOBA_Config.setText(LOBA_Config.KEY_STAGES, stage);
+    LOBA_Config.setText(LOBA_Config.PROPOSAL_STAGES, stage);
+    LOBA_Config.setText(LOBA_Config.TIME_ZONE, 'America/New_York');
+    BusinessHours anyHours = [
+      SELECT Name
+      FROM BusinessHours
+      WHERE IsActive = TRUE
+      LIMIT 1
+    ];
+    LOBA_Config.setText(LOBA_Config.BUSINESS_HOURS, anyHours.Name);
+
+    List<String> problems = LOBA_ConfigVerificar.problems();
+
+    Assert.isFalse(
+      mentions(problems, 'Etapas_Chave'),
+      'Key stage: ' + problems
+    );
+    Assert.isFalse(
+      mentions(problems, 'Etapas_Com_Proposta'),
+      'Proposal stage: ' + problems
+    );
+    Assert.isFalse(
+      mentions(problems, 'Horario_Empresa'),
+      'Business Hours: ' + problems
+    );
+    Assert.isFalse(mentions(problems, 'Fuso_Horario'), 'Time zone: ' + problems);
+  }
+}

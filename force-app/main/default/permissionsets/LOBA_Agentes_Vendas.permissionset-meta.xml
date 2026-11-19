@@ -138,6 +138,14 @@
     </classAccesses>
     <customMetadataTypeAccesses>
         <enabled>true</enabled>
+        <name>LOBA_Capacidade__mdt</name>
+    </customMetadataTypeAccesses>
+    <customMetadataTypeAccesses>
+        <enabled>true</enabled>
+        <name>LOBA_Config_Org__mdt</name>
+    </customMetadataTypeAccesses>
+    <customMetadataTypeAccesses>
+        <enabled>true</enabled>
         <name>LOBA_Referencia_Regional__mdt</name>
     </customMetadataTypeAccesses>
     <customMetadataTypeAccesses>

@@ -7,15 +7,27 @@
  * List<String> missing = LOBA_OpportunityContextGaps.listMissing(context); // e.g. ["decisor", "proposta"]
  */
 public with sharing class LOBA_OpportunityContextGaps {
-  private static final String RT_REPLACEMENT = 'LOBA_Substituicao_Equipamento';
-  private static final String RT_PROJECT = 'LOBA_Projeto_Cozinha';
-  private static final String RT_CONTRACT = 'LOBA_Contrato';
+  private static String RT_REPLACEMENT {
+    get {
+      return LOBA_Config.replacementRecordType();
+    }
+  }
+  private static String RT_PROJECT {
+    get {
+      return LOBA_Config.projectRecordType();
+    }
+  }
+  private static String RT_CONTRACT {
+    get {
+      return LOBA_Config.contractRecordType();
+    }
+  }
   /** Stages at which the deal must already have a proposal (Quote). */
-  private static final Set<String> PROPOSAL_STAGES = new Set<String>{
-    'Proposta',
-    'Negociação',
-    'Renovação'
-  };
+  private static Set<String> PROPOSAL_STAGES {
+    get {
+      return LOBA_Config.proposalStages();
+    }
+  }
 
   private LOBA_OpportunityContextGaps() {
     // Static methods only.

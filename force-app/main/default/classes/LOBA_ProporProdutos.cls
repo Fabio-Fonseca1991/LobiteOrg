@@ -11,7 +11,11 @@ public with sharing class LOBA_ProporProdutos {
   public static final String ERROR_NO_NEEDS_LINES = 'Esta oportunidade não tem necessidades gravadas: posso acrescentar produtos às linhas atuais («acrescenta …»); para tirar ou mudar as linhas atuais, muda-as na oportunidade.';
   private static final String PRICE = 'Preco';
   private static final String DENIED = 'Denied';
-  private static final String RT_CONTRACT = 'LOBA_Contrato';
+  private static String RT_CONTRACT {
+    get {
+      return LOBA_Config.contractRecordType();
+    }
+  }
   private static final Map<String, String> ASKED_BY = new Map<String, String>{
     'RFP' => 'o RFP pede',
     'reunião' => 'numa reunião pediram',

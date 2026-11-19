@@ -17,8 +17,16 @@ public with sharing class LOBA_PitchArgumentos {
   public static final Integer MIN_SIMILAR_CLOSED = 3;
   public static final Integer MIN_SIMILAR_WIN_RATE = 50;
 
-  private static final String RT_CONTRACT = 'LOBA_Contrato';
-  private static final String RT_REPLACEMENT = 'LOBA_Substituicao_Equipamento';
+  private static String RT_CONTRACT {
+    get {
+      return LOBA_Config.contractRecordType();
+    }
+  }
+  private static String RT_REPLACEMENT {
+    get {
+      return LOBA_Config.replacementRecordType();
+    }
+  }
   private static final String NO_SUPPORT = 'Nenhum';
 
   /**

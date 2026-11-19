@@ -199,7 +199,7 @@ public with sharing class LOBA_EmailsPorResponder {
       email.amount = deal.Amount;
       email.closeDate = deal.CloseDate;
       email.riskLevel = deal.LOBA_Risco_Nivel__c;
-      email.isClient = deal.Account?.Type == 'Cliente';
+      email.isClient = deal.Account?.Type == LOBA_Config.clientType();
       email.proposalValidUntil = deal.SyncedQuote?.ExpirationDate;
       email.senderRole = role;
       email.senderRoleLabel = LOBA_PicklistLabels.labelOf(

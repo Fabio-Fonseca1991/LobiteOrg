@@ -14,11 +14,11 @@ public with sharing class LOBA_RiskScoringBatch implements Database.Batchable<SO
   public static final String CRON_DAILY = '0 30 6 * * ?';
   @TestVisible
   private static final Integer BATCH_SIZE = 200;
-  private static final Set<String> RECORD_TYPES = new Set<String>{
-    'LOBA_Projeto_Cozinha',
-    'LOBA_Substituicao_Equipamento',
-    'LOBA_Contrato'
-  };
+  private static Set<String> RECORD_TYPES {
+    get {
+      return LOBA_Config.opportunityRecordTypes();
+    }
+  }
 
   /**
    * Schedules the daily run.

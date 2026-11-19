@@ -15,11 +15,11 @@ public with sharing class LOBA_RiskAlertService {
   /** Developer name of the bell notification type. */
   public static final String NOTIFICATION_TYPE = 'LOBA_Oportunidade_Em_Risco';
 
-  private static final Set<String> RECORD_TYPES = new Set<String>{
-    'LOBA_Projeto_Cozinha',
-    'LOBA_Substituicao_Equipamento',
-    'LOBA_Contrato'
-  };
+  private static Set<String> RECORD_TYPES {
+    get {
+      return LOBA_Config.opportunityRecordTypes();
+    }
+  }
   private static final Set<String> SEGMENTS = new Set<String>{ 'A', 'B', 'C' };
   private static final String DEFAULT_SEGMENT = 'B';
   private static final Decimal DEFAULT_EMAIL_MINUTES = 360;

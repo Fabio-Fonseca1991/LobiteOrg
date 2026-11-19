@@ -16,7 +16,11 @@ public with sharing class LOBA_SinaisConta {
   public static final Integer NO_PURCHASE_MONTHS = 18;
 
   private static final String NO_SUPPORT = 'Nenhum';
-  private static final String CLIENT = 'Cliente';
+  private static String CLIENT {
+    get {
+      return LOBA_Config.clientType();
+    }
+  }
   private static final String EX_CLIENT = 'Ex-cliente';
 
   private LOBA_SinaisConta() {

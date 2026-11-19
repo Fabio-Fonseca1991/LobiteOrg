@@ -13,12 +13,16 @@ public inherited sharing class LOBA_AgentSelector {
     'LOBA_Compras_Centralizadas__c, LOBA_Sazonalidade__c, LOBA_Meses_Epoca_Alta__c, LOBA_Meses_Fechado__c, ' +
     'LOBA_Fornecedor_Atual__c, LOBA_Fim_Contrato_Assistencia__c, LOBA_Ano_Ultima_Remodelacao__c, ' +
     'LOBA_Apoio_Financeiro__c, LOBA_Prazo_Apoio__c, LOBA_Ultima_Encomenda__c';
-  private static final String ESTABLISHMENT = 'LOBA_Estabelecimento';
-  private static final Set<String> RECORD_TYPES = new Set<String>{
-    'LOBA_Projeto_Cozinha',
-    'LOBA_Substituicao_Equipamento',
-    'LOBA_Contrato'
-  };
+  private static String ESTABLISHMENT {
+    get {
+      return LOBA_Config.siteRecordType();
+    }
+  }
+  private static Set<String> RECORD_TYPES {
+    get {
+      return LOBA_Config.opportunityRecordTypes();
+    }
+  }
   private static final Integer MAX_ROWS = 2000;
 
   private LOBA_AgentSelector() {

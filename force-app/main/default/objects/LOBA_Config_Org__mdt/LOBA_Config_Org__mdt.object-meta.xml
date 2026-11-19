@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<CustomObject xmlns="http://soap.sforce.com/2006/04/metadata">
+    <description
+  >Como os agentes LOBA leem o modelo de vendas desta org: fases, tipos de registo, papel do decisor, campo do valor, horário, fuso horário e os números das regras. Um registo por chave (o Nome é a chave); sem registo vale o valor de origem. Mudar o processo é mudar registos, não código.</description>
+    <label>LOBA Configuração da org</label>
+    <pluralLabel>LOBA Configurações da org</pluralLabel>
+    <visibility>Public</visibility>
+</CustomObject>

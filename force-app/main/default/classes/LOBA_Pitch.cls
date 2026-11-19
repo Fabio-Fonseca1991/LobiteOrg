@@ -12,14 +12,38 @@ public with sharing class LOBA_Pitch {
   public static final Integer MAX_OBJECTIONS = 2;
   /** Free text (validated needs, doubts) is cut to this length. */
   public static final Integer MAX_TEXT = 140;
-  public static final String STAGE_QUALIFICATION = 'Qualificação';
-  public static final String STAGE_SURVEY = 'Levantamento técnico';
-  public static final String STAGE_PROPOSAL = 'Proposta';
-  public static final String STAGE_NEGOTIATION = 'Negociação';
-  public static final String STAGE_RENEWAL = 'Renovação';
+  public static String STAGE_QUALIFICATION {
+    get {
+      return LOBA_Config.qualificationStage();
+    }
+  }
+  public static String STAGE_SURVEY {
+    get {
+      return LOBA_Config.surveyStage();
+    }
+  }
+  public static String STAGE_PROPOSAL {
+    get {
+      return LOBA_Config.proposalStage();
+    }
+  }
+  public static String STAGE_NEGOTIATION {
+    get {
+      return LOBA_Config.negotiationStage();
+    }
+  }
+  public static String STAGE_RENEWAL {
+    get {
+      return LOBA_Config.renewalStage();
+    }
+  }
   public static final String CLOSED_TEXT = 'PITCH — oportunidade fechada: sem pitch';
 
-  private static final String RT_PROJECT = 'LOBA_Projeto_Cozinha';
+  private static String RT_PROJECT {
+    get {
+      return LOBA_Config.projectRecordType();
+    }
+  }
   private static final String COMPETITION = 'Concorrência';
   private static final String EX_CLIENT = 'Ex-cliente';
   private static final String IN_PERSON = 'Presencial';

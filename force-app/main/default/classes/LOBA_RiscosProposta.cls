@@ -8,7 +8,11 @@
 public with sharing class LOBA_RiscosProposta {
   public static final String DOUBT_NO_NEEDS = 'Necessidades por confirmar: os produtos não foram comparados com um pedido do cliente.';
   private static final String STATUS_DENIED = 'Denied';
-  private static final String RT_CONTRACT = 'LOBA_Contrato';
+  private static String RT_CONTRACT {
+    get {
+      return LOBA_Config.contractRecordType();
+    }
+  }
 
   /** Risks and doubts, one line each, in pt-PT. */
   public class Lista {
