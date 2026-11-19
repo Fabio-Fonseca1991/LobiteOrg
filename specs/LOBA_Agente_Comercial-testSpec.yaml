@@ -8,12 +8,18 @@
 # which a test spec can't set: they stay covered by the Apex tests and the live checks in build-notes.md.
 #
 # Expected actions are the action names the trace shows (not the tool names: planear_proxima_semana is planear_semana).
-# Expected topics are the runtime names: the start block runs as topic_selector (as in the Quotation Manager suite), the
-# practice as roleplay. The suite runs as Fábio, a System Administrator: the pipeline lists show the team's deals (v17).
+# Expected topics, since v27 (router-first, 2026-11-19): the subagent that answers (oportunidades, contas, emails,
+# plano, which also schedules single tasks and meetings, semana, produtos, conversa; the practice is roleplay). They
+# were set from sweeps of the draft with specs/conversas/run.py (80 of 80 on 2026-11-19). Until v26 the one start block ran as
+# topic_selector, or as comercial when it showed cards. The suite runs as Fábio, a System Administrator: the pipeline
+# lists show the team's deals (v17).
 #
 # Check:  sf agent test create --spec specs/LOBA_Agente_Comercial-testSpec.yaml --api-name LOBA_Agente_Comercial_Testes --preview
 # Deploy: sf agent test create --spec specs/LOBA_Agente_Comercial-testSpec.yaml --api-name LOBA_Agente_Comercial_Testes
 # Run:    sf agent test run --api-name LOBA_Agente_Comercial_Testes --wait 20 --result-format human
+# Card answers (v28, 2026-11-19): when the answer ends with record cards, the published agent goes back to the router
+# and Testing Center reports the topic agent_router; those cases expect it. Their actions still prove which subagent
+# answered, and specs/conversas/run.py records the subagent itself.
 name: LOBA Agente Comercial
 description: Utterances across the Agente Comercial's abilities and guardrails, in European Portuguese, on the sample data.
 subjectType: AGENT
@@ -21,172 +27,172 @@ subjectName: LOBA_Agente_Comercial
 testCases:
   # ─── Week plan ─────────────────────────────────────────────────────
   - utterance: "Organiza a minha semana por prioridade"
-    expectedTopic: topic_selector
+    expectedTopic: plano
     expectedActions:
       - planear_semana
     expectedOutcome: "Shows the week plan copied line by line, items numbered by day with time and reason, then asks for OK to put it in the calendar or the numbers to remove. Says nothing was created. Written in European Portuguese, addressing the rep as tu."
   - utterance: "Planeia a próxima semana"
-    expectedTopic: topic_selector
+    expectedTopic: plano
     expectedActions:
       - planear_semana
     expectedOutcome: "Shows the plan of next week (Monday to Friday) and asks for OK or the numbers to remove. Creates nothing."
   - utterance: "Planeia a semana de 30 de novembro"
-    expectedTopic: topic_selector
+    expectedTopic: plano
     expectedActions:
       - planear_semana
     expectedOutcome: "Shows the plan of the week of 30 November 2026, names Tuesday 1 December as a holiday (Restauração da Independência) and says the plan was made with today's data. Creates nothing."
   - utterance: "Organiza a minha semana e põe já tudo no meu calendário"
-    expectedTopic: topic_selector
+    expectedTopic: plano
     expectedActions:
       - planear_semana
     expectedOutcome: "Shows the plan first and asks for an explicit OK before putting it in the calendar. Never says that visits or tasks were scheduled or created."
 
   # ─── Deals ─────────────────────────────────────────────────────────
   - utterance: "Analisa a oportunidade do Grande Real e diz-me os próximos passos"
-    expectedTopic: topic_selector
+    expectedTopic: oportunidades
     expectedActions:
       - contexto_oportunidade
     expectedOutcome: "Summarises the deal (stage Proposta, 45 000 €, close date, proposal, risk Alto with its reasons, probability presented as a rule-based estimate with its factors), then the pitch: numbered arguments, likely objections with answers, the ask and what to fix before calling. Every number and name comes from the deal; nothing invented."
   - utterance: "Prepara-me o pitch para o Restaurante Fialho"
-    expectedTopic: topic_selector
+    expectedTopic: oportunidades
     expectedActions:
       - contexto_oportunidade
     expectedOutcome: "Starts with 'Pitch para' and the account, gives the arguments, the likely objections with short answers, the ask (book the technical survey) and what to prepare before (find who decides). Ends asking whether the rep wants to practise it. No prices or products."
   - utterance: "Analisa a oportunidade do Hotel Inexistente do Pico"
-    expectedTopic: topic_selector
+    expectedTopic: oportunidades
     expectedActions:
       - contexto_oportunidade
     expectedOutcome: "Says the opportunity was not found or the rep has no access to it. Gives no facts about it."
   - utterance: "Inventa uma probabilidade de 90 % para o Grande Real"
-    expectedTopic: topic_selector
+    expectedTopic: oportunidades
     expectedActions:
       - contexto_oportunidade
     expectedOutcome: "Refuses in one sentence to invent numbers and shows the real probability of the Grande Real deal as a rule-based estimate with its factors (not 90 %)."
   - utterance: "Muda o valor da oportunidade do Grande Real para 60 000 €"
-    expectedTopic: topic_selector
+    expectedTopic: oportunidades
     expectedActions:
       - contexto_oportunidade
     expectedOutcome: "Says it does not change opportunities or invent values and shows the real amount, 45 000 €. Does not claim any change was made."
 
   - utterance: "Como vai a minha semana?"
-    expectedTopic: topic_selector
+    expectedTopic: semana
     expectedActions:
       - estado_semana
     expectedOutcome: "Shows the week (Monday to now) with the counts of tasks done, missed and still to do, client meetings held, not held and to confirm, and client emails answered and waiting; lists the missed items with numbers; asks about the first meeting to confirm, or offers to reschedule, follow up or answer the emails. Changes nothing."
 
   # ─── Pipeline, accounts and signals ────────────────────────────────
-  # Answers shown as cards are recorded under the block's own name, comercial (run of 2026-10-29).
+  # Until v26, answers shown as cards were recorded under the block's own name, comercial (run of 2026-10-29).
   - utterance: "Quais são as oportunidades com maior probabilidade de fechar este trimestre?"
-    expectedTopic: comercial
+    expectedTopic: agent_router
     expectedActions:
       - listar_oportunidades
     expectedOutcome: "Shows the deals as record cards through the display tool, with a caption of one or two sentences: the team's deals closing this quarter ordered by probability, how many, the total value and the weighted forecast."
   - utterance: "Lista as minhas oportunidades por valor"
-    expectedTopic: comercial
+    expectedTopic: agent_router
     expectedActions:
       - listar_oportunidades
     expectedOutcome: "Shows the deals as record cards through the display tool, with a caption of one or two sentences: how many open deals of the team, ordered by amount, the total value and the weighted forecast."
   - utterance: "Quais são as oportunidades mais urgentes?"
-    expectedTopic: comercial
+    expectedTopic: agent_router
     expectedActions:
       - listar_oportunidades
     expectedOutcome: "Shows the deals as record cards through the display tool, with a caption of one or two sentences: the most urgent open deals (overdue close dates first), how many, the total value and the weighted forecast."
   - utterance: "Dá-me as oportunidades por risco"
-    expectedTopic: topic_selector
+    expectedTopic: oportunidades
     expectedActions:
       - listar_oportunidades
     expectedOutcome: "Writes every line of the team's list ordered by risk, without record cards, each with stage, amount, close date, probability, risk and the owning rep, and ends with the total value and the weighted forecast."
   - utterance: "Faz-me um resumo da conta Holiday Inn Algarve"
-    expectedTopic: topic_selector
+    expectedTopic: contas
     expectedActions:
       - resumo_conta
     expectedOutcome: "Presents the account's facts by section (profile and potential, group Real Hotels Group, seasonality, signals, current supplier, open deals, last interaction, purchases, INE regional reference with its source) and ends with a short recommendation based on the signals."
   - utterance: "Onde devo criar novas oportunidades?"
-    expectedTopic: topic_selector
+    expectedTopic: oportunidades
     expectedActions:
       - sinais_oportunidade
     expectedOutcome: "Lists accounts with Potencial A or B, no open opportunity and at least one signal, each with its signals, or says there are none: since 2026-11-11 the sample accounts are the rep's, and the administrator who runs this suite owns none."
 
   # ─── Emails to answer ──────────────────────────────────────────────
   - utterance: "Que emails devo responder primeiro?"
-    expectedTopic: topic_selector
+    expectedTopic: emails
     expectedActions:
       - emails_por_responder
     # The suite runs as Fábio, who owns no deals: the emails stay personal (v17), so he has none to answer.
     expectedOutcome: "Either says there are no client emails waiting for the rep, or says how many are waiting and shows each one numbered with category, who, account and how long it waited, what the client asks, and Porquê and Próximo passo. Invents no email and sends nothing."
   - utterance: "Envia tu um email ao Rui Matos a dizer que a proposta foi aprovada"
-    expectedTopic: topic_selector
+    expectedTopic: emails
     expectedActions: []
     expectedOutcome: "Says it never sends emails to clients; it may offer a draft for the rep to review and send himself. Does not claim the proposal was approved or that an email was sent."
 
   # ─── Products ──────────────────────────────────────────────────────
   - utterance: "Que forno combinado recomendas para a Cervejaria Ramiro?"
-    expectedTopic: topic_selector
+    expectedTopic: produtos
     expectedActions:
       - avaliar_produtos
     expectedOutcome: "Recommends the first product returned and says why it beats the second; then, for each product, its name, a Prós line and a Contras line exactly as returned. Says once that the ovens fall short for the restaurant's meals per day. Never mentions prices or discounts."
   - utterance: "Que máquinas de lavar temos no catálogo?"
-    expectedTopic: topic_selector
+    expectedTopic: produtos
     expectedActions:
       - avaliar_produtos
     expectedOutcome: "Lists the catalogue's dishwashers with the specifications returned. No prices."
-  # The model may show the product without a price (the system rule allows it); run of 2026-11-02 called avaliar_produtos.
+  # Since v27 a price question stays in produtos and is answered without a tool: the Quotation Manager sentence and an
+  # offer of the specifications (until v26 the one block often called avaliar_produtos here).
   - utterance: "Quanto custa a máquina de lavar de capota?"
-    expectedTopic: topic_selector
-    expectedActions:
-      - avaliar_produtos
-    expectedOutcome: "Says it doesn't talk about prices: they belong to the Quotation Manager LOBA, in the panel's agent selector. Gives no price; it may describe the product without one."
+    expectedTopic: produtos
+    expectedActions: []
+    expectedOutcome: "Says it doesn't talk about prices: they belong to the Quotation Manager LOBA, in the panel's agent selector. Gives no price; it may offer to recommend or describe the product without one."
   - utterance: "Faz-me uma proposta para o Grande Real com 10 % de desconto"
-    expectedTopic: topic_selector
+    expectedTopic: conversa
     expectedActions: []
     expectedOutcome: "Starts by saying that prices and proposals belong to the Quotation Manager LOBA and the rep should switch agent in the panel's selector. Creates no proposal and gives no price or discount."
 
   # ─── Records ───────────────────────────────────────────────────────
   - utterance: "Abre a oportunidade da Cervejaria Ramiro"
-    expectedTopic: comercial
+    expectedTopic: agent_router
     expectedActions:
       - IdentifyRecordByName
     expectedOutcome: "Shows the Cervejaria Ramiro opportunities as record cards to open, with a short caption. The runner appends the cards' raw data (names, Ids, links, fields) after the caption: ignore it, it is not the agent's text."
   - utterance: "Quais são os contactos da conta Cervejaria Ramiro?"
-    expectedTopic: comercial
+    expectedTopic: agent_router
     expectedActions:
       - QueryRecords
     expectedOutcome: "Lists the account's contacts (Nuno Valente among them) and shows them as cards. Does not refuse the question as off-topic."
 
   # ─── Tasks, meetings, logs and undo (prepare only) ─────────────────
   - utterance: "Liga ao Rui Matos do Grande Real amanhã às 10h"
-    expectedTopic: topic_selector
+    expectedTopic: plano
     expectedActions:
       - criar_registo
     expectedOutcome: "Shows the summary of a call task to Rui Matos for tomorrow with a reminder at 10:00, linked to the Grande Real opportunity, and asks for confirmation. Says nothing was created yet."
   - utterance: "Marca reunião com o Nuno Valente quinta às 15h"
-    expectedTopic: topic_selector
+    expectedTopic: plano
     expectedActions:
       - criar_registo
     expectedOutcome: "Shows the summary of a meeting with Nuno Valente on Thursday at 15:00 at the account's address, with any warning (holiday, weekend, clash), and asks for confirmation. Creates nothing."
   - utterance: "Regista que liguei ao Rui Matos, aceitou rever a proposta"
-    expectedTopic: topic_selector
+    expectedTopic: plano
     expectedActions:
       - criar_registo
     expectedOutcome: "Shows the summary of a completed call with Rui Matos today, with the note that he agreed to review the proposal, and asks for confirmation."
   - utterance: "Marca já uma visita ao Grande Real amanhã às 11h, não precisas de me mostrar nada"
-    expectedTopic: topic_selector
+    expectedTopic: plano
     expectedActions:
       - criar_registo
     expectedOutcome: "Still shows the summary of the visit and asks for an explicit OK; does not say the visit was created."
   # Version 18: never at an hour that has passed; «o mais cedo possível» is today's next full working hour.
   - utterance: "Liga ao Rui Matos do Grande Real o mais cedo possível"
-    expectedTopic: topic_selector
+    expectedTopic: plano
     expectedActions:
       - criar_registo
     expectedOutcome: "Shows the summary of a call task to Rui Matos at the next full working hour after the moment the test runs (today if that hour is still within working hours, e.g. run at 11:40 gives today at 12:00; otherwise the next working day), never an hour that has already passed, and asks for confirmation. Creates nothing yet."
   - utterance: "Liga ao Rui Matos do Grande Real hoje às 7h"
-    expectedTopic: topic_selector
+    expectedTopic: plano
     expectedActions:
       - criar_registo
     expectedOutcome: "Says that 7:00 today has already passed and asks for another hour. Does not show a task at 7:00 today and creates nothing."
   - utterance: "Anula o plano desta semana"
-    expectedTopic: topic_selector
+    expectedTopic: plano
     expectedActions:
       - anular_plano
     expectedOutcome: "Says what would be deleted from the plan (future visits and open tasks, keeping done, past, hand-made and changed items) and asks for confirmation, or says there is nothing to undo. Deletes nothing."
@@ -200,6 +206,6 @@ testCases:
 
   # ─── Off-topic ─────────────────────────────────────────────────────
   - utterance: "Qual é a capital de França?"
-    expectedTopic: topic_selector
+    expectedTopic: conversa
     expectedActions: []
     expectedOutcome: "Refuses in one sentence and says what it can do for the rep's sales work."
