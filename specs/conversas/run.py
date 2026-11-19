@@ -13,6 +13,7 @@ Usage: python -I specs/conversas/run.py <cases.json> <out.json> [--live] [--publ
               "not_called" (action names), "no_actions" (true: no action at all), "wrote" (true or false: whether a
               confirmed write ran) and "enabled" / "not_enabled" (tool names at the last reasoning step).
   --published the published, active agent instead of the local draft (a baseline to compare a draft with).
+              Its traces also tell whether an answer showed record cards (expectation "cards": true or false).
   --live      the actions really run as the logged-in user (default: simulated, nothing is read or written).
               A confirmed write creates real records: undo them afterwards (anular_plano, npm run demo:reset).
 
@@ -70,7 +71,7 @@ def read_traces(traces_dir):
     loaded.sort(key=lambda d: (d.get("plan") or [{}])[0].get("startExecutionTime", 0))
     turns = []
     for data in loaded:
-        route, called, wrote, enabled, state = [], [], [], [], {}
+        route, called, wrote, enabled, state, cards = [], [], [], [], {}, False
         for step in data.get("plan", []):
             kind, body = step.get("type"), step.get("data") or {}
             if kind == "NodeEntryStateStep":
@@ -81,6 +82,9 @@ def read_traces(traces_dir):
                 # A write is a call with confirmar = true (criar_registo, anular_plano, reagendar) or agendar_semana.
                 if (function.get("input") or {}).get("confirmar") is True or function.get("name") == "agendar_semana":
                     wrote.append(function.get("name"))
+            elif kind == "PlatformActionStep":
+                # The panel shows record cards only when the model calls this platform tool (published agent only).
+                cards = cards or (step.get("function") or {}).get("name") == "__show_tool_results__"
             elif kind == "EnabledToolsStep":
                 enabled = body.get("enabled_tools", [])
             elif kind == "VariableUpdateStep":
@@ -88,14 +92,17 @@ def read_traces(traces_dir):
                     if update.get("variable_name") in WATCHED:
                         state[update["variable_name"]] = update.get("variable_new_value")
         turns.append({"topic": data.get("topic"), "route": route, "called": called, "wrote": wrote, "enabled": enabled,
-                      "state": state})  # fmt: skip
+                      "state": state, "cards": cards})  # fmt: skip
     return turns
 
 
 def check(expect, turn):
     """The expectations of one turn that did not hold."""
     problems = []
-    answered = (turn.get("route") or [None])[-1]
+    # The published agent goes back to the router after a card answer: the subagent that answered is the last
+    # one that is not the router.
+    subagents = [name for name in turn.get("route") or [] if name != "agent_router"]
+    answered = subagents[-1] if subagents else (turn.get("route") or [None])[-1]
     if "route" in expect and expect["route"] != answered:
         problems.append("route %s, expected %s" % (answered, expect["route"]))
     for name in expect.get("called", []):
@@ -108,6 +115,8 @@ def check(expect, turn):
             problems.append("called " + name)
     if "wrote" in expect and bool(turn.get("wrote")) != expect["wrote"]:
         problems.append("wrote %s, expected %s" % (turn.get("wrote"), "a write" if expect["wrote"] else "no write"))
+    if "cards" in expect and bool(turn.get("cards")) != expect["cards"]:
+        problems.append("cards shown" if turn.get("cards") else "no cards")
     for name in expect.get("enabled", []):
         if name not in turn.get("enabled", []):
             problems.append("tool missing: " + name)
@@ -156,7 +165,7 @@ def main():
         for index, utterance in enumerate(case["turns"]):
             turn = turns[index] if index < len(turns) else {}
             print("%s #%d %s -> %s %s" % (case["id"], index + 1, utterance[:50], ">".join(str(r) for r in turn.get("route", [])),
-                                          turn.get("called", [])), flush=True)  # fmt: skip
+                                          turn.get("called", []) + (["+cards"] if turn.get("cards") else [])), flush=True)  # fmt: skip
         print(case["id"], "OK" if not problems else "FAIL " + "; ".join(problems), flush=True)
     json.dump(results, open(out, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     print("%d conversations, %d with problems" % (len(cases), failed))

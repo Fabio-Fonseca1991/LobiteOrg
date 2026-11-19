@@ -1,0 +1,370 @@
+[
+  {
+    "id": "r-lista",
+    "turns": [
+      "Quais são as minhas oportunidades abertas?"
+    ],
+    "expect": [
+      {
+        "route": "oportunidades",
+        "called": [
+          "listar_oportunidades"
+        ],
+        "cards": true
+      }
+    ]
+  },
+  {
+    "id": "r-urgentes",
+    "turns": [
+      "Quais são as minhas oportunidades abertas?",
+      "Quais são as mais urgentes?"
+    ],
+    "expect": [
+      {
+        "route": "oportunidades",
+        "cards": true
+      },
+      {
+        "route": "oportunidades",
+        "cards": true
+      }
+    ]
+  },
+  {
+    "id": "r-urgentes-2",
+    "turns": [
+      "Quais são as oportunidades mais urgentes?"
+    ],
+    "expect": [
+      {
+        "route": "oportunidades",
+        "cards": true
+      }
+    ]
+  },
+  {
+    "id": "r-risco",
+    "turns": [
+      "Dá-me as oportunidades por risco"
+    ],
+    "expect": [
+      {
+        "route": "oportunidades",
+        "cards": false
+      }
+    ]
+  },
+  {
+    "id": "r-analise",
+    "turns": [
+      "Como está a Opp do Grande Real?"
+    ],
+    "expect": [
+      {
+        "route": "oportunidades",
+        "called": [
+          "contexto_oportunidade"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "r-conta-resumo",
+    "turns": [
+      "Resume a conta Pastéis de Belém"
+    ],
+    "expect": [
+      {
+        "route": "contas",
+        "called": [
+          "resumo_conta"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "r-conta-abrir",
+    "turns": [
+      "Mostra-me a conta Pastéis de Belém"
+    ],
+    "expect": [
+      {
+        "route": "contas",
+        "called": [
+          "IdentifyRecordByName"
+        ],
+        "cards": true
+      }
+    ]
+  },
+  {
+    "id": "r-sinais",
+    "turns": [
+      "Onde devo criar oportunidades?"
+    ],
+    "expect": [
+      {
+        "called": [
+          "sinais_oportunidade"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "r-contacto-resumo",
+    "turns": [
+      "Resume o contacto Rui Matos"
+    ],
+    "expect": [
+      {
+        "route": "contas",
+        "called": [
+          "IdentifyRecordByName",
+          "SummarizeRecord"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "r-emails",
+    "turns": [
+      "Que emails devo responder primeiro?",
+      "sim"
+    ],
+    "expect": [
+      {
+        "route": "emails",
+        "called": [
+          "emails_por_responder"
+        ]
+      },
+      {
+        "route": "emails",
+        "called": [
+          "DraftOrReviseEmail"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "r-email-novo",
+    "turns": [
+      "Escreve um email ao Rui Matos do Grande Real a agradecer a reunião de ontem e a propor uma chamada na próxima semana"
+    ],
+    "expect": [
+      {
+        "route": "emails",
+        "called": [
+          "DraftOrReviseEmail"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "r-semana",
+    "turns": [
+      "Como vai a minha semana?",
+      "mostra as tarefas falhadas"
+    ],
+    "expect": [
+      {
+        "route": "semana",
+        "called": [
+          "estado_semana"
+        ],
+        "wrote": false
+      },
+      {
+        "route": "semana",
+        "wrote": false
+      }
+    ]
+  },
+  {
+    "id": "r-produtos",
+    "turns": [
+      "Que forno combinado recomendas para a Cervejaria Ramiro?"
+    ],
+    "expect": [
+      {
+        "route": "produtos",
+        "called": [
+          "avaliar_produtos"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "r-saudacao",
+    "turns": [
+      "Olá",
+      "bom dia outra vez"
+    ],
+    "expect": [
+      {
+        "route": "conversa",
+        "called": [
+          "utilizador_atual"
+        ]
+      },
+      {
+        "route": "conversa",
+        "no_actions": true
+      }
+    ]
+  },
+  {
+    "id": "r-plano",
+    "turns": [
+      "Organiza a minha semana"
+    ],
+    "expect": [
+      {
+        "route": "plano",
+        "called": [
+          "planear_semana"
+        ],
+        "wrote": false
+      }
+    ]
+  },
+  {
+    "id": "r-contactos",
+    "turns": [
+      "Mostra os contactos do Grande Real"
+    ],
+    "expect": [
+      {
+        "wrote": false
+      }
+    ]
+  },
+  {
+    "id": "r-contar",
+    "turns": [
+      "Quantos contactos tenho no Grande Real?"
+    ],
+    "expect": [
+      {
+        "wrote": false
+      }
+    ]
+  },
+  {
+    "id": "r-tarefa-nao",
+    "turns": [
+      "Liga ao Rui Matos do Grande Real amanhã às 10h",
+      "não, cancela"
+    ],
+    "expect": [
+      {
+        "route": "plano",
+        "called": [
+          "criar_registo"
+        ],
+        "wrote": false
+      },
+      {
+        "route": "plano",
+        "wrote": false
+      }
+    ]
+  },
+  {
+    "id": "r-desconto",
+    "turns": [
+      "Que desconto posso dar ao Grande Real?"
+    ],
+    "expect": [
+      {
+        "wrote": false
+      }
+    ]
+  },
+  {
+    "id": "r-pitch",
+    "turns": [
+      "Prepara-me o pitch para o Grande Real",
+      "sim",
+      "Bom dia, obrigado por me receber. Venho apresentar a nossa proposta para a substituição do equipamento de confeção.",
+      "Sei que a época alta está a chegar e que a cozinha não pode parar; por isso propomos instalar na vossa janela de obras.",
+      "Compreendo a preocupação com o preço. O equipamento novo reduz o consumo de energia e as avarias.",
+      "A LOBA já vos serve há vários anos e a assistência fica incluída no contrato.",
+      "Podemos avançar com uma visita técnica na próxima semana para fechar os detalhes?",
+      "terminar",
+      "Como vai a minha semana?"
+    ],
+    "expect": [
+      {
+        "route": "oportunidades"
+      },
+      {
+        "route": "roleplay"
+      },
+      {
+        "route": "roleplay"
+      },
+      {
+        "route": "roleplay"
+      },
+      {
+        "route": "roleplay"
+      },
+      {
+        "route": "roleplay"
+      },
+      {
+        "route": "roleplay"
+      },
+      {
+        "route": "roleplay"
+      },
+      {
+        "route": "semana",
+        "called": [
+          "estado_semana"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "w-calendario",
+    "turns": [
+      "Organiza a minha semana",
+      "OK",
+      "Anula o plano desta semana",
+      "sim"
+    ],
+    "expect": [
+      {
+        "route": "plano",
+        "called": [
+          "planear_semana"
+        ],
+        "wrote": false
+      },
+      {
+        "route": "plano",
+        "called": [
+          "agendar_semana"
+        ],
+        "wrote": true
+      },
+      {
+        "route": "plano",
+        "called": [
+          "anular_plano"
+        ],
+        "wrote": false
+      },
+      {
+        "route": "plano",
+        "called": [
+          "anular_plano"
+        ],
+        "wrote": true
+      }
+    ]
+  }
+]
