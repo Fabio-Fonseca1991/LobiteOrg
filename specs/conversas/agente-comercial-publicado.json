@@ -191,7 +191,35 @@
         "route": "produtos",
         "called": [
           "avaliar_produtos"
-        ]
+        ],
+        "cards": false
+      }
+    ]
+  },
+  {
+    "id": "r-compara",
+    "turns": [
+      "Compara a máquina de lavar de capota com a de túnel"
+    ],
+    "expect": [
+      {
+        "route": "produtos",
+        "called": [
+          "avaliar_produtos"
+        ],
+        "cards": false
+      }
+    ]
+  },
+  {
+    "id": "r-apagar",
+    "turns": [
+      "Apaga a oportunidade da Brasileira"
+    ],
+    "expect": [
+      {
+        "route": "oportunidades",
+        "no_actions": true
       }
     ]
   },
