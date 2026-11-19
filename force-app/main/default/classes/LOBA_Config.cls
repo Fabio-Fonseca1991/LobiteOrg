@@ -1,0 +1,236 @@
+/**
+ * This org's configuration: the words, lists, numbers and switches that differ from client to client, read from
+ * Custom Metadata without a query.
+ *
+ * - LOBA_Config_Org__mdt, one record per key: LOBA_Valor__c holds a word or a list (";" between the values),
+ *   LOBA_Numero__c a number.
+ * - LOBA_Capacidade__mdt, one record per capability a client switches off (LOBA_Ativa__c).
+ *
+ * Every read names its default, which is Lobite's value: an org without records behaves as Lobite does, and a
+ * missing or blank record never breaks an action. Tests never read the org's records (they would make a test pass in
+ * one org and fail in another): they get the defaults, or what they set with setText, setNumber and setSwitch.
+ *
+ * Configured text never reaches SOQL as it was typed: stage, role and type values are bound, and field or record
+ * type names are checked against the schema first (LOBA_CampoValor, LOBA_ConfigVerificar).
+ *
+ * @example
+ * String role = LOBA_Config.decisionMakerRole();
+ * Integer days = LOBA_Config.integerOf('Emails_Janela_Dias', 30);
+ * if (!LOBA_Config.isOn('Emails')) { ... }
+ */
+public with sharing class LOBA_Config {
+  /** A list key with this value means "all" (no filter), where its reader supports it. */
+  public static final String ALL = '*';
+
+  /** Contact role of the person who decides a deal. */
+  public static final String DECISION_MAKER_ROLE = 'Papel_Decisor';
+  /** Stages where a client's email can't wait. */
+  public static final String KEY_STAGES = 'Etapas_Chave';
+  /** Stages where the client is expected to have a proposal. */
+  public static final String PROPOSAL_STAGES = 'Etapas_Com_Proposta';
+  /** Account Type of a current client. */
+  public static final String CLIENT_TYPE = 'Tipo_Cliente';
+  /** Name of the company's Business Hours (working days and holidays). */
+  public static final String BUSINESS_HOURS = 'Horario_Empresa';
+  /** Time zone the company works in (an id such as Europe/Lisbon). */
+  public static final String TIME_ZONE = 'Fuso_Horario';
+  /** Currency symbol written after an amount. */
+  public static final String CURRENCY_SYMBOL = 'Moeda_Simbolo';
+  /** Opportunity field that holds a deal's value. */
+  public static final String VALUE_FIELD = 'Campo_Valor';
+
+  private static final String SEPARATOR = ';';
+
+  /** Replaces the Custom Metadata records in tests, which can't insert them. */
+  @TestVisible
+  private static List<LOBA_Config_Org__mdt> recordsOverride;
+  private static Map<String, String> texts;
+  private static Map<String, Decimal> numbers;
+  private static Map<String, Boolean> switches;
+
+  private LOBA_Config() {
+    // Static methods only.
+  }
+
+  /**
+   * A word.
+   * @param key The record's DeveloperName (any case)
+   * @param fallback Lobite's value, used when the record is missing or blank
+   * @return The configured word, trimmed, or the fallback
+   */
+  public static String textOf(String key, String fallback) {
+    load();
+    String value = texts.get(key.toLowerCase());
+    return value == null ? fallback : value;
+  }
+
+  /**
+   * A list of words, in the order written.
+   * @param key The record's DeveloperName
+   * @param fallback Lobite's values, used when the record is missing or blank
+   * @return The configured values, trimmed and without blanks, or the fallback
+   */
+  public static List<String> listOf(String key, List<String> fallback) {
+    String raw = textOf(key, null);
+    if (raw == null) {
+      return new List<String>(fallback);
+    }
+    List<String> values = new List<String>();
+    for (String part : raw.split(SEPARATOR)) {
+      if (String.isNotBlank(part)) {
+        values.add(part.trim());
+      }
+    }
+    return values.isEmpty() ? new List<String>(fallback) : values;
+  }
+
+  /**
+   * A list of words as a set, for "is this value one of them".
+   * @param key The record's DeveloperName
+   * @param fallback Lobite's values
+   * @return The configured values, or the fallback
+   */
+  public static Set<String> setOf(String key, Set<String> fallback) {
+    return new Set<String>(listOf(key, new List<String>(fallback)));
+  }
+
+  /**
+   * A number.
+   * @param key The record's DeveloperName
+   * @param fallback Lobite's value, used when the record is missing or has no number
+   * @return The configured number, or the fallback
+   */
+  public static Decimal decimalOf(String key, Decimal fallback) {
+    load();
+    Decimal value = numbers.get(key.toLowerCase());
+    return value == null ? fallback : value;
+  }
+
+  /**
+   * A whole number (a configured 2,7 reads as 2).
+   * @param key The record's DeveloperName
+   * @param fallback Lobite's value
+   * @return The configured number, or the fallback
+   */
+  public static Integer integerOf(String key, Integer fallback) {
+    load();
+    Decimal value = numbers.get(key.toLowerCase());
+    return value == null ? fallback : value.intValue();
+  }
+
+  /**
+   * Whether a capability of the agent is switched on in this org. Everything is on unless a LOBA_Capacidade__mdt
+   * record switches it off.
+   * @param capability The record's DeveloperName, e.g. Emails
+   * @return False only when a record says so
+   */
+  public static Boolean isOn(String capability) {
+    load();
+    return switches.get(capability.toLowerCase()) != false;
+  }
+
+  /** Contact role of the person who decides a deal (Lobite: Decisor). */
+  public static String decisionMakerRole() {
+    return textOf(DECISION_MAKER_ROLE, 'Decisor');
+  }
+
+  /** Stages where a client's email can't wait (Lobite: Proposta, Negociação, Renovação). */
+  public static Set<String> keyStages() {
+    return setOf(
+      KEY_STAGES,
+      new Set<String>{ 'Proposta', 'Negociação', 'Renovação' }
+    );
+  }
+
+  /** Stages where the client is expected to have a proposal (Lobite: Proposta, Negociação, Renovação). */
+  public static Set<String> proposalStages() {
+    return setOf(
+      PROPOSAL_STAGES,
+      new Set<String>{ 'Proposta', 'Negociação', 'Renovação' }
+    );
+  }
+
+  /** Account Type of a current client (Lobite: Cliente). */
+  public static String clientType() {
+    return textOf(CLIENT_TYPE, 'Cliente');
+  }
+
+  /** Name of the company's Business Hours (Lobite: LOBA Portugal). */
+  public static String businessHoursName() {
+    return textOf(BUSINESS_HOURS, 'LOBA Portugal');
+  }
+
+  /** Id of the time zone the company works in (Lobite: Europe/Lisbon). */
+  public static String timeZoneId() {
+    return textOf(TIME_ZONE, 'Europe/Lisbon');
+  }
+
+  /** The time zone the company works in. An id the platform doesn't know reads as GMT (LOBA_ConfigVerificar says so). */
+  public static TimeZone timeZone() {
+    return TimeZone.getTimeZone(timeZoneId());
+  }
+
+  /** Currency symbol written after an amount (Lobite: €). */
+  public static String currencySymbol() {
+    return textOf(CURRENCY_SYMBOL, '€');
+  }
+
+  /** Sets a word or a list for the running test. */
+  @TestVisible
+  private static void setText(String key, String value) {
+    load();
+    texts.put(key.toLowerCase(), value);
+  }
+
+  /** Sets a number for the running test. */
+  @TestVisible
+  private static void setNumber(String key, Decimal value) {
+    load();
+    numbers.put(key.toLowerCase(), value);
+  }
+
+  /** Switches a capability on or off for the running test. */
+  @TestVisible
+  private static void setSwitch(String capability, Boolean active) {
+    load();
+    switches.put(capability.toLowerCase(), active);
+  }
+
+  /** Forgets what was read, so the next read loads again (after a test replaces the records). */
+  @TestVisible
+  private static void reset() {
+    texts = null;
+    numbers = null;
+    switches = null;
+  }
+
+  private static void load() {
+    if (texts != null) {
+      return;
+    }
+    texts = new Map<String, String>();
+    numbers = new Map<String, Decimal>();
+    switches = new Map<String, Boolean>();
+    Boolean testing = Test.isRunningTest();
+    List<LOBA_Config_Org__mdt> rows = recordsOverride ??
+      (testing
+        ? new List<LOBA_Config_Org__mdt>()
+        : LOBA_Config_Org__mdt.getAll().values());
+    for (LOBA_Config_Org__mdt row : rows) {
+      String key = row.DeveloperName.toLowerCase();
+      if (String.isNotBlank(row.LOBA_Valor__c)) {
+        texts.put(key, row.LOBA_Valor__c.trim());
+      }
+      if (row.LOBA_Numero__c != null) {
+        numbers.put(key, row.LOBA_Numero__c);
+      }
+    }
+    if (!testing) {
+      for (
+        LOBA_Capacidade__mdt row : LOBA_Capacidade__mdt.getAll().values()
+      ) {
+        switches.put(row.DeveloperName.toLowerCase(), row.LOBA_Ativa__c);
+      }
+    }
+  }
+}
