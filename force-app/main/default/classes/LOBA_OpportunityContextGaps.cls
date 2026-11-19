@@ -11,11 +11,11 @@ public with sharing class LOBA_OpportunityContextGaps {
   private static final String RT_PROJECT = 'LOBA_Projeto_Cozinha';
   private static final String RT_CONTRACT = 'LOBA_Contrato';
   /** Stages at which the deal must already have a proposal (Quote). */
-  private static final Set<String> PROPOSAL_STAGES = new Set<String>{
-    'Proposta',
-    'Negociação',
-    'Renovação'
-  };
+  private static Set<String> PROPOSAL_STAGES {
+    get {
+      return LOBA_Config.proposalStages();
+    }
+  }
 
   private LOBA_OpportunityContextGaps() {
     // Static methods only.

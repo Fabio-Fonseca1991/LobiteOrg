@@ -352,6 +352,6 @@ public with sharing class LOBA_ContextoOportunidade {
   }
 
   private static String when(Datetime moment) {
-    return moment.format('dd/MM/yyyy HH:mm', 'Europe/Lisbon');
+    return moment.format('dd/MM/yyyy HH:mm', LOBA_Config.timeZoneId());
   }
 }

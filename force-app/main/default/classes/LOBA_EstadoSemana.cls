@@ -16,7 +16,11 @@ public with sharing class LOBA_EstadoSemana {
   private static final String TASKS = 'tarefas';
   private static final String MEETINGS = 'reunioes';
   private static final String EMAILS = 'emails';
-  private static final String LISBON = 'Europe/Lisbon';
+  private static String LISBON {
+    get {
+      return LOBA_Config.timeZoneId();
+    }
+  }
   private static final Integer MAX_TO_CONFIRM = 3;
   private static final Integer MAX_LINES = 10;
   private static final Map<String, String> STATE_LABEL = new Map<String, String>{

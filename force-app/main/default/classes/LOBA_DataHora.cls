@@ -1,15 +1,19 @@
 /**
  * Days and times in the rep's own words, and Lisbon local time (Passo 6). The agent passes what the rep said
  * ("amanhã", "quinta", "dia 22", "22/10", "2026-10-22"; "15h", "15:30", "3 da tarde"), so Apex, not the model, turns
- * it into a date. Times are Europe/Lisbon whatever the user's time zone.
+ * it into a date. Times are in the company's time zone (LOBA_Config; Lobite: Europe/Lisbon) whatever the user's.
  *
  * @example
  * Date day = LOBA_DataHora.parseDay('quinta', Date.today(), LOBA_DataHora.Direction.FUTURE);
  * Datetime starts = LOBA_DataHora.lisbon(day, LOBA_DataHora.parseTime('15h'));
  */
 public with sharing class LOBA_DataHora {
-  /** The sales team's time zone. */
-  public static final String LISBON = 'Europe/Lisbon';
+  /** The sales team's time zone (LOBA_Config; Lobite: Europe/Lisbon, hence the name). */
+  public static String LISBON {
+    get {
+      return LOBA_Config.timeZoneId();
+    }
+  }
   /** Weekdays without accents, Monday first (as LOBA_PlanoSemana.weekdayIndex counts them). */
   private static final List<String> WEEKDAYS = new List<String>{
     'segunda',

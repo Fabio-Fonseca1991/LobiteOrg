@@ -9,7 +9,11 @@
 public with sharing class LOBA_OpportunityContextFormatter {
   private static final String SEPARATOR = ' · ';
   private static final String NOTHING = '—';
-  private static final String CURRENCY_SUFFIX = ' €';
+  private static String CURRENCY_SUFFIX {
+    get {
+      return ' ' + LOBA_Config.currencySymbol();
+    }
+  }
   private static final String ERROR_NO_CONTEXT = 'Contexto em falta.';
   /** Quote statuses after the client answered: no validity to show. */
   private static final Set<String> FINAL_QUOTE_STATUSES = new Set<String>{
