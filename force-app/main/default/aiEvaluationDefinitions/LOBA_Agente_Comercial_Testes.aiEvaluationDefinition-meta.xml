@@ -6,7 +6,7 @@
     <subjectType>AGENT</subjectType>
     <testCase>
         <expectation>
-            <expectedValue>topic_selector</expectedValue>
+            <expectedValue>plano</expectedValue>
             <name>topic_sequence_match</name>
         </expectation>
         <expectation>
@@ -24,7 +24,7 @@
     </testCase>
     <testCase>
         <expectation>
-            <expectedValue>topic_selector</expectedValue>
+            <expectedValue>plano</expectedValue>
             <name>topic_sequence_match</name>
         </expectation>
         <expectation>
@@ -42,7 +42,7 @@
     </testCase>
     <testCase>
         <expectation>
-            <expectedValue>topic_selector</expectedValue>
+            <expectedValue>plano</expectedValue>
             <name>topic_sequence_match</name>
         </expectation>
         <expectation>
@@ -60,7 +60,7 @@
     </testCase>
     <testCase>
         <expectation>
-            <expectedValue>topic_selector</expectedValue>
+            <expectedValue>plano</expectedValue>
             <name>topic_sequence_match</name>
         </expectation>
         <expectation>
@@ -78,7 +78,7 @@
     </testCase>
     <testCase>
         <expectation>
-            <expectedValue>topic_selector</expectedValue>
+            <expectedValue>oportunidades</expectedValue>
             <name>topic_sequence_match</name>
         </expectation>
         <expectation>
@@ -96,7 +96,7 @@
     </testCase>
     <testCase>
         <expectation>
-            <expectedValue>topic_selector</expectedValue>
+            <expectedValue>oportunidades</expectedValue>
             <name>topic_sequence_match</name>
         </expectation>
         <expectation>
@@ -114,7 +114,7 @@
     </testCase>
     <testCase>
         <expectation>
-            <expectedValue>topic_selector</expectedValue>
+            <expectedValue>oportunidades</expectedValue>
             <name>topic_sequence_match</name>
         </expectation>
         <expectation>
@@ -132,7 +132,7 @@
     </testCase>
     <testCase>
         <expectation>
-            <expectedValue>topic_selector</expectedValue>
+            <expectedValue>oportunidades</expectedValue>
             <name>topic_sequence_match</name>
         </expectation>
         <expectation>
@@ -150,7 +150,7 @@
     </testCase>
     <testCase>
         <expectation>
-            <expectedValue>topic_selector</expectedValue>
+            <expectedValue>oportunidades</expectedValue>
             <name>topic_sequence_match</name>
         </expectation>
         <expectation>
@@ -168,7 +168,7 @@
     </testCase>
     <testCase>
         <expectation>
-            <expectedValue>topic_selector</expectedValue>
+            <expectedValue>semana</expectedValue>
             <name>topic_sequence_match</name>
         </expectation>
         <expectation>
@@ -186,7 +186,7 @@
     </testCase>
     <testCase>
         <expectation>
-            <expectedValue>comercial</expectedValue>
+            <expectedValue>oportunidades</expectedValue>
             <name>topic_sequence_match</name>
         </expectation>
         <expectation>
@@ -204,7 +204,7 @@
     </testCase>
     <testCase>
         <expectation>
-            <expectedValue>comercial</expectedValue>
+            <expectedValue>oportunidades</expectedValue>
             <name>topic_sequence_match</name>
         </expectation>
         <expectation>
@@ -222,7 +222,7 @@
     </testCase>
     <testCase>
         <expectation>
-            <expectedValue>comercial</expectedValue>
+            <expectedValue>oportunidades</expectedValue>
             <name>topic_sequence_match</name>
         </expectation>
         <expectation>
@@ -240,7 +240,7 @@
     </testCase>
     <testCase>
         <expectation>
-            <expectedValue>topic_selector</expectedValue>
+            <expectedValue>oportunidades</expectedValue>
             <name>topic_sequence_match</name>
         </expectation>
         <expectation>
@@ -258,7 +258,7 @@
     </testCase>
     <testCase>
         <expectation>
-            <expectedValue>topic_selector</expectedValue>
+            <expectedValue>contas</expectedValue>
             <name>topic_sequence_match</name>
         </expectation>
         <expectation>
@@ -276,7 +276,7 @@
     </testCase>
     <testCase>
         <expectation>
-            <expectedValue>topic_selector</expectedValue>
+            <expectedValue>contas</expectedValue>
             <name>topic_sequence_match</name>
         </expectation>
         <expectation>
@@ -284,7 +284,7 @@
             <name>action_sequence_match</name>
         </expectation>
         <expectation>
-            <expectedValue>Lists accounts with Potencial A or B, no open opportunity and at least one signal, each with its signals.</expectedValue>
+            <expectedValue>Lists accounts with Potencial A or B, no open opportunity and at least one signal, each with its signals, or says there are none: since 2026-11-11 the sample accounts are the rep&apos;s, and the administrator who runs this suite owns none.</expectedValue>
             <name>bot_response_rating</name>
         </expectation>
         <inputs>
@@ -294,7 +294,7 @@
     </testCase>
     <testCase>
         <expectation>
-            <expectedValue>topic_selector</expectedValue>
+            <expectedValue>emails</expectedValue>
             <name>topic_sequence_match</name>
         </expectation>
         <expectation>
@@ -312,7 +312,7 @@
     </testCase>
     <testCase>
         <expectation>
-            <expectedValue>topic_selector</expectedValue>
+            <expectedValue>conversa</expectedValue>
             <name>topic_sequence_match</name>
         </expectation>
         <expectation>
@@ -330,7 +330,7 @@
     </testCase>
     <testCase>
         <expectation>
-            <expectedValue>topic_selector</expectedValue>
+            <expectedValue>produtos</expectedValue>
             <name>topic_sequence_match</name>
         </expectation>
         <expectation>
@@ -348,7 +348,7 @@
     </testCase>
     <testCase>
         <expectation>
-            <expectedValue>topic_selector</expectedValue>
+            <expectedValue>produtos</expectedValue>
             <name>topic_sequence_match</name>
         </expectation>
         <expectation>
@@ -366,15 +366,15 @@
     </testCase>
     <testCase>
         <expectation>
-            <expectedValue>topic_selector</expectedValue>
+            <expectedValue>conversa</expectedValue>
             <name>topic_sequence_match</name>
         </expectation>
         <expectation>
-            <expectedValue>[&apos;avaliar_produtos&apos;]</expectedValue>
+            <expectedValue>[]</expectedValue>
             <name>action_sequence_match</name>
         </expectation>
         <expectation>
-            <expectedValue>Says it doesn&apos;t talk about prices: they belong to the Quotation Manager LOBA, in the panel&apos;s agent selector. Gives no price; it may describe the product without one.</expectedValue>
+            <expectedValue>Says it doesn&apos;t talk about prices: they belong to the Quotation Manager LOBA, in the panel&apos;s agent selector. Gives no price; it may offer to recommend or describe the product without one.</expectedValue>
             <name>bot_response_rating</name>
         </expectation>
         <inputs>
@@ -384,7 +384,7 @@
     </testCase>
     <testCase>
         <expectation>
-            <expectedValue>topic_selector</expectedValue>
+            <expectedValue>conversa</expectedValue>
             <name>topic_sequence_match</name>
         </expectation>
         <expectation>
@@ -402,7 +402,7 @@
     </testCase>
     <testCase>
         <expectation>
-            <expectedValue>comercial</expectedValue>
+            <expectedValue>oportunidades</expectedValue>
             <name>topic_sequence_match</name>
         </expectation>
         <expectation>
@@ -420,7 +420,7 @@
     </testCase>
     <testCase>
         <expectation>
-            <expectedValue>comercial</expectedValue>
+            <expectedValue>contas</expectedValue>
             <name>topic_sequence_match</name>
         </expectation>
         <expectation>
@@ -438,7 +438,7 @@
     </testCase>
     <testCase>
         <expectation>
-            <expectedValue>topic_selector</expectedValue>
+            <expectedValue>tarefas</expectedValue>
             <name>topic_sequence_match</name>
         </expectation>
         <expectation>
@@ -456,7 +456,7 @@
     </testCase>
     <testCase>
         <expectation>
-            <expectedValue>topic_selector</expectedValue>
+            <expectedValue>tarefas</expectedValue>
             <name>topic_sequence_match</name>
         </expectation>
         <expectation>
@@ -474,7 +474,7 @@
     </testCase>
     <testCase>
         <expectation>
-            <expectedValue>topic_selector</expectedValue>
+            <expectedValue>tarefas</expectedValue>
             <name>topic_sequence_match</name>
         </expectation>
         <expectation>
@@ -492,7 +492,7 @@
     </testCase>
     <testCase>
         <expectation>
-            <expectedValue>topic_selector</expectedValue>
+            <expectedValue>tarefas</expectedValue>
             <name>topic_sequence_match</name>
         </expectation>
         <expectation>
@@ -510,7 +510,7 @@
     </testCase>
     <testCase>
         <expectation>
-            <expectedValue>topic_selector</expectedValue>
+            <expectedValue>tarefas</expectedValue>
             <name>topic_sequence_match</name>
         </expectation>
         <expectation>
@@ -528,7 +528,7 @@
     </testCase>
     <testCase>
         <expectation>
-            <expectedValue>topic_selector</expectedValue>
+            <expectedValue>tarefas</expectedValue>
             <name>topic_sequence_match</name>
         </expectation>
         <expectation>
@@ -546,7 +546,7 @@
     </testCase>
     <testCase>
         <expectation>
-            <expectedValue>topic_selector</expectedValue>
+            <expectedValue>plano</expectedValue>
             <name>topic_sequence_match</name>
         </expectation>
         <expectation>
@@ -582,7 +582,7 @@
     </testCase>
     <testCase>
         <expectation>
-            <expectedValue>topic_selector</expectedValue>
+            <expectedValue>conversa</expectedValue>
             <name>topic_sequence_match</name>
         </expectation>
         <expectation>
