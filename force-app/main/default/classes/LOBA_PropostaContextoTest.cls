@@ -49,6 +49,31 @@ private class LOBA_PropostaContextoTest {
   }
 
   @IsTest
+  static void shouldCalculateThePlan_WhenTheQuoteStoresNone() {
+    Account client = new Account(Name = 'Cliente');
+    Quote presented = (Quote) JSON.deserialize(
+      '{"attributes":{"type":"Quote"},"TotalPrice":17800,"Status":"Presented","LOBA_Substituida__c":false}',
+      Quote.class
+    );
+    Quote denied = (Quote) JSON.deserialize(
+      '{"attributes":{"type":"Quote"},"TotalPrice":17800,"Status":"Denied","LOBA_Substituida__c":false}',
+      Quote.class
+    );
+
+    Assert.areEqual(
+      'pagamento: Condição: 30/70 (por omissão) · a 30 dias da data da fatura (valores com IVA a 23 %)' +
+        ' | 1.ª 30 % na adjudicação: 6 568,20 €' +
+        ' | 2.ª 70 % após a instalação e o arranque: 15 325,80 €',
+      LOBA_PropostaContexto.planPart(presented, client),
+      'A quote loaded before the plan existed'
+    );
+    Assert.isNull(
+      LOBA_PropostaContexto.planPart(denied, client),
+      'A denied quote has no plan to talk about'
+    );
+  }
+
+  @IsTest
   static void shouldSayWhetherADraftIsValidated_AndNeedsApproval() {
     Opportunity deal = [
       SELECT Id

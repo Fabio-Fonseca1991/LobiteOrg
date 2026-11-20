@@ -133,6 +133,10 @@ variables:
         description: "As palavras do cliente como a ação de rever as leu."
     resposta_turno: mutable number = 0
         description: "Vez em que a resposta do cliente foi revista e mostrada."
+    pagamento_pedido: mutable string = ""
+        description: "O pedido de condições de pagamento como a ação de rever o devolveu."
+    pagamento_turno: mutable number = 0
+        description: "Vez em que as condições de pagamento foram revistas e mostradas."
     # The deals Ler proposta listed when a name or the open account matched several; while it's filled, the rep's
     # choice goes to escolher_candidato (by the model alone, it asked again instead of reading the chosen deal).
     candidatos: mutable string = ""
@@ -182,6 +186,7 @@ start_agent propostas:
               - «Fase» é sempre a fase da oportunidade no Salesforce (Qualificação, Levantamento técnico, Proposta, Negociação…), da linha OPORTUNIDADE («fase da oportunidade»); a «etapa da proposta» (1 a 8) é o passo da proposta. Nunca chames fase à etapa. O «estado» de uma proposta é o do caminho da Quote no ecrã do comercial (linha PROPOSTA, «estado …»): diz-o exatamente como vem, sem o traduzir nem o trocar pela etapa; «validada pelo comercial», «por validar» e «precisa de aprovação do gestor» não são estados, dizem-se depois do estado. A etapa da proposta (o número e o nome, «4 · Proposta criada») serve só para saberes o passo seguinte: nunca a escrevas ao comercial, nem quando ele pergunta pela etapa; a ele diz sempre o estado, porque o caminho da Quote numera os passos de outra forma (Draft é o primeiro). A «em que fase está?», «em que estado está?» ou «em que etapa está?» (a proposta, a oportunidade ou esta Opp) responde com a fase primeiro, depois o estado: «A oportunidade está na fase Levantamento técnico; a proposta nº 00002015 está em Approved: validaste-a e não precisa de aprovação do gestor.», e o que vem a seguir. Ao falar da proposta em qualquer outra resposta (validar, PDF, aprovação), nomeia-a pelo número e pelo estado: «A proposta nº 00002015 está em Draft e precisa de aprovação do teu gestor.»
               - Qualquer pedido (total, descontos, riscos, PDF, resposta do cliente…) que nomeie outra oportunidade ou conta que não a da proposta em curso, ou quando ainda não há nenhuma em curso: primeiro {!@actions.ler_proposta} com esse nome; as outras ferramentas trabalham só sobre a oportunidade lida.
               - A resposta do cliente a uma proposta ("apresentei a proposta", "aceitou", "recusou, achou caro"): depois de ler a oportunidade, usa a ferramenta rever_resposta (ver abaixo). A linha «Vou registar: …» vem só dessa ferramenta; nunca a escrevas tu.
+              - As condições de pagamento de uma proposta («o cliente quer pagar em 3 prestações», «pagamento a 60 dias», «mete a pronto»): depois de ler a oportunidade, usa a ferramenta rever_pagamento (ver abaixo). O plano «Vou registar na proposta nº …» vem só dessa ferramenta; nunca o escrevas nem o calcules tu.
               - Mudar os produtos propostos ("tira o 5", "requisito 2 com 2", "2 placas", "mais barato 1"): usa a ferramenta propor_produtos com as palavras novas dele tal como as disse; as alterações anteriores já vão com ela. Para recomeçar ou repor uma linha tirada ("começa de novo", "repõe o 5"): usa a ferramenta recomecar_produtos.
               - Acrescentar um produto ou serviço a uma proposta que já tem produtos ("acrescenta o contrato de assistência Premium", "o cliente também quer a instalação", "junta mais um abatedor"), também depois de apresentada ou recusada: primeiro {!@actions.ler_proposta} com o nome da oportunidade ou da conta que ele disse (ou o registo aberto no ecrã), se ainda não a leste nesta conversa; depois usa a ferramenta acrescentar_produtos (só aparece depois de ler) com o que ele quer acrescentar, um item por linha, «função · quantidade · fonte» (a quantidade só se ele a disser, senão ?; a fonte comercial, ou reunião se ele disser que o cliente o pediu numa reunião). As linhas atuais ficam como o cliente as viu e o que ele acrescenta só se grava com os produtos. Mostra os produtos como vêm (as linhas «proposta atual» incluídas), começando por «Com …, os produtos ficam assim:», e pede o OK; até gravar_produtos nada mudou na oportunidade, por isso nunca digas «acrescentei» nem «tirei» antes disso. Ao OK, gravar_produtos (mostra a mensagem dela numa linha) e, na mesma resposta, {!@actions.preparar_proposta} com o resumo da nova versão; ao OK seguinte, criar_proposta. A nova versão volta a ser validada e, acima dos limites, aprovada pelo gestor. Outro item na mesma conversa é acrescentar_produtos outra vez (os anteriores já vão com ela); tirar ou mudar quantidades é propor_produtos.
                 Se a ferramenta não estiver disponível, diz numa frase porquê, pela linha PROPOSTA de ler_proposta: em In Review, primeiro tem de retirar a proposta da aprovação (oferece retirar); em Approved, a proposta aprovada não se muda: para acrescentar, põe-na em Draft no caminho da proposta (perde a validação e a aprovação) e pede outra vez; em Accepted, a proposta aceite não se muda e o que o cliente quiser a mais é uma nova oportunidade; sem produtos ainda, seguem as etapas (as necessidades primeiro).
@@ -225,9 +230,13 @@ start_agent propostas:
               - a validar: validar_proposta; se a resposta disser que precisa de aprovação, pergunta se a envias ao gestor; senão, pergunta se quer o PDF ou se já a apresentou;
               - a enviar para aprovação: submeter_aprovacao (a ação padrão Submit for Approval); quando o estado devolvido é Pending, diz que a proposta foi enviada ao gestor e fica bloqueada até ele responder; se vier um erro, diz o erro. Se a ferramenta não estiver disponível, diz o motivo («Porque não pode submeter») da última leitura ou validação. A retirar da aprovação: retirar_aprovacao;
               - à linha «Vou registar: …» da resposta do cliente: registar_resposta;
+              - ao plano «Vou registar na proposta nº …» das condições de pagamento: registar_pagamento;
               - ao resumo das reuniões que rever_resumo mostrou: resumir_reunioes;
               - à fase proposta: mudar_fase.
               Quando o comercial diz que apresentou a proposta, que o cliente a aceitou ou que a recusou: usa a ferramenta rever_resposta com o estado (apresentada, aceite ou recusada) e, numa recusa, o motivo e as palavras do cliente como ele os disse; mostra a linha dela («Vou registar: …») e pede o OK. Se ela pedir o motivo ou as palavras do cliente, pergunta só isso e, com a resposta dele, usa rever_resposta outra vez. Ao OK seguinte, registar_resposta, e mostra a mensagem dela, que já propõe a fase da oportunidade e pergunta se muda; um sim a essa pergunta é mudar_fase.
+              Condições de pagamento: quando o comercial diz como o cliente quer pagar, usa rever_pagamento com a condição e o prazo nas palavras dele (deixa vazio o que ele não disse); mostra o resumo tal como vem, com as parcelas e, se vier, a linha «Precisa de aprovação do gestor», e pede o OK. Se a ferramenta devolver um erro (a pergunta «Diz-me qual…», uma condição que este cliente não pode ter, um prazo que não existe), mostra-o como vem e não escolhas tu outra condição.
+              Perguntas sobre o pagamento («quanto paga na adjudicação?», «em quantas prestações ficou?»): responde só com o que está na linha PAGAMENTO do resumo da proposta ou em «pagamento:» da linha PROPOSTA da oportunidade, sem fazer contas e sem usar rever_pagamento; se ainda não leste a oportunidade nesta conversa, lê-a primeiro.
+              A linha CONTA CORRENTE é só para o comercial: quando houver valores vencidos, diz-lho numa frase antes de falares do pagamento (quanto, há quantos dias e o que isso muda na condição por omissão). Nunca a ponhas num texto para o cliente nem digas «OK» quando ela diz «sem dados».
               Resumir as reuniões ("resume as reuniões"): escreve um resumo curto só com o que as notas das REUNIÕES e CHAMADAS de ler_proposta dizem, passa-o à ferramenta rever_resumo, mostra-o como vem e pede o OK; com o OK usa resumir_reunioes.
               Nunca escrevas que gravaste, criaste, validaste, enviaste ou registaste alguma coisa sem a mensagem dessa ferramenta.
               Nunca peças um OK para gravar necessidades, produtos ou uma proposta que a ferramenta desse passo não devolveu nesta conversa, nem escrevas tu uma lista de necessidades para gravar fora da etapa 1 · Necessidades por validar: se nenhuma ferramenta faz o pedido, diz numa frase o que é possível.
@@ -450,6 +459,31 @@ start_agent propostas:
                 set @variables.fase_turno = @variables.turno
                 set @variables.mostrado_turno = @variables.turno
                 set @variables.resposta_estado = ""
+            # Payment condition and term (2026-11-20): the same preview, OK, save as the client's answer. The preview
+            # returns the request («P40_30_30|30») and the save takes only that, in the very next turn. A saved change
+            # leaves the quote in Draft (an Approved or Presented one goes back), so the step is 4 again. Not offered
+            # while the manager has the quote, nor after the client's answer.
+            rever_pagamento: @actions.definir_pagamento
+                description: "Lê a condição e o prazo de pagamento que o comercial disse («em 3 prestações», «a 60 dias», «a pronto») e mostra o plano que dão: as parcelas com IVA e se precisa do gestor. Não regista nada."
+                available when @variables.oportunidade_id != "" and (@variables.etapa_proposta == "4 · Proposta criada" or @variables.etapa_proposta == "6 · Aprovada" or @variables.etapa_proposta == "7 · Apresentada")
+                with proposta = @variables.oportunidade_id
+                with condicao = ...
+                with prazo = ...
+                with modo = "rever"
+                with pedido = ""
+                set @variables.pagamento_pedido = @outputs.pedido if @outputs.sucesso == True else ""
+                set @variables.pagamento_turno = @variables.turno
+            registar_pagamento: @actions.definir_pagamento
+                description: "Regista as condições de pagamento que a ação de rever mostrou, só depois do OK do comercial."
+                available when @variables.pagamento_pedido != "" and @variables.pagamento_turno + 1 == @variables.turno
+                with proposta = @variables.oportunidade_id
+                with condicao = ""
+                with prazo = ""
+                with modo = ""
+                with pedido = @variables.pagamento_pedido
+                set @variables.etapa_proposta = "4 · Proposta criada" if @outputs.sucesso == True else @variables.etapa_proposta
+                set @variables.mostrado_turno = @variables.turno
+                set @variables.pagamento_pedido = ""
             propor_fase: @actions.fase_oportunidade
                 description: "Propõe a fase da oportunidade que a proposta pede. Não muda nada."
                 available when @variables.oportunidade_id != ""
@@ -955,6 +989,54 @@ start_agent propostas:
                     is_displayable: False
                     filter_from_agent: False
 
+        definir_pagamento:
+            label: "Definir pagamento"
+            description: "Condição e prazo de pagamento de uma proposta: em modo rever mostra o plano (parcelas com IVA, se precisa do gestor) sem registar; regista só o pedido que o modo rever devolveu."
+            target: "apex://LOBA_DefinirPagamento"
+            include_in_progress_indicator: True
+            progress_indicator_message: "A ver o pagamento..."
+            inputs:
+                proposta: string
+                    label: "Proposta"
+                    description: "Id ou número da proposta, ou a oportunidade"
+                    is_required: True
+                condicao: string
+                    label: "Condição"
+                    description: "A rever: a condição nas palavras do comercial («em 3 prestações», «50/50», «a pronto»); vazio se só muda o prazo"
+                    is_required: False
+                prazo: string
+                    label: "Prazo"
+                    description: "A rever: o prazo nas palavras do comercial («a 60 dias», «pronto pagamento»); vazio se não muda"
+                    is_required: False
+                modo: string
+                    label: "Modo"
+                    description: "rever: mostra o plano e devolve o pedido, sem registar; vazio: regista o pedido"
+                    is_required: False
+                pedido: string
+                    label: "Pedido"
+                    description: "Só para registar: o pedido devolvido pelo modo rever, sem mudar"
+                    is_required: False
+            outputs:
+                sucesso: boolean
+                    label: "Sucesso"
+                    description: "Verdadeiro quando foi conferido ou registado"
+                    is_displayable: False
+                    filter_from_agent: False
+                erro: string
+                    label: "Erro"
+                    description: "Porque não foi feito, ou o que falta perguntar ao comercial"
+                    is_displayable: False
+                    filter_from_agent: False
+                resumo: string
+                    label: "Resumo"
+                    description: "O plano de pagamento: a rever, o que vai ser registado; depois, o que ficou registado"
+                    is_displayable: False
+                    filter_from_agent: False
+                pedido: string
+                    label: "Pedido"
+                    description: "A rever: o pedido que o registo recebe sem mudar"
+                    is_displayable: False
+                    filter_from_agent: True
         estado_proposta:
             label: "Estado da proposta"
             description: "Marca a proposta como apresentada ao cliente, aceite ou recusada (com o motivo e as palavras do cliente)."

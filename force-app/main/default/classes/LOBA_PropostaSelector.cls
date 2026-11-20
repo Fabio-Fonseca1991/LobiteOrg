@@ -164,6 +164,8 @@ public inherited sharing class LOBA_PropostaSelector {
         LOBA_Validada__c,
         LOBA_Precisa_Aprovacao__c,
         LOBA_Plano_Pagamento__c,
+        LOBA_Condicao_Pagamento__c,
+        LOBA_Prazo_Pagamento_Dias__c,
         (
           SELECT Product2.ProductCode, Product2.Name, Quantity
           FROM QuoteLineItems

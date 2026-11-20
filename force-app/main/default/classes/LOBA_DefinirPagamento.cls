@@ -20,6 +20,9 @@ public with sharing class LOBA_DefinirPagamento {
   private static final String SEPARATOR = '|';
   private static final Set<Integer> TERMS = new Set<Integer>{ 0, 30, 60 };
   private static final Pattern NUMBER_IN_WORDS = Pattern.compile('(\\d{1,3})');
+  private static final Pattern DAYS_IN_WORDS = Pattern.compile(
+    '(\\d{1,3})\\s*dias'
+  );
 
   /** The quote and what the client wants. */
   public class Request {
@@ -195,13 +198,20 @@ public with sharing class LOBA_DefinirPagamento {
     if (String.isBlank(request.condicao) && String.isBlank(request.prazo)) {
       return fail(response, ERROR_NOTHING);
     }
+    // A term said with the condition («50/50 a 60 dias»), or alone in the condition's place («pagamento a 60 dias»).
+    Integer said = String.isBlank(request.prazo)
+      ? embeddedDays(request.condicao)
+      : null;
     if (String.isNotBlank(request.condicao)) {
+      String read;
       try {
-        change.condition = LOBA_PagamentoRegras.ler(request.condicao);
+        read = LOBA_PagamentoRegras.ler(request.condicao);
       } catch (LOBA_PagamentoRegras.AmbiguaException e) {
         return fail(response, 'Diz-me qual: ' + e.getMessage() + '.');
       }
-      if (change.condition == null) {
+      if (read != null) {
+        change.condition = read;
+      } else if (said == null) {
         return fail(
           response,
           'Não percebi a condição de pagamento. Para esta proposta pode ser: ' +
@@ -217,6 +227,12 @@ public with sharing class LOBA_DefinirPagamento {
         );
       }
     }
+    if (said != null) {
+      if (said < 0) {
+        return fail(response, ERROR_TERM);
+      }
+      change.days = said;
+    }
     if (String.isNotBlank(request.prazo)) {
       change.days = daysOf(request.prazo);
       if (change.days == null) {
@@ -224,6 +240,16 @@ public with sharing class LOBA_DefinirPagamento {
       }
     }
     return change;
+  }
+
+  /** The days said among other words («… a 60 dias»): null when none are said, -1 when they are not 0, 30 or 60. */
+  private static Integer embeddedDays(String words) {
+    Matcher said = DAYS_IN_WORDS.matcher(LOBA_Pesquisa.plain(words));
+    if (!said.find()) {
+      return null;
+    }
+    Integer days = Integer.valueOf(said.group(1));
+    return TERMS.contains(days) ? days : -1;
   }
 
   /** «a 60 dias» → 60; «pronto pagamento» → 0; anything that is not 0, 30 or 60 → null. */

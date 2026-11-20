@@ -144,6 +144,31 @@ private class LOBA_DefinirPagamentoTest {
   }
 
   @IsTest
+  static void shouldReadTheTerm_WhenItComesInTheConditionsPlace() {
+    Quote q = newQuote(1);
+
+    LOBA_DefinirPagamento.Response onlyTerm = run(
+      q.QuoteNumber,
+      'o cliente pede pagamento a 60 dias',
+      '',
+      'rever',
+      ''
+    );
+    Assert.isTrue(onlyTerm.sucesso, 'Erro: ' + onlyTerm.erro);
+    Assert.areEqual('|60', onlyTerm.pedido, 'The term; the condition stays');
+    Assert.areEqual(
+      'P50_50|60',
+      run(q.QuoteNumber, '50/50 a 60 dias', '', 'rever', '').pedido,
+      'Both said together'
+    );
+    Assert.areEqual(
+      LOBA_DefinirPagamento.ERROR_TERM,
+      run(q.QuoteNumber, 'pagamento a 45 dias', '', 'rever', '').erro,
+      'Not a term we have'
+    );
+  }
+
+  @IsTest
   static void shouldRefuse_OnAnAcceptedQuote() {
     Quote q = newQuote(1);
     update new Quote(Id = q.Id, LOBA_Validada__c = true);

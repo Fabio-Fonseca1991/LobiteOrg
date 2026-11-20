@@ -126,7 +126,9 @@ public with sharing class LOBA_PropostaContexto {
     // This deal's proposals and the client's on other deals come under different names: the agent lists the
     // second only when the rep asks about the client (Fábio, 2026-10-30).
     for (Quote proposal : c.propostasDeal) {
-      lines.add('PROPOSTA nº ' + proposalLine(proposal, null));
+      lines.add(
+        'PROPOSTA nº ' + proposalLine(proposal, null, deal.Account)
+      );
     }
     if (c.propostasDeal.isEmpty()) {
       lines.add('PROPOSTAS DESTA OPORTUNIDADE: nenhuma');
@@ -134,7 +136,7 @@ public with sharing class LOBA_PropostaContexto {
     for (Quote proposal : c.propostasConta) {
       lines.add(
         'OUTRA PROPOSTA DO CLIENTE nº ' +
-        proposalLine(proposal, proposal.Opportunity.Name)
+        proposalLine(proposal, proposal.Opportunity.Name, deal.Account)
       );
     }
     if (String.isNotBlank(deal.LOBA_Necessidades_Validadas__c)) {
@@ -319,7 +321,11 @@ public with sharing class LOBA_PropostaContexto {
       );
   }
 
-  private static String proposalLine(Quote proposal, String otherDeal) {
+  private static String proposalLine(
+    Quote proposal,
+    String otherDeal,
+    Account client
+  ) {
     List<String> products = new List<String>();
     for (QuoteLineItem line : proposal.QuoteLineItems) {
       products.add(
@@ -356,17 +362,40 @@ public with sharing class LOBA_PropostaContexto {
           : '«' + proposal.LOBA_Palavras_Cliente__c + '»',
         products.isEmpty() ? null : String.join(products, ', '),
         proposal.LOBA_Substituida__c ? 'substituída' : null,
-        planPart(proposal)
+        planPart(proposal, client)
       }
     );
   }
 
-  /** The quote's stored payment plan in one line, when the query brought it. */
-  private static String planPart(Quote proposal) {
-    return proposal.isSet(Quote.LOBA_Plano_Pagamento__c) &&
-      String.isNotBlank(proposal.LOBA_Plano_Pagamento__c)
-      ? 'pagamento: ' + proposal.LOBA_Plano_Pagamento__c.replace('\n', ' | ')
+  /**
+   * The quote's payment plan in one line: the plan it stores, or, for a quote that stores none (loaded before the
+   * plan existed, or already answered when its lines arrived), what its condition and total give today. A denied
+   * or replaced quote has no plan to talk about.
+   */
+  @TestVisible
+  private static String planPart(Quote proposal, Account client) {
+    String plan = proposal.isSet(Quote.LOBA_Plano_Pagamento__c)
+      ? proposal.LOBA_Plano_Pagamento__c
       : null;
+    if (String.isBlank(plan)) {
+      if (proposal.Status == 'Denied' || proposal.LOBA_Substituida__c == true) {
+        return null;
+      }
+      Decimal days = proposal.isSet(Quote.LOBA_Prazo_Pagamento_Dias__c)
+        ? proposal.LOBA_Prazo_Pagamento_Dias__c
+        : null;
+      plan = LOBA_PagamentoRegras.plan(
+          proposal.isSet(Quote.LOBA_Condicao_Pagamento__c)
+            ? proposal.LOBA_Condicao_Pagamento__c
+            : null,
+          days?.intValue(),
+          proposal.TotalPrice,
+          client?.LOBA_Potencial__c,
+          LOBA_ContaCorrente.of(client, LOBA_RegrasProposta.get())
+        )
+        .texto();
+    }
+    return 'pagamento: ' + plan.replace('\n', ' | ');
   }
 
   private static String linesLine(List<OpportunityLineItem> items) {

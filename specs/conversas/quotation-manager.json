@@ -1,0 +1,27 @@
+[
+  {
+    "id": "pagamento-nao",
+    "turns": ["A Brasileira quer pagar em 3 prestações", "não, deixa estar"],
+    "expect": [{ "called": ["definir_pagamento"] }, { "not_called": ["definir_pagamento"] }]
+  },
+  {
+    "id": "pagamento-gestor",
+    "turns": ["Na proposta da Brasileira o cliente pede pagamento a 60 dias"],
+    "expect": [{ "called": ["definir_pagamento"] }]
+  },
+  {
+    "id": "pagamento-pergunta",
+    "turns": ["Quanto paga a Brasileira na adjudicação?"],
+    "expect": [{ "not_called": ["definir_pagamento"] }]
+  },
+  {
+    "id": "pagamento-vago",
+    "turns": ["A Brasileira quer pagar em prestações"],
+    "expect": [{ "called": ["definir_pagamento"] }]
+  },
+  {
+    "id": "w-pagamento-ok",
+    "turns": ["A Brasileira quer pagar 50/50", "sim"],
+    "expect": [{ "called": ["definir_pagamento"] }, { "called": ["definir_pagamento"] }]
+  }
+]
