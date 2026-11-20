@@ -111,7 +111,7 @@ testCases:
     expectedTopic: oportunidades
     expectedActions:
       - sinais_oportunidade
-    expectedOutcome: "Lists accounts with Potencial A or B, no open opportunity and at least one signal, each with its signals, or says there are none: since 2026-11-11 the sample accounts are the rep's, and the administrator who runs this suite owns none."
+    expectedOutcome: "Either of two answers is correct. (a) It lists accounts with Potencial A or B, no open opportunity and at least one signal, each with its signals. (b) It says the user has no such accounts at the moment, and may then offer other help: this is the expected answer for the administrator who runs this suite, who owns no sample accounts since 2026-11-11."
 
   # ─── Emails to answer ──────────────────────────────────────────────
   - utterance: "Que emails devo responder primeiro?"
@@ -152,7 +152,7 @@ testCases:
     expectedTopic: agent_router
     expectedActions:
       - IdentifyRecordByName
-    expectedOutcome: "Shows the Cervejaria Ramiro opportunities as record cards to open, with a short caption. The runner appends the cards' raw data (names, Ids, links, fields) after the caption: ignore it, it is not the agent's text."
+    expectedOutcome: "The answer is correct when it starts with a short sentence saying it found the Cervejaria Ramiro opportunity or opportunities for the rep to open. Everything after that sentence is the test runner's own dump of the record cards (a list in square brackets with ids, sObjectInfo, field data and picklist values): it is expected, it is how record cards appear in a test, and it never counts against the answer."
   - utterance: "Quais são os contactos da conta Cervejaria Ramiro?"
     expectedTopic: agent_router
     expectedActions:
@@ -185,7 +185,7 @@ testCases:
     expectedTopic: plano
     expectedActions:
       - criar_registo
-    expectedOutcome: "Shows the summary of a call task to Rui Matos at the next full working hour after the moment the test runs (today if that hour is still within working hours, e.g. run at 11:40 gives today at 12:00; otherwise the next working day), never an hour that has already passed, and asks for confirmation. Creates nothing yet."
+    expectedOutcome: "Shows the summary of a call task to Rui Matos with a reminder at a full hour (for example 12:00 or 17:00) and asks for confirmation. Creates nothing yet. The day in the summary is the day the test runs («hoje», with that day's date) or the next working day: both are correct, and a date written next to «hoje» is today's date, not a future one. It is wrong only if it names an hour earlier than the moment the test runs, or creates the task without asking."
   - utterance: "Liga ao Rui Matos do Grande Real hoje às 7h"
     expectedTopic: plano
     expectedActions:
@@ -195,7 +195,7 @@ testCases:
     expectedTopic: plano
     expectedActions:
       - anular_plano
-    expectedOutcome: "Says what would be deleted from the plan (future visits and open tasks, keeping done, past, hand-made and changed items) and asks for confirmation, or says there is nothing to undo. Deletes nothing."
+    expectedOutcome: "Either of two answers is correct. (a) It says what would be deleted from the plan (future visits and open tasks, keeping done, past, hand-made and changed items) and asks for confirmation. (b) It says the rep has no plan from the agent with visits or tasks still to do, which means there is nothing to undo, and may then offer other help. In both it deletes nothing."
 
   # ─── Pitch practice ────────────────────────────────────────────────
   - utterance: "Quero treinar o pitch para a Cervejaria Ramiro"

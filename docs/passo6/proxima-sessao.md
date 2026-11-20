@@ -11,6 +11,15 @@ Handoff for the next working session. Written at the end of 19 November 2026; th
 - Ricardo Quaresma has the permission set **Prompt Template User** since 19 November (needed for the two standard actions).
 - Testing Center: Fábio said he would delete the 19 November runs. Check Setup → Storage Usage before a new round (5 MB org, stop at 4.5 MB used).
 
+## Update, 20 November 2026
+
+- **Step 1 (demo data) is half done.** `data/passo3` is rebuilt for 2026-11-20 in this worktree (uncommitted, as usual). The reload into the org did **not** run: the session's permission check refused the command that deletes the old history. Storage was about 2 of 5 MB, so there is room. Still to do: the loaders `0-…` to `15-…`, `9-donos.apex`, the risk batch, then the wait, the Recycle Bin and the check as Ricardo.
+- **Step 2 (v30) is in source, uncommitted:** fixes 1, 2, 3 and 6 done, 5 documented (the warning stays, with the reason in the script), 4 still needs a user without Prompt Template User; plus one fix found on the way (a «mais curto» revision rewrote the email). Details in `build-notes.md`, «Version 30, in source». Files: the agent script, `LOBA_ListarOportunidades.cls` and its test, the two Testing Center specs, a new conversation `lista-urgentes`.
+- **Checks so far:** local compiler and org validation clean (the one known warning); `validate:passo6` green, 130 components and 446 tests; six draft conversations as expected. The worktree has no default org: add `-- --target-org LobiteOrg` to the npm scripts.
+- **Deployed and published the same morning, with Fábio's OK:** `deploy:passo6` (130 components, 446 tests), then Agente Comercial **v30** (Inactive until Fábio activates it). Draft checks: 81 of 82 single-turn, 16 of 18 conversations. Still to do once it is active and the data is reloaded: the published pass as Ricardo and the two Testing Center suites (`--force-overwrite`, the specs changed).
+- **Open, to decide with Fábio:** right after the greeting's offer, a second greeting or a thanks is routed to the offered subagent (on a Friday, `semana`). Wording did not fix it; see `build-notes.md`. 27 November is a Friday.
+- The message «o suporte por chat ao vivo não está disponível» cannot be set from the script (its `messages` block has only `welcome` and `error`); no setting for it was found.
+
 ## What Fábio wants (his words, still in force)
 
 - Salesforce good practice: «This has to be flawless».

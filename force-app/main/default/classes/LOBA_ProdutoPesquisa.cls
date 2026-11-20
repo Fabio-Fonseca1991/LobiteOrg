@@ -66,9 +66,9 @@ public with sharing class LOBA_ProdutoPesquisa {
   }
 
   public static Boolean hasAll(String name, List<String> words) {
-    Set<String> nameWords = new Set<String>(
-      singularWords(LOBA_Pesquisa.plain(name))
-    );
+    // tokens(), not singularWords(): a catalogue name has punctuation («… de túnel, 1 200 pratos/h») and «túnel,»
+    // is not the word the rep says.
+    Set<String> nameWords = new Set<String>(tokens(name));
     for (String word : words) {
       if (!nameWords.contains(word)) {
         return false;
