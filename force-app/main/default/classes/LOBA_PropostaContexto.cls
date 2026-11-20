@@ -88,6 +88,10 @@ public with sharing class LOBA_PropostaContexto {
       dealLine(deal),
       kitchenLine(deal),
       accountLine(deal),
+      // The rep reads it before the payment terms; it never goes into a text for the client.
+      LOBA_ContaCorrente.linha(
+        LOBA_ContaCorrente.of(deal.Account, LOBA_RegrasProposta.get())
+      ),
       c.comprador.texto()
     };
     // The RFP keeps its lines (lists of requirements), fenced: every line starts with «> » and an end marker
@@ -351,9 +355,18 @@ public with sharing class LOBA_PropostaContexto {
           ? null
           : '«' + proposal.LOBA_Palavras_Cliente__c + '»',
         products.isEmpty() ? null : String.join(products, ', '),
-        proposal.LOBA_Substituida__c ? 'substituída' : null
+        proposal.LOBA_Substituida__c ? 'substituída' : null,
+        planPart(proposal)
       }
     );
+  }
+
+  /** The quote's stored payment plan in one line, when the query brought it. */
+  private static String planPart(Quote proposal) {
+    return proposal.isSet(Quote.LOBA_Plano_Pagamento__c) &&
+      String.isNotBlank(proposal.LOBA_Plano_Pagamento__c)
+      ? 'pagamento: ' + proposal.LOBA_Plano_Pagamento__c.replace('\n', ' | ')
+      : null;
   }
 
   private static String linesLine(List<OpportunityLineItem> items) {

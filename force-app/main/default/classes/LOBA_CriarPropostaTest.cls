@@ -183,6 +183,57 @@ private class LOBA_CriarPropostaTest {
   }
 
   @IsTest
+  static void shouldShowThePaymentPlanAndTheBalance_InTheSummary() {
+    String summary = prepare(LOBA_TestDataPropostas.OPP_RURAL, 'oito').resumo;
+
+    Assert.isTrue(
+      summary.contains(
+        '\nPAGAMENTO Condição: 30/70 (por omissão) · a 30 dias da data da fatura'
+      ),
+      summary
+    );
+    Assert.isTrue(summary.contains(' | 1.ª 30 % na adjudicação: '), summary);
+    Assert.isTrue(
+      summary.contains('\nCONTA CORRENTE sem dados de conta corrente\n'),
+      summary
+    );
+  }
+
+  @IsTest
+  static void shouldPropose50_50_WhenTheClientIsInAtencao() {
+    update new Account(
+      Id = [
+        SELECT Id
+        FROM Account
+        WHERE Name = :LOBA_TestDataPropostas.ACCOUNT_RURAL
+      ]
+      .Id,
+      LOBA_Limite_Credito__c = 100000,
+      LOBA_Saldo_Aberto__c = 3200,
+      LOBA_Valor_Vencido__c = 3200,
+      LOBA_Dias_Atraso_Max__c = 75,
+      LOBA_Saldo_Atualizado_Em__c = Datetime.now()
+    );
+
+    String summary = prepare(LOBA_TestDataPropostas.OPP_RURAL, 'oito').resumo;
+
+    Assert.isTrue(
+      summary.contains(
+        'PAGAMENTO Condição: 50/50 (por omissão, porque o cliente está em Atenção: 3 200 € vencidos há 75 dias)'
+      ),
+      summary
+    );
+    Assert.isTrue(
+      summary.contains(
+        'CONTA CORRENTE ' +
+          LOBA_TestDataPropostas.ACCOUNT_RURAL +
+          ': 3 200 € vencidos há 75 dias (Atenção)'
+      ),
+      summary
+    );
+  }
+
+  @IsTest
   static void shouldRefuse_WhenTheDealIsClosed() {
     Opportunity rural = [
       SELECT Id

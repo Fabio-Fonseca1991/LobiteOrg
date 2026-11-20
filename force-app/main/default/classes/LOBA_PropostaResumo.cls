@@ -258,6 +258,24 @@ public with sharing class LOBA_PropostaResumo {
         ' com desconto' +
         (budget == null ? '' : ' · orçamento indicado ' + money(budget))
     );
+    // The plan a quote of this total gets while nobody chooses a condition, and the balance it follows from.
+    LOBA_ContaCorrente.Estado credit = LOBA_ContaCorrente.of(
+      c.deal.Account,
+      LOBA_RegrasProposta.get()
+    );
+    out.add(
+      'PAGAMENTO ' +
+        LOBA_PagamentoRegras.plan(
+            null,
+            null,
+            totalFinal,
+            c.deal.Account?.LOBA_Potencial__c,
+            credit
+          )
+          .texto()
+          .replace('\n', ' | ')
+    );
+    out.add(LOBA_ContaCorrente.linha(credit));
     out.add('APROVAÇÃO ' + aprovacao());
     if (!riscos.riscos.isEmpty()) {
       out.add('RISCOS\n- ' + String.join(riscos.riscos, '\n- '));

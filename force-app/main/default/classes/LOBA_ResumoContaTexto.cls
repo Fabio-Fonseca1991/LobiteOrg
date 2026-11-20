@@ -51,6 +51,11 @@ public with sharing class LOBA_ResumoContaTexto {
     lines.add('OPORTUNIDADES ABERTAS ' + dealsLine(scope, facts));
     lines.add('ÚLTIMA INTERAÇÃO ' + interactionLine(scope, facts, today));
     lines.add('COMPRAS 12 meses: ' + purchasesLine(record, scope, facts));
+    lines.add(
+      LOBA_ContaCorrente.linha(
+        LOBA_ContaCorrente.of(record, LOBA_RegrasProposta.get())
+      )
+    );
     lines.add('REFERÊNCIA REGIONAL ' + regionalLine(record.LOBA_Regiao__c));
     List<String> missing = missing(record);
     lines.add(

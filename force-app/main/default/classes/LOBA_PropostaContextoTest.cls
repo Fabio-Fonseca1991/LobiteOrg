@@ -10,6 +10,45 @@ private class LOBA_PropostaContextoTest {
   }
 
   @IsTest
+  static void shouldShowTheBalanceAndThePlanOfAProposal() {
+    Opportunity deal = [
+      SELECT Id
+      FROM Opportunity
+      WHERE Name = :LOBA_TestDataPropostas.OPP_RURAL
+    ];
+    PricebookEntry entry = [
+      SELECT Id, Pricebook2Id, UnitPrice
+      FROM PricebookEntry
+      WHERE Pricebook2Id = :Test.getStandardPricebookId()
+      LIMIT 1
+    ];
+    Quote withPlan = new Quote(
+      Name = 'Com plano',
+      OpportunityId = deal.Id,
+      Status = 'Draft',
+      Pricebook2Id = entry.Pricebook2Id
+    );
+    insert withPlan;
+    insert new QuoteLineItem(
+      QuoteId = withPlan.Id,
+      PricebookEntryId = entry.Id,
+      Quantity = 1,
+      UnitPrice = entry.UnitPrice
+    );
+
+    String text = LOBA_PropostaContexto.text(
+      LOBA_PropostaContexto.build(deal.Id, Date.today())
+    );
+
+    Assert.isTrue(
+      text.contains('\nCONTA CORRENTE sem dados de conta corrente\n'),
+      text
+    );
+    Assert.isTrue(text.contains(' · pagamento: Condição: '), text);
+    Assert.isTrue(text.contains(' | 1.ª '), 'The plan in one line: ' + text);
+  }
+
+  @IsTest
   static void shouldSayWhetherADraftIsValidated_AndNeedsApproval() {
     Opportunity deal = [
       SELECT Id

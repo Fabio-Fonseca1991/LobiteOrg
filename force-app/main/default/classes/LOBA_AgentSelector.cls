@@ -12,7 +12,11 @@ public inherited sharing class LOBA_AgentSelector {
     'LOBA_Regiao__c, LOBA_Zona__c, LOBA_CAE__c, LOBA_Gestao__c, LOBA_Num_Unidades__c, ' +
     'LOBA_Compras_Centralizadas__c, LOBA_Sazonalidade__c, LOBA_Meses_Epoca_Alta__c, LOBA_Meses_Fechado__c, ' +
     'LOBA_Fornecedor_Atual__c, LOBA_Fim_Contrato_Assistencia__c, LOBA_Ano_Ultima_Remodelacao__c, ' +
-    'LOBA_Apoio_Financeiro__c, LOBA_Prazo_Apoio__c, LOBA_Ultima_Encomenda__c';
+    'LOBA_Apoio_Financeiro__c, LOBA_Prazo_Apoio__c, LOBA_Ultima_Encomenda__c, ' +
+    // Conta corrente (LOBA_ContaCorrente.FIELDS): the account's own balance and its Conta-mãe's.
+    'LOBA_Limite_Credito__c, LOBA_Saldo_Aberto__c, LOBA_Valor_Vencido__c, LOBA_Dias_Atraso_Max__c, ' +
+    'LOBA_Saldo_Atualizado_Em__c, Parent.LOBA_Limite_Credito__c, Parent.LOBA_Saldo_Aberto__c, ' +
+    'Parent.LOBA_Valor_Vencido__c, Parent.LOBA_Dias_Atraso_Max__c, Parent.LOBA_Saldo_Atualizado_Em__c';
   private static String ESTABLISHMENT {
     get {
       return LOBA_Config.siteRecordType();

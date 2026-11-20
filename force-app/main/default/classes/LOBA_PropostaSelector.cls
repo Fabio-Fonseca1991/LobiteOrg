@@ -40,6 +40,18 @@ public inherited sharing class LOBA_PropostaSelector {
         Account.BillingCountry,
         Account.LOBA_Refeicoes_Dia__c,
         Account.LOBA_Dias_Ate_Epoca__c,
+        Account.ParentId,
+        Account.LOBA_Limite_Credito__c,
+        Account.LOBA_Saldo_Aberto__c,
+        Account.LOBA_Valor_Vencido__c,
+        Account.LOBA_Dias_Atraso_Max__c,
+        Account.LOBA_Saldo_Atualizado_Em__c,
+        Account.Parent.Name,
+        Account.Parent.LOBA_Limite_Credito__c,
+        Account.Parent.LOBA_Saldo_Aberto__c,
+        Account.Parent.LOBA_Valor_Vencido__c,
+        Account.Parent.LOBA_Dias_Atraso_Max__c,
+        Account.Parent.LOBA_Saldo_Atualizado_Em__c,
         SyncedQuote.Status,
         LOBA_RFP_Texto__c,
         LOBA_Energia__c,
@@ -151,6 +163,7 @@ public inherited sharing class LOBA_PropostaSelector {
         LOBA_Substituida__c,
         LOBA_Validada__c,
         LOBA_Precisa_Aprovacao__c,
+        LOBA_Plano_Pagamento__c,
         (
           SELECT Product2.ProductCode, Product2.Name, Quantity
           FROM QuoteLineItems

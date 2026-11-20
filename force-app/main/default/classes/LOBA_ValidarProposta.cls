@@ -110,7 +110,8 @@ public with sharing class LOBA_ValidarProposta {
           QuoteNumber,
           Status,
           LOBA_Validada__c,
-          LOBA_Precisa_Aprovacao__c
+          LOBA_Precisa_Aprovacao__c,
+          LOBA_Plano_Pagamento__c
         FROM Quote
         WHERE Id IN :updates.keySet()
         WITH USER_MODE
@@ -137,7 +138,10 @@ public with sharing class LOBA_ValidarProposta {
           ? 'Precisa de aprovação do teu gestor antes de a apresentares.'
           : 'Não precisa de aprovação do gestor: está em ' +
             (LOBA_PropostaContexto.ESTADO.get(after.Status) ?? after.Status) +
-            ' e podes apresentá-la ao cliente.');
+            ' e podes apresentá-la ao cliente.') +
+        (String.isBlank(after.LOBA_Plano_Pagamento__c)
+          ? ''
+          : '\nPagamento: ' + after.LOBA_Plano_Pagamento__c);
       gate(response, after);
     }
     return responses;

@@ -36,10 +36,10 @@ private class LOBA_AcoesPropostaTest {
     );
     Assert.isTrue(big.precisaAprovacao, '53 400 €');
     Assert.isTrue(
-      big.resumo.endsWith(
-        'Precisa de aprovação do teu gestor antes de a apresentares.'
-      ),
-      'Says it, without asking what only the agent or the button does: ' +
+      big.resumo.contains(
+        'Precisa de aprovação do teu gestor antes de a apresentares.\nPagamento: '
+      ) && !big.resumo.contains('?'),
+      'Says it, then the payment plan, without asking what only the agent or the button does: ' +
       big.resumo
     );
     Assert.isTrue(read(bigQuote.Id).LOBA_Validada__c, 'Validated by the rep');
@@ -92,6 +92,23 @@ private class LOBA_AcoesPropostaTest {
       LOBA_ValidarProposta.ERROR_NOT_DRAFT,
       validate(presented.Id).erro,
       'Presented'
+    );
+  }
+
+  @IsTest
+  static void shouldEndTheValidationWithThePaymentPlan() {
+    User rep = rep(true);
+    LOBA_ValidarProposta.Response validated;
+    System.runAs(rep) {
+      validated = validate(newQuote(1).QuoteNumber);
+    }
+
+    Assert.isTrue(validated.sucesso, 'Erro: ' + validated.erro);
+    Assert.isTrue(
+      validated.resumo.contains(
+        '\nPagamento: Condição: 30/70 (por omissão) · a 30 dias da data da fatura'
+      ),
+      validated.resumo
     );
   }
 
