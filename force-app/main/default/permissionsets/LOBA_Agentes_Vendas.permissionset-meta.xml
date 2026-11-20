@@ -156,6 +156,10 @@
         <enabled>true</enabled>
         <name>LOBA_Regra_Proposta__mdt</name>
     </customMetadataTypeAccesses>
+    <customMetadataTypeAccesses>
+        <enabled>true</enabled>
+        <name>LOBA_Condicao_Pagamento__mdt</name>
+    </customMetadataTypeAccesses>
     <description
   >Acesso aos campos do modelo de dados F&amp;B (Passo 1 e Passo 2) para a equipa de vendas e para os agentes Agente Comercial e Quotation Manager; e o acesso base de um comercial com o perfil Minimum Access - Salesforce (Passo 7).</description>
     <fieldPermissions>
@@ -1381,6 +1385,26 @@
     <fieldPermissions>
         <editable>false</editable>
         <field>Quote.LOBA_Precisa_Aprovacao__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Quote.LOBA_Condicao_Pagamento__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Quote.LOBA_Prazo_Pagamento_Dias__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>Quote.LOBA_Plano_Pagamento__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>Quote.LOBA_Pagamento_Exige_Aprovacao__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>

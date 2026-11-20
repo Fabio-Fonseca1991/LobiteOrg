@@ -156,16 +156,40 @@
         <members>Quote.LOBA_Motivo_Recusa__c</members>
         <members>Quote.LOBA_Palavras_Cliente__c</members>
         <members>Quote.LOBA_Precisa_Aprovacao__c</members>
+        <members>Quote.LOBA_Condicao_Pagamento__c</members>
+        <members>Quote.LOBA_Prazo_Pagamento_Dias__c</members>
+        <members>Quote.LOBA_Plano_Pagamento__c</members>
+        <members>Quote.LOBA_Pagamento_Exige_Aprovacao__c</members>
+        <members>LOBA_Condicao_Pagamento__mdt.LOBA_Ordem__c</members>
+        <members>LOBA_Condicao_Pagamento__mdt.LOBA_Parcelas__c</members>
+        <members>LOBA_Condicao_Pagamento__mdt.LOBA_Total_Minimo__c</members>
+        <members>LOBA_Condicao_Pagamento__mdt.LOBA_Segmentos__c</members>
+        <members>LOBA_Condicao_Pagamento__mdt.LOBA_Exige_Aprovacao__c</members>
+        <members>LOBA_Condicao_Pagamento__mdt.LOBA_Estado_Credito_Max__c</members>
+        <members>LOBA_Condicao_Pagamento__mdt.LOBA_Palavras__c</members>
+        <members>LOBA_Regra_Proposta__mdt.LOBA_Pagamento_Padrao__c</members>
+        <members>LOBA_Regra_Proposta__mdt.LOBA_Pagamento_Pequeno__c</members>
+        <members>LOBA_Regra_Proposta__mdt.LOBA_Pagamento_Limite_Pequeno__c</members>
+        <members>LOBA_Regra_Proposta__mdt.LOBA_Prazo_Dias_Aprovacao__c</members>
+        <members>LOBA_Regra_Proposta__mdt.LOBA_Credito_Dias_Atencao__c</members>
+        <members>LOBA_Regra_Proposta__mdt.LOBA_Credito_Dias_Bloqueio__c</members>
         <members>Quote.LOBA_Substituida__c</members>
         <members>QuoteLineItem.LOBA_Oferta__c</members>
         <name>CustomField</name>
     </types>
     <types>
         <members>LOBA_Regra_Proposta.Padrao</members>
+        <members>LOBA_Condicao_Pagamento.P30_70</members>
+        <members>LOBA_Condicao_Pagamento.P50_50</members>
+        <members>LOBA_Condicao_Pagamento.P100</members>
+        <members>LOBA_Condicao_Pagamento.P40_30_30</members>
+        <members>LOBA_Condicao_Pagamento.Mensal_6</members>
+        <members>LOBA_Condicao_Pagamento.Mensal_12</members>
         <name>CustomMetadata</name>
     </types>
     <types>
         <members>LOBA_Regra_Proposta__mdt</members>
+        <members>LOBA_Condicao_Pagamento__mdt</members>
         <name>CustomObject</name>
     </types>
     <types>
@@ -211,6 +235,7 @@
         <members>Quote.LOBA_Apresentar_Exige_Validacao</members>
         <members>Quote.LOBA_Criacao_Exige_Rascunho</members>
         <members>Quote.LOBA_Estado_Via_Aprovacao</members>
+        <members>Quote.LOBA_Prazo_Pagamento_Valido</members>
         <members>Quote.LOBA_Proposta_Validada</members>
         <members>Quote.LOBA_Recusa_Exige_Motivo</members>
         <members>Quote.LOBA_Resposta_Apos_Apresentada</members>

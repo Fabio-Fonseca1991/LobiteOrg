@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<CustomObject xmlns="http://soap.sforce.com/2006/04/metadata">
+    <description
+  >Condições de pagamento de uma proposta (Passo 7): parcelas, quem as pode ter, quando o gestor aprova e as palavras do comercial. O nome de programador de cada registo é o valor da lista Quote.LOBA_Condicao_Pagamento__c.</description>
+    <label>LOBA Condição de Pagamento</label>
+    <pluralLabel>LOBA Condições de Pagamento</pluralLabel>
+    <visibility>Public</visibility>
+</CustomObject>

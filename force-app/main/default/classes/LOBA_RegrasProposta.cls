@@ -30,6 +30,18 @@ public with sharing class LOBA_RegrasProposta {
     public Integer anosContratoMin = 2;
     /** Days a presented quote is valid (30). */
     public Integer validadeDias = 30;
+    /** Payment condition by default (a LOBA_Condicao_Pagamento__mdt record). */
+    public String pagamentoPadrao = 'P30_70';
+    /** Payment condition by default for a small quote. */
+    public String pagamentoPequeno = 'P100';
+    /** A quote under this total is small (5 000 €). */
+    public Decimal pagamentoLimitePequeno = 5000;
+    /** Payment term, in days from the invoice, from which the manager approves (60). */
+    public Integer prazoDiasAprovacao = 60;
+    /** Days overdue above which the client's credit is Atenção (30). */
+    public Integer creditoDiasAtencao = 30;
+    /** Days overdue above which the client's credit is Bloqueado (90). */
+    public Integer creditoDiasBloqueio = 90;
   }
 
   /**
@@ -73,6 +85,24 @@ public with sharing class LOBA_RegrasProposta {
       cached.validadeDias = whole(
         rule.LOBA_Validade_Dias__c,
         cached.validadeDias
+      );
+      cached.pagamentoPadrao = rule.LOBA_Pagamento_Padrao__c ??
+        cached.pagamentoPadrao;
+      cached.pagamentoPequeno = rule.LOBA_Pagamento_Pequeno__c ??
+        cached.pagamentoPequeno;
+      cached.pagamentoLimitePequeno = rule.LOBA_Pagamento_Limite_Pequeno__c ??
+        cached.pagamentoLimitePequeno;
+      cached.prazoDiasAprovacao = whole(
+        rule.LOBA_Prazo_Dias_Aprovacao__c,
+        cached.prazoDiasAprovacao
+      );
+      cached.creditoDiasAtencao = whole(
+        rule.LOBA_Credito_Dias_Atencao__c,
+        cached.creditoDiasAtencao
+      );
+      cached.creditoDiasBloqueio = whole(
+        rule.LOBA_Credito_Dias_Bloqueio__c,
+        cached.creditoDiasBloqueio
       );
     }
     return cached;

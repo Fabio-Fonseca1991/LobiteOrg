@@ -77,4 +77,28 @@
       xsi:type="xsd:string"
     >Sociedade Anónima · Capital social 75 000,00 €</value>
     </values>
+    <values>
+        <field>LOBA_Pagamento_Padrao__c</field>
+        <value xsi:type="xsd:string">P30_70</value>
+    </values>
+    <values>
+        <field>LOBA_Pagamento_Pequeno__c</field>
+        <value xsi:type="xsd:string">P100</value>
+    </values>
+    <values>
+        <field>LOBA_Pagamento_Limite_Pequeno__c</field>
+        <value xsi:type="xsd:double">5000</value>
+    </values>
+    <values>
+        <field>LOBA_Prazo_Dias_Aprovacao__c</field>
+        <value xsi:type="xsd:double">60</value>
+    </values>
+    <values>
+        <field>LOBA_Credito_Dias_Atencao__c</field>
+        <value xsi:type="xsd:double">30</value>
+    </values>
+    <values>
+        <field>LOBA_Credito_Dias_Bloqueio__c</field>
+        <value xsi:type="xsd:double">90</value>
+    </values>
 </CustomMetadata>

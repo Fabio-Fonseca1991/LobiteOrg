@@ -96,7 +96,11 @@ public with sharing class LOBA_QuoteGuard {
     'LOBA_Motivo_Recusa__c',
     'LOBA_Palavras_Cliente__c',
     'LOBA_Validada__c',
-    'LOBA_Aprovada__c'
+    'LOBA_Aprovada__c',
+    'LOBA_Condicao_Pagamento__c',
+    'LOBA_Prazo_Pagamento_Dias__c',
+    'LOBA_Plano_Pagamento__c',
+    'LOBA_Pagamento_Exige_Aprovacao__c'
   };
   private static final Set<String> LINE_CONTENT_FIELDS = new Set<String>{
     'QuoteId',
