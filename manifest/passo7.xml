@@ -78,6 +78,8 @@
         <members>LOBA_RegrasPropostaTest</members>
         <members>LOBA_ContaCorrente</members>
         <members>LOBA_ContaCorrenteTest</members>
+        <members>LOBA_PagamentoRegras</members>
+        <members>LOBA_PagamentoRegrasTest</members>
         <members>LOBA_ResumirReunioes</members>
         <members>LOBA_ResumoPropostas</members>
         <members>LOBA_ResumoPropostasTest</members>
