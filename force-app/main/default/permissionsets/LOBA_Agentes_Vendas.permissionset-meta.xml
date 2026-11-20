@@ -121,6 +121,10 @@
         <enabled>true</enabled>
     </classAccesses>
     <classAccesses>
+        <apexClass>LOBA_DefinirPagamento</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
+    <classAccesses>
         <apexClass>LOBA_EstadoProposta</apexClass>
         <enabled>true</enabled>
     </classAccesses>

@@ -82,6 +82,8 @@
         <members>LOBA_PagamentoRegrasTest</members>
         <members>LOBA_PagamentoQuote</members>
         <members>LOBA_PagamentoQuoteTest</members>
+        <members>LOBA_DefinirPagamento</members>
+        <members>LOBA_DefinirPagamentoTest</members>
         <members>LOBA_ResumirReunioes</members>
         <members>LOBA_ResumoPropostas</members>
         <members>LOBA_ResumoPropostasTest</members>

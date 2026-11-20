@@ -1,0 +1,311 @@
+/**
+ * Agent action "LOBA Definir pagamento" (Passo 7): the payment condition and term of a quote, in the rep's words.
+ * In «rever» it reads them, shows the plan they give (LOBA_PagamentoRegras) and whether the manager must approve,
+ * and returns the request; it writes nothing. The save takes only that request, after the rep's OK, and updates the
+ * quote as the rep: the Quote trigger then writes the plan and sends an Approved or Presented quote back to Draft.
+ * Custom because Salesforce has no payment terms on Quote (Payment Schedules belong to Revenue Cloud Billing).
+ */
+public with sharing class LOBA_DefinirPagamento {
+  public static final String ERROR_FIXED =
+    'Esta proposta já foi respondida ou está com o gestor: as condições de pagamento não mudam. ' +
+    'Para outras condições, prepara uma nova versão.';
+  public static final String ERROR_NOTHING = 'Diz a condição de pagamento ou o prazo que o cliente quer.';
+  public static final String ERROR_TERM = 'Prazo de pagamento: 0, 30 ou 60 dias.';
+  public static final String ERROR_PREVIEW_FIRST = 'Mostra primeiro o resumo ao comercial (modo rever) e regista só depois do OK dele.';
+  public static final String ERROR_TWICE = 'Esta proposta já vai noutro pedido desta chamada.';
+  public static final String WILL_GO_BACK = '\nA proposta volta a Rascunho: tens de a validar outra vez.';
+  public static final String WENT_BACK = '\nA proposta voltou a Rascunho: valida-a outra vez.';
+  private static final String REVIEW = 'rever';
+  private static final String DRAFT = 'Draft';
+  private static final String SEPARATOR = '|';
+  private static final Set<Integer> TERMS = new Set<Integer>{ 0, 30, 60 };
+  private static final Pattern NUMBER_IN_WORDS = Pattern.compile('(\\d{1,3})');
+
+  /** The quote and what the client wants. */
+  public class Request {
+    @InvocableVariable(
+      label='Proposta'
+      description='Id ou número da proposta, ou o nome da oportunidade'
+      required=true
+    )
+    public String proposta;
+    @InvocableVariable(
+      label='Condição'
+      description='A rever: a condição nas palavras do comercial («em 3 prestações», «50/50», «a pronto»); vazio se só muda o prazo'
+    )
+    public String condicao;
+    @InvocableVariable(
+      label='Prazo'
+      description='A rever: o prazo nas palavras do comercial («a 60 dias», «pronto pagamento»); vazio se não muda'
+    )
+    public String prazo;
+    @InvocableVariable(
+      label='Modo'
+      description='rever: mostra o plano e devolve o pedido, sem registar; vazio: regista o pedido'
+    )
+    public String modo;
+    @InvocableVariable(
+      label='Pedido'
+      description='Só para registar: o pedido devolvido pelo modo rever, sem mudar'
+    )
+    public String pedido;
+  }
+
+  /** What was read, or what was saved. */
+  public class Response {
+    @InvocableVariable(label='Sucesso')
+    public Boolean sucesso = false;
+    @InvocableVariable(label='Erro')
+    public String erro;
+    @InvocableVariable(
+      label='Resumo'
+      description='O plano de pagamento, com os valores e se precisa do gestor'
+    )
+    public String resumo;
+    @InvocableVariable(
+      label='Pedido'
+      description='A rever: o pedido que o agente passa, sem mudar, para registar depois do OK'
+    )
+    public String pedido = '';
+  }
+
+  /** One request, read. */
+  private class Change {
+    Quote stored;
+    String condition;
+    Integer days;
+    Boolean leavesDraft;
+  }
+
+  /**
+   * Previews or saves each quote's payment condition and term.
+   * @param requests Quotes and what the client wants
+   * @return One response per request, in the same order
+   */
+  @InvocableMethod(
+    label='LOBA Definir pagamento'
+    description='Condição e prazo de pagamento de uma proposta: em modo rever mostra o plano (parcelas com IVA, se precisa do gestor) sem registar; regista só o pedido que o modo rever devolveu, depois do OK do comercial.'
+    category='LOBA'
+  )
+  public static List<Response> definir(List<Request> requests) {
+    List<String> terms = new List<String>();
+    for (Request request : requests) {
+      terms.add(request.proposta);
+    }
+    List<LOBA_PropostaPesquisa.Encontrada> found = LOBA_PropostaPesquisa.findAll(
+      terms
+    );
+    Set<Id> quoteIds = new Set<Id>();
+    for (LOBA_PropostaPesquisa.Encontrada one : found) {
+      if (one.proposta != null) {
+        quoteIds.add(one.proposta.Id);
+      }
+    }
+    Map<Id, Quote> stored = read(quoteIds);
+    List<Response> responses = new List<Response>();
+    Map<Id, Quote> updates = new Map<Id, Quote>();
+    Map<Integer, Change> saving = new Map<Integer, Change>();
+    for (Integer i = 0; i < requests.size(); i++) {
+      Response response = new Response();
+      responses.add(response);
+      Boolean review = LOBA_Pesquisa.plain(requests[i].modo) == REVIEW;
+      Change change = readRequest(
+        requests[i],
+        found[i],
+        stored,
+        review,
+        response
+      );
+      if (change == null) {
+        continue;
+      }
+      LOBA_PagamentoRegras.Plano plan = planOf(change);
+      if (plan.erro != null) {
+        response.erro = plan.erro;
+        continue;
+      }
+      if (review) {
+        response.sucesso = true;
+        response.pedido =
+          (change.condition ?? '') +
+          SEPARATOR +
+          plan.prazoDias;
+        response.resumo =
+          'Vou registar na proposta nº ' +
+          change.stored.QuoteNumber +
+          ':\n' +
+          plan.texto() +
+          (change.leavesDraft ? WILL_GO_BACK : '');
+        continue;
+      }
+      if (updates.containsKey(change.stored.Id)) {
+        response.erro = ERROR_TWICE;
+        continue;
+      }
+      updates.put(
+        change.stored.Id,
+        new Quote(
+          Id = change.stored.Id,
+          LOBA_Condicao_Pagamento__c = change.condition,
+          LOBA_Prazo_Pagamento_Dias__c = change.days
+        )
+      );
+      saving.put(i, change);
+    }
+    save(updates, saving, responses);
+    return responses;
+  }
+
+  /** Who asks for what: the quote, the condition and the term, or the reason it can't be done in response.erro. */
+  private static Change readRequest(
+    Request request,
+    LOBA_PropostaPesquisa.Encontrada found,
+    Map<Id, Quote> stored,
+    Boolean review,
+    Response response
+  ) {
+    Quote q = found.proposta == null ? null : stored.get(found.proposta.Id);
+    if (q == null) {
+      response.erro =
+        (found.erro ?? LOBA_PropostaPesquisa.ERROR_NOT_FOUND) +
+        (found.candidatos == null ? '' : '\n' + found.candidatos);
+      return null;
+    }
+    if (LOBA_PagamentoQuote.isFixed(q.Status)) {
+      response.erro = ERROR_FIXED;
+      return null;
+    }
+    Change change = new Change();
+    change.stored = q;
+    change.leavesDraft = q.Status != DRAFT;
+    change.condition = q.LOBA_Condicao_Pagamento__c;
+    change.days = q.LOBA_Prazo_Pagamento_Dias__c?.intValue();
+    if (!review) {
+      // Only what the preview returned is saved: the rep said OK to that plan.
+      if (String.isBlank(request.pedido) || !request.pedido.contains(SEPARATOR)) {
+        response.erro = ERROR_PREVIEW_FIRST;
+        return null;
+      }
+      change.condition = request.pedido.substringBefore(SEPARATOR).trim();
+      change.condition = change.condition == '' ? null : change.condition;
+      String days = request.pedido.substringAfter(SEPARATOR).trim();
+      change.days = days.isNumeric() ? Integer.valueOf(days) : change.days;
+      return TERMS.contains(change.days ?? 30) ? change : fail(response, ERROR_TERM);
+    }
+    if (String.isBlank(request.condicao) && String.isBlank(request.prazo)) {
+      return fail(response, ERROR_NOTHING);
+    }
+    if (String.isNotBlank(request.condicao)) {
+      try {
+        change.condition = LOBA_PagamentoRegras.ler(request.condicao);
+      } catch (LOBA_PagamentoRegras.AmbiguaException e) {
+        return fail(response, 'Diz-me qual: ' + e.getMessage() + '.');
+      }
+      if (change.condition == null) {
+        return fail(
+          response,
+          'Não percebi a condição de pagamento. Para esta proposta pode ser: ' +
+            String.join(
+              LOBA_PagamentoRegras.possiveis(
+                q.TotalPrice,
+                q.Account?.LOBA_Potencial__c,
+                creditOf(q)
+              ),
+              ', '
+            ) +
+            '.'
+        );
+      }
+    }
+    if (String.isNotBlank(request.prazo)) {
+      change.days = daysOf(request.prazo);
+      if (change.days == null) {
+        return fail(response, ERROR_TERM);
+      }
+    }
+    return change;
+  }
+
+  /** «a 60 dias» → 60; «pronto pagamento» → 0; anything that is not 0, 30 or 60 → null. */
+  private static Integer daysOf(String words) {
+    String plain = LOBA_Pesquisa.plain(words);
+    Matcher digits = NUMBER_IN_WORDS.matcher(plain);
+    Integer days = digits.find()
+      ? Integer.valueOf(digits.group(1))
+      : (plain.contains('pronto') ? 0 : null);
+    return TERMS.contains(days) ? days : null;
+  }
+
+  private static LOBA_PagamentoRegras.Plano planOf(Change change) {
+    return LOBA_PagamentoRegras.plan(
+      change.condition,
+      change.days,
+      change.stored.TotalPrice,
+      change.stored.Account?.LOBA_Potencial__c,
+      creditOf(change.stored)
+    );
+  }
+
+  private static LOBA_ContaCorrente.Estado creditOf(Quote q) {
+    return LOBA_ContaCorrente.of(q.Account, LOBA_RegrasProposta.get());
+  }
+
+  private static void save(
+    Map<Id, Quote> updates,
+    Map<Integer, Change> saving,
+    List<Response> responses
+  ) {
+    if (updates.isEmpty()) {
+      return;
+    }
+    List<Quote> rows = updates.values();
+    List<Database.SaveResult> results = Database.update(
+      rows,
+      false,
+      AccessLevel.USER_MODE
+    );
+    Map<Id, String> failed = new Map<Id, String>();
+    for (Integer k = 0; k < rows.size(); k++) {
+      if (!results[k].isSuccess()) {
+        failed.put(rows[k].Id, results[k].getErrors()[0].getMessage());
+      }
+    }
+    Map<Id, Quote> after = read(updates.keySet());
+    for (Integer i : saving.keySet()) {
+      Change change = saving.get(i);
+      Id quoteId = change.stored.Id;
+      if (failed.containsKey(quoteId)) {
+        responses[i].erro = failed.get(quoteId);
+        continue;
+      }
+      Quote now = after.get(quoteId);
+      responses[i].sucesso = true;
+      responses[i].resumo =
+        'Registei na proposta nº ' +
+        now.QuoteNumber +
+        ':\n' +
+        now.LOBA_Plano_Pagamento__c +
+        (change.leavesDraft && now.Status == DRAFT ? WENT_BACK : '');
+    }
+  }
+
+  private static Map<Id, Quote> read(Set<Id> quoteIds) {
+    if (quoteIds.isEmpty()) {
+      return new Map<Id, Quote>();
+    }
+    return new Map<Id, Quote>(
+      (List<Quote>) Database.queryWithBinds(
+        'SELECT QuoteNumber, ' +
+          String.join(LOBA_PagamentoQuote.FIELDS, ', ') +
+          ' FROM Quote WHERE Id IN :quoteIds',
+        new Map<String, Object>{ 'quoteIds' => quoteIds },
+        AccessLevel.USER_MODE
+      )
+    );
+  }
+
+  private static Change fail(Response response, String message) {
+    response.erro = message;
+    return null;
+  }
+}
