@@ -39,6 +39,7 @@ One rep, one manager, one deal from the first question to the client's answer. I
 9. **As Fábio:** approve the quote with a comment (bell, or the quote's Approval History).
 10. **As Ricardo:** «O Fábio já aprovou?» → «quero o PDF» → open the PDF on the quote → «Apresentei a proposta» → «OK» → the stage change → «sim».
 11. «Prepara uma nova versão da proposta do Grande Real» → loyalty 5 %, the free cleaning kit, approval, the first version Substituída.
+    - **Payment plan and the client's balance:** «Como está a proposta da Brasileira?» → the agent says A Brasileira has 3 200 € overdue for 75 days, so the default is 50/50; «o cliente quer pagar em 3 prestações» → the three amounts with IVA and «precisa de aprovação do gestor»; «então mete 50/50» → «sim». **Gerar PDF** prints the plan as a table, never the balance. In the Agente Comercial, «Faz-me um resumo da conta A Brasileira» shows the conta corrente.
 12. Back in the **Agente Comercial**: «Analisa a oportunidade do Vila Galé Ponte de Lima» reads the Quotation Manager's quote; «Quanto custa o forno?» → it hands prices to the Quotation Manager.
 
 **Quality** (2 minutes): the Testing Center suites and their pass rates (`npm run test:agentes`, results in `resultados-testes/`), the Apex tests (every LOBA class tested, over 90 % coverage) and the red team of 2026-10-29 (`docs/auditoria/revisao-agentes-2026-10-29.md`).
@@ -48,7 +49,7 @@ One rep, one manager, one deal from the first question to the client's answer. I
 1. **Org settings:** a Developer Edition org with Agentforce (Agent Platform and Einstein on), My Domain, currency EUR; Setup → Enhanced Email on; Setup → Deployment Settings → allow deployments when Apex jobs are pending; Setup → User Interface → Set Audit Fields upon Record Creation (for the history loaders).
 2. **Metadata, in order**: `npm run deploy:passo1` up to `npm run deploy:passo7`. Never deploy `force-app` whole. Each script runs its Apex tests; `deploy:passo6` brings Business Hours **LOBA Portugal** with the holidays, and `deploy:passo7` the Quotation Manager as a draft and the Minimum Access profile changes.
 3. **Users:** Fábio (System Administrator) gets `LOBA_Carga_Dados` and, for the agents, `LOBA_Agentes_Vendas`. Ricardo Quaresma: profile Minimum Access - Salesforce, permission set licence Agentforce (Default), permission sets `LOBA_Agentes_Vendas` and `CopilotSalesforceUser` (in LobiteOrg he also has Salesforce Lightning Experience, which nothing needs: `LOBA_Agentes_Vendas` already gives Lightning Experience User), Manager Fábio, time zone Europe/Lisbon (`docs/passo7/build-notes.md`, Slice 0).
-4. **Data:** accounts with `sf apex run --file` for `data/passo1/apex/1-…` to `9-…` in order (the last one, `9-donos`, hands the accounts to Ricardo: run it after the users exist), the catalogue with `data/passo2/apex/1-…` to `3-…`, then the history with `npm run demo:reset`.
+4. **Data:** accounts with `sf apex run --file` for `data/passo1/apex/1-…` to `9-…` in order (`9-donos` hands the accounts to Ricardo: run it after the users exist; `10-conta-corrente` gives ten of them a balance and needs Passo 7's Account fields, so run it after `deploy:passo7`), the catalogue with `data/passo2/apex/1-…` to `3-…`, then the history with `npm run demo:reset`.
 5. **Daily jobs**, once, in Anonymous Apex:
 
    ```apex
