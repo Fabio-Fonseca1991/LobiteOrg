@@ -166,6 +166,27 @@
           font-weight: bold;
           width: 34mm;
         }
+        .plano {
+          width: 110mm;
+          margin: 0.8mm 0 1mm 0;
+        }
+        .plano th {
+          text-align: left;
+          font-size: 6.8pt;
+          font-weight: bold;
+          color: #555555;
+          border-bottom: 0.5pt solid #999999;
+          padding: 0.4mm 1.5mm 0.4mm 0;
+        }
+        .plano td {
+          padding: 0.4mm 1.5mm 0.4mm 0;
+          border-bottom: 0.3pt solid #dddddd;
+        }
+        .plano th.n,
+        .plano td.n {
+          text-align: right;
+          padding-right: 0;
+        }
         .assin {
           page-break-inside: avoid;
         }
@@ -385,8 +406,34 @@
             <tr>
               <td class="k">Pagamento</td>
               <td>
-                30 % na adjudicação e 70 % após a instalação e o arranque, a 30
-                dias da data da fatura.
+                <apex:outputPanel
+                  layout="none"
+                  rendered="{!NOT(ISBLANK(condicaoPagamento))}"
+                >
+                  {!condicaoPagamento}, {!prazoPagamento}. Plano de pagamento:
+                  <table class="plano">
+                    <tr>
+                      <th>Parcela</th>
+                      <th>Momento</th>
+                      <th class="n">%</th>
+                      <th class="n">Valor com IVA</th>
+                    </tr>
+                    <apex:repeat value="{!plano}" var="p">
+                      <tr>
+                        <td>{!p.parcela}</td>
+                        <td>{!p.momento}</td>
+                        <td class="n">{!p.pct}</td>
+                        <td class="n">{!p.valor}</td>
+                      </tr>
+                    </apex:repeat>
+                  </table>
+                </apex:outputPanel>
+                <apex:outputPanel
+                  layout="none"
+                  rendered="{!ISBLANK(condicaoPagamento)}"
+                >
+                  A combinar com o comercial.
+                </apex:outputPanel>
               </td>
             </tr>
             <tr>
@@ -473,9 +520,9 @@
           quando constam das linhas da proposta.
         </p>
         <p>
-          b) Os pagamentos são feitos nos prazos indicados nas condições da
-          proposta, por transferência bancária, com a referência da proposta ou
-          da fatura.
+          b) Os pagamentos são feitos de acordo com o plano de pagamento
+          indicado nas condições da proposta, por transferência bancária, com a
+          referência da proposta ou da fatura.
         </p>
         <p>
           c) Em caso de atraso no pagamento, são devidos juros de mora à taxa
