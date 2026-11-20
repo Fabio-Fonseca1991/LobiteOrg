@@ -76,6 +76,8 @@
         <members>LOBA_ReconciliarResumos</members>
         <members>LOBA_RegrasProposta</members>
         <members>LOBA_RegrasPropostaTest</members>
+        <members>LOBA_ContaCorrente</members>
+        <members>LOBA_ContaCorrenteTest</members>
         <members>LOBA_ResumirReunioes</members>
         <members>LOBA_ResumoPropostas</members>
         <members>LOBA_ResumoPropostasTest</members>
@@ -114,6 +116,13 @@
         <members>Account.LOBA_Propostas_Recusadas__c</members>
         <members>Account.LOBA_Resumo_Recusas__c</members>
         <members>Account.LOBA_Valor_Recusado__c</members>
+        <members>Account.LOBA_Limite_Credito__c</members>
+        <members>Account.LOBA_Saldo_Aberto__c</members>
+        <members>Account.LOBA_Valor_Vencido__c</members>
+        <members>Account.LOBA_Dias_Atraso_Max__c</members>
+        <members>Account.LOBA_Saldo_Atualizado_Em__c</members>
+        <members>Account.LOBA_Estado_Credito__c</members>
+        <members>Account.LOBA_Credito_Disponivel__c</members>
         <members>LOBA_Regra_Proposta__mdt.LOBA_Anos_Contrato_Min__c</members>
         <members>LOBA_Regra_Proposta__mdt.LOBA_Anos_Fidelizacao__c</members>
         <members>LOBA_Regra_Proposta__mdt.LOBA_Aviso_kW_Pct__c</members>
@@ -201,6 +210,7 @@
         <name>CustomNotificationType</name>
     </types>
     <types>
+        <members>LOBA_Entidade_Record_Page</members>
         <members>LOBA_Estabelecimento_Record_Page</members>
         <members>LOBA_Oportunidade_Record_Page</members>
         <name>FlexiPage</name>
