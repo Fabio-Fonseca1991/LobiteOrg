@@ -8,7 +8,10 @@
  *   refuse Presented or Accepted without the validation. An Approved or Presented quote set back to Draft by hand
  *   loses them too. A line saved with the same commercial content (the platform's own saves) changes nothing, nor do
  *   the lines the history loader adds to a Presented quote it inserted in the same transaction.
- *   Accepted/Denied commercial content is protected by LOBA_QuoteGuard.
+ *   Accepted/Denied commercial content is protected by LOBA_QuoteGuard. The payment condition and term are checked
+ *   content too: changing them has the same effect as a discount.
+ * - The payment plan and whether it needs the manager are written by LOBA_PagamentoQuote, before the quote is saved
+ *   and after its lines change.
  * - Validating stamps who and when (the rep may tick Validada, never these two); clearing it clears them. A Draft
  *   that needs no approval is Approved when validated (without Aprovada: no manager approved it).
  * - Every change that touches the denied history refreshes the deal's and the establishment's summaries.
@@ -31,7 +34,9 @@ public with sharing class LOBA_QuoteHandler {
   private static final List<Schema.SObjectField> DISCOUNT_FIELDS = new List<Schema.SObjectField>{
     Quote.LOBA_Desconto_Regra__c,
     Quote.LOBA_Desconto_Pct__c,
-    Quote.LOBA_Desconto_Comercial__c
+    Quote.LOBA_Desconto_Comercial__c,
+    Quote.LOBA_Condicao_Pagamento__c,
+    Quote.LOBA_Prazo_Pagamento_Dias__c
   };
   private static final List<Schema.SObjectField> HISTORY_FIELDS = new List<Schema.SObjectField>{
     Quote.Status,
@@ -61,9 +66,11 @@ public with sharing class LOBA_QuoteHandler {
             stamp(q);
           }
         }
+        LOBA_PagamentoQuote.apply(news, null);
       }
       when BEFORE_UPDATE {
         LOBA_QuoteGuard.beforeQuotes(news, olds);
+        LOBA_PagamentoQuote.apply(news, olds);
         beforeUpdate(news, olds);
       }
       when AFTER_INSERT {
@@ -134,6 +141,7 @@ public with sharing class LOBA_QuoteHandler {
       }
     }
     Database.update(reset, AccessLevel.SYSTEM_MODE);
+    LOBA_PagamentoQuote.refresh(quoteIds);
   }
 
   private static void beforeUpdate(List<Quote> news, Map<Id, Quote> olds) {
@@ -172,7 +180,8 @@ public with sharing class LOBA_QuoteHandler {
         old.LOBA_Validada__c != true &&
         q.Status == DRAFT &&
         old.Status == DRAFT &&
-        q.LOBA_Precisa_Aprovacao__c != true
+        q.LOBA_Precisa_Aprovacao__c != true &&
+        q.LOBA_Pagamento_Exige_Aprovacao__c != true
       ) {
         q.Status = APPROVED;
       }
