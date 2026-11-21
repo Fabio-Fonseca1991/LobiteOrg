@@ -432,7 +432,7 @@ public with sharing class LOBA_OpportunityContextService {
     proposal.quoteNumber = current.QuoteNumber;
     proposal.statusValue = current.Status;
     proposal.status =
-      (LOBA_PropostaContexto.ESTADO.get(current.Status) ?? current.Status) +
+      LOBA_QuoteStatus.rotulo(current.Status) +
       (current.LOBA_Substituida__c == true ? REPLACED : '');
     proposal.sentDate = proposal.notYetSent()
       ? null

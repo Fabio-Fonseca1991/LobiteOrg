@@ -14,8 +14,20 @@ public with sharing class LOBA_DefinirPagamento {
   public static final String ERROR_PREVIEW_FIRST = 'Mostra primeiro o resumo ao comercial (modo rever) e regista só depois do OK dele.';
   public static final String ERROR_TWICE = 'Esta proposta já vai noutro pedido desta chamada.';
   public static final String ERROR_OTHER_QUOTE = 'O resumo que mostraste era de outra proposta: mostra primeiro o plano desta (modo rever).';
-  public static final String WILL_GO_BACK = '\nA proposta volta a Rascunho: tens de a validar outra vez.';
-  public static final String WENT_BACK = '\nA proposta voltou a Rascunho: valida-a outra vez.';
+  public static String WILL_GO_BACK {
+    get {
+      return '\nA proposta volta a ' +
+        LOBA_QuoteStatus.rotulo(DRAFT) +
+        ': tens de a validar outra vez.';
+    }
+  }
+  public static String WENT_BACK {
+    get {
+      return '\nA proposta voltou a ' +
+        LOBA_QuoteStatus.rotulo(DRAFT) +
+        ': valida-a outra vez.';
+    }
+  }
   private static final String REVIEW = 'rever';
   private static final String DRAFT = LOBA_QuoteStatus.DRAFT;
   private static final String SEPARATOR = '|';

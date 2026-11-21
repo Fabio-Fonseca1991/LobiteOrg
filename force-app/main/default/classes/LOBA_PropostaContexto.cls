@@ -10,8 +10,9 @@ public with sharing class LOBA_PropostaContexto {
   /** Quotes of the establishment read, latest first. */
   public static final Integer MAX_QUOTES = 20;
   /**
-   * Quote statuses as the quote's path shows them to the user reading them (Salesforce's label in his language), so
-   * the agent and the page say the same (Fábio, 2026-10-29: the agent said «rascunho» while the path said Draft).
+   * Quote statuses as the rep reads them (LOBA_QuoteStatus.rotulo: Lobite's pt-PT words, or the client's), so the
+   * agent and every answer say the same. Built once per transaction: classes that must follow a changed word call
+   * rotulo themselves.
    */
   public static final Map<String, String> ESTADO = statusLabels();
   private static String RT_CONTRACT {
@@ -179,7 +180,7 @@ public with sharing class LOBA_PropostaContexto {
       Schema.PicklistEntry entry : Quote.Status.getDescribe()
         .getPicklistValues()
     ) {
-      labels.put(entry.getValue(), entry.getLabel());
+      labels.put(entry.getValue(), LOBA_QuoteStatus.rotulo(entry.getValue()));
     }
     return labels;
   }
@@ -337,7 +338,7 @@ public with sharing class LOBA_PropostaContexto {
       new List<String>{
         proposal.QuoteNumber,
         otherDeal == null ? null : 'oportunidade ' + otherDeal,
-        'estado ' + (ESTADO.get(proposal.Status) ?? proposal.Status),
+        'estado ' + LOBA_QuoteStatus.rotulo(proposal.Status),
         // A draft says whether the rep validated it and whether his manager must approve it: the next step.
         proposal.Status != QUOTE_DRAFT
           ? null

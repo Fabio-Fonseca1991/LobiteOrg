@@ -67,11 +67,11 @@ private class LOBA_ListarPropostasTest {
     Assert.isTrue(lines[1].startsWith('1. Proposta nº '), lines[1]);
     Assert.isTrue(lines[1].contains(' · estado '), lines[1]);
     Assert.areEqual(
-      'Por estado: Presented 3 · ' +
+      'Por estado: Apresentada 3 · ' +
         ZERO +
-        '; Accepted 1 · ' +
+        '; Aceite 1 · ' +
         ZERO +
-        '; Denied 1 · ' +
+        '; Recusada 1 · ' +
         ZERO,
       lines[lines.size() - 2],
       'Every status in the path\'s order, with its count and total'
@@ -99,20 +99,22 @@ private class LOBA_ListarPropostasTest {
 
     Assert.areEqual(3, presented.total, 'Presented');
     Assert.areEqual(
-      '3 propostas da equipa em Presented, por valor:',
+      '3 propostas da equipa no estado Apresentada, por valor:',
       presented.lista.split('\n')[0],
       'The status as the quote\'s path shows it'
     );
     Assert.isTrue(
-      presented.lista.contains('Por estado: Presented 3 · '),
+      presented.lista.contains('Por estado: Apresentada 3 · '),
       'The other statuses stay in the count: ' + presented.lista
     );
-    Assert.isTrue(presented.lista.contains('; Denied 1 · '), presented.lista);
+    Assert.isTrue(presented.lista.contains('; Recusada 1 · '), presented.lista);
     Assert.areEqual(1, accepted.total, 'Accepted');
     Assert.areEqual(1, denied.total, 'Denied');
     Assert.areEqual(0, inReview.total, 'None in approval');
     Assert.isTrue(
-      inReview.lista.startsWith('Nenhuma proposta da equipa em In Review.'),
+      inReview.lista.startsWith(
+        'Nenhuma proposta da equipa no estado Em aprovação.'
+      ),
       inReview.lista
     );
   }
@@ -183,14 +185,18 @@ private class LOBA_ListarPropostasTest {
     Assert.isTrue(mine.sucesso, 'Listed as the rep: ' + mine.erro);
     Assert.areEqual(1, mine.total, 'Only his own');
     List<String> lines = mine.lista.split('\n');
-    Assert.areEqual('1 proposta em Presented, por valor:', lines[0], 'Header');
+    Assert.areEqual(
+      '1 proposta no estado Apresentada, por valor:',
+      lines[0],
+      'Header'
+    );
     Assert.isFalse(
       lines[1].contains(rep.LastName),
       'No owner in his own list: ' + lines[1]
     );
     Assert.areEqual(0, none.total, 'None accepted');
     Assert.isTrue(
-      none.lista.startsWith('Nenhuma proposta em Accepted.'),
+      none.lista.startsWith('Nenhuma proposta no estado Aceite.'),
       none.lista
     );
   }

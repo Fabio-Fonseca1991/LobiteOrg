@@ -149,9 +149,9 @@ public with sharing class LOBA_FaseOportunidade {
     String why =
       'A proposta nº ' +
       current.QuoteNumber +
-      ' está ' +
-      (LOBA_PropostaContexto.ESTADO.get(current.Status) ?? current.Status)
-        .toLowerCase();
+      ' (' +
+      LOBA_QuoteStatus.rotulo(current.Status).toLowerCase() +
+      ')';
     if (target == null) {
       response.sucesso = true;
       response.resumo =

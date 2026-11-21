@@ -28,9 +28,7 @@ private class LOBA_AcoesPropostaTest {
     Assert.isFalse(small.precisaAprovacao, '17 800 €');
     Assert.isTrue(small.resumo.contains('podes apresentá-la'), small.resumo);
     Assert.isTrue(
-      small.resumo.contains(
-        'está em ' + LOBA_PropostaContexto.ESTADO.get('Approved')
-      ),
+      small.resumo.contains('está ' + LOBA_QuoteStatus.rotulo('Approved')),
       'Under the limits validating approves it, as the path then shows: ' +
       small.resumo
     );

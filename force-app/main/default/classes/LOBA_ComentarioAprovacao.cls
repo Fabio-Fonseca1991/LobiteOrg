@@ -6,11 +6,16 @@
  * (LOBA_QuoteHandler: the quote went back to Draft) is named as such, followed by what the quote needs now. Read-only.
  */
 public with sharing class LOBA_ComentarioAprovacao {
-  private static final Map<String, String> DECISION = new Map<String, String>{
-    'Approved' => 'Aprovada',
-    'Rejected' => 'Rejeitada',
-    'Removed' => 'Retirada'
-  };
+  /** The manager's decisions as the history words them: an approved quote is said in the word of its status. */
+  private static Map<String, String> DECISION {
+    get {
+      return new Map<String, String>{
+        'Approved' => LOBA_QuoteStatus.rotulo(LOBA_QuoteStatus.APPROVED),
+        'Rejected' => 'Rejeitada',
+        'Removed' => 'Retirada'
+      };
+    }
+  }
 
   /** The quote. */
   public class Request {
@@ -141,7 +146,7 @@ public with sharing class LOBA_ComentarioAprovacao {
   private static String withoutHistory(Quote q) {
     String quote = 'a proposta nº ' + q.QuoteNumber;
     if (q.LOBA_Aprovada__c == true) {
-      return 'Aprovada' +
+      return LOBA_QuoteStatus.rotulo(LOBA_QuoteStatus.APPROVED) +
         (q.LOBA_Aprovada_Em__c == null
           ? ''
           : ' a ' +

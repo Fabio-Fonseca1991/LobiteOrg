@@ -5,10 +5,22 @@
  * their pt-PT message comes back as it is.
  */
 public with sharing class LOBA_EstadoProposta {
-  public static final String ERROR_STATE = 'Indica o estado: apresentada, aceite ou recusada.';
+  public static String ERROR_STATE {
+    get {
+      return 'Indica o estado: ' +
+        readAs(PRESENTED) +
+        ', ' +
+        readAs(ACCEPTED) +
+        ' ou ' +
+        readAs(DENIED) +
+        '.';
+    }
+  }
   public static final String ERROR_REASON =
     'Não percebi o motivo: escolhe entre Preço, Concorrência, Prazo de entrega, Eficiência energética, ' +
     'Projeto adiado ou Sem orçamento.';
+  private static final String PRESENTED = LOBA_QuoteStatus.PRESENTED;
+  private static final String ACCEPTED = LOBA_QuoteStatus.ACCEPTED;
   private static final String DENIED = LOBA_QuoteStatus.DENIED;
   private static final String PROPOSE = 'propor';
   private static final Map<String, String> STATE_WORDS = new Map<String, String>{
@@ -27,12 +39,6 @@ public with sharing class LOBA_EstadoProposta {
     'perdida' => DENIED
   };
   private static final String REVIEW = 'rever';
-  /** The state as the preview reads it back, in the words this action takes. */
-  private static final Map<String, String> READ_AS = new Map<String, String>{
-    'Presented' => 'apresentada',
-    'Accepted' => 'aceite',
-    DENIED => 'recusada'
-  };
   /** The proposal step each answer moves the deal to (its synced quote's status). */
   private static final Map<String, String> STEP = new Map<String, String>{
     'Presented' => '7 · Apresentada',
@@ -325,6 +331,37 @@ public with sharing class LOBA_EstadoProposta {
     );
   }
 
+  /**
+   * The status the rep's words name: the words of the answer list, or the word the rep reads for the status (the
+   * preview hands it back as it is).
+   * @param words The rep's answer
+   * @return Presented, Accepted or Denied; null when the words name none
+   */
+  @TestVisible
+  private static String statusOf(String words) {
+    String plain = LOBA_Pesquisa.plain(words);
+    String status = STATE_WORDS.get(plain);
+    if (status != null) {
+      return status;
+    }
+    for (String answer : new List<String>{ PRESENTED, ACCEPTED, DENIED }) {
+      if (plain == LOBA_Pesquisa.plain(readAs(answer))) {
+        return answer;
+      }
+    }
+    return null;
+  }
+
+  /**
+   * The state in the words the rep reads, and the action takes back.
+   * @param status Presented, Accepted or Denied
+   * @return The status word in lower case (Lobite: apresentada, aceite, recusada)
+   */
+  @TestVisible
+  private static String readAs(String status) {
+    return LOBA_QuoteStatus.rotulo(status).toLowerCase();
+  }
+
   /** The quote's change for one request, or null with the reason in the response. */
   private static Quote plan(
     Request request,
@@ -335,7 +372,7 @@ public with sharing class LOBA_EstadoProposta {
       response.erro = found.erro;
       return null;
     }
-    String status = STATE_WORDS.get(LOBA_Pesquisa.plain(request.estado));
+    String status = statusOf(request.estado);
     if (status == null) {
       response.erro = ERROR_STATE;
       return null;
@@ -360,11 +397,13 @@ public with sharing class LOBA_EstadoProposta {
   /** What the change will record, in one line for the OK, and the values to pass back. */
   private static void preview(Quote q, String quoteNumber, Response response) {
     response.sucesso = true;
-    response.estadoLido = READ_AS.get(q.Status);
+    response.estadoLido = readAs(q.Status);
     response.motivoLido = q.LOBA_Motivo_Recusa__c ?? '';
     response.palavrasLidas = q.LOBA_Palavras_Cliente__c ?? '';
     String what = q.Status == DENIED
-      ? ' recusada (' +
+      ? ' ' +
+        readAs(DENIED) +
+        ' (' +
         LOBA_PicklistLabels.labelOf(
           Quote.LOBA_Motivo_Recusa__c,
           q.LOBA_Motivo_Recusa__c
@@ -372,9 +411,9 @@ public with sharing class LOBA_EstadoProposta {
         '): «' +
         q.LOBA_Palavras_Cliente__c +
         '».'
-      : (q.Status == LOBA_QuoteStatus.PRESENTED
-          ? ' apresentada ao cliente.'
-          : ' aceite pelo cliente.');
+      : (q.Status == PRESENTED
+          ? ' ' + readAs(PRESENTED) + ' ao cliente.'
+          : ' ' + readAs(ACCEPTED) + ' pelo cliente.');
     response.resumo = 'Vou registar: proposta nº ' + quoteNumber + what;
   }
 
@@ -382,7 +421,9 @@ public with sharing class LOBA_EstadoProposta {
     if (q.Status == DENIED) {
       return 'Proposta nº ' +
         after.QuoteNumber +
-        ' recusada (' +
+        ' ' +
+        readAs(DENIED) +
+        ' (' +
         LOBA_PicklistLabels.labelOf(
           Quote.LOBA_Motivo_Recusa__c,
           q.LOBA_Motivo_Recusa__c
@@ -391,14 +432,20 @@ public with sharing class LOBA_EstadoProposta {
         q.LOBA_Palavras_Cliente__c +
         '».';
     }
-    if (q.Status == LOBA_QuoteStatus.PRESENTED) {
+    if (q.Status == PRESENTED) {
       return 'Proposta nº ' +
         after.QuoteNumber +
-        ' apresentada ao cliente: válida até ' +
+        ' ' +
+        readAs(PRESENTED) +
+        ' ao cliente: válida até ' +
         LOBA_OpportunityContextFormatter.formatDate(after.ExpirationDate) +
         '.';
     }
-    return 'Proposta nº ' + after.QuoteNumber + ' aceite pelo cliente.';
+    return 'Proposta nº ' +
+      after.QuoteNumber +
+      ' ' +
+      readAs(ACCEPTED) +
+      ' pelo cliente.';
   }
 
   /** The stage each answer asks for comes with it, so the agent proposes it in the same reply (moved after an OK). */

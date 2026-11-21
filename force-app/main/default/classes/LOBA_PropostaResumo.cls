@@ -208,7 +208,7 @@ public with sharing class LOBA_PropostaResumo {
         'NOVA VERSÃO a proposta nº ' +
           enviada.QuoteNumber +
           ' (' +
-          LOBA_PropostaContexto.ESTADO.get(enviada.Status) +
+          LOBA_QuoteStatus.rotulo(enviada.Status) +
           ', ' +
           LOBA_OpportunityContextFormatter.formatMoney(enviada.TotalPrice) +
           ') fica como está; isto é o que uma nova versão daria com as regras de hoje.'

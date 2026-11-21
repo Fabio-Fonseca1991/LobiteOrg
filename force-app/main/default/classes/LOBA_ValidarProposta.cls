@@ -5,7 +5,13 @@
  * Draft; any later change to a line or discount clears it.
  */
 public with sharing class LOBA_ValidarProposta {
-  public static final String ERROR_NOT_DRAFT = 'Só se valida uma proposta em Rascunho.';
+  public static String ERROR_NOT_DRAFT {
+    get {
+      return 'Só se valida uma proposta em ' +
+        LOBA_QuoteStatus.rotulo(DRAFT) +
+        '.';
+    }
+  }
   private static final String DRAFT = LOBA_QuoteStatus.DRAFT;
 
   /** The quote. */
@@ -136,8 +142,8 @@ public with sharing class LOBA_ValidarProposta {
         ' validada por ti. ' +
         (response.precisaAprovacao
           ? 'Precisa de aprovação do teu gestor antes de a apresentares.'
-          : 'Não precisa de aprovação do gestor: está em ' +
-            (LOBA_PropostaContexto.ESTADO.get(after.Status) ?? after.Status) +
+          : 'Não precisa de aprovação do gestor: está ' +
+            LOBA_QuoteStatus.rotulo(after.Status) +
             ' e podes apresentá-la ao cliente.') +
         (String.isBlank(after.LOBA_Plano_Pagamento__c)
           ? ''

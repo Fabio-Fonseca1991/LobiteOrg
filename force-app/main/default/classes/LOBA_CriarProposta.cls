@@ -122,7 +122,9 @@ public with sharing class LOBA_CriarProposta {
       response.resumo =
         'Proposta nº ' +
         created.QuoteNumber +
-        ' criada em Rascunho e sincronizada com a oportunidade: ' +
+        ' criada em ' +
+        LOBA_QuoteStatus.rotulo(LOBA_QuoteStatus.DRAFT) +
+        ' e sincronizada com a oportunidade: ' +
         LOBA_OpportunityContextFormatter.formatMoney(created.TotalPrice) +
         ' sem IVA' +
         (built.decisao.regra == null

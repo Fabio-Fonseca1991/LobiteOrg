@@ -10,7 +10,13 @@ public with sharing class LOBA_SubmeterAprovacao {
   public static final String ERROR_NOT_NEEDED = 'Esta proposta não precisa de aprovação: podes apresentá-la.';
   public static final String ERROR_PENDING = 'Já está em aprovação.';
   public static final String ERROR_NO_MANAGER = 'Não tens gestor definido: fala com o administrador.';
-  public static final String ERROR_NOT_DRAFT = 'Só se submete uma proposta em Rascunho.';
+  public static String ERROR_NOT_DRAFT {
+    get {
+      return 'Só se submete uma proposta em ' +
+        LOBA_QuoteStatus.rotulo(DRAFT) +
+        '.';
+    }
+  }
   public static final String ERROR_NOT_PENDING = 'A proposta não está em aprovação.';
   public static final String ERROR_RECALL = 'Não foi possível retirar a proposta da aprovação: só quem a submeteu a pode retirar; o gestor pode rejeitá-la.';
   public static final String ERROR_SUBMIT = 'O processo de aprovação não aceitou a proposta: fala com o administrador.';
@@ -218,7 +224,9 @@ public with sharing class LOBA_SubmeterAprovacao {
         response.resumo =
           'Proposta nº ' +
           quotes.get(at[k]).QuoteNumber +
-          ' retirada da aprovação: volta a Rascunho, por validar.';
+          ' retirada da aprovação: volta a ' +
+          LOBA_QuoteStatus.rotulo(DRAFT) +
+          ', por validar.';
       } else {
         response.erro = ERROR_RECALL;
       }
