@@ -181,10 +181,12 @@ public with sharing class LOBA_SubmeterAprovacao {
     }
     Map<Id, Id> pendingByQuote = new Map<Id, Id>();
     if (!inReview.isEmpty()) {
+      // User mode: the rep takes back only an approval he can see.
       for (ProcessInstanceWorkitem item : [
         SELECT Id, ProcessInstance.TargetObjectId
         FROM ProcessInstanceWorkitem
         WHERE ProcessInstance.TargetObjectId IN :inReview
+        WITH USER_MODE
       ]) {
         pendingByQuote.put(item.ProcessInstance.TargetObjectId, item.Id);
       }

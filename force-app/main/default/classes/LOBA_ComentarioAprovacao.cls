@@ -88,6 +88,7 @@ public with sharing class LOBA_ComentarioAprovacao {
     if (quoteIds.isEmpty()) {
       return latest;
     }
+    // User mode: the rep reads the approval history of his own quotes with his own access, never more.
     for (ProcessInstance process : [
       SELECT
         Id,
@@ -101,6 +102,7 @@ public with sharing class LOBA_ComentarioAprovacao {
         )
       FROM ProcessInstance
       WHERE TargetObjectId IN :quoteIds
+      WITH USER_MODE
       ORDER BY CreatedDate DESC
     ]) {
       if (!latest.containsKey(process.TargetObjectId)) {
