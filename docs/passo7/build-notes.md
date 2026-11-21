@@ -352,10 +352,24 @@ Design and decisions: `propostas-completas-design.md`; plan: `propostas-completa
 
 | Check | Result |
 | --- | --- |
-| Apex, full dry-runs | `validate:passo7` and `validate:passo6` green after every task that touched them (the final counts are in the last line of this section) |
-| New test classes | `LOBA_ContaCorrenteTest` 6, `LOBA_PagamentoRegrasTest` 15, `LOBA_PagamentoQuoteTest` 9, `LOBA_DefinirPagamentoTest` 9, plus tests added to the PDF, context, summary and validation classes; each watched failing first |
+| Apex, full dry-runs | `validate:passo7` and `validate:passo6` green after every task that touched them; after the review fixes: 500 and 449 tests, 0 failing |
+| New test classes | `LOBA_ContaCorrenteTest` 6, `LOBA_PagamentoRegrasTest` 15, `LOBA_PagamentoQuoteTest` 13, `LOBA_DefinirPagamentoTest` 10, plus tests added to the PDF, context, summary and validation classes; each watched failing first |
 | Org data | A Brasileira: Atenção, 16 800 € available; Grande Real reads Real Hotels Group's state (OK) |
 | Quotation Manager draft, as Fábio | «Como está a proposta da Brasileira?» names the 3 200 € overdue and the 50/50 default; «quer pagar em 3 prestações» shows the plan and that it needs the manager; «pagamento a 60 dias» the manager; «em prestações» asks which; «quanto paga na adjudicação?» answers 4 446,45 € from the plan; preview → «sim» → saved → back to Draft → validated, on a non-showcase quote put back afterwards |
 | Agente Comercial draft | «Faz-me um resumo da conta A Brasileira» shows the conta corrente |
 
 The worktree's npm scripts need the org: `SF_TARGET_ORG=LobiteOrg npm run validate:passo7` (the passo7 scripts chain two commands, so `-- --target-org` reaches only the second).
+
+**The independent review of the branch (2026-11-20, one fresh reviewer; no critical finding).** Fixed, each with a test that failed first:
+
+- **The plan a quote was checked with stands.** The PDF recalculated the plan every time, so an approved 30/70 could be reprinted as 50/50 after the client fell behind. The condition a plan was written with is now stored (`LOBA_Condicao_Aplicada__c`, written by Apex with the plan); once the quote leaves Draft, the PDF and `LOBA_PagamentoQuote.of()` use it.
+- **A preview stays on its quote.** The request the preview returns names its quote («Id|condição|prazo»): saving it on another quote is refused, and the agent drops a pending preview when it reads another deal. Checked on the draft: after a preview for A Brasileira and a question about another deal, «sim» showed a new preview for that deal and wrote nothing.
+- **A condition that stopped fitting cannot be validated.** When a line change takes a monthly quote under 10 000 €, the plan says so and the rep's validation is refused until he chooses another condition; before, the manager could approve it.
+- **«100%» with no space** is read as 100 % na adjudicação.
+- **Tests added:** a Conta-mãe's balance through the trigger; a denied quote through real updates.
+
+Left as they are, by decision:
+
+- «Pronto» is both the word for 100 % na adjudicação and the 0-day term: «50/50 a pronto pagamento» is asked back, never guessed.
+- The credit rule compares the quote total without IVA with the available credit (the debt will include IVA): a quote within 23 % of the available credit is not flagged. Fábio's call.
+- Smaller points for later: a Conta-mãe the rep cannot see falls back to the establishment's own balance; a payment change on a validated draft clears the validation without the action saying so; a new version of a proposal does not copy the payment terms; the rep cannot return to the default condition by voice; the terms 0/30/60 and a few Portuguese words are still in Apex.
