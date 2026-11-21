@@ -52,6 +52,8 @@ private class LOBA_ConfigTest {
     Assert.areEqual('Proposta', LOBA_Config.proposalStage());
     Assert.areEqual('Negociação', LOBA_Config.negotiationStage());
     Assert.areEqual('Renovação', LOBA_Config.renewalStage());
+    Assert.areEqual('Ganha', LOBA_Config.wonStage());
+    Assert.areEqual('Perdida', LOBA_Config.lostStage());
     Assert.areEqual('x', LOBA_Config.textOf('Chave_Que_Nao_Existe', 'x'));
     Assert.areEqual(7, LOBA_Config.integerOf('Chave_Que_Nao_Existe', 7));
     Assert.areEqual(2.5, LOBA_Config.decimalOf('Chave_Que_Nao_Existe', 2.5));
@@ -134,6 +136,39 @@ private class LOBA_ConfigTest {
       'Cliente',
       LOBA_Config.clientType(),
       'After a reset the defaults are back'
+    );
+  }
+
+  @IsTest
+  static void wordsThatMeanSomethingAreReadAsPairs() {
+    Map<String, String> fallback = new Map<String, String>{ 'x' => 'y' };
+    useRecords(
+      '[{"DeveloperName":"Palavras","LOBA_Valor__c":" oito = 8 ;dez=10;sem igual;=3;vazio= ;"}]'
+    );
+
+    Map<String, String> pairs = LOBA_Config.mapOf('Palavras', fallback);
+
+    Assert.areEqual(
+      new Map<String, String>{ 'oito' => '8', 'dez' => '10' },
+      pairs,
+      'Words and meanings trimmed; a pair without = or with a blank side is dropped'
+    );
+    Assert.areEqual(
+      fallback,
+      LOBA_Config.mapOf('Chave_Que_Nao_Existe', fallback),
+      'No record: the fallback'
+    );
+    LOBA_Config.mapOf('Chave_Que_Nao_Existe', fallback).put('z', 'w');
+    Assert.areEqual(
+      1,
+      fallback.size(),
+      'The fallback is never handed out itself'
+    );
+    LOBA_Config.setText('Palavras', 'sem igual;;');
+    Assert.areEqual(
+      fallback,
+      LOBA_Config.mapOf('Palavras', fallback),
+      'No valid pair: the fallback'
     );
   }
 

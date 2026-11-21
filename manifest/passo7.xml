@@ -47,6 +47,9 @@
         <members>LOBA_OpportunityContext</members>
         <members>LOBA_QuoteStatus</members>
         <members>LOBA_QuoteStatusTest</members>
+        <members>LOBA_QuoteStatusWordsTest</members>
+        <members>LOBA_QuotationWordsTest</members>
+        <members>LOBA_MotivosRecusa</members>
         <members>LOBA_OpportunityContextFormatter</members>
         <members>LOBA_OpportunityContextFormatterTest</members>
         <members>LOBA_OpportunityContextProposalTest</members>

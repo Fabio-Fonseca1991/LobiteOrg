@@ -43,6 +43,34 @@ public with sharing class LOBA_Config {
   public static final String NEGOTIATION_STAGE = 'Etapa_Negociacao';
   /** Stage of a contract renewal. */
   public static final String RENEWAL_STAGE = 'Etapa_Renovacao';
+  /** Stage of a deal won. */
+  public static final String WON_STAGE = 'Etapa_Ganha';
+  /** Stage of a deal lost. */
+  public static final String LOST_STAGE = 'Etapa_Perdida';
+  /** Words (word=Status pairs) that name the answer the client gave a quote; the status word itself is always understood. */
+  public static final String ANSWER_WORDS = 'Palavras_Estado_Proposta';
+  /** The refusal reasons (Quote.LOBA_Motivo_Recusa__c values) the rep's words are read into, in the order they are tried. */
+  public static final String REFUSAL_REASONS = 'Motivos_Recusa';
+  /** Prefix of the key that holds the words of one refusal reason (Palavras_Motivo_<reason>, spaces as _). */
+  public static final String REASON_WORDS_PREFIX = 'Palavras_Motivo_';
+  /** Words (word=Status pairs) found inside a request to list proposals that name a status. */
+  public static final String STATUS_FILTER_WORDS = 'Palavras_Filtro_Estado';
+  /** Words that ask for every proposal. */
+  public static final String ALL_PROPOSALS_WORDS = 'Palavras_Todas_Propostas';
+  /** How many proposals a list shows when the rep doesn't say. */
+  public static final String LIST_LIMIT = 'Limite_Lista_Propostas';
+  /** The most proposals a list shows. */
+  public static final String LIST_MAX = 'Limite_Maximo_Lista_Propostas';
+  /** Number words (word=number pairs) the rep says a percentage in. */
+  public static final String NUMBER_WORDS = 'Numeros_Por_Extenso';
+  /** The word that follows a percentage said in words («oito por cento»). */
+  public static final String PERCENT_WORD = 'Palavra_Por_Cento';
+  /** The payment terms in days a quote may have, separated by ";" (the validation rule on Quote repeats them). */
+  public static final String PAYMENT_TERMS = 'Prazos_Pagamento_Dias';
+  /** The word that says «pay now» (term 0). */
+  public static final String CASH_WORD = 'Palavra_Pronto_Pagamento';
+  /** The word that follows the number of days of a payment term («60 dias»). */
+  public static final String DAYS_WORD = 'Palavra_Dias';
   /** Opportunity field that holds a deal's value. */
   public static final String VALUE_FIELD = 'Campo_Valor';
   /** Opportunity record types (DeveloperName) the agents work with. */
@@ -266,6 +294,45 @@ public with sharing class LOBA_Config {
     return textOf(RENEWAL_STAGE, 'Renovação');
   }
 
+  /** Stage of a deal won (Lobite: Ganha). */
+  public static String wonStage() {
+    return textOf(WON_STAGE, 'Ganha');
+  }
+
+  /** Stage of a deal lost (Lobite: Perdida). */
+  public static String lostStage() {
+    return textOf(LOST_STAGE, 'Perdida');
+  }
+
+  /**
+   * Words that mean something: "word=meaning" pairs separated by ";" (e.g. "oito=8;dez=10"). A pair without "=" or
+   * with a blank side is dropped.
+   * @param key The record's DeveloperName
+   * @param fallback Lobite's pairs, used when the record is missing or has no valid pair
+   * @return The configured pairs (words trimmed, case kept), or a copy of the fallback
+   */
+  public static Map<String, String> mapOf(
+    String key,
+    Map<String, String> fallback
+  ) {
+    String raw = textOf(key, null);
+    Map<String, String> pairs = new Map<String, String>();
+    if (raw != null) {
+      for (String part : raw.split(SEPARATOR)) {
+        Integer at = part.indexOf('=');
+        if (at < 1) {
+          continue;
+        }
+        String word = part.left(at).trim();
+        String meaning = part.substring(at + 1).trim();
+        if (String.isNotBlank(word) && String.isNotBlank(meaning)) {
+          pairs.put(word, meaning);
+        }
+      }
+    }
+    return pairs.isEmpty() ? new Map<String, String>(fallback) : pairs;
+  }
+
   /** Sets a word or a list for the running test. */
   @TestVisible
   private static void setText(String key, String value) {
@@ -317,9 +384,7 @@ public with sharing class LOBA_Config {
       }
     }
     if (!testing) {
-      for (
-        LOBA_Capacidade__mdt row : LOBA_Capacidade__mdt.getAll().values()
-      ) {
+      for (LOBA_Capacidade__mdt row : LOBA_Capacidade__mdt.getAll().values()) {
         switches.put(row.DeveloperName.toLowerCase(), row.LOBA_Ativa__c);
       }
     }

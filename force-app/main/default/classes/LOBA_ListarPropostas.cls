@@ -26,25 +26,25 @@ public with sharing class LOBA_ListarPropostas {
   private static final Integer MAX_LIMIT = 50;
   private static final Integer MAX_ROWS = 2000;
   private static final String SEP = ' · ';
-  // The rep's words without case or accents (LOBA_Pesquisa.plain), the longer ones first.
-  private static final Map<String, String> STATUS_BY_WORD = new Map<String, String>{
-    'in review' => 'In Review',
-    'em aprovacao' => 'In Review',
-    'por aprovar' => 'In Review',
-    'aprovacao' => 'In Review',
-    'rascunho' => 'Draft',
-    'draft' => 'Draft',
-    'approved' => 'Approved',
-    'aprovad' => 'Approved',
-    'presented' => 'Presented',
-    'apresentad' => 'Presented',
-    'accepted' => 'Accepted',
-    'aceit' => 'Accepted',
-    'denied' => 'Denied',
-    'recusad' => 'Denied',
-    'rejeitad' => 'Denied'
+  // Lobite's words (matched inside what the rep said, without case or accents: LOBA_Pesquisa.plain).
+  private static final Map<String, String> DEFAULT_FILTER_WORDS = new Map<String, String>{
+    'in review' => LOBA_QuoteStatus.IN_REVIEW,
+    'em aprovacao' => LOBA_QuoteStatus.IN_REVIEW,
+    'por aprovar' => LOBA_QuoteStatus.IN_REVIEW,
+    'aprovacao' => LOBA_QuoteStatus.IN_REVIEW,
+    'rascunho' => LOBA_QuoteStatus.DRAFT,
+    'draft' => LOBA_QuoteStatus.DRAFT,
+    'approved' => LOBA_QuoteStatus.APPROVED,
+    'aprovad' => LOBA_QuoteStatus.APPROVED,
+    'presented' => LOBA_QuoteStatus.PRESENTED,
+    'apresentad' => LOBA_QuoteStatus.PRESENTED,
+    'accepted' => LOBA_QuoteStatus.ACCEPTED,
+    'aceit' => LOBA_QuoteStatus.ACCEPTED,
+    'denied' => LOBA_QuoteStatus.DENIED,
+    'recusad' => LOBA_QuoteStatus.DENIED,
+    'rejeitad' => LOBA_QuoteStatus.DENIED
   };
-  private static final Set<String> ALL_WORDS = new Set<String>{
+  private static final List<String> DEFAULT_ALL_WORDS = new List<String>{
     'todas',
     'todos',
     'todas as propostas',
@@ -140,22 +140,38 @@ public with sharing class LOBA_ListarPropostas {
    */
   private static String statusOf(String text) {
     String plain = LOBA_Pesquisa.plain(text ?? '').trim();
-    if (plain == '' || ALL_WORDS.contains(plain)) {
+    for (
+      String all : LOBA_Config.listOf(
+        LOBA_Config.ALL_PROPOSALS_WORDS,
+        DEFAULT_ALL_WORDS
+      )
+    ) {
+      if (plain == LOBA_Pesquisa.plain(all)) {
+        return '';
+      }
+    }
+    if (plain == '') {
       return '';
     }
-    for (String word : STATUS_BY_WORD.keySet()) {
-      if (plain.contains(word)) {
-        return STATUS_BY_WORD.get(word);
+    Map<String, String> byWord = LOBA_Config.mapOf(
+      LOBA_Config.STATUS_FILTER_WORDS,
+      DEFAULT_FILTER_WORDS
+    );
+    for (String word : byWord.keySet()) {
+      if (plain.contains(LOBA_Pesquisa.plain(word))) {
+        return byWord.get(word);
       }
     }
     return null;
   }
 
+  @TestVisible
   private static Integer limitOf(Integer asked) {
+    Integer max = LOBA_Config.integerOf(LOBA_Config.LIST_MAX, MAX_LIMIT);
     if (asked == null || asked < 1) {
-      return DEFAULT_LIMIT;
+      return LOBA_Config.integerOf(LOBA_Config.LIST_LIMIT, DEFAULT_LIMIT);
     }
-    return Math.min(asked, MAX_LIMIT);
+    return Math.min(asked, max);
   }
 
   private static String text(

@@ -39,7 +39,10 @@ private class LOBA_ConfigVerificarTest {
     LOBA_Config.setText(LOBA_Config.BUSINESS_HOURS, 'Horário que não existe');
     LOBA_Config.setText(LOBA_Config.TIME_ZONE, 'Marte/Fobos');
     LOBA_Config.setText(LOBA_Config.SURVEY_STAGE, 'Visita que não existe');
-    LOBA_Config.setText(LOBA_Config.CONTRACT_RECORD_TYPE, 'Tipo_Que_Nao_Existe');
+    LOBA_Config.setText(
+      LOBA_Config.CONTRACT_RECORD_TYPE,
+      'Tipo_Que_Nao_Existe'
+    );
     LOBA_Config.setText(LOBA_Config.SITE_RECORD_TYPE, 'Outro_Que_Nao_Existe');
 
     List<String> problems = LOBA_ConfigVerificar.problems();
@@ -84,6 +87,73 @@ private class LOBA_ConfigVerificarTest {
   }
 
   @IsTest
+  static void wrongQuoteValuesAreReportedWithTheirKey() {
+    LOBA_Config.setText(LOBA_Config.WON_STAGE, 'Fase ganha que não existe');
+    LOBA_Config.setText(LOBA_Config.LOST_STAGE, 'Fase perdida que não existe');
+    LOBA_Config.setText(
+      LOBA_Config.ANSWER_WORDS,
+      'entregue=Presented;caiu=Nope'
+    );
+    LOBA_Config.setText(LOBA_Config.STATUS_FILTER_WORDS, 'minuta=Nada');
+    LOBA_Config.setText(
+      LOBA_Config.REFUSAL_REASONS,
+      'Preco;Motivo que nao existe'
+    );
+    LOBA_Config.setText(LOBA_Config.PAYMENT_TERMS, '30;abc;60');
+
+    List<String> problems = LOBA_ConfigVerificar.problems();
+
+    Assert.isTrue(
+      mentions(problems, 'Etapa_Ganha: «Fase ganha que não existe»'),
+      'Won stage: ' + problems
+    );
+    Assert.isTrue(
+      mentions(problems, 'Etapa_Perdida: «Fase perdida que não existe»'),
+      'Lost stage: ' + problems
+    );
+    Assert.isTrue(
+      mentions(problems, 'Palavras_Estado_Proposta: «Nope»'),
+      'Answer words: ' + problems
+    );
+    Assert.isFalse(
+      mentions(problems, 'Palavras_Estado_Proposta: «Presented»'),
+      'A right status is not reported: ' + problems
+    );
+    Assert.isTrue(
+      mentions(problems, 'Palavras_Filtro_Estado: «Nada»'),
+      'Filter words: ' + problems
+    );
+    Assert.isTrue(
+      mentions(problems, 'Motivos_Recusa: «Motivo que nao existe»'),
+      'Reason: ' + problems
+    );
+    Assert.isFalse(
+      mentions(problems, 'Motivos_Recusa: «Preco»'),
+      'A right reason is not reported: ' + problems
+    );
+    Assert.isTrue(
+      mentions(problems, 'Prazos_Pagamento_Dias: «abc»'),
+      'Terms: ' + problems
+    );
+    Assert.isFalse(
+      mentions(problems, 'Prazos_Pagamento_Dias: «30»'),
+      'A right term is not reported: ' + problems
+    );
+  }
+
+  @IsTest
+  static void lobitesOwnQuoteWordsAreNotReported() {
+    List<String> problems = LOBA_ConfigVerificar.problems();
+
+    Assert.isFalse(mentions(problems, 'Estado_Proposta_'), '' + problems);
+    Assert.isFalse(mentions(problems, 'Palavras_'), '' + problems);
+    Assert.isFalse(mentions(problems, 'Motivos_Recusa'), '' + problems);
+    Assert.isFalse(mentions(problems, 'Prazos_Pagamento_Dias'), '' + problems);
+    Assert.isFalse(mentions(problems, 'Etapa_Ganha'), '' + problems);
+    Assert.isFalse(mentions(problems, 'Etapa_Perdida'), '' + problems);
+  }
+
+  @IsTest
   static void rightValuesAreNotReported() {
     String stage = firstActiveStage();
     LOBA_Config.setText(LOBA_Config.KEY_STAGES, stage);
@@ -111,6 +181,9 @@ private class LOBA_ConfigVerificarTest {
       mentions(problems, 'Horario_Empresa'),
       'Business Hours: ' + problems
     );
-    Assert.isFalse(mentions(problems, 'Fuso_Horario'), 'Time zone: ' + problems);
+    Assert.isFalse(
+      mentions(problems, 'Fuso_Horario'),
+      'Time zone: ' + problems
+    );
   }
 }

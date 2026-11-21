@@ -16,23 +16,41 @@ public with sharing class LOBA_EstadoProposta {
         '.';
     }
   }
-  public static final String ERROR_REASON =
-    'Não percebi o motivo: escolhe entre Preço, Concorrência, Prazo de entrega, Eficiência energética, ' +
-    'Projeto adiado ou Sem orçamento.';
+  /** Names the reasons the action reads, as the picklist labels them. */
+  public static String ERROR_REASON {
+    get {
+      Set<String> readable = new Set<String>(LOBA_MotivosRecusa.codes());
+      List<String> labels = new List<String>();
+      for (
+        Schema.PicklistEntry entry : Quote.LOBA_Motivo_Recusa__c.getDescribe()
+          .getPicklistValues()
+      ) {
+        if (entry.isActive() && readable.contains(entry.getValue())) {
+          labels.add(entry.getLabel());
+        }
+      }
+      String last = labels.isEmpty() ? '' : labels.remove(labels.size() - 1);
+      return 'Não percebi o motivo: escolhe entre ' +
+        (labels.isEmpty() ? '' : String.join(labels, ', ') + ' ou ') +
+        last +
+        '.';
+    }
+  }
   private static final String PRESENTED = LOBA_QuoteStatus.PRESENTED;
   private static final String ACCEPTED = LOBA_QuoteStatus.ACCEPTED;
   private static final String DENIED = LOBA_QuoteStatus.DENIED;
   private static final String PROPOSE = 'propor';
-  private static final Map<String, String> STATE_WORDS = new Map<String, String>{
-    'apresentada' => 'Presented',
-    'apresentar' => 'Presented',
-    'enviada' => 'Presented',
-    'aceite' => 'Accepted',
-    'aceita' => 'Accepted',
-    'aceitou' => 'Accepted',
-    'ganha' => 'Accepted',
-    'apresentei' => 'Presented',
-    'aceitaram' => 'Accepted',
+  /** Lobite's words for an answer; LOBA_Config.ANSWER_WORDS replaces them. */
+  private static final Map<String, String> DEFAULT_ANSWER_WORDS = new Map<String, String>{
+    'apresentada' => PRESENTED,
+    'apresentar' => PRESENTED,
+    'enviada' => PRESENTED,
+    'aceite' => ACCEPTED,
+    'aceita' => ACCEPTED,
+    'aceitou' => ACCEPTED,
+    'ganha' => ACCEPTED,
+    'apresentei' => PRESENTED,
+    'aceitaram' => ACCEPTED,
     'recusada' => DENIED,
     'recusou' => DENIED,
     'recusaram' => DENIED,
@@ -48,76 +66,6 @@ public with sharing class LOBA_EstadoProposta {
   public static final String ERROR_REASONS = 'O motivo pode ser {0}: qual foi?';
   public static final String ERROR_TWICE = 'Esta proposta já vai noutro pedido desta chamada.';
   public static final String ERROR_WORDS = 'Falta o que o cliente disse: diz-me as palavras dele.';
-  /**
-   * Reason → what says it: phrases (with a space) and whole words; a word ending in * takes any ending. Phrases are
-   * read first and take their words away from the others («prazo de pagamento» is price, not delivery).
-   */
-  private static final List<List<String>> REASON_WORDS = new List<List<String>>{
-    new List<String>{
-      'Sem orcamento',
-      'sem orcamento',
-      'sem verba',
-      'sem dinheiro',
-      'nao tem orcamento',
-      'nao ha orcamento',
-      'falta de orcamento'
-    },
-    new List<String>{
-      'Projeto adiado',
-      'adia',
-      'adiou',
-      'adiaram',
-      'adiad*',
-      'adiar*',
-      'adiamento*',
-      'mais tarde',
-      'proximo ano',
-      'para o ano',
-      'ano que vem',
-      'suspen*'
-    },
-    new List<String>{
-      'Concorrencia',
-      'concorr*',
-      'outro fornecedor',
-      'outra empresa',
-      'outra proposta',
-      'outra marca'
-    },
-    new List<String>{
-      'Prazo de entrega',
-      'prazo',
-      'prazos',
-      'entrega*',
-      'demora*',
-      'a tempo'
-    },
-    new List<String>{
-      'Eficiencia energetica',
-      'consum*',
-      'consom*',
-      'energ*',
-      'eficien*',
-      'eletricidade'
-    },
-    new List<String>{
-      'Preco',
-      'caro',
-      'cara',
-      'caros',
-      'caras',
-      'preco*',
-      'barat*',
-      'desconto*',
-      'custo*',
-      'valor',
-      'valores',
-      'prazo de pagamento',
-      'prazos de pagamento',
-      'condicoes de pagamento',
-      'forma de pagamento'
-    }
-  };
 
   /** The quote, the new state and, for a denial, why and what the client said. */
   public class Request {
@@ -264,57 +212,10 @@ public with sharing class LOBA_EstadoProposta {
   /**
    * The recorded reasons the rep's words name: one is the reason; none or several are asked back, never guessed.
    * @param words The reason as he said it
-   * @return LOBA_Motivo_Perda API values, in the order of the value set's rows above
+   * @return LOBA_Motivo_Perda API values, in the order they are tried (LOBA_MotivosRecusa)
    */
   public static List<String> reasons(String words) {
-    String said =
-      ' ' +
-      LOBA_Pesquisa.plain(words).replaceAll('[^a-z0-9]+', ' ').trim() +
-      ' ';
-    List<String> found = new List<String>();
-    if (said.trim().length() == 0) {
-      return found;
-    }
-    for (List<String> row : REASON_WORDS) {
-      if (said.trim() == LOBA_Pesquisa.plain(row[0])) {
-        return new List<String>{ row[0] };
-      }
-    }
-    Set<String> named = new Set<String>();
-    for (List<String> row : REASON_WORDS) {
-      for (Integer i = 1; i < row.size(); i++) {
-        String phrase = ' ' + row[i] + ' ';
-        if (row[i].contains(' ') && said.contains(phrase)) {
-          named.add(row[0]);
-          said = said.replace(phrase, ' | ');
-        }
-      }
-    }
-    List<String> saidWords = said.split(' ');
-    for (List<String> row : REASON_WORDS) {
-      for (Integer i = 1; i < row.size(); i++) {
-        if (!row[i].contains(' ') && says(saidWords, row[i])) {
-          named.add(row[0]);
-        }
-      }
-    }
-    for (List<String> row : REASON_WORDS) {
-      if (named.contains(row[0])) {
-        found.add(row[0]);
-      }
-    }
-    return found;
-  }
-
-  private static Boolean says(List<String> saidWords, String word) {
-    Boolean anyEnding = word.endsWith('*');
-    String stem = word.removeEnd('*');
-    for (String said : saidWords) {
-      if (anyEnding ? said.startsWith(stem) : said == stem) {
-        return true;
-      }
-    }
-    return false;
+    return LOBA_MotivosRecusa.read(words);
   }
 
   private static String askBack(List<String> codes) {
@@ -340,9 +241,14 @@ public with sharing class LOBA_EstadoProposta {
   @TestVisible
   private static String statusOf(String words) {
     String plain = LOBA_Pesquisa.plain(words);
-    String status = STATE_WORDS.get(plain);
-    if (status != null) {
-      return status;
+    Map<String, String> answerWords = LOBA_Config.mapOf(
+      LOBA_Config.ANSWER_WORDS,
+      DEFAULT_ANSWER_WORDS
+    );
+    for (String word : answerWords.keySet()) {
+      if (plain == LOBA_Pesquisa.plain(word)) {
+        return answerWords.get(word);
+      }
     }
     for (String answer : new List<String>{ PRESENTED, ACCEPTED, DENIED }) {
       if (plain == LOBA_Pesquisa.plain(readAs(answer))) {
