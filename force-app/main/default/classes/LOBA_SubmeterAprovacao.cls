@@ -14,9 +14,9 @@ public with sharing class LOBA_SubmeterAprovacao {
   public static final String ERROR_NOT_PENDING = 'A proposta não está em aprovação.';
   public static final String ERROR_RECALL = 'Não foi possível retirar a proposta da aprovação: só quem a submeteu a pode retirar; o gestor pode rejeitá-la.';
   public static final String ERROR_SUBMIT = 'O processo de aprovação não aceitou a proposta: fala com o administrador.';
-  private static final String DRAFT = 'Draft';
-  private static final String IN_REVIEW = 'In Review';
-  private static final String APPROVED = 'Approved';
+  private static final String DRAFT = LOBA_QuoteStatus.DRAFT;
+  private static final String IN_REVIEW = LOBA_QuoteStatus.IN_REVIEW;
+  private static final String APPROVED = LOBA_QuoteStatus.APPROVED;
   private static final String RECALL = 'retirar';
 
   /** The quote and what to do. */

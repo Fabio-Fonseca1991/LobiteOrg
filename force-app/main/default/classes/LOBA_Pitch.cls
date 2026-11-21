@@ -47,11 +47,8 @@ public with sharing class LOBA_Pitch {
   private static final String COMPETITION = 'Concorrência';
   private static final String EX_CLIENT = 'Ex-cliente';
   private static final String IN_PERSON = 'Presencial';
-  private static final String DENIED = 'Denied';
-  private static final Set<String> FINAL_QUOTE_STATUSES = new Set<String>{
-    'Accepted',
-    DENIED
-  };
+  private static final String DENIED = LOBA_QuoteStatus.DENIED;
+  private static final Set<String> FINAL_QUOTE_STATUSES = LOBA_QuoteStatus.answered();
   /** What to do first with a proposal the client hasn't received yet, by status (Passo 7). */
   private static final Map<String, String> UNSENT_STEP = new Map<String, String>{
     'Draft' => 'valida-a no Quotation Manager antes de a apresentar',

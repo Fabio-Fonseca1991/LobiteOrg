@@ -9,7 +9,7 @@ public with sharing class LOBA_EstadoProposta {
   public static final String ERROR_REASON =
     'Não percebi o motivo: escolhe entre Preço, Concorrência, Prazo de entrega, Eficiência energética, ' +
     'Projeto adiado ou Sem orçamento.';
-  private static final String DENIED = 'Denied';
+  private static final String DENIED = LOBA_QuoteStatus.DENIED;
   private static final String PROPOSE = 'propor';
   private static final Map<String, String> STATE_WORDS = new Map<String, String>{
     'apresentada' => 'Presented',
@@ -372,7 +372,7 @@ public with sharing class LOBA_EstadoProposta {
         '): «' +
         q.LOBA_Palavras_Cliente__c +
         '».'
-      : (q.Status == 'Presented'
+      : (q.Status == LOBA_QuoteStatus.PRESENTED
           ? ' apresentada ao cliente.'
           : ' aceite pelo cliente.');
     response.resumo = 'Vou registar: proposta nº ' + quoteNumber + what;
@@ -391,7 +391,7 @@ public with sharing class LOBA_EstadoProposta {
         q.LOBA_Palavras_Cliente__c +
         '».';
     }
-    if (q.Status == 'Presented') {
+    if (q.Status == LOBA_QuoteStatus.PRESENTED) {
       return 'Proposta nº ' +
         after.QuoteNumber +
         ' apresentada ao cliente: válida até ' +

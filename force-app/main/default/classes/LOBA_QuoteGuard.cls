@@ -6,11 +6,8 @@
  */
 public with sharing class LOBA_QuoteGuard {
   public static final String ERROR_ANSWERED = 'Uma proposta Aceite ou Recusada não pode ser alterada comercialmente. Cria uma nova versão em Rascunho.';
-  private static final String PRESENTED = 'Presented';
-  private static final Set<String> ANSWERED = new Set<String>{
-    'Accepted',
-    'Denied'
-  };
+  private static final String PRESENTED = LOBA_QuoteStatus.PRESENTED;
+  private static final Set<String> ANSWERED = LOBA_QuoteStatus.answered();
   private static final Set<Id> IMPORTED_NOW = new Set<Id>();
   private static Map<String, Schema.SObjectField> lineFields;
 

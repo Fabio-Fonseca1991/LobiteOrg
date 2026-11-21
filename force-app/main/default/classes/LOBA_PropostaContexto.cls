@@ -25,7 +25,7 @@ public with sharing class LOBA_PropostaContexto {
     }
   }
   private static final String SEP = ' · ';
-  private static final String QUOTE_DRAFT = 'Draft';
+  private static final String QUOTE_DRAFT = LOBA_QuoteStatus.DRAFT;
 
   /** The facts, typed, for the actions that build on them. */
   public class Contexto {
@@ -126,9 +126,7 @@ public with sharing class LOBA_PropostaContexto {
     // This deal's proposals and the client's on other deals come under different names: the agent lists the
     // second only when the rep asks about the client (Fábio, 2026-10-30).
     for (Quote proposal : c.propostasDeal) {
-      lines.add(
-        'PROPOSTA nº ' + proposalLine(proposal, null, deal.Account)
-      );
+      lines.add('PROPOSTA nº ' + proposalLine(proposal, null, deal.Account));
     }
     if (c.propostasDeal.isEmpty()) {
       lines.add('PROPOSTAS DESTA OPORTUNIDADE: nenhuma');
@@ -378,7 +376,10 @@ public with sharing class LOBA_PropostaContexto {
       ? proposal.LOBA_Plano_Pagamento__c
       : null;
     if (String.isBlank(plan)) {
-      if (proposal.Status == 'Denied' || proposal.LOBA_Substituida__c == true) {
+      if (
+        proposal.Status == LOBA_QuoteStatus.DENIED ||
+        proposal.LOBA_Substituida__c == true
+      ) {
         return null;
       }
       Decimal days = proposal.isSet(Quote.LOBA_Prazo_Pagamento_Dias__c)

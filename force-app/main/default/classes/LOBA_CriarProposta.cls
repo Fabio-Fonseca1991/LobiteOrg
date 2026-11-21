@@ -6,7 +6,7 @@
  * as replaced. All or nothing, as the rep.
  */
 public with sharing class LOBA_CriarProposta {
-  private static final String STATUS_PRESENTED = 'Presented';
+  private static final String STATUS_PRESENTED = LOBA_QuoteStatus.PRESENTED;
 
   /** The deal and, for a first purchase, the rep's %. */
   public class Request {
@@ -157,7 +157,7 @@ public with sharing class LOBA_CriarProposta {
       Name = ('Proposta · ' + deal.Name).left(255),
       OpportunityId = deal.Id,
       Pricebook2Id = deal.Pricebook2Id ?? built.c.catalogo[0].Pricebook2Id,
-      Status = 'Draft',
+      Status = LOBA_QuoteStatus.DRAFT,
       ContactId = decider?.ContactId,
       Email = decider?.Contact.Email,
       BillingName = deal.Account.Name,

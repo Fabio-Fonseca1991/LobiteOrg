@@ -17,7 +17,7 @@ public with sharing class LOBA_DefinirPagamento {
   public static final String WILL_GO_BACK = '\nA proposta volta a Rascunho: tens de a validar outra vez.';
   public static final String WENT_BACK = '\nA proposta voltou a Rascunho: valida-a outra vez.';
   private static final String REVIEW = 'rever';
-  private static final String DRAFT = 'Draft';
+  private static final String DRAFT = LOBA_QuoteStatus.DRAFT;
   private static final String SEPARATOR = '|';
   private static final Set<Integer> TERMS = new Set<Integer>{ 0, 30, 60 };
   private static final Pattern NUMBER_IN_WORDS = Pattern.compile('(\\d{1,3})');
@@ -199,7 +199,9 @@ public with sharing class LOBA_DefinirPagamento {
       change.condition = parts[1].trim() == '' ? null : parts[1].trim();
       String days = parts[2].trim();
       change.days = days.isNumeric() ? Integer.valueOf(days) : change.days;
-      return TERMS.contains(change.days ?? 30) ? change : fail(response, ERROR_TERM);
+      return TERMS.contains(change.days ?? 30)
+        ? change
+        : fail(response, ERROR_TERM);
     }
     if (String.isBlank(request.condicao) && String.isBlank(request.prazo)) {
       return fail(response, ERROR_NOTHING);

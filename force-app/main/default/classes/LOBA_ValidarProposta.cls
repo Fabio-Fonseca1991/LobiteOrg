@@ -6,7 +6,7 @@
  */
 public with sharing class LOBA_ValidarProposta {
   public static final String ERROR_NOT_DRAFT = 'Só se valida uma proposta em Rascunho.';
-  private static final String DRAFT = 'Draft';
+  private static final String DRAFT = LOBA_QuoteStatus.DRAFT;
 
   /** The quote. */
   public class Request {

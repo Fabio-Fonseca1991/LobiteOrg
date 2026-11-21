@@ -8,12 +8,8 @@
  * system: the rep sees the balance fields but the plan must not depend on who saves.
  */
 public with sharing class LOBA_PagamentoQuote {
-  private static final String DRAFT = 'Draft';
-  private static final Set<String> FIXED = new Set<String>{
-    'Accepted',
-    'Denied',
-    'In Review'
-  };
+  private static final String DRAFT = LOBA_QuoteStatus.DRAFT;
+  private static final Set<String> FIXED = LOBA_QuoteStatus.fixed();
   private static final String PICK_ANOTHER = ' Escolhe outra condição de pagamento.';
   /** refresh() already wrote the plan with the lines' total: the quote's own total is still the old one. */
   private static Boolean refreshing = false;
