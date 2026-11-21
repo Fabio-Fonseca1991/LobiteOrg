@@ -288,6 +288,12 @@ private class LOBA_PagamentoRegrasTest {
     Assert.areEqual('P50_50', LOBA_PagamentoRegras.ler('50/50'));
     Assert.areEqual('Mensal_6', LOBA_PagamentoRegras.ler('Mensal_6'));
     Assert.areEqual('P30_70', LOBA_PagamentoRegras.ler('30/70, como sempre.'));
+    Assert.areEqual(
+      'P100',
+      LOBA_PagamentoRegras.ler('100% na adjudicação'),
+      'The percent sign with no space before it'
+    );
+    Assert.isNull(LOBA_PagamentoRegras.ler('a prazo'), 'Not a condition');
   }
 
   @IsTest

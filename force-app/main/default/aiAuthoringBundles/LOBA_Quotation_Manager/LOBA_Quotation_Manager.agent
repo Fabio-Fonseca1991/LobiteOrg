@@ -270,6 +270,7 @@ start_agent propostas:
                 set @variables.necessidades_texto = ""
                 set @variables.resumo_texto = ""
                 set @variables.resposta_estado = ""
+                set @variables.pagamento_pedido = ""
             # The rep's choice from the listed deals: the same read, by the chosen deal's full name.
             escolher_candidato: @actions.ler_proposta
                 description: "Lê a oportunidade que o comercial escolheu da lista de oportunidades à espera da escolha, pelo nome completo dela."
@@ -292,6 +293,7 @@ start_agent propostas:
                 set @variables.necessidades_texto = ""
                 set @variables.resumo_texto = ""
                 set @variables.resposta_estado = ""
+                set @variables.pagamento_pedido = ""
             # Confirmation 1: the needs the model read from the RFP and the notes go through the preview, which returns
             # them as they will be stored; the save takes exactly that, in a later turn.
             rever_necessidades: @actions.guardar_necessidades
@@ -459,6 +461,7 @@ start_agent propostas:
                 set @variables.fase_turno = @variables.turno
                 set @variables.mostrado_turno = @variables.turno
                 set @variables.resposta_estado = ""
+                set @variables.pagamento_pedido = ""
             # Payment condition and term (2026-11-20): the same preview, OK, save as the client's answer. The preview
             # returns the request («P40_30_30|30») and the save takes only that, in the very next turn. A saved change
             # leaves the quote in Draft (an Approved or Presented one goes back), so the step is 4 again. Not offered
@@ -483,6 +486,7 @@ start_agent propostas:
                 with pedido = @variables.pagamento_pedido
                 set @variables.etapa_proposta = "4 · Proposta criada" if @outputs.sucesso == True else @variables.etapa_proposta
                 set @variables.mostrado_turno = @variables.turno
+                set @variables.pode_submeter = False if @outputs.sucesso == True else @variables.pode_submeter
                 set @variables.pagamento_pedido = ""
             propor_fase: @actions.fase_oportunidade
                 description: "Propõe a fase da oportunidade que a proposta pede. Não muda nada."

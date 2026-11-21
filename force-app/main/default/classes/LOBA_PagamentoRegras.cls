@@ -458,10 +458,10 @@ public with sharing class LOBA_PagamentoRegras {
     return names;
   }
 
-  /** Lower case, no accents, only letters, digits, «/», «%» and «_», one space between words. */
+  /** Lower case, no accents, only letters, digits, «/» and «_», one space between words («100%» is «100»). */
   private static String normal(String text) {
     return LOBA_Pesquisa.plain(text)
-      .replaceAll('[^a-z0-9/%_]+', ' ')
+      .replaceAll('[^a-z0-9/_]+', ' ')
       .normalizeSpace();
   }
 

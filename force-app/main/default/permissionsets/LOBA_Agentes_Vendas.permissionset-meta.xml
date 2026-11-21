@@ -1408,6 +1408,11 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>false</editable>
+        <field>Quote.LOBA_Condicao_Aplicada__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
         <field>Quote.LOBA_Pagamento_Exige_Aprovacao__c</field>
         <readable>true</readable>
     </fieldPermissions>

@@ -172,6 +172,7 @@
         <members>Quote.LOBA_Palavras_Cliente__c</members>
         <members>Quote.LOBA_Precisa_Aprovacao__c</members>
         <members>Quote.LOBA_Condicao_Pagamento__c</members>
+        <members>Quote.LOBA_Condicao_Aplicada__c</members>
         <members>Quote.LOBA_Prazo_Pagamento_Dias__c</members>
         <members>Quote.LOBA_Plano_Pagamento__c</members>
         <members>Quote.LOBA_Pagamento_Exige_Aprovacao__c</members>

@@ -37,7 +37,11 @@ private class LOBA_DefinirPagamentoTest {
       preview.resumo.contains('1.ª 40 % na adjudicação: 8 757,60 €'),
       '40 % of 17 800 € with IVA: ' + preview.resumo
     );
-    Assert.areEqual('P40_30_30|30', preview.pedido, 'What the save takes');
+    Assert.areEqual(
+      q.Id + '|P40_30_30|30',
+      preview.pedido,
+      'What the save takes: this quote, the condition, the term'
+    );
     Assert.isNull(read(q.Id).LOBA_Condicao_Pagamento__c, 'Nothing written');
   }
 
@@ -82,6 +86,24 @@ private class LOBA_DefinirPagamentoTest {
   }
 
   @IsTest
+  static void shouldRefuseToSaveOnAnotherQuote_WhatWasPreviewedForOne() {
+    Quote shown = newQuote(1);
+    Quote other = newQuote(2);
+    String request = run(shown.QuoteNumber, '50/50', '', 'rever', '').pedido;
+
+    LOBA_DefinirPagamento.Response saved = run(
+      other.QuoteNumber,
+      '',
+      '',
+      '',
+      request
+    );
+
+    Assert.areEqual(LOBA_DefinirPagamento.ERROR_OTHER_QUOTE, saved.erro);
+    Assert.isNull(read(other.Id).LOBA_Condicao_Pagamento__c, 'Nothing written');
+  }
+
+  @IsTest
   static void shouldSayItNeedsTheManager_For60Days() {
     Quote q = newQuote(1);
 
@@ -100,7 +122,11 @@ private class LOBA_DefinirPagamentoTest {
       ),
       preview.resumo
     );
-    Assert.areEqual('|60', preview.pedido, 'Only the term: the default stays');
+    Assert.areEqual(
+      q.Id + '||60',
+      preview.pedido,
+      'Only the term: the default stays'
+    );
     Assert.isTrue(
       preview.resumo.contains('Condição: 30/70 (por omissão) · a 60 dias'),
       preview.resumo
@@ -155,9 +181,13 @@ private class LOBA_DefinirPagamentoTest {
       ''
     );
     Assert.isTrue(onlyTerm.sucesso, 'Erro: ' + onlyTerm.erro);
-    Assert.areEqual('|60', onlyTerm.pedido, 'The term; the condition stays');
     Assert.areEqual(
-      'P50_50|60',
+      q.Id + '||60',
+      onlyTerm.pedido,
+      'The term; the condition stays'
+    );
+    Assert.areEqual(
+      q.Id + '|P50_50|60',
       run(q.QuoteNumber, '50/50 a 60 dias', '', 'rever', '').pedido,
       'Both said together'
     );
@@ -228,8 +258,8 @@ private class LOBA_DefinirPagamentoTest {
       requests
     );
 
-    Assert.areEqual('P50_50|30', responses[0].pedido, 'The first');
-    Assert.areEqual('P100|30', responses[1].pedido, 'The second');
+    Assert.areEqual(first.Id + '|P50_50|30', responses[0].pedido, 'The first');
+    Assert.areEqual(second.Id + '|P100|30', responses[1].pedido, 'The second');
     Assert.isFalse(responses[2].sucesso, 'No such quote');
     Assert.isNotNull(responses[2].erro, 'With the reason');
   }

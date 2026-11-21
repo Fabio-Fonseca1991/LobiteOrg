@@ -28,6 +28,7 @@ public with sharing class LOBA_PagamentoQuote {
           'OpportunityId',
           'TotalPrice',
           'LOBA_Condicao_Pagamento__c',
+          'LOBA_Condicao_Aplicada__c',
           'LOBA_Prazo_Pagamento_Dias__c',
           'LOBA_Plano_Pagamento__c',
           'LOBA_Pagamento_Exige_Aprovacao__c',
@@ -103,8 +104,20 @@ public with sharing class LOBA_PagamentoQuote {
         q.addError(Quote.LOBA_Condicao_Pagamento__c, plan.erro);
         continue;
       }
+      // A condition that stopped fitting the quote can't be validated: the manager can't approve what the rules
+      // refuse (final review, 2026-11-20).
+      if (
+        plan.erro != null &&
+        q.LOBA_Validada__c == true &&
+        old != null &&
+        old.LOBA_Validada__c != true
+      ) {
+        q.addError(textOf(plan));
+        continue;
+      }
       q.LOBA_Plano_Pagamento__c = textOf(plan);
       q.LOBA_Pagamento_Exige_Aprovacao__c = needsManager(plan);
+      q.LOBA_Condicao_Aplicada__c = plan.condicao;
     }
   }
 
@@ -149,13 +162,15 @@ public with sharing class LOBA_PagamentoQuote {
       Boolean manager = needsManager(plan);
       if (
         text != q.LOBA_Plano_Pagamento__c ||
-        manager != q.LOBA_Pagamento_Exige_Aprovacao__c
+        manager != q.LOBA_Pagamento_Exige_Aprovacao__c ||
+        plan.condicao != q.LOBA_Condicao_Aplicada__c
       ) {
         changes.add(
           new Quote(
             Id = q.Id,
             LOBA_Plano_Pagamento__c = text,
-            LOBA_Pagamento_Exige_Aprovacao__c = manager
+            LOBA_Pagamento_Exige_Aprovacao__c = manager,
+            LOBA_Condicao_Aplicada__c = plan.condicao
           )
         );
       }
@@ -177,8 +192,16 @@ public with sharing class LOBA_PagamentoQuote {
    * @return The plan
    */
   public static LOBA_PagamentoRegras.Plano of(Quote quote) {
+    // Once the quote left Draft, the condition its plan was written with stands: the default no longer follows
+    // the client's credit, so the PDF prints what was validated, approved or presented.
+    Boolean settled =
+      quote.Status != DRAFT &&
+      quote.isSet('LOBA_Condicao_Aplicada__c') &&
+      String.isNotBlank(quote.LOBA_Condicao_Aplicada__c);
     return planOf(
-      quote.LOBA_Condicao_Pagamento__c,
+      settled
+        ? quote.LOBA_Condicao_Aplicada__c
+        : quote.LOBA_Condicao_Pagamento__c,
       quote.LOBA_Prazo_Pagamento_Dias__c,
       quote.TotalPrice,
       quote.Account

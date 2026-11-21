@@ -64,6 +64,7 @@ public with sharing class LOBA_PropostaPdfController {
         Status,
         OpportunityId,
         LOBA_Condicao_Pagamento__c,
+        LOBA_Condicao_Aplicada__c,
         LOBA_Prazo_Pagamento_Dias__c,
         Account.LOBA_Potencial__c,
         Account.ParentId,

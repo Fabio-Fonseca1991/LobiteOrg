@@ -13,6 +13,7 @@ public with sharing class LOBA_DefinirPagamento {
   public static final String ERROR_TERM = 'Prazo de pagamento: 0, 30 ou 60 dias.';
   public static final String ERROR_PREVIEW_FIRST = 'Mostra primeiro o resumo ao comercial (modo rever) e regista só depois do OK dele.';
   public static final String ERROR_TWICE = 'Esta proposta já vai noutro pedido desta chamada.';
+  public static final String ERROR_OTHER_QUOTE = 'O resumo que mostraste era de outra proposta: mostra primeiro o plano desta (modo rever).';
   public static final String WILL_GO_BACK = '\nA proposta volta a Rascunho: tens de a validar outra vez.';
   public static final String WENT_BACK = '\nA proposta voltou a Rascunho: valida-a outra vez.';
   private static final String REVIEW = 'rever';
@@ -130,6 +131,8 @@ public with sharing class LOBA_DefinirPagamento {
       if (review) {
         response.sucesso = true;
         response.pedido =
+          change.stored.Id +
+          SEPARATOR +
           (change.condition ?? '') +
           SEPARATOR +
           plan.prazoDias;
@@ -185,13 +188,16 @@ public with sharing class LOBA_DefinirPagamento {
     change.days = q.LOBA_Prazo_Pagamento_Dias__c?.intValue();
     if (!review) {
       // Only what the preview returned is saved: the rep said OK to that plan.
-      if (String.isBlank(request.pedido) || !request.pedido.contains(SEPARATOR)) {
-        response.erro = ERROR_PREVIEW_FIRST;
-        return null;
+      List<String> parts = (request.pedido ?? '').split('\\|', -1);
+      if (parts.size() != 3) {
+        return fail(response, ERROR_PREVIEW_FIRST);
       }
-      change.condition = request.pedido.substringBefore(SEPARATOR).trim();
-      change.condition = change.condition == '' ? null : change.condition;
-      String days = request.pedido.substringAfter(SEPARATOR).trim();
+      // The rep changed deal between the preview and his OK: nothing is saved on this one.
+      if (parts[0].trim() != String.valueOf(q.Id)) {
+        return fail(response, ERROR_OTHER_QUOTE);
+      }
+      change.condition = parts[1].trim() == '' ? null : parts[1].trim();
+      String days = parts[2].trim();
       change.days = days.isNumeric() ? Integer.valueOf(days) : change.days;
       return TERMS.contains(change.days ?? 30) ? change : fail(response, ERROR_TERM);
     }
