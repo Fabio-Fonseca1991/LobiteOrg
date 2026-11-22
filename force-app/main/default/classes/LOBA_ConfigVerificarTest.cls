@@ -270,6 +270,49 @@ private class LOBA_ConfigVerificarTest {
   }
 
   @IsTest
+  static void aCapabilityRecordThatNamesNoCapabilityIsReported() {
+    LOBA_Config.setSwitch('Desconto', false);
+    LOBA_Config.setSwitch('Emails', true);
+    LOBA_Config.setSwitch(LOBA_Capacidades.PDF, false);
+
+    List<String> problems = LOBA_ConfigVerificar.problems();
+
+    Assert.isTrue(
+      mentions(problems, 'desconto: não há uma capacidade'),
+      '' + problems
+    );
+    Assert.isTrue(
+      mentions(problems, 'emails: não há uma capacidade'),
+      '' + problems
+    );
+    Assert.isTrue(
+      mentions(problems, 'Fase_Oportunidade'),
+      'names the known ones: ' + problems
+    );
+    Assert.isFalse(mentions(problems, 'pdf: não há'), '' + problems);
+  }
+
+  @IsTest
+  static void capabilitiesWithRightNamesAreNotReported() {
+    for (String name : LOBA_Capacidades.names()) {
+      LOBA_Config.setSwitch(name.toUpperCase(), false);
+    }
+
+    Assert.isFalse(
+      mentions(LOBA_ConfigVerificar.problems(), 'não há uma capacidade'),
+      '' + LOBA_ConfigVerificar.problems()
+    );
+  }
+
+  @IsTest
+  static void withoutCapabilityRecordsNothingIsReported() {
+    Assert.isFalse(
+      mentions(LOBA_ConfigVerificar.problems(), 'capacidade'),
+      '' + LOBA_ConfigVerificar.problems()
+    );
+  }
+
+  @IsTest
   static void rightValuesAreNotReported() {
     String stage = firstActiveStage();
     LOBA_Config.setText(LOBA_Config.KEY_STAGES, stage);

@@ -404,6 +404,12 @@ public with sharing class LOBA_Config {
     return all;
   }
 
+  /** The capabilities with a record (or a test's switch), in lower case: LOBA_ConfigVerificar checks their names. */
+  public static Set<String> switchKeys() {
+    load();
+    return new Set<String>(switches.keySet());
+  }
+
   /** The configured keys, in lower case and continuation keys included, that start with a text. */
   public static Set<String> keysStartingWith(String prefix) {
     load();
