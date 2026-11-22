@@ -78,6 +78,11 @@ public with sharing class LOBA_LerProposta {
       description='A oportunidade, que o painel mostra como cartão'
     )
     public Opportunity registo;
+    @InvocableVariable(
+      label='Capacidades'
+      description='As partes do processo de proposta que esta organização usa, separadas por «;». Uma que falte na lista está desligada e as ações dela recusam. Vem também quando a leitura falha'
+    )
+    public String capacidades = LOBA_Capacidades.active();
   }
 
   /**
@@ -236,6 +241,8 @@ public with sharing class LOBA_LerProposta {
       .proposta;
     if (current != null) {
       String reason = LOBA_SubmeterAprovacao.motivoParaNaoSubmeter(current);
+      // Without approval in this organisation nothing is submitted, whatever the quote needs.
+      reason = LOBA_Capacidades.refusal(LOBA_Capacidades.APPROVAL) ?? reason;
       response.propostaId = current.Id;
       response.podeSubmeter = reason == null;
       response.motivoSubmeter = reason ?? '';

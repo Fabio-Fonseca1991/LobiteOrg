@@ -58,6 +58,10 @@ public with sharing class LOBA_SubmeterAprovacao {
     category='LOBA'
   )
   public static List<Response> submeter(List<Request> requests) {
+    String off = LOBA_Capacidades.refusal(LOBA_Capacidades.APPROVAL);
+    if (off != null) {
+      return refused(requests.size(), off);
+    }
     List<String> terms = new List<String>();
     for (Request request : requests) {
       terms.add(request.proposta);
@@ -82,6 +86,18 @@ public with sharing class LOBA_SubmeterAprovacao {
     }
     submit(toSubmit, responses);
     recall(toRecall, responses);
+    return responses;
+  }
+
+  /** The refusal, once per request: the capability is off, so nothing is read or written. */
+  private static List<Response> refused(Integer count, String reason) {
+    List<Response> responses = new List<Response>();
+    while (responses.size() < count) {
+      Response response = new Response();
+      response.sucesso = false;
+      response.erro = reason;
+      responses.add(response);
+    }
     return responses;
   }
 

@@ -54,6 +54,45 @@ private class LOBA_LerPropostaTest {
   }
 
   @IsTest
+  static void shouldListEveryCapability_WhenNoneIsSwitchedOff() {
+    LOBA_LerProposta.Response response = ask(LOBA_TestDataPropostas.OPP_RURAL);
+
+    Assert.areEqual(LOBA_Capacidades.active(), response.capacidades);
+    Assert.areEqual(10, response.capacidades.split(';').size());
+  }
+
+  @IsTest
+  static void shouldLeaveOutTheSwitchedOffCapabilities_AndSaySubmittingIsNotPossible() {
+    Opportunity deal = [
+      SELECT Id
+      FROM Opportunity
+      WHERE Name = :LOBA_TestDataPropostas.OPP_RURAL
+    ];
+    Quote draft = new Quote(
+      Name = 'Rascunho',
+      OpportunityId = deal.Id,
+      Pricebook2Id = Test.getStandardPricebookId(),
+      Status = 'Draft'
+    );
+    insert draft;
+    update new Opportunity(Id = deal.Id, SyncedQuoteId = draft.Id);
+    LOBA_Config.setSwitch(LOBA_Capacidades.APPROVAL, false);
+    LOBA_Config.setSwitch(LOBA_Capacidades.PDF, false);
+
+    LOBA_LerProposta.Response response = ask(String.valueOf(deal.Id));
+
+    Assert.isTrue(response.sucesso, 'Erro: ' + response.erro);
+    Assert.isFalse(response.capacidades.contains('Aprovacao'));
+    Assert.isFalse(response.capacidades.contains('Pdf'));
+    Assert.isTrue(response.capacidades.contains('Necessidades'));
+    Assert.isFalse(response.podeSubmeter, 'No approval in this organisation');
+    Assert.areEqual(
+      LOBA_Capacidades.refusal(LOBA_Capacidades.APPROVAL),
+      response.motivoSubmeter
+    );
+  }
+
+  @IsTest
   static void shouldLabelTheDealsStage_ApartFromTheProposalStep() {
     // Fábio, 2026-10-29: «Em que fase está essa proposta?» got «etapa 4 · Proposta criada» while the deal was in
     // Levantamento técnico: the stage came unlabelled and only the step said «etapa».

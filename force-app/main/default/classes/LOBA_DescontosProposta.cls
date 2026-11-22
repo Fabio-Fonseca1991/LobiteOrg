@@ -9,7 +9,8 @@
  * | Contrato               | loyal, as above                                                | Fidelização         | 5          | Contrato    |
  *
  * The 10 000 € test is before any discount, so the discount can't undo it. Installation, transport and consumables
- * are never discounted. The limits come from LOBA_Regra_Proposta__mdt.
+ * are never discounted. The limits come from LOBA_Regra_Proposta__mdt. With the capability Descontos off (LOBA_Capacidades)
+ * decide returns no rule, no percentage and no explanation.
  */
 public with sharing class LOBA_DescontosProposta {
   public static final String LOYALTY = 'Fidelização';
@@ -59,6 +60,10 @@ public with sharing class LOBA_DescontosProposta {
     Decisao d = new Decisao();
     Boolean contract = deal.RecordType?.DeveloperName == RT_CONTRACT;
     d.classeLinhas = contract ? CLASS_CONTRACT : CLASS_EQUIPMENT;
+    if (!LOBA_Capacidades.isOn(LOBA_Capacidades.DISCOUNTS)) {
+      // This organisation has no discount rules: nothing applies, nothing is asked and there is nothing to explain.
+      return d;
+    }
     String onLines = contract ? ' nas linhas do contrato' : ' no equipamento';
     List<Decisao> options = new List<Decisao>();
     List<String> notes = new List<String>();

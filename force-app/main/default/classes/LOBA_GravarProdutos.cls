@@ -66,6 +66,13 @@ public with sharing class LOBA_GravarProdutos {
       }
       return responses;
     }
+    String off = LOBA_Capacidades.refusal(LOBA_Capacidades.PRODUCTS);
+    if (off != null) {
+      Response refused = new Response();
+      refused.sucesso = false;
+      refused.erro = off;
+      return new List<Response>{ refused };
+    }
     List<String> terms = new List<String>();
     for (Request request : requests) {
       terms.add(request.oportunidade);

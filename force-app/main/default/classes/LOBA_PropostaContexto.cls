@@ -88,13 +88,13 @@ public with sharing class LOBA_PropostaContexto {
     List<String> lines = new List<String>{
       dealLine(deal),
       kitchenLine(deal),
-      accountLine(deal),
-      // The rep reads it before the payment terms; it never goes into a text for the client.
-      LOBA_ContaCorrente.linha(
-        LOBA_ContaCorrente.of(deal.Account, LOBA_RegrasProposta.get())
-      ),
-      c.comprador.texto()
+      accountLine(deal)
     };
+    // The rep reads it before the payment terms; it never goes into a text for the client.
+    lines.addAll(
+      LOBA_ContaCorrente.linhas(deal.Account, LOBA_RegrasProposta.get())
+    );
+    lines.add(c.comprador.texto());
     // The RFP keeps its lines (lists of requirements), fenced: every line starts with «> » and an end marker
     // follows, so no line of it can pass for one of this context's own lines («PROPOSTA nº …»).
     if (String.isNotBlank(c.rfp)) {

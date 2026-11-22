@@ -245,7 +245,9 @@ public with sharing class LOBA_PropostaResumo {
         );
       }
     }
-    out.add('DESCONTO ' + decisao.explicacao);
+    if (String.isNotBlank(decisao.explicacao)) {
+      out.add('DESCONTO ' + decisao.explicacao);
+    }
     Decimal budget = c.deal.LOBA_Orcamento_Indicado__c;
     out.add(
       'TOTAL ' +
@@ -272,7 +274,9 @@ public with sharing class LOBA_PropostaResumo {
         .texto()
         .replace('\n', ' | ')
     );
-    out.add(LOBA_ContaCorrente.linha(credit));
+    out.addAll(
+      LOBA_ContaCorrente.linhas(c.deal.Account, LOBA_RegrasProposta.get())
+    );
     out.add('APROVAÇÃO ' + aprovacao());
     if (!riscos.riscos.isEmpty()) {
       out.add('RISCOS\n- ' + String.join(riscos.riscos, '\n- '));

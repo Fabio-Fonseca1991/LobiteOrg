@@ -2,7 +2,8 @@
  * The gift (decided with Fábio, 2026-10-22): a LOBA client (any won deal at the establishment) replacing equipment
  * gets, for each Premium piece on the quote, one unit of the chemical that goes with it (Product2.LOBA_Quimico_Oferta__c).
  * The gift line shows the chemical at list price with a 100 % discount and «Oferta», so the client sees its value, and
- * it is left out of the approval limit and the first-purchase minimum.
+ * it is left out of the approval limit and the first-purchase minimum. With the capability Ofertas off
+ * (LOBA_Capacidades) there is no gift line.
  */
 public with sharing class LOBA_OfertaQuimico {
   public static final String GIFT = 'Oferta';
@@ -30,6 +31,7 @@ public with sharing class LOBA_OfertaQuimico {
   ) {
     List<QuoteLineItem> gifts = new List<QuoteLineItem>();
     if (
+      !LOBA_Capacidades.isOn(LOBA_Capacidades.GIFTS) ||
       deal.RecordType?.DeveloperName != RT_REPLACEMENT ||
       buyer == null ||
       !buyer.temGanha
