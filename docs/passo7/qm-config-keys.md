@@ -1,12 +1,35 @@
 # Quotation Manager: configuration keys (W1)
 
-Every key is a `LOBA_Config_Org__mdt` record: `LOBA_Valor__c` holds a word or a list, `LOBA_Numero__c` a number. Lists use `;` between the values, word maps use `word=meaning` pairs separated by `;`. A missing or blank record gives the default, which is Lobite's value, so an org without records behaves as Lobite does. Constants are in `LOBA_Config` (`LOBA_QuoteStatus` for the status words). `LOBA_ConfigVerificar` checks the keys marked "checked" against the org (`scripts/config/verificar.apex`).
+**Deploy order.** The `config` manifest (`LOBA_Config`, `LOBA_ConfigVerificar`, `LOBA_QuoteStatus`) deploys before every `passoN`: run `npm run deploy:config` first. The quote classes call `LOBA_Config` methods (`mapOf`, `wordsOf`, `wonStage`…) that an org without the new config does not have, so `validate:passo7` fails until config is deployed (validate them together if you cannot deploy first).
 
-Words the rep says are compared without case or accents (`LOBA_Pesquisa.plain`), so a configured word may carry accents.
+Every key is a `LOBA_Config_Org__mdt` record: `LOBA_Valor__c` (Text 255) holds a word or a list, `LOBA_Numero__c` a number. A missing or blank record gives the default, which is Lobite's value, so an org without records behaves as Lobite does. Constants are in `LOBA_Config` (`LOBA_QuoteStatus` for the status words). `LOBA_ConfigVerificar` checks the keys marked "checked" against the org (`scripts/config/verificar.apex`).
+
+## How a key is read (one rule for every list and map)
+
+There are two kinds, and each key below says which it is.
+
+**Words the rep says (word lists and word maps): the configured words are added to the defaults.** Adding one word is one short record; the client never retypes the defaults.
+
+| Written in the record                | Effect                                                                                               |
+| ------------------------------------ | ---------------------------------------------------------------------------------------------------- |
+| `word=meaning` (maps)                | Adds the word, or overrides the default word with the same spelling (case and accents ignored)       |
+| `word=` (maps, empty meaning)        | Takes the default word away                                                                          |
+| `word` (lists)                       | Adds the word; a word already there (case and accents ignored) is not repeated                       |
+| `-word` (lists, starts with a minus) | Takes the default word away                                                                          |
+| `;`                                  | Separates the pairs or the words                                                                     |
+| `<Key>_2`, `<Key>_3` … `<Key>_9`     | A value longer than 255 characters continues in the next records, read in order until one is missing |
+
+The default words are written in lower case without accents, so a word is taken away or overridden by writing it that way (case and accents are ignored when comparing). A pair without `=` or without a word is dropped; `LOBA_ConfigVerificar` reports it (checked).
+
+**Lists of values (stages, record types, the refusal reasons, the payment terms): the configured list replaces the default list.** These are the values of a picklist or a rule, not words someone says. Continuation keys work for them too.
+
+Words the rep says are compared without case, accents or punctuation, so a configured word may carry accents, capitals or hyphens (`Preço*`, `Caro`, `Co-Financiamento`): the refusal-reason words are normalised like the rep's text (`co-financiamento` becomes the phrase `co financiamento`). A word that has nothing left once normalised is ignored.
+
+Where a rep's text contains more than one filter word, the **longest** wins, so the result does not depend on the order of the words.
 
 ## Status words (`LOBA_QuoteStatus.rotulo`)
 
-The word the rep reads for each Quote status. The API values (`Draft`, `In Review`, ...) are Salesforce's and are not configurable. `LOBA_ConfigVerificar` checks that the six API values are active values of `Quote.Status` (checked).
+The word the rep reads for each Quote status, and also a word he can say to ask for that status in a list. The API values (`Draft`, `In Review`, ...) are Salesforce's and are not configurable. `LOBA_ConfigVerificar` checks that the six API values are active values of `Quote.Status` (checked).
 
 | Key                         | Meaning                       | Default      |
 | --------------------------- | ----------------------------- | ------------ |
@@ -19,11 +42,11 @@ The word the rep reads for each Quote status. The API values (`Draft`, `In Revie
 
 ## The answer the client gave (`LOBA_EstadoProposta`)
 
-| Key                        | Meaning                                                                                                                                                                                                                  | Default                                                                                                                                                                                  |
-| -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `Palavras_Estado_Proposta` | `word=Status` pairs: the rep's whole answer, as one of these words, names Presented, Accepted or Denied. The status word (`Estado_Proposta_*`) is always understood as well (checked)                                    | `apresentada`, `apresentar`, `enviada`, `apresentei` = Presented; `aceite`, `aceita`, `aceitou`, `ganha`, `aceitaram` = Accepted; `recusada`, `recusou`, `recusaram`, `perdida` = Denied |
-| `Motivos_Recusa`           | The refusal reasons (values of `Quote.LOBA_Motivo_Recusa__c`) the rep's words are read into, in the order they are tried (checked)                                                                                       | `Sem orcamento;Projeto adiado;Concorrencia;Prazo de entrega;Eficiencia energetica;Preco`                                                                                                 |
-| `Palavras_Motivo_<motivo>` | The words that say one reason: phrases (with a space) first, then whole words; a word ending in `*` takes any ending. `<motivo>` is the reason with every run of non-letters as `_` (`Palavras_Motivo_Prazo_de_entrega`) | See the table below                                                                                                                                                                      |
+| Key                        | Kind   | Meaning                                                                                                                                                                                                                                                                                     | Default                                                                                                                                                                                  |
+| -------------------------- | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Palavras_Estado_Proposta` | map    | `word=Status`: the rep's whole answer, as one of these words, names Presented, Accepted or Denied. The status word (`Estado_Proposta_*`) is always understood as well (checked)                                                                                                             | `apresentada`, `apresentar`, `enviada`, `apresentei` = Presented; `aceite`, `aceita`, `aceitou`, `ganha`, `aceitaram` = Accepted; `recusada`, `recusou`, `recusaram`, `perdida` = Denied |
+| `Motivos_Recusa`           | values | The refusal reasons (values of `Quote.LOBA_Motivo_Recusa__c`) the rep's words are read into, in the order they are tried. Replaces the list (checked)                                                                                                                                       | `Sem orcamento;Projeto adiado;Concorrencia;Prazo de entrega;Eficiencia energetica;Preco`                                                                                                 |
+| `Palavras_Motivo_<motivo>` | words  | The words that say one reason: phrases (with a space) first, then whole words; a word ending in `*` takes any ending. `<motivo>` is the reason with every run of non-letters as `_` (`Palavras_Motivo_Prazo_de_entrega`). A record for something that is not a reason is reported (checked) | See the table below                                                                                                                                                                      |
 
 Default words per reason (`LOBA_MotivosRecusa`):
 
@@ -38,33 +61,34 @@ Default words per reason (`LOBA_MotivosRecusa`):
 
 ## Listing proposals (`LOBA_ListarPropostas`)
 
-| Key                             | Meaning                                                                                                                                                                           | Default                                                                                                                                                                                                                                             |
-| ------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `Palavras_Filtro_Estado`        | `word=Status` pairs found **inside** what the rep asked, to filter the list by status (checked). Not the same list as `Palavras_Estado_Proposta`: that one takes the whole answer | `in review`, `em aprovacao`, `por aprovar`, `aprovacao` = In Review; `rascunho`, `draft` = Draft; `approved`, `aprovad` = Approved; `presented`, `apresentad` = Presented; `accepted`, `aceit` = Accepted; `denied`, `recusad`, `rejeitad` = Denied |
-| `Palavras_Todas_Propostas`      | Words that ask for every proposal                                                                                                                                                 | todas; todos; todas as propostas; all                                                                                                                                                                                                               |
-| `Limite_Lista_Propostas`        | Proposals shown when the rep doesn't say how many (number)                                                                                                                        | 10                                                                                                                                                                                                                                                  |
-| `Limite_Maximo_Lista_Propostas` | The most proposals a list shows (number)                                                                                                                                          | 50                                                                                                                                                                                                                                                  |
+| Key                             | Kind   | Meaning                                                                                                                                                                                                                                   | Default                                                                                                                                                                                                                                             |
+| ------------------------------- | ------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Palavras_Filtro_Estado`        | map    | `word=Status` found **inside** what the rep asked, to filter the list by status (checked). Not the same list as `Palavras_Estado_Proposta`, which takes the whole answer. If none matches, the status word (`Estado_Proposta_*`) is tried | `in review`, `em aprovacao`, `por aprovar`, `aprovacao` = In Review; `rascunho`, `draft` = Draft; `approved`, `aprovad` = Approved; `presented`, `apresentad` = Presented; `accepted`, `aceit` = Accepted; `denied`, `recusad`, `rejeitad` = Denied |
+| `Palavras_Todas_Propostas`      | words  | Words that ask for every proposal                                                                                                                                                                                                         | todas; todos; todas as propostas; all                                                                                                                                                                                                               |
+| `Limite_Lista_Propostas`        | number | Proposals shown when the rep doesn't say how many; at least 1 and at most the maximum                                                                                                                                                     | 10                                                                                                                                                                                                                                                  |
+| `Limite_Maximo_Lista_Propostas` | number | The most proposals a list shows; at least 1                                                                                                                                                                                               | 50                                                                                                                                                                                                                                                  |
 
 ## The rep's discount percentage (`LOBA_PercentagemComercial`)
 
-| Key                   | Meaning                                                                           | Default                                                                                                |
-| --------------------- | --------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
-| `Numeros_Por_Extenso` | `word=number` pairs: the numbers the rep says in words (the number must be whole) | zero=0; um=1; uma=1; dois=2; duas=2; tres=3; quatro=4; cinco=5; seis=6; sete=7; oito=8; nove=9; dez=10 |
-| `Palavra_Por_Cento`   | The words that follow the number («oito por cento»)                               | por cento                                                                                              |
+| Key                   | Kind | Meaning                                                                                         | Default                                                                                                |
+| --------------------- | ---- | ----------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| `Numeros_Por_Extenso` | map  | `word=number`: the numbers the rep says in words (the number must be whole) (checked)           | zero=0; um=1; uma=1; dois=2; duas=2; tres=3; quatro=4; cinco=5; seis=6; sete=7; oito=8; nove=9; dez=10 |
+| `Palavra_Por_Cento`   | word | The words that follow the number («oito por cento»); ignored if nothing is left once normalised | por cento                                                                                              |
 
-## Payment terms (`LOBA_DefinirPagamento`)
+## Payment terms (`LOBA_DefinirPagamento`, `LOBA_PagamentoRegras`)
 
-The validation rule `Quote.LOBA_Prazo_Pagamento_Valido` repeats the terms 0, 30 and 60 and is **not** read from configuration: a client that changes `Prazos_Pagamento_Dias` changes that rule too.
+The validation rule `Quote.LOBA_Prazo_Pagamento_Valido` repeats the terms 0, 30 and 60 and is **not** read from configuration, and the field `Quote.LOBA_Prazo_Pagamento_Dias__c` has the default value 30 in its metadata: a client that changes `Prazos_Pagamento_Dias` or `Prazo_Pagamento_Por_Omissao` changes that rule and that field default too.
 
-| Key                        | Meaning                                                                     | Default |
-| -------------------------- | --------------------------------------------------------------------------- | ------- |
-| `Prazos_Pagamento_Dias`    | The payment terms in days a quote may have (checked: each must be a number) | 0;30;60 |
-| `Palavra_Pronto_Pagamento` | The word that says «pay now» (term 0)                                       | pronto  |
-| `Palavra_Dias`             | The word that follows the days of a term («60 dias»)                        | dias    |
+| Key                           | Kind   | Meaning                                                                                          | Default |
+| ----------------------------- | ------ | ------------------------------------------------------------------------------------------------ | ------- |
+| `Prazos_Pagamento_Dias`       | values | The payment terms in days a quote may have; replaces the list (checked: each must be a number)   | 0;30;60 |
+| `Prazo_Pagamento_Por_Omissao` | number | The term assumed when nobody says one (the preview of a payment change and a quote's plan)       | 30      |
+| `Palavra_Pronto_Pagamento`    | word   | The word that says «pay now» (term 0); ignored if nothing is left once normalised                | pronto  |
+| `Palavra_Dias`                | word   | The word that follows the days of a term («60 dias»); ignored if nothing is left once normalised | dias    |
 
 ## Stages a quote moves a deal through (`LOBA_FaseOportunidade`)
 
-`LOBA_FaseOportunidade` now reads the record types and stages that already existed as keys; only the two closing stages are new (checked).
+`LOBA_FaseOportunidade` reads the record types and stages that already existed as keys; only the two closing stages are new (checked).
 
 | Key                                                                                                 | Meaning                                                                                                                                | Default                                                             |
 | --------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
@@ -74,3 +98,8 @@ The validation rule `Quote.LOBA_Prazo_Pagamento_Valido` repeats the terms 0, 30 
 | `Tipo_Oportunidade_Substituicao`                                                                    | (existing) record type whose stages are qualification, proposal                                                                        | LOBA_Substituicao_Equipamento                                       |
 | `Tipo_Oportunidade_Contrato`                                                                        | (existing) record type whose stages are renewal, negotiation; a presented proposal moves it to negotiation, any other type to proposal | LOBA_Contrato                                                       |
 | `Etapa_Qualificacao`, `Etapa_Levantamento`, `Etapa_Proposta`, `Etapa_Negociacao`, `Etapa_Renovacao` | (existing) the stage names                                                                                                             | Qualificação, Levantamento técnico, Proposta, Negociação, Renovação |
+
+## Wording changes the review noted
+
+- The sentences that named a status in English (Presented, Approved, In Review…) now use the status word (`LOBA_QuoteStatus.rotulo`).
+- The error that asks for the refusal reason (`LOBA_EstadoProposta.ERROR_REASON`) now lists the reasons in the **picklist order** (Preço, Prazo de entrega, Concorrência, Eficiência energética, Projeto adiado, Sem orçamento), built from the picklist labels; before, a literal sentence put Concorrência before Prazo de entrega.
