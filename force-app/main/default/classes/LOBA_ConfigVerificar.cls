@@ -219,6 +219,75 @@ public with sharing class LOBA_ConfigVerificar {
         );
       }
     }
+    checkPairs(found, LOBA_Config.ANSWER_WORDS, false);
+    checkPairs(found, LOBA_Config.STATUS_FILTER_WORDS, false);
+    checkPairs(found, LOBA_Config.NUMBER_WORDS, true);
+    if (reasonField != null) {
+      checkReasonWords(found, values(reasonField));
+    }
+  }
+
+  /** Every pair of a word map is word=meaning (an empty meaning takes the default word away); numbers mean whole numbers. */
+  private static void checkPairs(
+    List<String> found,
+    String key,
+    Boolean numbers
+  ) {
+    for (String part : (LOBA_Config.joined(key) ?? '').split(';')) {
+      if (String.isBlank(part)) {
+        continue;
+      }
+      Integer at = part.indexOf('=');
+      String meaning = at < 0 ? '' : part.substring(at + 1).trim();
+      if (at < 1 || String.isBlank(part.left(at))) {
+        found.add(
+          key + ': «' + part.trim() + '» não é um par palavra=significado.'
+        );
+      } else if (numbers && meaning != '' && !meaning.isNumeric()) {
+        found.add(
+          key +
+            ': «' +
+            part.trim() +
+            '» o significado tem de ser um número inteiro.'
+        );
+      }
+    }
+  }
+
+  /** A record of words for something that is not a refusal reason is never read. */
+  private static void checkReasonWords(
+    List<String> found,
+    Set<String> reasons
+  ) {
+    Set<String> known = new Set<String>();
+    for (String reason : reasons) {
+      known.add(
+        (LOBA_Config.REASON_WORDS_PREFIX +
+          reason.replaceAll('[^A-Za-z0-9]+', '_'))
+          .toLowerCase()
+      );
+    }
+    for (
+      String key : LOBA_Config.keysStartingWith(LOBA_Config.REASON_WORDS_PREFIX)
+    ) {
+      Boolean read = false;
+      for (String name : known) {
+        // The words of a reason, or the continuation of a long list of them (<name>_2).
+        if (
+          key == name ||
+          (key.startsWith(name + '_') &&
+          key.removeStart(name + '_').isNumeric())
+        ) {
+          read = true;
+        }
+      }
+      if (!read) {
+        found.add(
+          key +
+          ': não há um motivo de recusa com este nome; estas palavras nunca seriam lidas.'
+        );
+      }
+    }
   }
 
   private static void checkEach(

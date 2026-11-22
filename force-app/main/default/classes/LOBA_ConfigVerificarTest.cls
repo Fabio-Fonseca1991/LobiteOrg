@@ -142,6 +142,70 @@ private class LOBA_ConfigVerificarTest {
   }
 
   @IsTest
+  static void malformedPairsAreReported() {
+    LOBA_Config.setText(
+      LOBA_Config.ANSWER_WORDS,
+      'entregue Presented;=Presented;caiu=Denied;perdida='
+    );
+    LOBA_Config.setText(LOBA_Config.STATUS_FILTER_WORDS, 'semigual');
+    LOBA_Config.setText(LOBA_Config.NUMBER_WORDS, 'oito=8;nove=x;abc');
+
+    List<String> problems = LOBA_ConfigVerificar.problems();
+
+    Assert.isTrue(
+      mentions(problems, 'Palavras_Estado_Proposta: «entregue Presented»'),
+      'No =: ' + problems
+    );
+    Assert.isTrue(
+      mentions(problems, 'Palavras_Estado_Proposta: «=Presented»'),
+      'No word: ' + problems
+    );
+    Assert.isFalse(
+      mentions(problems, 'Palavras_Estado_Proposta: «caiu=Denied»'),
+      'A right pair: ' + problems
+    );
+    Assert.isFalse(
+      mentions(problems, 'Palavras_Estado_Proposta: «perdida=»'),
+      'word= is the way to take a default word away: ' + problems
+    );
+    Assert.isTrue(
+      mentions(problems, 'Palavras_Filtro_Estado: «semigual»'),
+      problems.toString()
+    );
+    Assert.isTrue(
+      mentions(problems, 'Numeros_Por_Extenso: «nove=x»'),
+      'Not a whole number: ' + problems
+    );
+    Assert.isTrue(
+      mentions(problems, 'Numeros_Por_Extenso: «abc»'),
+      problems.toString()
+    );
+  }
+
+  @IsTest
+  static void aRecordOfWordsForAnUnknownReasonIsReported() {
+    LOBA_Config.setText('Palavras_Motivo_Nao_Existe', 'x');
+    LOBA_Config.setText('Palavras_Motivo_Preco', 'caro');
+    LOBA_Config.setText('Palavras_Motivo_Preco_2', 'barato');
+    LOBA_Config.setText('Palavras_Motivo_Prazo_de_entrega', 'tarde');
+
+    List<String> problems = LOBA_ConfigVerificar.problems();
+
+    Assert.isTrue(
+      mentions(problems, 'palavras_motivo_nao_existe'),
+      'Unknown reason: ' + problems
+    );
+    Assert.isFalse(
+      mentions(problems, 'palavras_motivo_preco'),
+      'A reason and its continuation key are fine: ' + problems
+    );
+    Assert.isFalse(
+      mentions(problems, 'palavras_motivo_prazo_de_entrega'),
+      'A reason with spaces: ' + problems
+    );
+  }
+
+  @IsTest
   static void lobitesOwnQuoteWordsAreNotReported() {
     List<String> problems = LOBA_ConfigVerificar.problems();
 
