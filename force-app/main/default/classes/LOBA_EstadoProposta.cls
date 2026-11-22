@@ -57,12 +57,6 @@ public with sharing class LOBA_EstadoProposta {
     'perdida' => DENIED
   };
   private static final String REVIEW = 'rever';
-  /** The proposal step each answer moves the deal to (its synced quote's status). */
-  private static final Map<String, String> STEP = new Map<String, String>{
-    'Presented' => '7 · Apresentada',
-    'Accepted' => '8 · Aceite',
-    DENIED => '8 · Recusada'
-  };
   public static final String ERROR_REASONS = 'O motivo pode ser {0}: qual foi?';
   public static final String ERROR_TWICE = 'Esta proposta já vai noutro pedido desta chamada.';
   public static final String ERROR_WORDS = 'Falta o que o cliente disse: diz-me as palavras dele.';
@@ -131,6 +125,11 @@ public with sharing class LOBA_EstadoProposta {
       description='Depois de registar: a etapa da proposta (7 · Apresentada, 8 · Aceite ou 8 · Recusada)'
     )
     public String etapa = '';
+    @InvocableVariable(
+      label='Código da etapa'
+      description='Depois de registar: o código neutro da etapa (7 apresentada, 8A aceite, 8R recusada), que não muda com o texto da etapa'
+    )
+    public String etapaCodigo = '';
   }
 
   /**
@@ -202,7 +201,9 @@ public with sharing class LOBA_EstadoProposta {
       }
       responses[i].sucesso = true;
       responses[i].resumo = summary(q, after.get(q.Id));
-      responses[i].etapa = STEP.get(q.Status);
+      // The step each answer moves the deal to (its synced quote's status).
+      responses[i].etapaCodigo = LOBA_EtapaProposta.codeOfQuoteStatus(q.Status);
+      responses[i].etapa = LOBA_EtapaProposta.label(responses[i].etapaCodigo);
       done.put(i, after.get(q.Id).OpportunityId);
     }
     proposeStages(responses, done);

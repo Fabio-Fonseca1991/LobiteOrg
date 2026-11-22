@@ -493,6 +493,51 @@ private class LOBA_AcoesPropostaTest {
     );
     Assert.isTrue(recorded.sucesso, 'Erro: ' + recorded.erro);
     Assert.areEqual('8 · Recusada', recorded.etapa, 'The step it moves to');
+    Assert.areEqual('8R', recorded.etapaCodigo, 'And its neutral code');
+  }
+
+  @IsTest
+  static void shouldGiveTheStepTextAndCode_WhenPresentingAndAccepting() {
+    Quote small = newQuote(1);
+    update new Quote(Id = small.Id, LOBA_Validada__c = true);
+
+    LOBA_EstadoProposta.Response presented = state(
+      small.Id,
+      'apresentada',
+      null,
+      null
+    );
+    LOBA_EstadoProposta.Response accepted = state(
+      small.Id,
+      'aceitou',
+      null,
+      null
+    );
+
+    Assert.isTrue(presented.sucesso, 'Erro: ' + presented.erro);
+    Assert.areEqual('7 · Apresentada', presented.etapa, 'Presented text');
+    Assert.areEqual('7', presented.etapaCodigo, 'Presented code');
+    Assert.isTrue(accepted.sucesso, 'Erro: ' + accepted.erro);
+    Assert.areEqual('8 · Aceite', accepted.etapa, 'Accepted text');
+    Assert.areEqual('8A', accepted.etapaCodigo, 'Accepted code');
+  }
+
+  @IsTest
+  static void shouldReadTheStepText_FromConfiguration_AndKeepTheCode() {
+    LOBA_Config.setText('Passo_Proposta_7', 'Enviada ao cliente');
+    Quote small = newQuote(1);
+    update new Quote(Id = small.Id, LOBA_Validada__c = true);
+
+    LOBA_EstadoProposta.Response presented = state(
+      small.Id,
+      'apresentada',
+      null,
+      null
+    );
+
+    Assert.isTrue(presented.sucesso, 'Erro: ' + presented.erro);
+    Assert.areEqual('Enviada ao cliente', presented.etapa, 'Configured text');
+    Assert.areEqual('7', presented.etapaCodigo, 'The code does not change');
   }
 
   @IsTest
