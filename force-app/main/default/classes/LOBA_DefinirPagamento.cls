@@ -221,9 +221,7 @@ public with sharing class LOBA_DefinirPagamento {
       change.condition = parts[1].trim() == '' ? null : parts[1].trim();
       String days = parts[2].trim();
       change.days = days.isNumeric() ? Integer.valueOf(days) : change.days;
-      return terms().contains(change.days ?? 30)
-        ? change
-        : fail(response, ERROR_TERM);
+      return acceptsTerm(change.days) ? change : fail(response, ERROR_TERM);
     }
     if (String.isBlank(request.condicao) && String.isBlank(request.prazo)) {
       return fail(response, ERROR_NOTHING);
@@ -288,10 +286,21 @@ public with sharing class LOBA_DefinirPagamento {
     return days.isEmpty() ? new Set<Integer>{ 0, 30, 60 } : days;
   }
 
-  /** A configured word as the rep's words are read: without case, accents or anything but letters and digits. */
+  /** Whether a term is allowed; no days said is the default term (Lobite: 30). */
+  @TestVisible
+  private static Boolean acceptsTerm(Integer days) {
+    return terms().contains(days ?? LOBA_Config.defaultPaymentTerm());
+  }
+
+  /**
+   * A configured word as the rep's words are read: without case, accents or anything but letters and digits. A word
+   * with nothing left (it would be found in any text) is replaced by Lobite's.
+   */
   private static String wordOf(String key, String fallback) {
-    return LOBA_Pesquisa.plain(LOBA_Config.textOf(key, fallback))
-      .replaceAll('[^a-z0-9 ]', '');
+    String word = LOBA_Pesquisa.plain(LOBA_Config.textOf(key, fallback))
+      .replaceAll('[^a-z0-9 ]', '')
+      .trim();
+    return word == '' ? fallback : word;
   }
 
   /** The days said among other words («… a 60 dias»): null when none are said, -1 when they are not a term. */

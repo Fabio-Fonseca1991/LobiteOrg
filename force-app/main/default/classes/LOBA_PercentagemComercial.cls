@@ -45,12 +45,7 @@ public with sharing class LOBA_PercentagemComercial {
       return 0;
     }
     String said = LOBA_Pesquisa.plain(words)
-      .replace(
-        LOBA_Pesquisa.plain(
-          LOBA_Config.textOf(LOBA_Config.PERCENT_WORD, 'por cento')
-        ),
-        ''
-      )
+      .replace(percentWord(), '')
       .replace('%', '')
       .trim();
     Integer percent = numberOf(said);
@@ -61,6 +56,16 @@ public with sharing class LOBA_PercentagemComercial {
       return percent;
     }
     throw new InvalidaException(error());
+  }
+
+  /** The word that follows the number: the configured one, or Lobite's when nothing is left of it once normalised. */
+  private static String percentWord() {
+    String word = LOBA_Pesquisa.plain(
+        LOBA_Config.textOf(LOBA_Config.PERCENT_WORD, 'por cento')
+      )
+      .replaceAll('[^a-z0-9 ]', '')
+      .trim();
+    return word == '' ? 'por cento' : word;
   }
 
   /** The number a word says, or null: the configured words, else Lobite's. */

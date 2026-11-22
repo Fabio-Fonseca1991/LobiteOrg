@@ -10,7 +10,6 @@ public with sharing class LOBA_PagamentoRegras {
   }
 
   private static final String MONTHLY_PREFIX = 'mensal:';
-  private static final Integer DEFAULT_DAYS = 30;
   private static final Integer MONTH_DAYS = 30;
   private static final String FIRST_MOMENT = 'na adjudicação';
   private static final List<String> CREDIT_RANK = new List<String>{
@@ -62,21 +61,21 @@ public with sharing class LOBA_PagamentoRegras {
       Boolean amounts = !parcelas.isEmpty() && parcelas[0].valor != null;
       List<String> lines = new List<String>{
         'Condição: ' +
-          rotulo +
-          (porOmissao
-            ? ' (por omissão' +
-              (motivoOmissao == null ? '' : ', ' + motivoOmissao) +
-              ')'
-            : '') +
-          ' · ' +
-          (prazoDias == 0
-            ? 'a pronto pagamento'
-            : 'a ' + prazoDias + ' dias da data da fatura') +
-          (amounts
-            ? ' (valores com IVA a ' +
-              LOBA_PropostaPdfController.IVA_PCT.format() +
-              ' %)'
-            : '')
+        rotulo +
+        (porOmissao
+          ? ' (por omissão' +
+            (motivoOmissao == null ? '' : ', ' + motivoOmissao) +
+            ')'
+          : '') +
+        ' · ' +
+        (prazoDias == 0
+          ? 'a pronto pagamento'
+          : 'a ' + prazoDias + ' dias da data da fatura') +
+        (amounts
+          ? ' (valores com IVA a ' +
+            LOBA_PropostaPdfController.IVA_PCT.format() +
+            ' %)'
+          : '')
       };
       if (mensal) {
         lines.add(monthlyLine(amounts));
@@ -144,7 +143,7 @@ public with sharing class LOBA_PagamentoRegras {
     LOBA_RegrasProposta.Limites limits = LOBA_RegrasProposta.get();
     Plano result = new Plano();
     Decimal amount = total ?? 0;
-    result.prazoDias = prazoDias ?? DEFAULT_DAYS;
+    result.prazoDias = prazoDias ?? LOBA_Config.defaultPaymentTerm();
     LOBA_Condicao_Pagamento__mdt rule;
     if (String.isBlank(condicao)) {
       result.porOmissao = true;
@@ -302,7 +301,9 @@ public with sharing class LOBA_PagamentoRegras {
         part.momento = i == 1
           ? FIRST_MOMENT
           : ((i - 1) * MONTH_DAYS) + ' dias depois';
-        part.valor = withVat == null ? null : (i < count ? each : withVat - used);
+        part.valor = withVat == null
+          ? null
+          : (i < count ? each : withVat - used);
         used += part.valor ?? 0;
         result.parcelas.add(part);
       }
