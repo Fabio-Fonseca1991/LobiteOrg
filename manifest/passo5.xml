@@ -16,6 +16,8 @@
         <members>LOBA_MarcarAlertaTratado</members>
         <members>LOBA_MarcarAlertaTratadoTest</members>
         <members>LOBA_OpportunityContext</members>
+        <members>LOBA_QuoteStatus</members>
+        <members>LOBA_QuoteStatusTest</members>
         <members>LOBA_OpportunityContextSelector</members>
         <members>LOBA_OpportunityContextService</members>
         <members>LOBA_RiskAlertCheck</members>

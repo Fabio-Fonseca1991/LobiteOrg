@@ -4,7 +4,7 @@
  * in it. Versions replaced by a newer one are left out. Nothing is inferred: a reason not recorded is not given.
  */
 public with sharing class LOBA_HistoricoPropostas {
-  private static final String STATUS_DENIED = 'Denied';
+  private static final String STATUS_DENIED = LOBA_QuoteStatus.DENIED;
   private static final Set<String> ABOUT_THE_OFFER = new Set<String>{
     'Preco',
     'Eficiencia energetica',

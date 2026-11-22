@@ -19,13 +19,10 @@
  * rep may not edit the validation and approval fields.
  */
 public with sharing class LOBA_QuoteHandler {
-  private static final String DRAFT = 'Draft';
-  private static final String APPROVED = 'Approved';
-  private static final String PRESENTED = 'Presented';
-  private static final Set<String> ANSWERED = new Set<String>{
-    'Accepted',
-    'Denied'
-  };
+  private static final String DRAFT = LOBA_QuoteStatus.DRAFT;
+  private static final String APPROVED = LOBA_QuoteStatus.APPROVED;
+  private static final String PRESENTED = LOBA_QuoteStatus.PRESENTED;
+  private static final Set<String> ANSWERED = LOBA_QuoteStatus.answered();
   private static final Set<String> RESETTABLE = new Set<String>{
     DRAFT,
     APPROVED,

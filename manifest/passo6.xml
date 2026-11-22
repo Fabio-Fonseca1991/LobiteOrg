@@ -49,6 +49,8 @@
         <members>LOBA_ListarOportunidades</members>
         <members>LOBA_ListarOportunidadesTest</members>
         <members>LOBA_OpportunityContext</members>
+        <members>LOBA_QuoteStatus</members>
+        <members>LOBA_QuoteStatusTest</members>
         <members>LOBA_OpportunityContextFormatter</members>
         <members>LOBA_OpportunityContextFormatterTest</members>
         <members>LOBA_OpportunityContextGaps</members>

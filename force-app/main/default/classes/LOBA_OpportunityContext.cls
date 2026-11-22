@@ -10,11 +10,7 @@
  */
 public with sharing class LOBA_OpportunityContext {
   /** Quote statuses of a proposal the client hasn't received yet (Passo 7: the rep validates, the manager approves). */
-  public static final Set<String> QUOTE_NOT_SENT = new Set<String>{
-    'Draft',
-    'In Review',
-    'Approved'
-  };
+  public static final Set<String> QUOTE_NOT_SENT = LOBA_QuoteStatus.notYetPresented();
 
   // ─── Opportunity ─────────────────────────────────────────────────────
 

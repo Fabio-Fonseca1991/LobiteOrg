@@ -16,10 +16,7 @@ public with sharing class LOBA_OpportunityContextFormatter {
   }
   private static final String ERROR_NO_CONTEXT = 'Contexto em falta.';
   /** Quote statuses after the client answered: no validity to show. */
-  private static final Set<String> FINAL_QUOTE_STATUSES = new Set<String>{
-    'Accepted',
-    'Denied'
-  };
+  private static final Set<String> FINAL_QUOTE_STATUSES = LOBA_QuoteStatus.answered();
 
   private LOBA_OpportunityContextFormatter() {
     // Static methods only.

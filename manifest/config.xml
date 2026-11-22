@@ -6,6 +6,8 @@
         <members>LOBA_ConfigTest</members>
         <members>LOBA_ConfigVerificar</members>
         <members>LOBA_ConfigVerificarTest</members>
+        <members>LOBA_QuoteStatus</members>
+        <members>LOBA_QuoteStatusTest</members>
         <name>ApexClass</name>
     </types>
     <types>

@@ -10,20 +10,42 @@ public with sharing class LOBA_DefinirPagamento {
     'Esta proposta já foi respondida ou está com o gestor: as condições de pagamento não mudam. ' +
     'Para outras condições, prepara uma nova versão.';
   public static final String ERROR_NOTHING = 'Diz a condição de pagamento ou o prazo que o cliente quer.';
-  public static final String ERROR_TERM = 'Prazo de pagamento: 0, 30 ou 60 dias.';
+  public static String ERROR_TERM {
+    get {
+      List<String> days = new List<String>();
+      List<Integer> sorted = new List<Integer>(terms());
+      sorted.sort();
+      for (Integer term : sorted) {
+        days.add(String.valueOf(term));
+      }
+      String last = days.remove(days.size() - 1);
+      return 'Prazo de pagamento: ' +
+        (days.isEmpty() ? '' : String.join(days, ', ') + ' ou ') +
+        last +
+        ' dias.';
+    }
+  }
   public static final String ERROR_PREVIEW_FIRST = 'Mostra primeiro o resumo ao comercial (modo rever) e regista só depois do OK dele.';
   public static final String ERROR_TWICE = 'Esta proposta já vai noutro pedido desta chamada.';
   public static final String ERROR_OTHER_QUOTE = 'O resumo que mostraste era de outra proposta: mostra primeiro o plano desta (modo rever).';
-  public static final String WILL_GO_BACK = '\nA proposta volta a Rascunho: tens de a validar outra vez.';
-  public static final String WENT_BACK = '\nA proposta voltou a Rascunho: valida-a outra vez.';
+  public static String WILL_GO_BACK {
+    get {
+      return '\nA proposta volta a ' +
+        LOBA_QuoteStatus.rotulo(DRAFT) +
+        ': tens de a validar outra vez.';
+    }
+  }
+  public static String WENT_BACK {
+    get {
+      return '\nA proposta voltou a ' +
+        LOBA_QuoteStatus.rotulo(DRAFT) +
+        ': valida-a outra vez.';
+    }
+  }
   private static final String REVIEW = 'rever';
-  private static final String DRAFT = 'Draft';
+  private static final String DRAFT = LOBA_QuoteStatus.DRAFT;
   private static final String SEPARATOR = '|';
-  private static final Set<Integer> TERMS = new Set<Integer>{ 0, 30, 60 };
   private static final Pattern NUMBER_IN_WORDS = Pattern.compile('(\\d{1,3})');
-  private static final Pattern DAYS_IN_WORDS = Pattern.compile(
-    '(\\d{1,3})\\s*dias'
-  );
 
   /** The quote and what the client wants. */
   public class Request {
@@ -199,7 +221,9 @@ public with sharing class LOBA_DefinirPagamento {
       change.condition = parts[1].trim() == '' ? null : parts[1].trim();
       String days = parts[2].trim();
       change.days = days.isNumeric() ? Integer.valueOf(days) : change.days;
-      return TERMS.contains(change.days ?? 30) ? change : fail(response, ERROR_TERM);
+      return terms().contains(change.days ?? 30)
+        ? change
+        : fail(response, ERROR_TERM);
     }
     if (String.isBlank(request.condicao) && String.isBlank(request.prazo)) {
       return fail(response, ERROR_NOTHING);
@@ -248,24 +272,51 @@ public with sharing class LOBA_DefinirPagamento {
     return change;
   }
 
-  /** The days said among other words («… a 60 dias»): null when none are said, -1 when they are not 0, 30 or 60. */
+  /** The terms (Lobite: 0, 30 and 60 days). */
+  private static Set<Integer> terms() {
+    Set<Integer> days = new Set<Integer>();
+    for (
+      String term : LOBA_Config.listOf(
+        LOBA_Config.PAYMENT_TERMS,
+        new List<String>{ '0', '30', '60' }
+      )
+    ) {
+      if (term.isNumeric()) {
+        days.add(Integer.valueOf(term));
+      }
+    }
+    return days.isEmpty() ? new Set<Integer>{ 0, 30, 60 } : days;
+  }
+
+  /** A configured word as the rep's words are read: without case, accents or anything but letters and digits. */
+  private static String wordOf(String key, String fallback) {
+    return LOBA_Pesquisa.plain(LOBA_Config.textOf(key, fallback))
+      .replaceAll('[^a-z0-9 ]', '');
+  }
+
+  /** The days said among other words («… a 60 dias»): null when none are said, -1 when they are not a term. */
+  @TestVisible
   private static Integer embeddedDays(String words) {
-    Matcher said = DAYS_IN_WORDS.matcher(LOBA_Pesquisa.plain(words));
+    Matcher said = Pattern.compile(
+        '(\\d{1,3})\\s*' + wordOf(LOBA_Config.DAYS_WORD, 'dias')
+      )
+      .matcher(LOBA_Pesquisa.plain(words));
     if (!said.find()) {
       return null;
     }
     Integer days = Integer.valueOf(said.group(1));
-    return TERMS.contains(days) ? days : -1;
+    return terms().contains(days) ? days : -1;
   }
 
-  /** «a 60 dias» → 60; «pronto pagamento» → 0; anything that is not 0, 30 or 60 → null. */
+  /** «a 60 dias» → 60; «pronto pagamento» → 0; anything that is not a term → null. */
+  @TestVisible
   private static Integer daysOf(String words) {
     String plain = LOBA_Pesquisa.plain(words);
     Matcher digits = NUMBER_IN_WORDS.matcher(plain);
     Integer days = digits.find()
       ? Integer.valueOf(digits.group(1))
-      : (plain.contains('pronto') ? 0 : null);
-    return TERMS.contains(days) ? days : null;
+      : (plain.contains(wordOf(LOBA_Config.CASH_WORD, 'pronto')) ? 0 : null);
+    return terms().contains(days) ? days : null;
   }
 
   private static LOBA_PagamentoRegras.Plano planOf(Change change) {

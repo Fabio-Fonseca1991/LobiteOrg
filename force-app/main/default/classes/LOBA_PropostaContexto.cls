@@ -10,8 +10,9 @@ public with sharing class LOBA_PropostaContexto {
   /** Quotes of the establishment read, latest first. */
   public static final Integer MAX_QUOTES = 20;
   /**
-   * Quote statuses as the quote's path shows them to the user reading them (Salesforce's label in his language), so
-   * the agent and the page say the same (Fábio, 2026-10-29: the agent said «rascunho» while the path said Draft).
+   * Quote statuses as the rep reads them (LOBA_QuoteStatus.rotulo: Lobite's pt-PT words, or the client's), so the
+   * agent and every answer say the same. Built once per transaction: classes that must follow a changed word call
+   * rotulo themselves.
    */
   public static final Map<String, String> ESTADO = statusLabels();
   private static String RT_CONTRACT {
@@ -25,7 +26,7 @@ public with sharing class LOBA_PropostaContexto {
     }
   }
   private static final String SEP = ' · ';
-  private static final String QUOTE_DRAFT = 'Draft';
+  private static final String QUOTE_DRAFT = LOBA_QuoteStatus.DRAFT;
 
   /** The facts, typed, for the actions that build on them. */
   public class Contexto {
@@ -126,9 +127,7 @@ public with sharing class LOBA_PropostaContexto {
     // This deal's proposals and the client's on other deals come under different names: the agent lists the
     // second only when the rep asks about the client (Fábio, 2026-10-30).
     for (Quote proposal : c.propostasDeal) {
-      lines.add(
-        'PROPOSTA nº ' + proposalLine(proposal, null, deal.Account)
-      );
+      lines.add('PROPOSTA nº ' + proposalLine(proposal, null, deal.Account));
     }
     if (c.propostasDeal.isEmpty()) {
       lines.add('PROPOSTAS DESTA OPORTUNIDADE: nenhuma');
@@ -181,7 +180,7 @@ public with sharing class LOBA_PropostaContexto {
       Schema.PicklistEntry entry : Quote.Status.getDescribe()
         .getPicklistValues()
     ) {
-      labels.put(entry.getValue(), entry.getLabel());
+      labels.put(entry.getValue(), LOBA_QuoteStatus.rotulo(entry.getValue()));
     }
     return labels;
   }
@@ -339,7 +338,7 @@ public with sharing class LOBA_PropostaContexto {
       new List<String>{
         proposal.QuoteNumber,
         otherDeal == null ? null : 'oportunidade ' + otherDeal,
-        'estado ' + (ESTADO.get(proposal.Status) ?? proposal.Status),
+        'estado ' + LOBA_QuoteStatus.rotulo(proposal.Status),
         // A draft says whether the rep validated it and whether his manager must approve it: the next step.
         proposal.Status != QUOTE_DRAFT
           ? null
@@ -378,7 +377,10 @@ public with sharing class LOBA_PropostaContexto {
       ? proposal.LOBA_Plano_Pagamento__c
       : null;
     if (String.isBlank(plan)) {
-      if (proposal.Status == 'Denied' || proposal.LOBA_Substituida__c == true) {
+      if (
+        proposal.Status == LOBA_QuoteStatus.DENIED ||
+        proposal.LOBA_Substituida__c == true
+      ) {
         return null;
       }
       Decimal days = proposal.isSet(Quote.LOBA_Prazo_Pagamento_Dias__c)

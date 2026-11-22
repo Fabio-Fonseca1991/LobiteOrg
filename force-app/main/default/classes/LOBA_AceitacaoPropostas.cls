@@ -7,8 +7,8 @@
  */
 public with sharing class LOBA_AceitacaoPropostas {
   private static final Integer MIN_FOR_PERCENT = 5;
-  private static final String STATUS_ACCEPTED = 'Accepted';
-  private static final String STATUS_DENIED = 'Denied';
+  private static final String STATUS_ACCEPTED = LOBA_QuoteStatus.ACCEPTED;
+  private static final String STATUS_DENIED = LOBA_QuoteStatus.DENIED;
   private static final Set<String> NOT_THE_OFFER = new Set<String>{
     'Projeto adiado',
     'Sem orcamento'

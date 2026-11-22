@@ -73,6 +73,20 @@ public with sharing class LOBA_ConfigVerificar {
     );
     checkEach(
       found,
+      LOBA_Config.WON_STAGE,
+      new Set<String>{ LOBA_Config.wonStage() },
+      stages,
+      'fase de oportunidade'
+    );
+    checkEach(
+      found,
+      LOBA_Config.LOST_STAGE,
+      new Set<String>{ LOBA_Config.lostStage() },
+      stages,
+      'fase de oportunidade'
+    );
+    checkEach(
+      found,
       LOBA_Config.DECISION_MAKER_ROLE,
       new Set<String>{ LOBA_Config.decisionMakerRole() },
       values(OpportunityContactRole.Role),
@@ -142,7 +156,69 @@ public with sharing class LOBA_ConfigVerificar {
     );
     checkBusinessHours(found);
     checkTimeZone(found);
+    checkQuoteWords(found);
     return found;
+  }
+
+  /**
+   * The quote side: the six statuses the lifecycle runs on exist in the org, the statuses the rep's words point to
+   * exist, the refusal reasons are values of the reason picklist and the payment terms are numbers.
+   */
+  private static void checkQuoteWords(List<String> found) {
+    Set<String> statuses = values(Quote.Status);
+    for (String status : LOBA_QuoteStatus.path()) {
+      if (!statuses.contains(status)) {
+        found.add(
+          LOBA_QuoteStatus.keyOf(status) +
+            ': o estado «' +
+            status +
+            '» não é um valor ativo de estado de proposta nesta organização; a proposta não pode passar por ele.'
+        );
+      }
+    }
+    Map<String, String> none = new Map<String, String>();
+    for (
+      String key : new List<String>{
+        LOBA_Config.ANSWER_WORDS,
+        LOBA_Config.STATUS_FILTER_WORDS
+      }
+    ) {
+      checkEach(
+        found,
+        key,
+        new Set<String>(LOBA_Config.mapOf(key, none).values()),
+        statuses,
+        'estado de proposta'
+      );
+    }
+    Schema.SObjectField reasonField = Schema.SObjectType.Quote.fields.getMap()
+      .get('LOBA_Motivo_Recusa__c');
+    if (reasonField != null) {
+      checkEach(
+        found,
+        LOBA_Config.REFUSAL_REASONS,
+        new Set<String>(
+          LOBA_Config.listOf(LOBA_Config.REFUSAL_REASONS, new List<String>())
+        ),
+        values(reasonField),
+        'motivo de recusa'
+      );
+    }
+    for (
+      String term : LOBA_Config.listOf(
+        LOBA_Config.PAYMENT_TERMS,
+        new List<String>()
+      )
+    ) {
+      if (!term.isNumeric()) {
+        found.add(
+          LOBA_Config.PAYMENT_TERMS +
+            ': «' +
+            term +
+            '» não é um número de dias; o prazo seria ignorado.'
+        );
+      }
+    }
   }
 
   private static void checkEach(
