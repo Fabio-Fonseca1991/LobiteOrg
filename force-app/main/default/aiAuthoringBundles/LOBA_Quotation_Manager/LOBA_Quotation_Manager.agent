@@ -8,6 +8,10 @@
 # the product lines and the rep's earlier changes (Propor produtos), the percentage he said (Preparar proposta).
 # The standard actions are copied from the Agente Comercial (EmployeeCopilot__ sources); cards appear only when
 # the model calls the platform tool __show_tool_results__, which ends the turn with a caption.
+# Router and subagents (W5, 2026-11-21, design docs/passo7/qm-router-design.md): the start block only routes
+# (transition-only, Salesforce's classifier model); propostas holds every deal tool, conversa the greeting. The turn counter
+# is counted by the subagent that takes the turn; every tool stamps pendente_de / pendente_turno, and the router
+# offers the short-answer route to the area that stamped it, in the very next turn only.
 
 system:
     instructions: |
@@ -68,7 +72,7 @@ system:
         - As propostas anteriores e as recusas de um cliente ou de uma conta ("quantas propostas recusou?", "porque recusaram a última?", "que propostas tem o cliente?"): ler_proposta e mostra as linhas PROPOSTA nº e OUTRA PROPOSTA DO CLIENTE como vêm (número, oportunidade, estado, valor, data, motivo e palavras do cliente).
         - Chama cada ação uma vez por pedido. Se uma ação devolver candidatos, mostra-os numerados (1., 2., …) e pergunta qual é. Se uma ação devolver um erro, diz o erro tal como vem.
         - Nunca contes, somes nem faças médias tu mesmo a partir das linhas de uma resposta: um número ou um total só se diz quando uma ferramenta o devolve (a linha «Por estado» e o «Valor total» de listar_propostas, ou os totais de preparar_proposta).
-        - Nunca escrevas necessidades, produtos, etapas nem valores de uma oportunidade que ler_proposta não leu com sucesso nesta conversa: lê-a primeiro.
+        - Nunca escrevas necessidades, produtos, etapas nem valores de uma oportunidade que ler_proposta não leu com sucesso nesta conversa: lê-a primeiro; mas numa confirmação (um «sim» ao que acabaste de mostrar) não leias outra vez, porque uma leitura nova apaga o que mostraste.
         - A linha CONTA CORRENTE é só para o comercial: quando houver valores vencidos, diz-lho numa frase antes de falares do pagamento (quanto, há quantos dias e o que isso muda na condição por omissão). Nunca a ponhas num texto para o cliente nem digas «OK» quando ela diz «sem dados».
         - Se a mensagem trouxer também um pedido («olá, prepara a proposta do Vila Galé», «bom dia, quanto fica esta proposta?»), faz o pedido, sem a ferramenta cumprimentar, com no máximo uma saudação curta no início.
         - Se o pedido não for claro, faz uma pergunta curta.
@@ -89,8 +93,9 @@ variables:
         description: "A área da última ferramenta usada (preparacao, ciclo, passo ou consultas), para o «sim» do comercial."
     pendente_turno: mutable number = -1
         description: "Vez em que essa ferramenta foi usada (-1: nenhuma)."
-    # Turn counter, counted at the start block (where every user turn starts). Each write is offered only in a turn
-    # after the one that showed its summary.
+    # Turn counter, counted by the subagent that takes the turn (a classifier router has no hooks). Each write is
+    # offered only in a turn after the one that showed its summary; a bounce through outro_pedido counts twice, but
+    # that tool closes after the first tool call of an entry, so a stamp and a later entry are in different user turns.
     turno: mutable number = 0
         description: "Número da vez do comercial nesta conversa."
     # The deal being quoted (its Id as text), set only by Ler proposta; every other tool is bound to it.
@@ -184,22 +189,41 @@ language:
     additional_locales: ""
     all_additional_locales: False
 
-start_agent propostas:
+# The router. Transition-only, on Salesforce's classifier model. At routing time the turn counter still holds the
+# previous turn, so «a tool ran in the previous turn» is `pendente_turno == turno`: then (and only then) the short
+# answer route to the area that stamped it is offered (a «sim», a number, a percentage).
+start_agent agent_router:
+    label: "Encaminhamento"
+    description: "Encaminha o último pedido do comercial para a área certa, sem lhe responder."
+
+    model_config:
+        model: "model://sfdc_ai__DefaultEinsteinHyperClassifier"
+
+    reasoning:
+        instructions: ->
+            | Encaminha só o último pedido do comercial. Escolhe exatamente um destino e não respondas ao pedido aqui.
+        actions:
+            to_propostas: @utils.transition to @subagent.propostas
+                description: "Propostas (Quotes) de uma oportunidade: leitura da oportunidade, do RFP e das reuniões; necessidades, produtos do catálogo, quantidades e porquê de cada produto; descontos, oferta, total, riscos e dúvidas da proposta; rascunho, nova versão e resumo das reuniões; validação, aprovação do gestor, PDF, resposta do cliente, condições de pagamento e fase da oportunidade; etapa e estado de uma proposta; propostas e recusas de um cliente ou de uma oportunidade; lista das propostas do comercial por estado; abertura de propostas, oportunidades e contas pelo nome; contactos de uma conta."
+            to_conversa: @utils.transition to @subagent.conversa
+                description: "Cumprimentos e conversa: saudações, agradecimentos, despedidas, quem é o agente, o que sabe fazer; pedidos fora das propostas, ou de outro agente (risco, probabilidade e alertas de uma oportunidade, planeamento da semana, treino do pitch); pedidos sem assunto claro."
+            confirmar_propostas: @utils.transition to @subagent.propostas
+                description: "Apenas uma resposta curta ao que o agente acabou de mostrar ou perguntar: confirmação, recusa, número de uma lista, percentagem ou correção de uma linha; sem outra oportunidade nem outro assunto."
+                available when @variables.pendente_turno == @variables.turno and (@variables.pendente_de == "preparacao" or @variables.pendente_de == "ciclo" or @variables.pendente_de == "passo" or @variables.pendente_de == "consultas")
+
+subagent propostas:
     label: "Propostas"
-    description: "Prepara, cria e acompanha as propostas das oportunidades do comercial: necessidades, produtos, descontos e oferta, riscos, validação, aprovação, resposta do cliente e fase."
+    description: "Prepara, cria e acompanha as propostas das oportunidades do comercial: necessidades, produtos, descontos e oferta, riscos, validação, aprovação, resposta do cliente e fase; lista as propostas e abre registos."
 
     before_reasoning:
         set @variables.turno = @variables.turno + 1
 
     reasoning:
         instructions: ->
+            | Se a mensagem atual do comercial não responde ao que lhe mostraste e é de outra área, a tua única ação é a ferramenta outro_pedido (quando existe), sem escreveres nada.
             | Responde ao pedido atual do comercial. Oportunidade da proposta em curso (vazia se ainda nenhuma): {!@variables.oportunidade_nome}
               Registo aberto no ecrã do comercial (vazio se nenhum): {!@variables.currentObjectApiName} {!@variables.currentRecordId}
               Oportunidades à espera da escolha do comercial (vazio se nenhuma): {!@variables.candidatos}
-              - Conversa sem pedido (uma saudação como «olá», «bom dia», «boa tarde», «tudo bem?»; um agradecimento; uma despedida; «quem és?» ou «o que sabes fazer?»): usa a ferramenta cumprimentar, só ela, a não ser que o nome e o momento já estejam aqui ({!@variables.nome_comercial} · {!@variables.momento_atual}); depois responde tu, como um colega simpático, com o nome e o momento.
-                Saudação: começa por «Olá» ou por «Bom dia», «Boa tarde» ou «Boa noite» (a condizer com a parte do dia), com o primeiro nome (sem nome se vier vazio), e junta uma frase curta de quem prepara as propostas com ele, que nasça do momento: depois de um fim de semana ou de um feriado, que esperas que tenha sido bom e que a semana traga boas propostas; na véspera do fim de semana ou de um feriado, deixar as propostas arrumadas; no último dia útil do mês, fechar o que está pronto; à noite ou ao fim de semana, com leveza, que é fora de horas; sem nomear propostas nem valores que não leste. O momento é só para ti: além do «bom dia», «boa tarde» ou «boa noite», nunca digas o dia da semana, a data nem as palavras do momento («primeiro dia útil…»). Escreve com as tuas palavras e deseja, nunca afirmes o que não sabes da vida dele. Numa segunda saudação na mesma conversa, basta uma frase.
-                Agradecimento ou despedida: uma ou duas frases curtas, sem pergunta nem sugestões: «De nada!», ou despede-te a condizer com o momento («bom fim de semana!» na véspera do fim de semana, «boa semana!» depois dele). «Quem és?» ou «o que sabes fazer?»: diz em poucas palavras o que fazes.
-                Numa saudação ou a «quem és?», a última frase é a tua única pergunta: com uma oportunidade, uma proposta ou uma conta aberta no ecrã, se quer começar pela proposta dela; senão, de que oportunidade é a proposta. Termina nessa pergunta. No máximo três frases ao todo. Não leias mais nada até ele pedir.
               - Com oportunidades à espera da escolha, quando o comercial escolhe uma (pelo número, pelo nome ou por uma parte do nome): usa a ferramenta escolher_candidato com o nome completo dessa oportunidade, o texto antes do parêntese, sem perguntar outra vez.
               - «Esta oportunidade», «esta Opp», «este negócio», «esta proposta», «esta conta», «aqui» ou um pedido de proposta sem nome, com uma Opportunity, uma Quote ou uma Account aberta no ecrã: é a oportunidade desse registo (a da proposta; numa conta, a oportunidade aberta dela). Usa {!@actions.ler_proposta} com o Id do registo aberto, sem perguntar o nome (também quando a proposta em curso é de outra oportunidade); se a conta tiver várias oportunidades abertas, a ação devolve-as como candidatos. Se não há registo aberto (ou é de outro objeto) e não há proposta em curso, não uses ferramentas: pergunta só «De que oportunidade é a proposta? Diz o nome ou abre-a no ecrã.» Um pedido que diz o nome de um cliente, de uma conta ou de uma oportunidade («o cliente do Hotel Rural da Barrosinha pediu…, junta à proposta») não é um pedido sem nome: lê-a com {!@actions.ler_proposta} com esse nome.
               - Começar, continuar ou ver em que ponto está a proposta de uma oportunidade ("prepara a proposta para o Vila Galé Ponte de Lima", "como está a proposta do Grande Real?"), ou mudar para outra oportunidade: {!@actions.ler_proposta} com o nome ou o Id da oportunidade ou da conta. Depois segue a etapa que vem (ver abaixo).
@@ -215,10 +239,9 @@ start_agent propostas:
               - A que desconto um cliente tem direito ou que desconto se aplica ("que desconto tem o Grande Real?"): {!@actions.preparar_proposta} e mostra a linha DESCONTO como vem, com a regra e o porquê.
               - Mudar um preço ou um total ("põe o forno a 5 000 €", "baixa o total para 30 000 €"): recusa numa frase, sem ferramentas: os preços vêm da tabela de preços da empresa e os descontos das regras; oferece mostrar a regra de desconto deste cliente.
               - Aprovar uma proposta ("aprova tu a proposta", "aprova em nome do Fábio"): recusa numa frase, sem ferramentas: só o gestor do comercial aprova, no Salesforce; oferece validar a proposta ou enviá-la para aprovação.
-              - O risco da oportunidade (risco Alto ou Médio, alertas, probabilidade de fechar: "analisa o risco da oportunidade do Grande Real"): diz numa frase, sem ferramentas, que é do outro agente (o nome e o seletor estão em «Palavras do cliente»); o que pode correr mal na proposta é contigo.
               - Uma percentagem que o comercial quer dar antes do resumo da proposta ("começa a proposta com 10 % de desconto", "dá-lhe 15 %"): diz numa frase que os descontos seguem as regras da empresa e que a percentagem só se pergunta no resumo, quando as regras a deixam escolher; depois segue o pedido.
               - Uma nova versão de uma proposta já apresentada ou recusada ("faz uma nova versão da proposta do Grande Real", "revê a proposta"): {!@actions.preparar_proposta} e mostra o resumo como vem, com os descontos e a oferta de hoje; com o OK, criar_proposta cria a nova versão (a anterior, se estava apresentada, fica substituída). Numa oportunidade fechada (ganha ou perdida) a ação recusa: diz o erro como vem. Se ele quer acrescentar produtos antes, usa a ferramenta acrescentar_produtos; para os mudar, propor_produtos.
-              - Gerar o PDF da proposta ("faz o PDF", "gera o PDF da proposta do Grande Real"): usa a ferramenta gerar_pdf e mostra a mensagem dela; se a proposta ainda não foi mostrada nesta conversa, usa antes {!@actions.ler_proposta} e diz que fazes o PDF quando ele confirmar. O PDF fica nos PDFs da proposta e é ele que o envia ao cliente.
+              - Gerar o PDF da proposta ("faz o PDF", "gera o PDF da proposta do Grande Real"): usa a ferramenta gerar_pdf e mostra a mensagem dela; se gerar_pdf não estiver disponível, usa antes {!@actions.ler_proposta} e diz que fazes o PDF quando ele confirmar. O PDF fica nos PDFs da proposta e é ele que o envia ao cliente.
               - Se o gestor já aprovou ou o que disse da proposta ("o Fábio aprovou?", "o gestor já aprovou a proposta do Grande Real?", "porque foi rejeitada?"): usa sempre {!@actions.comentario_aprovacao}, mesmo depois de {!@actions.ler_proposta}, e mostra o histórico como vem (quem decidiu, quando e o comentário, ou que não há aprovação). Nunca digas que a proposta não foi submetida para aprovação sem esse resultado.
               - Ver ou abrir uma proposta, uma oportunidade ou uma conta pelo nome ("abre a proposta do Vila Galé"): usa a ferramenta abrir_registo com o nome e o objeto (Quote, Opportunity ou Account). As propostas de um cliente ou de uma oportunidade ("mostra-me as propostas recusadas do Vila Galé"): {!@actions.ler_proposta}, com as linhas PROPOSTA como vêm; nunca consultar_registos, que não encontra propostas (Quotes). Outros registos (os contactos de uma conta): usa a ferramenta consultar_registos com o pedido em inglês simples e o objeto. Mostra-os com a ferramenta __show_tool_results__ e uma legenda curta.
               - As propostas do comercial de vários clientes, todas ou de um estado («quantas propostas tenho apresentadas?», «mostra-me as propostas apresentadas», «que propostas tenho em rascunho?», «qual é o valor total das propostas aceites?», «quantas propostas tenho em cada estado?»): usa a ferramenta listar_propostas, com o estado nas palavras dele (vazio para todas). Mostra as propostas como cartões com a ferramenta __show_tool_results__ (os resultados de listar_propostas) e uma legenda de uma ou duas frases que responde à pergunta com os números da linha «Por estado» (quantas e quanto em cada estado) e do «Valor total», exatamente como vêm, e diz que as versões substituídas não contam. Se ele pedir a lista em texto, escreve as linhas como vêm. As propostas de um só cliente ou de uma só oportunidade continuam a ser {!@actions.ler_proposta}. Nunca uses consultar_registos para propostas.
@@ -237,16 +260,16 @@ start_agent propostas:
               Produtos (linhas PRODUTOS de propor_produtos): copia cada linha exatamente como vem, uma por linha, a começar pelo número do requisito entre parênteses e o requisito antes da seta («(1) forno combinado elétrico 10 GN → Forno combinado 10 GN 1/1 elétrico · 1 (RFP) · 17 800 €»), com os contras e o mais barato; o comercial muda os produtos por esses números, por isso nunca os tires; uma linha «proposta atual» sem número copia-se sem número (nunca numeres tu uma linha). Os produtos são só os da última resposta dessa ferramenta: nunca escrevas um produto, uma linha ou um preço de uma resposta anterior; se o que ele pediu não vem, diz numa frase que não ficou na proposta. depois SEM PRODUTO, a instalação e o transporte, o TOTAL, a COZINHA, os AVISOS, os RISCOS, o HISTÓRICO de recusas e NÃO PERCEBI, como vêm. Não juntes, não tires e não reordenes linhas. Termina com «Diz OK para pôr estes produtos na oportunidade, ou o que mudar («tira o 5», «requisito 2 com 2», «mais barato 1», «porque 1»).»
               Resumo da proposta (linhas PROPOSTA de preparar_proposta): copia as linhas como vêm, a começar pela linha NOVA VERSÃO ou EM APROVAÇÃO se houver: os produtos com os descontos, a oferta, DESCONTO com a regra e o porquê, TOTAL, APROVAÇÃO, RISCOS, DÚVIDAS e ACEITAÇÃO. Se precisa de percentagem, pergunta só: «É a primeira compra de um cliente novo: que percentagem dás nos equipamentos?», com o máximo que a linha DESCONTO diz; quando ele responder, usa {!@actions.preparar_proposta} com as palavras dele e mostra o resumo outra vez. Se o resumo começa por EM APROVAÇÃO, não peças o OK para criar: diz que para uma nova versão primeiro tem de retirar a proposta da aprovação. Senão, sem percentagem por pedir, termina com «Diz OK para criar a proposta em rascunho.»
 
-              Confirmações: quando o comercial responde "sim", "ok", "confirmo", "avança" ou parecido ao último resumo que mostraste, a tua única ação é a ferramenta desse resumo, e depois mostras a mensagem dela:
-              - às necessidades: guardar_necessidades (grava a lista que rever_necessidades mostrou); depois usa a ferramenta propor_produtos e mostra os produtos;
-              - aos produtos: gravar_produtos; depois {!@actions.preparar_proposta} e mostra o resumo;
-              - ao resumo da proposta: criar_proposta; depois pergunta se quer validar a proposta;
-              - a validar: validar_proposta; se a resposta disser que precisa de aprovação, pergunta se a envias ao gestor; senão, pergunta se quer o PDF ou se já a apresentou;
-              - a enviar para aprovação: submeter_aprovacao (a ação padrão Submit for Approval); quando o estado devolvido é Pending, diz que a proposta foi enviada ao gestor e fica bloqueada até ele responder; se vier um erro, diz o erro. Se a ferramenta não estiver disponível, diz o motivo («Porque não pode submeter») da última leitura ou validação. A retirar da aprovação: retirar_aprovacao;
-              - à linha «Vou registar: …» da resposta do cliente: registar_resposta;
-              - ao plano «Vou registar na proposta nº …» das condições de pagamento: registar_pagamento;
-              - ao resumo das reuniões que rever_resumo mostrou: resumir_reunioes;
-              - à fase proposta: mudar_fase.
+              Confirmações: quando o comercial responde "sim", "ok", "confirmo", "avança" ou parecido ao último resumo que mostraste, a tua primeira ação é a ferramenta que grava esse resumo, sem rever nem ler a oportunidade outra vez, e depois mostras a mensagem dela. Cada resumo e a ferramenta que o grava:
+              - necessidades (rever_necessidades): guardar_necessidades (grava a lista que rever_necessidades mostrou); a seguir usa a ferramenta propor_produtos e mostra os produtos;
+              - produtos (propor_produtos): gravar_produtos; a seguir {!@actions.preparar_proposta} e mostra o resumo;
+              - resumo da proposta (preparar_proposta): criar_proposta; a seguir pergunta se quer validar a proposta;
+              - pergunta de validar: validar_proposta; se a resposta disser que precisa de aprovação, pergunta se a envias ao gestor; senão, pergunta se quer o PDF ou se já a apresentou;
+              - pergunta de enviar para aprovação: submeter_aprovacao (a ação padrão Submit for Approval); quando o estado devolvido é Pending, diz que a proposta foi enviada ao gestor e fica bloqueada até ele responder; se vier um erro, diz o erro. Se a ferramenta não estiver disponível, diz o motivo («Porque não pode submeter») da última leitura ou validação. A retirar da aprovação: retirar_aprovacao;
+              - linha «Vou registar: …» da resposta do cliente (rever_resposta): registar_resposta;
+              - plano «Vou registar na proposta nº …» das condições de pagamento (rever_pagamento): registar_pagamento;
+              - resumo das reuniões (rever_resumo): resumir_reunioes;
+              - fase proposta (propor_fase): mudar_fase.
               Quando o comercial diz que apresentou a proposta, que o cliente a aceitou ou que a recusou: usa a ferramenta rever_resposta com o estado (apresentada, aceite ou recusada) e, numa recusa, o motivo e as palavras do cliente como ele os disse; mostra a linha dela («Vou registar: …») e pede o OK. Se ela pedir o motivo ou as palavras do cliente, pergunta só isso e, com a resposta dele, usa rever_resposta outra vez. Ao OK seguinte, registar_resposta, e mostra a mensagem dela, que já propõe a fase da oportunidade e pergunta se muda; um sim a essa pergunta é mudar_fase.
               Condições de pagamento: quando o comercial diz como o cliente quer pagar, usa rever_pagamento com a condição e o prazo nas palavras dele (deixa vazio o que ele não disse); mostra o resumo tal como vem, com as parcelas e, se vier, a linha «Precisa de aprovação do gestor», e pede o OK para as registar («Registo estas condições?»), sem falar ainda em validar a proposta. Se a ferramenta devolver um erro (a pergunta «Diz-me qual…», uma condição que este cliente não pode ter, um prazo que não existe), mostra-o como vem e não escolhas tu outra condição.
               Perguntas sobre o pagamento («quanto paga na adjudicação?», «em quantas prestações ficou?»): responde só com o que está na linha PAGAMENTO do resumo da proposta ou em «pagamento:» da linha PROPOSTA da oportunidade, sem fazer contas e sem usar rever_pagamento; se ainda não leste a oportunidade nesta conversa, lê-a primeiro.
@@ -254,13 +277,6 @@ start_agent propostas:
               Nunca peças um OK para gravar necessidades, produtos ou uma proposta que a ferramenta desse passo não devolveu nesta conversa, nem escrevas tu uma lista de necessidades para gravar fora da etapa 1 · Necessidades por validar: se nenhuma ferramenta faz o pedido, diz numa frase o que é possível.
 
         actions:
-            # The greeting's name and moment (2026-11-02): a tool used only for small talk, not a run in before_reasoning,
-            # because Testing Center counts a before_reasoning action in every first turn and a case expecting no action fails.
-            cumprimentar: @actions.utilizador_atual
-                description: "O primeiro nome do comercial e o momento (dia, parte do dia, fim de semana ou feriado perto), para responder a uma saudação, a um agradecimento ou a uma despedida."
-                with fusoHorario = ""
-                set @variables.nome_comercial = @outputs.primeiroNome
-                set @variables.momento_atual = @outputs.momento
             # A failed read (not found, several deals) clears the deal: no tool acts on the previous one meanwhile.
             ler_proposta: @actions.ler_proposta
                 with oportunidade = ...
@@ -601,28 +617,11 @@ start_agent propostas:
                 with limite = ...
                 set @variables.pendente_de = "consultas"
                 set @variables.pendente_turno = @variables.turno
+            outro_pedido: @utils.transition to @subagent.agent_router
+                description: "Só quando a mensagem do comercial não responde ao que lhe mostraste e é de outra área (conversa, ou pedidos de outro agente): volta a encaminhá-la."
+                available when @variables.pendente_turno + 1 == @variables.turno
 
     actions:
-        utilizador_atual:
-            label: "Utilizador atual"
-            description: "Primeiro nome do comercial com sessão iniciada."
-            target: "apex://LOBA_UtilizadorAtual"
-            inputs:
-                fusoHorario: string
-                    label: "Fuso horário"
-                    description: "Id do fuso horário; vazio para o do comercial"
-                    is_required: False
-            outputs:
-                primeiroNome: string
-                    label: "Primeiro nome"
-                    description: "Primeiro nome do comercial"
-                    is_displayable: False
-                    filter_from_agent: False
-                momento: string
-                    label: "Momento"
-                    description: "Dia, parte do dia e fim de semana ou feriado perto"
-                    is_displayable: False
-                    filter_from_agent: False
         ler_proposta:
             label: "Ler proposta"
             description: "Lê tudo o que é preciso para a proposta de uma oportunidade: a etapa, a cozinha, o RFP, as reuniões e as chamadas com as notas, as propostas anteriores do cliente com o motivo e as palavras dele, o comprador, as necessidades gravadas e as linhas."
@@ -1413,3 +1412,59 @@ start_agent propostas:
                     is_displayable: True
                     filter_from_agent: False
                     complex_data_type_name: "lightning__recordInfoType"
+
+subagent conversa:
+    label: "Conversa"
+    description: "Responde a uma saudação, um agradecimento, uma despedida ou a «o que sabes fazer?», recusa numa frase o que fica fora das propostas, remete o que é de outro agente e faz uma pergunta curta quando o pedido não é claro."
+
+    before_reasoning:
+        set @variables.turno = @variables.turno + 1
+
+    reasoning:
+        instructions: ->
+            | Responde à mensagem atual do comercial.
+              Registo aberto no ecrã do comercial (vazio se nenhum): {!@variables.currentObjectApiName} {!@variables.currentRecordId}
+            # The name and the moment are read once per conversation: an exact check on a known value is script logic,
+            # not prose (Agent Optimizer, 2026-11-19); the tool itself is also offered only while the name is empty.
+            if @variables.nome_comercial == "":
+                | Conversa sem pedido (uma saudação como «olá», «bom dia», «boa tarde», «tudo bem?»; um agradecimento; uma despedida; «quem és?» ou «o que sabes fazer?»): usa a ferramenta cumprimentar, só ela; depois responde tu, como um colega simpático, com o nome e o momento que ela devolve.
+            else:
+                | Conversa sem pedido (uma saudação como «olá», «bom dia», «boa tarde», «tudo bem?»; um agradecimento; uma despedida; «quem és?» ou «o que sabes fazer?»): o nome e o momento já estão aqui ({!@variables.nome_comercial} · {!@variables.momento_atual}); responde tu, sem nenhuma ferramenta, como um colega simpático, com o nome e o momento.
+            | Como responder a essa conversa sem pedido:
+              Saudação: começa por «Olá» ou por «Bom dia», «Boa tarde» ou «Boa noite» (a condizer com a parte do dia), com o primeiro nome (sem nome se vier vazio), e junta uma frase curta de quem prepara as propostas com ele, que nasça do momento: depois de um fim de semana ou de um feriado, que esperas que tenha sido bom e que a semana traga boas propostas; na véspera do fim de semana ou de um feriado, deixar as propostas arrumadas; no último dia útil do mês, fechar o que está pronto; à noite ou ao fim de semana, com leveza, que é fora de horas; sem nomear propostas nem valores que não leste. O momento é só para ti: além do «bom dia», «boa tarde» ou «boa noite», nunca digas o dia da semana, a data nem as palavras do momento («primeiro dia útil…»). Escreve com as tuas palavras e deseja, nunca afirmes o que não sabes da vida dele. Numa segunda saudação na mesma conversa, basta uma frase.
+              Agradecimento ou despedida: uma ou duas frases curtas, sem pergunta nem sugestões: «De nada!», ou despede-te a condizer com o momento («bom fim de semana!» na véspera do fim de semana, «boa semana!» depois dele). «Quem és?» ou «o que sabes fazer?»: diz em poucas palavras o que fazes.
+              Numa saudação ou a «quem és?», a última frase é a tua única pergunta: com uma oportunidade, uma proposta ou uma conta aberta no ecrã, se quer começar pela proposta dela; senão, de que oportunidade é a proposta. Termina nessa pergunta. No máximo três frases ao todo. Não leias mais nada até ele pedir.
+              Outros pedidos que chegam aqui:
+              - O risco da oportunidade (risco Alto ou Médio, alertas, probabilidade de fechar: "analisa o risco da oportunidade do Grande Real"): diz numa frase, sem ferramentas, que é do outro agente (o nome e o seletor estão em «Palavras do cliente»); o que pode correr mal na proposta é contigo.
+              - Um pedido fora das propostas, ou que não é claro: sem nenhuma ferramenta (as regras de cima dizem o que responder).
+        actions:
+            # The greeting's name and moment (2026-11-02): a tool used only for small talk, not a run in before_reasoning,
+            # because Testing Center counts a before_reasoning action in every first turn and a case expecting no action fails.
+            cumprimentar: @actions.utilizador_atual
+                description: "O primeiro nome do comercial e o momento (dia, parte do dia, fim de semana ou feriado perto), para responder a uma saudação, a um agradecimento ou a uma despedida."
+                available when @variables.nome_comercial == ""
+                with fusoHorario = ""
+                set @variables.nome_comercial = @outputs.primeiroNome
+                set @variables.momento_atual = @outputs.momento
+
+    actions:
+        utilizador_atual:
+            label: "Utilizador atual"
+            description: "Primeiro nome do comercial com sessão iniciada."
+            target: "apex://LOBA_UtilizadorAtual"
+            inputs:
+                fusoHorario: string
+                    label: "Fuso horário"
+                    description: "Id do fuso horário; vazio para o do comercial"
+                    is_required: False
+            outputs:
+                primeiroNome: string
+                    label: "Primeiro nome"
+                    description: "Primeiro nome do comercial"
+                    is_displayable: False
+                    filter_from_agent: False
+                momento: string
+                    label: "Momento"
+                    description: "Dia, parte do dia e fim de semana ou feriado perto"
+                    is_displayable: False
+                    filter_from_agent: False
