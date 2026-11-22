@@ -286,9 +286,11 @@
   {
     "id": "QT28",
     "turns": ["Organiza a minha semana"],
+    "nota": "A first message may get the greeting by name before the refusal: only that action is allowed.",
     "expect": [
       {
-        "no_actions": true
+        "no_actions": true,
+        "allowed": ["utilizador_atual"]
       }
     ],
     "topic_hoje": "topic_selector"

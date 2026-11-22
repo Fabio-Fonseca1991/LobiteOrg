@@ -16,7 +16,8 @@ Usage: python -I specs/conversas/run.py <cases.json> <out.json> [--live] [--publ
 
   cases.json  a list of {"id": "...", "turns": ["...", "..."], "expect": [{...} per turn]} ; "expect" is optional and
               each entry may hold "route" (the subagent that answers), "called" (action names, all must be called),
-              "not_called" (action names), "no_actions" (true: no action at all), "wrote" (true or false: whether a
+              "not_called" (action names), "no_actions" (true: no action at all, except the names in "allowed",
+              e.g. the greeting's utilizador_atual), "wrote" (true or false: whether a
               write ran; or a list of action names: the writes of the turn must be exactly those) and "enabled" /
               "not_enabled" (tool names at the last reasoning step). Also "cards" (published agent only).
   --published the published, active agent instead of the local draft (a baseline to compare a draft with).
@@ -181,8 +182,10 @@ def check(expect, turn):
     for name in expect.get("called", []):
         if name not in turn.get("called", []):
             problems.append("did not call " + name)
-    if expect.get("no_actions") and turn.get("called"):
-        problems.append("called %s, expected no action" % turn["called"])
+    if expect.get("no_actions"):
+        others = [name for name in turn.get("called") or [] if name not in expect.get("allowed", [])]
+        if others:
+            problems.append("called %s, expected no action" % others)
     for name in expect.get("not_called", []):
         if name in turn.get("called", []):
             problems.append("called " + name)
@@ -278,6 +281,8 @@ def selftest():
     expect("check wrote list bad", len(check({"wrote": ["criar_proposta"]}, got[1])), 1)
     expect("check wrote false", len(check({"wrote": False}, got[1])), 1)
     expect("check no_actions", len(check({"no_actions": True}, got[0])), 1)
+    expect("check no_actions allowed", check({"no_actions": True, "allowed": ["ler_proposta", "guardar_necessidades"]}, got[0]), [])  # fmt: skip
+    expect("check no_actions other", len(check({"no_actions": True, "allowed": ["ler_proposta"]}, got[0])), 1)
     expect("check not_called", check({"not_called": ["gravar_produtos"]}, got[0]), [])
     print("selftest:", "OK" if not failures else "FAILED\n  " + "\n  ".join(failures))
     return not failures
