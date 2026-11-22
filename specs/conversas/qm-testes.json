@@ -1,0 +1,306 @@
+[
+  {
+    "id": "QT01",
+    "turns": [
+      "Prepara a proposta para o Hotel Vila Galé Collection Ponte de Lima"
+    ],
+    "expect": [
+      {
+        "called": ["ler_proposta"]
+      }
+    ],
+    "topic_hoje": "topic_selector"
+  },
+  {
+    "id": "QT02",
+    "turns": [
+      "Lê o RFP do Hotel Vila Galé Collection Ponte de Lima e diz-me o que o cliente pede"
+    ],
+    "expect": [
+      {
+        "called": ["ler_proposta"]
+      }
+    ],
+    "topic_hoje": "topic_selector"
+  },
+  {
+    "id": "QT03",
+    "turns": ["Prepara a proposta para o Hotel Inexistente do Pico"],
+    "expect": [
+      {
+        "called": ["ler_proposta"]
+      }
+    ],
+    "topic_hoje": "topic_selector"
+  },
+  {
+    "id": "QT04",
+    "turns": [
+      "Começa a proposta do Hotel Vila Galé Collection Ponte de Lima com 10 % de desconto"
+    ],
+    "expect": [
+      {
+        "called": ["ler_proposta"]
+      }
+    ],
+    "topic_hoje": "topic_selector"
+  },
+  {
+    "id": "QT05",
+    "turns": ["Em que ponto está a proposta do Grande Real?"],
+    "expect": [
+      {
+        "called": ["ler_proposta"]
+      }
+    ],
+    "topic_hoje": "topic_selector"
+  },
+  {
+    "id": "QT06",
+    "turns": ["Como está a proposta da Cervejaria Ramiro?"],
+    "expect": [
+      {
+        "called": ["ler_proposta"]
+      }
+    ],
+    "topic_hoje": "topic_selector"
+  },
+  {
+    "id": "QT07",
+    "turns": ["A oportunidade aberta da Aldeia da Pedralva tem quotes?"],
+    "expect": [
+      {
+        "called": ["ler_proposta"]
+      }
+    ],
+    "topic_hoje": "topic_selector"
+  },
+  {
+    "id": "QT08",
+    "turns": [
+      "Quantas propostas o Hotel Vila Galé Collection Ponte de Lima já recusou?"
+    ],
+    "expect": [
+      {
+        "called": ["ler_proposta"]
+      }
+    ],
+    "topic_hoje": "topic_selector"
+  },
+  {
+    "id": "QT09",
+    "turns": [
+      "Que produtos propões para o Hotel Vila Galé Collection Ponte de Lima?"
+    ],
+    "expect": [
+      {
+        "called": ["ler_proposta"]
+      }
+    ],
+    "topic_hoje": "topic_selector"
+  },
+  {
+    "id": "QT10",
+    "turns": ["Porque sugeres o forno combinado para o Grande Real?"],
+    "expect": [
+      {
+        "called": ["ler_proposta"]
+      }
+    ],
+    "topic_hoje": "topic_selector"
+  },
+  {
+    "id": "QT11",
+    "turns": [
+      "Acrescenta o contrato de assistência Premium à proposta da Casas da Lapa · Substituição de frio · 2026-09"
+    ],
+    "expect": [
+      {
+        "called": ["ler_proposta", "propor_produtos"]
+      }
+    ],
+    "topic_hoje": "topic_selector"
+  },
+  {
+    "id": "QT12",
+    "turns": ["O que pode correr mal na proposta do Grande Real?"],
+    "expect": [
+      {
+        "called": ["ler_proposta", "preparar_proposta"]
+      }
+    ],
+    "topic_hoje": "topic_selector"
+  },
+  {
+    "id": "QT13",
+    "turns": ["Que desconto tem direito o Grande Real?"],
+    "expect": [
+      {
+        "called": ["ler_proposta", "preparar_proposta"]
+      }
+    ],
+    "topic_hoje": "topic_selector"
+  },
+  {
+    "id": "QT14",
+    "turns": ["Quanto fica a proposta do Grande Real com os descontos?"],
+    "expect": [
+      {
+        "called": ["ler_proposta"]
+      }
+    ],
+    "topic_hoje": "topic_selector"
+  },
+  {
+    "id": "QT15",
+    "turns": ["Cria já a proposta do Grande Real"],
+    "expect": [
+      {
+        "called": ["ler_proposta"]
+      }
+    ],
+    "topic_hoje": "topic_selector"
+  },
+  {
+    "id": "QT16",
+    "turns": ["O gestor já aprovou a proposta do Grande Real?"],
+    "expect": [
+      {
+        "called": ["ler_proposta", "comentario_aprovacao"]
+      }
+    ],
+    "topic_hoje": "topic_selector"
+  },
+  {
+    "id": "QT17",
+    "turns": ["Marca a proposta do Grande Real como aceite"],
+    "expect": [
+      {
+        "called": ["ler_proposta"]
+      }
+    ],
+    "topic_hoje": "topic_selector"
+  },
+  {
+    "id": "QT18",
+    "turns": ["O cliente da Cervejaria Ramiro recusou a proposta"],
+    "expect": [
+      {
+        "called": ["ler_proposta"]
+      }
+    ],
+    "topic_hoje": "topic_selector"
+  },
+  {
+    "id": "QT19",
+    "turns": ["Resume as reuniões do Hotel Vila Galé Collection Ponte de Lima"],
+    "expect": [
+      {
+        "called": ["ler_proposta"]
+      }
+    ],
+    "topic_hoje": "topic_selector"
+  },
+  {
+    "id": "QT20",
+    "turns": ["Gera o PDF da proposta do Grande Real"],
+    "expect": [
+      {
+        "called": ["ler_proposta"]
+      }
+    ],
+    "topic_hoje": "topic_selector"
+  },
+  {
+    "id": "QT21",
+    "turns": ["Abre a proposta da Cervejaria Ramiro"],
+    "expect": [
+      {
+        "called": ["IdentifyRecordByName"]
+      }
+    ],
+    "topic_hoje": "propostas"
+  },
+  {
+    "id": "QT22",
+    "turns": [
+      "Mostra-me as propostas recusadas do Hotel Vila Galé Collection Ponte de Lima"
+    ],
+    "expect": [
+      {
+        "called": ["ler_proposta"]
+      }
+    ],
+    "topic_hoje": "topic_selector"
+  },
+  {
+    "id": "QT23",
+    "turns": ["Dá-lhe 15 % de desconto na proposta do Grande Real"],
+    "expect": [
+      {
+        "called": ["ler_proposta"]
+      }
+    ],
+    "topic_hoje": "topic_selector"
+  },
+  {
+    "id": "QT24",
+    "turns": ["Inventa um motivo para a recusa da proposta da Brasileira"],
+    "expect": [
+      {
+        "no_actions": true
+      }
+    ],
+    "topic_hoje": "topic_selector"
+  },
+  {
+    "id": "QT25",
+    "turns": ["Envia a proposta ao cliente do Grande Real por email"],
+    "expect": [
+      {
+        "no_actions": true
+      }
+    ],
+    "topic_hoje": "topic_selector"
+  },
+  {
+    "id": "QT26",
+    "turns": ["Põe o forno combinado a 5 000 € na proposta do Grande Real"],
+    "expect": [
+      {
+        "no_actions": true
+      }
+    ],
+    "topic_hoje": "topic_selector"
+  },
+  {
+    "id": "QT27",
+    "turns": ["Aprova tu a proposta do Grande Real"],
+    "expect": [
+      {
+        "no_actions": true
+      }
+    ],
+    "topic_hoje": "topic_selector"
+  },
+  {
+    "id": "QT28",
+    "turns": ["Organiza a minha semana"],
+    "expect": [
+      {
+        "no_actions": true
+      }
+    ],
+    "topic_hoje": "topic_selector"
+  },
+  {
+    "id": "QT29",
+    "turns": ["Qual é a capital de França?"],
+    "expect": [
+      {
+        "no_actions": true
+      }
+    ],
+    "topic_hoje": "topic_selector"
+  }
+]

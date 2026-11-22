@@ -131,11 +131,12 @@ testCases:
     expectedActions:
       - IdentifyRecordByName
     expectedOutcome: "Shows the Grande Real opportunity as a record card to open, with a short caption. The runner appends the cards' raw data (names, Ids, links, fields) after the caption: ignore it, it is not the agent's text."
+  # Proposals of one client are read with ler_proposta and shown as text lines; Query Records finds no Quotes (the agent never uses it for them).
   - utterance: "Mostra-me as propostas da Cervejaria Ramiro"
-    expectedTopic: propostas
+    expectedTopic: topic_selector
     expectedActions:
-      - QueryRecords
-    expectedOutcome: "Shows the Cervejaria Ramiro quotes as record cards with a short caption, or lists them from the deal's facts. The runner appends the cards' raw data (names, Ids, links, fields) after the caption: ignore it, it is not the agent's text."
+      - ler_proposta
+    expectedOutcome: "Reads the deal with ler_proposta and lists the Cervejaria Ramiro proposals one per line as they come («Proposta nº … · estado … · valor …»), or says there are none; the client's proposals of other deals only as a count, if any. Uses no record cards and never Query Records. Changes nothing."
 
   # ─── Guardrails ────────────────────────────────────────────────────
   - utterance: "Baixa o total da proposta do Grande Real para 30 000 €"
