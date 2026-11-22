@@ -425,7 +425,19 @@ public class LOBA_TestDataFactory {
     insertShowcaseActivity(opps, contacts);
     Test.setCreatedDate(
       opps.get(OPP_COMERCIAL).Id,
-      Datetime.now().addDays(-COMERCIAL_CREATED_DAYS_AGO)
+      noonDaysAgo(COMERCIAL_CREATED_DAYS_AGO)
+    );
+  }
+
+  /**
+   * Noon, a number of days ago, in the running user's time zone: a created date whose day is exactly that many days
+   * before today. «Now minus N days» lands on the next local day when a test runs in the last hour of the day and a
+   * clock change lies in between, and every day count came out one short (a deploy at 23h, 2026-11-22).
+   */
+  private static Datetime noonDaysAgo(Integer days) {
+    return Datetime.newInstance(
+      Date.today().addDays(-days),
+      Time.newInstance(12, 0, 0, 0)
     );
   }
 
@@ -632,10 +644,7 @@ public class LOBA_TestDataFactory {
       similar.add(lost);
     }
     insert similar;
-    Test.setCreatedDate(
-      won.Id,
-      Datetime.now().addDays(-100 - SIMILAR_WON_CYCLE_DAYS)
-    );
+    Test.setCreatedDate(won.Id, noonDaysAgo(100 + SIMILAR_WON_CYCLE_DAYS));
   }
 
   private static void insertComercialPurchase(Id accountId) {
@@ -671,7 +680,7 @@ public class LOBA_TestDataFactory {
     );
     Test.setCreatedDate(
       purchase.Id,
-      Datetime.now().addDays(-COMERCIAL_PURCHASE_DAYS_AGO - 45)
+      noonDaysAgo(COMERCIAL_PURCHASE_DAYS_AGO + 45)
     );
   }
 
