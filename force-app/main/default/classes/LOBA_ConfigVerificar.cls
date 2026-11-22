@@ -158,6 +158,7 @@ public with sharing class LOBA_ConfigVerificar {
     checkTimeZone(found);
     checkQuoteWords(found);
     checkStepTexts(found);
+    checkCapabilities(found);
     return found;
   }
 
@@ -261,6 +262,32 @@ public with sharing class LOBA_ConfigVerificar {
         found.add(
           key +
           ': não há um passo da proposta com este nome (1 a 7, 8A e 8R); este texto nunca seria lido.'
+        );
+      }
+    }
+  }
+
+  /** A capability record that names no capability switches nothing: the part it meant to turn off stays on. */
+  private static void checkCapabilities(List<String> found) {
+    // Products are proposed from validated needs: with the needs off nothing can be saved to propose them from.
+    if (
+      !LOBA_Capacidades.isOn(LOBA_Capacidades.NEEDS) &&
+      LOBA_Capacidades.isOn(LOBA_Capacidades.PRODUCTS)
+    ) {
+      found.add(
+        LOBA_Capacidades.NEEDS +
+          ': com as necessidades desligadas não há necessidades validadas, e sem elas não se propõem produtos; desliga também ' +
+          LOBA_Capacidades.PRODUCTS +
+          '.'
+      );
+    }
+    for (String name : LOBA_Config.switchKeys()) {
+      if (!LOBA_Capacidades.isKnown(name)) {
+        found.add(
+          name +
+            ': não há uma capacidade com este nome (' +
+            String.join(LOBA_Capacidades.names(), ', ') +
+            '); este registo não desliga nada.'
         );
       }
     }

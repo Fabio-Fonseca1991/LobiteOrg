@@ -220,10 +220,22 @@ private class LOBA_ResumoContaTest {
   }
 
   @IsTest
+  static void shouldLeaveOutTheBalanceLine_WhenTheOrganisationHasNoCurrentAccount() {
+    LOBA_RiskRules.recordsOverride = LOBA_RiskTestData.riskRules();
+    LOBA_Config.setSwitch(LOBA_Capacidades.CURRENT_ACCOUNT, false);
+
+    String summary = ask(HOTEL).resumo;
+
+    Assert.isFalse(summary.contains('CONTA CORRENTE'), summary);
+    Assert.isTrue(summary.contains('\nREFERÊNCIA REGIONAL '), summary);
+  }
+
+  @IsTest
   static void shouldShowTheOverdueAmount_InTheAccountSummary() {
     LOBA_RiskRules.recordsOverride = LOBA_RiskTestData.riskRules();
     update new Account(
-      Id = [SELECT Id FROM Account WHERE Name = :HOTEL].Id,
+      Id = [SELECT Id FROM Account WHERE Name = :HOTEL]
+      .Id,
       LOBA_Limite_Credito__c = 20000,
       LOBA_Saldo_Aberto__c = 3200,
       LOBA_Valor_Vencido__c = 3200,

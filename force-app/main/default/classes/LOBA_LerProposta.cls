@@ -78,6 +78,11 @@ public with sharing class LOBA_LerProposta {
       description='A oportunidade, que o painel mostra como cartão'
     )
     public Opportunity registo;
+    @InvocableVariable(
+      label='Capacidades'
+      description='As partes do processo de proposta que esta organização usa, separadas por «;». Uma que falte na lista está desligada e as ações dela recusam. Vem também quando a leitura falha'
+    )
+    public String capacidades = LOBA_Capacidades.active();
   }
 
   /**

@@ -270,6 +270,77 @@ private class LOBA_ConfigVerificarTest {
   }
 
   @IsTest
+  static void aCapabilityRecordThatNamesNoCapabilityIsReported() {
+    LOBA_Config.setSwitch('Desconto', false);
+    LOBA_Config.setSwitch('Nao_Existe', true);
+    LOBA_Config.setSwitch(LOBA_Capacidades.PDF, false);
+
+    List<String> problems = LOBA_ConfigVerificar.problems();
+
+    Assert.isTrue(
+      mentions(problems, 'desconto: não há uma capacidade'),
+      '' + problems
+    );
+    Assert.isTrue(
+      mentions(problems, 'nao_existe: não há uma capacidade'),
+      '' + problems
+    );
+    Assert.isTrue(
+      mentions(problems, 'Fase_Oportunidade'),
+      'names the known ones: ' + problems
+    );
+    Assert.isFalse(mentions(problems, 'pdf: não há'), '' + problems);
+  }
+
+  @IsTest
+  static void capabilitiesWithRightNamesAreNotReported() {
+    for (String name : LOBA_Capacidades.names()) {
+      LOBA_Config.setSwitch(name.toUpperCase(), false);
+    }
+
+    Assert.isFalse(
+      mentions(LOBA_ConfigVerificar.problems(), 'não há uma capacidade'),
+      '' + LOBA_ConfigVerificar.problems()
+    );
+  }
+
+  @IsTest
+  static void needsOffWithProductsOnIsReported() {
+    LOBA_Config.setSwitch(LOBA_Capacidades.NEEDS, false);
+
+    List<String> problems = LOBA_ConfigVerificar.problems();
+
+    Assert.isTrue(
+      mentions(problems, 'Necessidades: com as necessidades desligadas'),
+      '' + problems
+    );
+    Assert.isTrue(mentions(problems, 'desliga também Produtos'), '' + problems);
+  }
+
+  @IsTest
+  static void needsOffWithProductsOffOrProductsAloneOffIsNotReported() {
+    LOBA_Config.setSwitch(LOBA_Capacidades.PRODUCTS, false);
+    Assert.isFalse(
+      mentions(LOBA_ConfigVerificar.problems(), 'desligadas'),
+      'Products off alone'
+    );
+
+    LOBA_Config.setSwitch(LOBA_Capacidades.NEEDS, false);
+    Assert.isFalse(
+      mentions(LOBA_ConfigVerificar.problems(), 'desligadas'),
+      'Both off'
+    );
+  }
+
+  @IsTest
+  static void withoutCapabilityRecordsNothingIsReported() {
+    Assert.isFalse(
+      mentions(LOBA_ConfigVerificar.problems(), 'capacidade'),
+      '' + LOBA_ConfigVerificar.problems()
+    );
+  }
+
+  @IsTest
   static void rightValuesAreNotReported() {
     String stage = firstActiveStage();
     LOBA_Config.setText(LOBA_Config.KEY_STAGES, stage);

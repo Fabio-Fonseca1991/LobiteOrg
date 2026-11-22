@@ -2,7 +2,8 @@
  * The client's conta corrente (Passo 7): the balance the «ERP» copies to the account and the credit state the
  * payment rules read. The legal entity owes the money: the Conta-mãe when the account has one, otherwise the
  * account itself. No SOQL: callers read FIELDS. The formula Account.LOBA_Estado_Credito__c shows the same state to
- * people; the thresholds of both come from LOBA_Regra_Proposta__mdt.Padrao.
+ * people; the thresholds of both come from LOBA_Regra_Proposta__mdt.Padrao. With the capability Conta_Corrente off
+ * (LOBA_Capacidades) `of` returns a state without data and `linhas` returns no line.
  */
 public with sharing class LOBA_ContaCorrente {
   public static final String OK = 'OK';
@@ -90,12 +91,14 @@ public with sharing class LOBA_ContaCorrente {
    * @param limits The thresholds
    * @return The state; nivel null when there is no balance data
    */
-  public static Estado of(
-    Account account,
-    LOBA_RegrasProposta.Limites limits
-  ) {
+  public static Estado of(Account account, LOBA_RegrasProposta.Limites limits) {
     Estado state = new Estado();
-    Account entity = account?.ParentId != null && account.Parent != null
+    if (!LOBA_Capacidades.isOn(LOBA_Capacidades.CURRENT_ACCOUNT)) {
+      // This organisation has no conta corrente: no state, which the payment rules read as OK.
+      return state;
+    }
+    Account entity = account?.ParentId != null &&
+      account.Parent != null
       ? account.Parent
       : account;
     state.entidade = entity?.Name;
@@ -106,9 +109,7 @@ public with sharing class LOBA_ContaCorrente {
     state.saldo = entity.LOBA_Saldo_Aberto__c ?? 0;
     state.vencido = entity.LOBA_Valor_Vencido__c ?? 0;
     state.diasAtraso = (entity.LOBA_Dias_Atraso_Max__c ?? 0).intValue();
-    state.disponivel = state.limite == null
-      ? null
-      : state.limite - state.saldo;
+    state.disponivel = state.limite == null ? null : state.limite - state.saldo;
     if (
       state.diasAtraso > limits.creditoDiasBloqueio ||
       (state.limite != null &&
@@ -137,9 +138,9 @@ public with sharing class LOBA_ContaCorrente {
     }
     List<String> parts = new List<String>{
       (state.vencido > 0 ? state.vencidoTexto() : 'sem valores vencidos') +
-        ' (' +
-        state.rotulo() +
-        ')',
+      ' (' +
+      state.rotulo() +
+      ')',
       'saldo ' + money(state.saldo)
     };
     if (state.disponivel != null && state.disponivel < 0) {
@@ -161,6 +162,22 @@ public with sharing class LOBA_ContaCorrente {
       state.entidade +
       ': ' +
       String.join(parts, ' · ');
+  }
+
+  /**
+   * The line as a list, for callers that add it to a text: empty when the organisation has no conta corrente, so no
+   * line says «sem dados» about something it never uses.
+   * @param account Account read with FIELDS (may be null)
+   * @param limits The thresholds
+   * @return One line, or none
+   */
+  public static List<String> linhas(
+    Account account,
+    LOBA_RegrasProposta.Limites limits
+  ) {
+    return LOBA_Capacidades.isOn(LOBA_Capacidades.CURRENT_ACCOUNT)
+      ? new List<String>{ linha(of(account, limits)) }
+      : new List<String>();
   }
 
   private static String money(Decimal value) {

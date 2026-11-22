@@ -104,6 +104,10 @@ public with sharing class LOBA_GerarPdf {
     category='LOBA'
   )
   public static List<Response> gerar(List<Request> requests) {
+    String off = LOBA_Capacidades.refusal(LOBA_Capacidades.PDF);
+    if (off != null) {
+      return refused(requests.size(), off);
+    }
     List<Response> responses = new List<Response>();
     Map<Integer, Quote> ready = new Map<Integer, Quote>();
     Map<Integer, Blob> pdfs = new Map<Integer, Blob>();
@@ -180,6 +184,18 @@ public with sharing class LOBA_GerarPdf {
     // Logged last: no rendering may follow a write.
     failures.addAll(saveFailures(docs, results));
     LOBA_FalhasTecnicas.registar(failures);
+    return responses;
+  }
+
+  /** The refusal, once per request: the capability is off, so nothing is read or written. */
+  private static List<Response> refused(Integer count, String reason) {
+    List<Response> responses = new List<Response>();
+    while (responses.size() < count) {
+      Response response = new Response();
+      response.sucesso = false;
+      response.erro = reason;
+      responses.add(response);
+    }
     return responses;
   }
 

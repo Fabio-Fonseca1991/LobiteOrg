@@ -16,7 +16,7 @@
  * @example
  * String role = LOBA_Config.decisionMakerRole();
  * Integer days = LOBA_Config.integerOf('Emails_Janela_Dias', 30);
- * if (!LOBA_Config.isOn('Emails')) { ... }
+ * if (!LOBA_Config.isOn(LOBA_Capacidades.PDF)) { ... }
  */
 public with sharing class LOBA_Config {
   /** Contact role of the person who decides a deal. */
@@ -402,6 +402,12 @@ public with sharing class LOBA_Config {
       all = all == null ? more : all + SEPARATOR + more;
     }
     return all;
+  }
+
+  /** The capabilities with a record (or a test's switch), in lower case: LOBA_ConfigVerificar checks their names. */
+  public static Set<String> switchKeys() {
+    load();
+    return new Set<String>(switches.keySet());
   }
 
   /** The configured keys, in lower case and continuation keys included, that start with a text. */

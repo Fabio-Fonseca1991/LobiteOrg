@@ -12,6 +12,8 @@
         <members>LOBA_AjustesProdutos</members>
         <members>LOBA_AjustesProdutosTest</members>
         <members>LOBA_AvaliarProdutos</members>
+        <members>LOBA_CapacidadesAcoesTest</members>
+        <members>LOBA_CapacidadesRegrasTest</members>
         <members>LOBA_ComentarioAprovacao</members>
         <members>LOBA_Comprador</members>
         <members>LOBA_CompradorTest</members>
