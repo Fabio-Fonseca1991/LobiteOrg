@@ -25,6 +25,7 @@
         <members>LOBA_DescontosPropostaTest</members>
         <members>LOBA_EstadoProposta</members>
         <members>LOBA_EtapaProposta</members>
+        <members>LOBA_EtapaPropostaFormulaTest</members>
         <members>LOBA_EtapaPropostaTest</members>
         <members>LOBA_FaseOportunidade</members>
         <members>LOBA_GerarPdf</members>
