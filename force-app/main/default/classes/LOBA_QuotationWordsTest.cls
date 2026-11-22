@@ -8,17 +8,27 @@ private class LOBA_QuotationWordsTest {
   // ─── The rep's words for a status (what the answer action takes) ────
 
   @IsTest
-  static void shouldReadTheAnswerInTheClientsWords_WhenConfigured() {
+  static void shouldAddTheClientsAnswerWordsToLobites_AndLetOneBeTakenAway() {
     LOBA_Config.setText(
       LOBA_Config.ANSWER_WORDS,
-      'entregue=Presented;fechada=Accepted;caiu=Denied'
+      'Entregue=Presented;caiu=Denied;enviada=Accepted;perdida='
     );
 
     Assert.areEqual('Presented', LOBA_EstadoProposta.statusOf('Entregue'));
     Assert.areEqual('Denied', LOBA_EstadoProposta.statusOf('caiu'));
-    Assert.isNull(
+    Assert.areEqual(
+      'Presented',
+      LOBA_EstadoProposta.statusOf('apresentei'),
+      'The defaults the client did not touch stay'
+    );
+    Assert.areEqual(
+      'Accepted',
       LOBA_EstadoProposta.statusOf('enviada'),
-      'A configured list replaces the default list'
+      'A configured word overrides only its own default'
+    );
+    Assert.isNull(
+      LOBA_EstadoProposta.statusOf('perdida'),
+      'word= takes a default word away'
     );
     Assert.areEqual(
       'Presented',
@@ -51,7 +61,7 @@ private class LOBA_QuotationWordsTest {
   }
 
   @IsTest
-  static void shouldReadAReasonFromTheClientsWords_WhenConfigured() {
+  static void shouldAddTheClientsReasonWordsToLobites() {
     LOBA_Config.setText(LOBA_Config.REFUSAL_REASONS, 'Preco;Prazo de entrega');
     LOBA_Config.setText(
       LOBA_MotivosRecusa.wordsKey('Preco'),
@@ -74,13 +84,50 @@ private class LOBA_QuotationWordsTest {
       new List<String>{ 'Prazo de entrega' },
       LOBA_EstadoProposta.reasons('era urgente')
     );
-    Assert.isTrue(
-      LOBA_EstadoProposta.reasons('achou caro').isEmpty(),
-      'The default words of Preco are replaced'
+    Assert.areEqual(
+      new List<String>{ 'Preco' },
+      LOBA_EstadoProposta.reasons('achou caro'),
+      'The default words of Preco stay'
     );
     Assert.isTrue(
       LOBA_EstadoProposta.reasons('Concorrencia').isEmpty(),
-      'A reason that is not configured is not read'
+      'The list of reasons is replaced: a reason that is not listed is not read'
+    );
+  }
+
+  @IsTest
+  static void shouldTakeADefaultReasonWordAway_WithAMinus() {
+    LOBA_Config.setText(LOBA_MotivosRecusa.wordsKey('Preco'), '-caro;-Preço*');
+
+    Assert.isTrue(LOBA_EstadoProposta.reasons('achou caro').isEmpty());
+    Assert.isTrue(LOBA_EstadoProposta.reasons('o preço').isEmpty());
+    Assert.areEqual(
+      new List<String>{ 'Preco' },
+      LOBA_EstadoProposta.reasons('muito barato')
+    );
+  }
+
+  @IsTest
+  static void shouldReadConfiguredWordsWithCapitalsAccentsAndHyphens() {
+    LOBA_Config.setText(
+      LOBA_MotivosRecusa.wordsKey('Preco'),
+      'Tarifário*; Mensalidade; Co-Financiamento'
+    );
+
+    Assert.areEqual(
+      new List<String>{ 'Preco' },
+      LOBA_EstadoProposta.reasons('O tarifário é alto'),
+      'Accent and capital in the configured word, any ending'
+    );
+    Assert.areEqual(
+      new List<String>{ 'Preco' },
+      LOBA_EstadoProposta.reasons('a MENSALIDADE assusta'),
+      'A capitalised configured word'
+    );
+    Assert.areEqual(
+      new List<String>{ 'Preco' },
+      LOBA_EstadoProposta.reasons('faltou co-financiamento'),
+      'A hyphenated configured word is a phrase, as the rep typed it'
     );
   }
 
@@ -106,10 +153,10 @@ private class LOBA_QuotationWordsTest {
   // ─── Listing words and limits ───────────────────────────────────────
 
   @IsTest
-  static void shouldFilterByTheClientsWords_WhenConfigured() {
+  static void shouldFilterByTheClientsWordsAndLobitesWords() {
     LOBA_Config.setText(
       LOBA_Config.STATUS_FILTER_WORDS,
-      'entregues=Presented;ganhas=Accepted'
+      'entregues=Presented;rascunho='
     );
     LOBA_ListarPropostas.Request request = new LOBA_ListarPropostas.Request();
     request.estado = 'as entregues';
@@ -117,27 +164,89 @@ private class LOBA_QuotationWordsTest {
     LOBA_ListarPropostas.Response known = LOBA_ListarPropostas.listar(
       new List<LOBA_ListarPropostas.Request>{ request }
     )[0];
-    request.estado = 'rascunho';
-    LOBA_ListarPropostas.Response replaced = LOBA_ListarPropostas.listar(
+    request.estado = 'aceites';
+    LOBA_ListarPropostas.Response kept = LOBA_ListarPropostas.listar(
       new List<LOBA_ListarPropostas.Request>{ request }
     )[0];
 
     Assert.isTrue(known.sucesso, '' + known.erro);
     Assert.isTrue(known.lista.contains('no estado Apresentada'), known.lista);
-    Assert.isFalse(replaced.sucesso, 'The default words are replaced');
+    Assert.isTrue(kept.sucesso, 'The default words stay: ' + kept.erro);
   }
 
   @IsTest
-  static void shouldTakeTheClientsWordForAll_WhenConfigured() {
-    LOBA_Config.setText(LOBA_Config.ALL_PROPOSALS_WORDS, 'tudo');
+  static void shouldTakeADefaultFilterWordAway_WithAnEmptyMeaning() {
+    LOBA_Config.setText(LOBA_Config.STATUS_FILTER_WORDS, 'draft=;rascunho=');
     LOBA_ListarPropostas.Request request = new LOBA_ListarPropostas.Request();
-    request.estado = 'tudo';
+    request.estado = 'draft';
+
+    LOBA_ListarPropostas.Response response = LOBA_ListarPropostas.listar(
+      new List<LOBA_ListarPropostas.Request>{ request }
+    )[0];
+
+    Assert.isFalse(
+      response.sucesso,
+      'Neither word is read now, and the status word of Draft is Rascunho, which is no longer a filter word'
+    );
+  }
+
+  @IsTest
+  static void shouldTakeTheStatusWordTheErrorMessageInvites() {
+    LOBA_Config.setText(LOBA_QuoteStatus.keyOf('Draft'), 'Minuta');
+    LOBA_ListarPropostas.Request request = new LOBA_ListarPropostas.Request();
+    request.estado = 'minuta';
 
     LOBA_ListarPropostas.Response response = LOBA_ListarPropostas.listar(
       new List<LOBA_ListarPropostas.Request>{ request }
     )[0];
 
     Assert.isTrue(response.sucesso, '' + response.erro);
+    Assert.isTrue(response.lista.contains('no estado Minuta.'), response.lista);
+    request.estado = 'rascunho';
+    Assert.isTrue(
+      LOBA_ListarPropostas.listar(
+          new List<LOBA_ListarPropostas.Request>{ request }
+        )[0]
+        .sucesso,
+      'The default word still works'
+    );
+  }
+
+  @IsTest
+  static void shouldReadTheLongestFilterWord_WhateverTheOrderOfTheWords() {
+    LOBA_Config.setText(
+      LOBA_Config.STATUS_FILTER_WORDS,
+      'minuta=Draft;minuta final=Approved'
+    );
+    LOBA_ListarPropostas.Request request = new LOBA_ListarPropostas.Request();
+    request.estado = 'a minuta final';
+    LOBA_ListarPropostas.Response longer = LOBA_ListarPropostas.listar(
+      new List<LOBA_ListarPropostas.Request>{ request }
+    )[0];
+    request.estado = 'a minuta';
+    LOBA_ListarPropostas.Response shorter = LOBA_ListarPropostas.listar(
+      new List<LOBA_ListarPropostas.Request>{ request }
+    )[0];
+
+    Assert.isTrue(longer.lista.contains('no estado Aprovada'), longer.lista);
+    Assert.isTrue(shorter.lista.contains('no estado Rascunho'), shorter.lista);
+  }
+
+  @IsTest
+  static void shouldAddTheClientsWordForAll_AndKeepLobites() {
+    LOBA_Config.setText(LOBA_Config.ALL_PROPOSALS_WORDS, 'tudo');
+    LOBA_ListarPropostas.Request request = new LOBA_ListarPropostas.Request();
+    request.estado = 'tudo';
+    LOBA_ListarPropostas.Response added = LOBA_ListarPropostas.listar(
+      new List<LOBA_ListarPropostas.Request>{ request }
+    )[0];
+    request.estado = 'todas';
+    LOBA_ListarPropostas.Response kept = LOBA_ListarPropostas.listar(
+      new List<LOBA_ListarPropostas.Request>{ request }
+    )[0];
+
+    Assert.isTrue(added.sucesso, '' + added.erro);
+    Assert.isTrue(kept.sucesso, '' + kept.erro);
   }
 
   @IsTest
@@ -153,6 +262,30 @@ private class LOBA_QuotationWordsTest {
     Assert.areEqual(6, LOBA_ListarPropostas.limitOf(500));
   }
 
+  @IsTest
+  static void shouldClampAConfiguredLimitBetweenOneAndTheMaximum() {
+    LOBA_Config.setNumber(LOBA_Config.LIST_LIMIT, 0);
+    Assert.areEqual(1, LOBA_ListarPropostas.limitOf(null), 'At least 1');
+    LOBA_Config.setNumber(LOBA_Config.LIST_LIMIT, -5);
+    Assert.areEqual(1, LOBA_ListarPropostas.limitOf(null), 'Never negative');
+
+    LOBA_Config.setNumber(LOBA_Config.LIST_LIMIT, 100);
+    LOBA_Config.setNumber(LOBA_Config.LIST_MAX, 6);
+    Assert.areEqual(
+      6,
+      LOBA_ListarPropostas.limitOf(null),
+      'At most the maximum'
+    );
+
+    LOBA_Config.setNumber(LOBA_Config.LIST_MAX, 0);
+    Assert.areEqual(
+      1,
+      LOBA_ListarPropostas.limitOf(null),
+      'A maximum under 1 is 1'
+    );
+    Assert.areEqual(1, LOBA_ListarPropostas.limitOf(30));
+  }
+
   // ─── The rep's percentage ───────────────────────────────────────────
 
   @IsTest
@@ -164,18 +297,30 @@ private class LOBA_QuotationWordsTest {
   }
 
   @IsTest
-  static void shouldReadTheClientsNumberWords_WhenConfigured() {
-    LOBA_Config.setText(LOBA_Config.NUMBER_WORDS, 'eight=8;five=5');
+  static void shouldAddTheClientsNumberWordsToLobites() {
+    LOBA_Config.setText(LOBA_Config.NUMBER_WORDS, 'eight=8;five=5;dez=');
     LOBA_Config.setText(LOBA_Config.PERCENT_WORD, 'percent');
 
     Assert.areEqual(8, LOBA_PercentagemComercial.parse('Eight percent'));
     Assert.areEqual(5, LOBA_PercentagemComercial.parse('five'));
+    Assert.areEqual(
+      8,
+      LOBA_PercentagemComercial.parse('oito'),
+      'The default words stay'
+    );
     try {
-      LOBA_PercentagemComercial.parse('oito');
-      Assert.fail('The default words are replaced');
+      LOBA_PercentagemComercial.parse('dez');
+      Assert.fail('dez= takes the default word away');
     } catch (LOBA_PercentagemComercial.InvalidaException e) {
       Assert.areEqual(LOBA_PercentagemComercial.error(), e.getMessage());
     }
+  }
+
+  @IsTest
+  static void shouldIgnoreABlankPercentWord() {
+    LOBA_Config.setText(LOBA_Config.PERCENT_WORD, '%%');
+
+    Assert.areEqual(8, LOBA_PercentagemComercial.parse('oito por cento'));
   }
 
   // ─── Payment terms ──────────────────────────────────────────────────
@@ -211,6 +356,44 @@ private class LOBA_QuotationWordsTest {
       'Prazo de pagamento: 15, 45 ou 90 dias.',
       LOBA_DefinirPagamento.ERROR_TERM
     );
+  }
+
+  @IsTest
+  static void shouldAssumeTheConfiguredDefaultTerm_WhenNoDaysAreSaid() {
+    Assert.isTrue(LOBA_DefinirPagamento.acceptsTerm(null), '30 by default');
+    Assert.isTrue(LOBA_DefinirPagamento.acceptsTerm(60));
+    Assert.isFalse(LOBA_DefinirPagamento.acceptsTerm(45));
+
+    LOBA_Config.setText(LOBA_Config.PAYMENT_TERMS, '15;45');
+    Assert.isFalse(
+      LOBA_DefinirPagamento.acceptsTerm(null),
+      'The default term 30 is not one of these terms'
+    );
+    LOBA_Config.setNumber(LOBA_Config.DEFAULT_PAYMENT_TERM, 45);
+    Assert.isTrue(LOBA_DefinirPagamento.acceptsTerm(null));
+    Assert.areEqual(
+      45,
+      LOBA_PagamentoRegras.plan(null, null, 5000, 'C', null).prazoDias,
+      'The plan assumes the same default term'
+    );
+  }
+
+  @IsTest
+  static void shouldIgnoreAConfiguredWordThatIsBlankOnceNormalised() {
+    LOBA_Config.setText(LOBA_Config.CASH_WORD, '!!!');
+    LOBA_Config.setText(LOBA_Config.DAYS_WORD, '???');
+
+    Assert.isNull(
+      LOBA_DefinirPagamento.daysOf('qualquer coisa'),
+      'Not read as pay now'
+    );
+    Assert.areEqual(
+      0,
+      LOBA_DefinirPagamento.daysOf('pronto pagamento'),
+      'The default word is used instead'
+    );
+    Assert.areEqual(60, LOBA_DefinirPagamento.embeddedDays('50/50 a 60 dias'));
+    Assert.isNull(LOBA_DefinirPagamento.embeddedDays('50/50'));
   }
 
   @IsTest

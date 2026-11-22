@@ -140,8 +140,11 @@ public with sharing class LOBA_ListarPropostas {
    */
   private static String statusOf(String text) {
     String plain = LOBA_Pesquisa.plain(text ?? '').trim();
+    if (plain == '') {
+      return '';
+    }
     for (
-      String all : LOBA_Config.listOf(
+      String all : LOBA_Config.wordsOf(
         LOBA_Config.ALL_PROPOSALS_WORDS,
         DEFAULT_ALL_WORDS
       )
@@ -150,16 +153,34 @@ public with sharing class LOBA_ListarPropostas {
         return '';
       }
     }
-    if (plain == '') {
-      return '';
-    }
+    // The longest filter word the rep said wins, so the answer never depends on the order of the words.
     Map<String, String> byWord = LOBA_Config.mapOf(
       LOBA_Config.STATUS_FILTER_WORDS,
       DEFAULT_FILTER_WORDS
     );
+    String found = null;
+    Integer longest = 0;
     for (String word : byWord.keySet()) {
-      if (plain.contains(LOBA_Pesquisa.plain(word))) {
-        return byWord.get(word);
+      String said = LOBA_Pesquisa.plain(word);
+      if (
+        said != '' &&
+        plain.contains(said) &&
+        (said.length() > longest ||
+        (said.length() == longest &&
+        byWord.get(word) < found))
+      ) {
+        found = byWord.get(word);
+        longest = said.length();
+      }
+    }
+    if (found != null) {
+      return found;
+    }
+    // The word the rep reads for a status (the error message invites it): «minuta» when Draft is called Minuta.
+    for (String status : LOBA_QuoteStatus.path()) {
+      String word = LOBA_Pesquisa.plain(LOBA_QuoteStatus.rotulo(status));
+      if (word != '' && plain.contains(word)) {
+        return status;
       }
     }
     return null;
@@ -167,9 +188,18 @@ public with sharing class LOBA_ListarPropostas {
 
   @TestVisible
   private static Integer limitOf(Integer asked) {
-    Integer max = LOBA_Config.integerOf(LOBA_Config.LIST_MAX, MAX_LIMIT);
+    Integer max = Math.max(
+      1,
+      LOBA_Config.integerOf(LOBA_Config.LIST_MAX, MAX_LIMIT)
+    );
     if (asked == null || asked < 1) {
-      return LOBA_Config.integerOf(LOBA_Config.LIST_LIMIT, DEFAULT_LIMIT);
+      return Math.min(
+        max,
+        Math.max(
+          1,
+          LOBA_Config.integerOf(LOBA_Config.LIST_LIMIT, DEFAULT_LIMIT)
+        )
+      );
     }
     return Math.min(asked, max);
   }
