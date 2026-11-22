@@ -19,7 +19,7 @@ private class LOBA_OpportunityContextProposalTest {
 
     Assert.isNotNull(context.proposal, 'Comercial has a proposal');
     Assert.areEqual(
-      LOBA_PropostaContexto.ESTADO.get('Presented'),
+      LOBA_QuoteStatus.rotulo('Presented'),
       context.proposal.status,
       'Status as the path shows it'
     );
@@ -31,10 +31,7 @@ private class LOBA_OpportunityContextProposalTest {
     Assert.areEqual(1, context.proposalCount, 'One version');
     String text = LOBA_OpportunityContextFormatter.format(context);
     Assert.isTrue(text.contains('\nPROPOSTA nº '), text);
-    Assert.isTrue(
-      text.contains(LOBA_PropostaContexto.ESTADO.get('Presented')),
-      text
-    );
+    Assert.isTrue(text.contains(LOBA_QuoteStatus.rotulo('Presented')), text);
     Assert.isTrue(
       text.contains(
         '(expirou há ' +
@@ -92,16 +89,14 @@ private class LOBA_OpportunityContextProposalTest {
       'The newest version'
     );
     Assert.areEqual(
-      LOBA_PropostaContexto.ESTADO.get('Approved'),
+      LOBA_QuoteStatus.rotulo('Approved'),
       context.proposal.status,
       'Status as the path shows it'
     );
     Assert.isNull(context.proposal.sentDate, 'Not sent');
     String text = LOBA_OpportunityContextFormatter.format(context);
     Assert.isTrue(
-      text.contains(
-        ' · ' + LOBA_PropostaContexto.ESTADO.get('Approved') + ' · '
-      ),
+      text.contains(' · ' + LOBA_QuoteStatus.rotulo('Approved') + ' · '),
       text
     );
     Assert.isTrue(text.contains(' · ainda não enviada ao cliente'), text);
@@ -130,7 +125,7 @@ private class LOBA_OpportunityContextProposalTest {
 
     Assert.areEqual(first.Id, context.proposal.quoteId, 'The version standing');
     Assert.areEqual(
-      LOBA_PropostaContexto.ESTADO.get('Presented'),
+      LOBA_QuoteStatus.rotulo('Presented'),
       context.proposal.status,
       'Not replaced'
     );
@@ -151,7 +146,7 @@ private class LOBA_OpportunityContextProposalTest {
     );
 
     Assert.areEqual(
-      LOBA_PropostaContexto.ESTADO.get('Presented') + ', substituída',
+      LOBA_QuoteStatus.rotulo('Presented') + ', substituída',
       context.proposal.status,
       'Says it was replaced'
     );
