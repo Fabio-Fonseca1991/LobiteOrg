@@ -185,6 +185,20 @@ public with sharing class LOBA_PropostaContexto {
     return labels;
   }
 
+  /**
+   * The proposal step's code of a deal read by LOBA_PropostaSelector, from its facts (never from the formula's text).
+   * @param deal A deal with SyncedQuoteId, SyncedQuote.Status, HasOpportunityLineItem and the validated-needs date
+   * @return The step's code (LOBA_EtapaProposta)
+   */
+  public static String etapaCodigo(Opportunity deal) {
+    return LOBA_EtapaProposta.codeOf(
+      deal.SyncedQuoteId != null,
+      deal.SyncedQuote?.Status,
+      deal.HasOpportunityLineItem,
+      deal.LOBA_Necessidades_Validadas_Em__c != null
+    );
+  }
+
   private static String dealLine(Opportunity deal) {
     return 'OPORTUNIDADE ' +
       joinParts(
@@ -198,7 +212,7 @@ public with sharing class LOBA_PropostaContexto {
             ? null
             : 'fecho ' +
               LOBA_OpportunityContextFormatter.formatDate(deal.CloseDate),
-          'etapa da proposta ' + deal.LOBA_Etapa_Proposta__c
+          'etapa da proposta ' + LOBA_EtapaProposta.label(etapaCodigo(deal))
         }
       );
   }

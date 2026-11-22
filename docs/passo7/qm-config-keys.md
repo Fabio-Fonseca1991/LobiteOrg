@@ -1,6 +1,6 @@
 # Quotation Manager: configuration keys (W1)
 
-**Deploy order.** The `config` manifest (`LOBA_Config`, `LOBA_ConfigVerificar`, `LOBA_QuoteStatus`) deploys before every `passoN`: run `npm run deploy:config` first. The quote classes call `LOBA_Config` methods (`mapOf`, `wordsOf`, `wonStage`…) that an org without the new config does not have, so `validate:passo7` fails until config is deployed (validate them together if you cannot deploy first).
+**Deploy order.** The `config` manifest (`LOBA_Config`, `LOBA_ConfigVerificar`, `LOBA_QuoteStatus`, `LOBA_EtapaProposta`) deploys before every `passoN`: run `npm run deploy:config` first. The quote classes call `LOBA_Config` methods (`mapOf`, `wordsOf`, `wonStage`…) that an org without the new config does not have, so `validate:passo7` fails until config is deployed (validate them together if you cannot deploy first).
 
 Every key is a `LOBA_Config_Org__mdt` record: `LOBA_Valor__c` (Text 255) holds a word or a list, `LOBA_Numero__c` a number. A missing or blank record gives the default, which is Lobite's value, so an org without records behaves as Lobite does. Constants are in `LOBA_Config` (`LOBA_QuoteStatus` for the status words). `LOBA_ConfigVerificar` checks the keys marked "checked" against the org (`scripts/config/verificar.apex`).
 
@@ -39,6 +39,24 @@ The word the rep reads for each Quote status, and also a word he can say to ask 
 | `Estado_Proposta_Presented` | Word for the status Presented | Apresentada  |
 | `Estado_Proposta_Accepted`  | Word for the status Accepted  | Aceite       |
 | `Estado_Proposta_Denied`    | Word for the status Denied    | Recusada     |
+
+## Proposal steps (`LOBA_EtapaProposta`)
+
+The Quotation Manager tracks a proposal through eight steps. Each has a **neutral code** the agent compares (`1` to `7`, `8A` accepted, `8R` refused) and a **text** the rep reads. The code comes from facts only (the synced quote's status, the lines, the validated needs), never from the text, so a client that words the steps differently changes records, not the agent's gates: `LOBA_LerProposta` and `LOBA_EstadoProposta` return it as the output `etapaCodigo` (label «Código da etapa») next to `etapa`, the text. The formula field `Opportunity.LOBA_Etapa_Proposta__c` still writes Lobite's texts and is not read from configuration; Apex takes the text from here, and the two agree while no key below is configured.
+
+| Code | Derived from                                                          | Key                 | Default                      |
+| ---- | --------------------------------------------------------------------- | ------------------- | ---------------------------- |
+| `1`  | no synced quote, no lines, needs not validated                        | `Passo_Proposta_1`  | 1 · Necessidades por validar |
+| `2`  | no synced quote, no lines, needs validated                            | `Passo_Proposta_2`  | 2 · Necessidades validadas   |
+| `3`  | no synced quote, the deal has lines                                   | `Passo_Proposta_3`  | 3 · Produtos adicionados     |
+| `4`  | a synced quote in Draft (or any status that is not one of the next 5) | `Passo_Proposta_4`  | 4 · Proposta criada          |
+| `5`  | synced quote In Review                                                | `Passo_Proposta_5`  | 5 · Em aprovação             |
+| `6`  | synced quote Approved                                                 | `Passo_Proposta_6`  | 6 · Aprovada                 |
+| `7`  | synced quote Presented                                                | `Passo_Proposta_7`  | 7 · Apresentada              |
+| `8A` | synced quote Accepted                                                 | `Passo_Proposta_8A` | 8 · Aceite                   |
+| `8R` | synced quote Denied                                                   | `Passo_Proposta_8R` | 8 · Recusada                 |
+
+Each key is one text (a single value, not a list: no `;` list and no `_2` continuation). The defaults keep the « · » separator of the formula field. `LOBA_ConfigVerificar` reports two steps with the same text (case and accents ignored: the rep could not tell them apart) and a `Passo_Proposta_*` record that names no step, which would never be read (checked).
 
 ## The answer the client gave (`LOBA_EstadoProposta`)
 

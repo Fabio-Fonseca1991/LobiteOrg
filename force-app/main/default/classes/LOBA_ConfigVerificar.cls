@@ -157,6 +157,7 @@ public with sharing class LOBA_ConfigVerificar {
     checkBusinessHours(found);
     checkTimeZone(found);
     checkQuoteWords(found);
+    checkStepTexts(found);
     return found;
   }
 
@@ -224,6 +225,44 @@ public with sharing class LOBA_ConfigVerificar {
     checkPairs(found, LOBA_Config.NUMBER_WORDS, true);
     if (reasonField != null) {
       checkReasonWords(found, values(reasonField));
+    }
+  }
+
+  /**
+   * The proposal step texts (LOBA_EtapaProposta): two steps with the same text can't be told apart by the rep, and a
+   * record for something that is not a step is never read (a text is one value, so there are no continuation keys).
+   */
+  private static void checkStepTexts(List<String> found) {
+    Map<String, String> firstWith = new Map<String, String>();
+    for (String code : LOBA_EtapaProposta.codes()) {
+      String text = LOBA_EtapaProposta.label(code);
+      String folded = LOBA_Config.fold(text);
+      if (firstWith.containsKey(folded)) {
+        found.add(
+          LOBA_EtapaProposta.keyOf(code) +
+            ': o texto «' +
+            text +
+            '» é igual ao do passo ' +
+            firstWith.get(folded) +
+            '; o comercial não os distinguiria.'
+        );
+      } else {
+        firstWith.put(folded, code);
+      }
+    }
+    Set<String> known = new Set<String>();
+    for (String code : LOBA_EtapaProposta.codes()) {
+      known.add(LOBA_EtapaProposta.keyOf(code).toLowerCase());
+    }
+    for (
+      String key : LOBA_Config.keysStartingWith(LOBA_EtapaProposta.keyOf(''))
+    ) {
+      if (!known.contains(key)) {
+        found.add(
+          key +
+          ': não há um passo da proposta com este nome (1 a 7, 8A e 8R); este texto nunca seria lido.'
+        );
+      }
     }
   }
 

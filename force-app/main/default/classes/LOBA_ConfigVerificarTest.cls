@@ -206,6 +206,58 @@ private class LOBA_ConfigVerificarTest {
   }
 
   @IsTest
+  static void aStepTextThatRepeatsAnotherIsReported() {
+    LOBA_Config.setText('Passo_Proposta_4', 'Em aprovação');
+    LOBA_Config.setText('Passo_Proposta_5', '5 · EM APROVAÇÃO');
+    LOBA_Config.setText('Passo_Proposta_6', '5 · em aprovacao');
+
+    List<String> problems = LOBA_ConfigVerificar.problems();
+
+    Assert.isTrue(
+      mentions(problems, 'Passo_Proposta_6: o texto «5 · em aprovacao»'),
+      'Same as step 5, without case or accents: ' + problems
+    );
+    Assert.isFalse(
+      mentions(problems, 'Passo_Proposta_5:'),
+      'The first one to have the text is fine: ' + problems
+    );
+    Assert.isFalse(
+      mentions(problems, 'Passo_Proposta_4:'),
+      'A different text: ' + problems
+    );
+  }
+
+  @IsTest
+  static void aStepRecordForAnUnknownStepIsReported() {
+    LOBA_Config.setText('Passo_Proposta_9', 'Nono');
+    LOBA_Config.setText('Passo_Proposta_8A', 'Ganha');
+    LOBA_Config.setText('Passo_Proposta_1_2', 'Continuação que não existe');
+
+    List<String> problems = LOBA_ConfigVerificar.problems();
+
+    Assert.isTrue(
+      mentions(problems, 'passo_proposta_9: não há um passo'),
+      'Unknown step: ' + problems
+    );
+    Assert.isTrue(
+      mentions(problems, 'passo_proposta_1_2: não há um passo'),
+      'A step text is one value, with no continuation: ' + problems
+    );
+    Assert.isFalse(
+      mentions(problems, 'passo_proposta_8a'),
+      'A known step: ' + problems
+    );
+  }
+
+  @IsTest
+  static void lobitesOwnStepTextsAreNotReported() {
+    List<String> problems = LOBA_ConfigVerificar.problems();
+
+    Assert.isFalse(mentions(problems, 'Passo_Proposta_'), '' + problems);
+    Assert.isFalse(mentions(problems, 'passo_proposta_'), '' + problems);
+  }
+
+  @IsTest
   static void lobitesOwnQuoteWordsAreNotReported() {
     List<String> problems = LOBA_ConfigVerificar.problems();
 
