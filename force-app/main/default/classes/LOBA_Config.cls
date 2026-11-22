@@ -16,7 +16,7 @@
  * @example
  * String role = LOBA_Config.decisionMakerRole();
  * Integer days = LOBA_Config.integerOf('Emails_Janela_Dias', 30);
- * if (!LOBA_Config.isOn('Emails')) { ... }
+ * if (!LOBA_Config.isOn(LOBA_Capacidades.PDF)) { ... }
  */
 public with sharing class LOBA_Config {
   /** Contact role of the person who decides a deal. */

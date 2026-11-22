@@ -108,6 +108,11 @@ public with sharing class LOBA_SubmeterAprovacao {
    * @return The reason in pt-PT, or null when it may be submitted
    */
   public static String motivoParaNaoSubmeter(Quote q) {
+    // Without approval in this organisation (LOBA_Capacidades) nothing is submitted, whatever the quote needs.
+    String off = LOBA_Capacidades.refusal(LOBA_Capacidades.APPROVAL);
+    if (off != null) {
+      return off;
+    }
     if (q.Status == IN_REVIEW) {
       return ERROR_PENDING;
     }

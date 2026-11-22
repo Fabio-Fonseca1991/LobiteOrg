@@ -241,8 +241,6 @@ public with sharing class LOBA_LerProposta {
       .proposta;
     if (current != null) {
       String reason = LOBA_SubmeterAprovacao.motivoParaNaoSubmeter(current);
-      // Without approval in this organisation nothing is submitted, whatever the quote needs.
-      reason = LOBA_Capacidades.refusal(LOBA_Capacidades.APPROVAL) ?? reason;
       response.propostaId = current.Id;
       response.podeSubmeter = reason == null;
       response.motivoSubmeter = reason ?? '';

@@ -73,14 +73,14 @@ private class LOBA_CapacidadesTest {
   @IsTest
   static void aNameIsKnownWhateverItsCaseAndAnUnknownOneIsNot() {
     Assert.isTrue(LOBA_Capacidades.isKnown('contA_corrente'));
-    Assert.isFalse(LOBA_Capacidades.isKnown('Emails'));
+    Assert.isFalse(LOBA_Capacidades.isKnown('Nao_Existe'));
     Assert.isFalse(LOBA_Capacidades.isKnown(null));
   }
 
   @IsTest
   static void aNameThatIsNotACapabilityIsNeverRefused() {
-    LOBA_Config.setSwitch('Emails', false);
+    LOBA_Config.setSwitch('Nao_Existe', false);
 
-    Assert.isNull(LOBA_Capacidades.refusal('Emails'));
+    Assert.isNull(LOBA_Capacidades.refusal('Nao_Existe'));
   }
 }

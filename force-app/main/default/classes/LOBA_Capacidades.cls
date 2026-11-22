@@ -1,5 +1,9 @@
 /**
- * The parts of the proposal process a client may not use, by name, in one place.
+ * The parts of the process a client may not use, by name, in one place.
+ *
+ * This is the registry of EVERY capability name, for both agents: LOBA_Capacidade__mdt is shared by the Quotation
+ * Manager (the ten below) and the Agente Comercial. A capability of either agent is added here (a constant and an
+ * entry in ORDER and UNUSED), or LOBA_ConfigVerificar reports its record as one that switches nothing.
  *
  * A capability is switched off by one LOBA_Capacidade__mdt record (LOBA_Ativa__c unticked); without a record it is on,
  * which is how LOBA_Config.isOn reads it, so an org without records behaves as Lobite does. The names are the

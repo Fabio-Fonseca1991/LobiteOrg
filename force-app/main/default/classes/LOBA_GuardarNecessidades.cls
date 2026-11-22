@@ -69,7 +69,7 @@ public with sharing class LOBA_GuardarNecessidades {
       return responses;
     }
     String off = LOBA_Capacidades.refusal(LOBA_Capacidades.NEEDS);
-    if (off != null) {
+    if (off != null && !requests.isEmpty()) {
       Response refused = new Response();
       refused.sucesso = false;
       refused.erro = off;

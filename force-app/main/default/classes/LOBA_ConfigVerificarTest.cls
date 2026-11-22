@@ -272,7 +272,7 @@ private class LOBA_ConfigVerificarTest {
   @IsTest
   static void aCapabilityRecordThatNamesNoCapabilityIsReported() {
     LOBA_Config.setSwitch('Desconto', false);
-    LOBA_Config.setSwitch('Emails', true);
+    LOBA_Config.setSwitch('Nao_Existe', true);
     LOBA_Config.setSwitch(LOBA_Capacidades.PDF, false);
 
     List<String> problems = LOBA_ConfigVerificar.problems();
@@ -282,7 +282,7 @@ private class LOBA_ConfigVerificarTest {
       '' + problems
     );
     Assert.isTrue(
-      mentions(problems, 'emails: não há uma capacidade'),
+      mentions(problems, 'nao_existe: não há uma capacidade'),
       '' + problems
     );
     Assert.isTrue(
@@ -301,6 +301,34 @@ private class LOBA_ConfigVerificarTest {
     Assert.isFalse(
       mentions(LOBA_ConfigVerificar.problems(), 'não há uma capacidade'),
       '' + LOBA_ConfigVerificar.problems()
+    );
+  }
+
+  @IsTest
+  static void needsOffWithProductsOnIsReported() {
+    LOBA_Config.setSwitch(LOBA_Capacidades.NEEDS, false);
+
+    List<String> problems = LOBA_ConfigVerificar.problems();
+
+    Assert.isTrue(
+      mentions(problems, 'Necessidades: com as necessidades desligadas'),
+      '' + problems
+    );
+    Assert.isTrue(mentions(problems, 'desliga também Produtos'), '' + problems);
+  }
+
+  @IsTest
+  static void needsOffWithProductsOffOrProductsAloneOffIsNotReported() {
+    LOBA_Config.setSwitch(LOBA_Capacidades.PRODUCTS, false);
+    Assert.isFalse(
+      mentions(LOBA_ConfigVerificar.problems(), 'desligadas'),
+      'Products off alone'
+    );
+
+    LOBA_Config.setSwitch(LOBA_Capacidades.NEEDS, false);
+    Assert.isFalse(
+      mentions(LOBA_ConfigVerificar.problems(), 'desligadas'),
+      'Both off'
     );
   }
 

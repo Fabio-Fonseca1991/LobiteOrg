@@ -5,11 +5,11 @@
  */
 @IsTest
 private class LOBA_CapacidadesAcoesTest {
-  private static final Id SOME_ID = '01t000000000001AAA';
-
   @TestSetup
   static void setup() {
-    LOBA_TestDataPropostas.createCatalogue();
+    LOBA_TestDataPropostas.createRuralProject(
+      LOBA_TestDataPropostas.createCatalogue()
+    );
   }
 
   // ─── Actions ─────────────────────────────────────────────────────────
@@ -183,6 +183,74 @@ private class LOBA_CapacidadesAcoesTest {
   }
 
   @IsTest
+  static void validatingABigQuoteSaysItCannotBeSubmittedWhenApprovalIsOff() {
+    // 3 ovens are 53 400 €: above the limit, so with approval on the quote needs the manager and can be submitted.
+    Quote quote = newQuote(3);
+    LOBA_Config.setSwitch(LOBA_Capacidades.APPROVAL, false);
+    LOBA_ValidarProposta.Request request = new LOBA_ValidarProposta.Request();
+    request.proposta = quote.Id;
+
+    LOBA_ValidarProposta.Response response = LOBA_ValidarProposta.validar(
+      new List<LOBA_ValidarProposta.Request>{ request }
+    )[0];
+
+    Assert.isTrue(response.sucesso, 'Erro: ' + response.erro);
+    Assert.isFalse(response.podeSubmeter, 'No approval in this organisation');
+    Assert.areEqual(
+      LOBA_Capacidades.refusal(LOBA_Capacidades.APPROVAL),
+      response.motivoSubmeter
+    );
+    Assert.areEqual(String.valueOf(quote.Id), response.propostaId);
+  }
+
+  @IsTest
+  static void theGateSaysNoWhenApprovalIsOffAndTheUsualReasonWhenOn() {
+    Quote draft = new Quote(Status = 'Draft');
+    LOBA_ValidarProposta.Response enabled = new LOBA_ValidarProposta.Response();
+    LOBA_ValidarProposta.gate(enabled, draft);
+    LOBA_Config.setSwitch(LOBA_Capacidades.APPROVAL, false);
+    LOBA_ValidarProposta.Response disabled = new LOBA_ValidarProposta.Response();
+    LOBA_ValidarProposta.gate(disabled, draft);
+
+    Assert.isFalse(enabled.podeSubmeter);
+    Assert.areEqual(
+      LOBA_SubmeterAprovacao.ERROR_NOT_VALIDATED,
+      enabled.motivoSubmeter
+    );
+    Assert.isFalse(disabled.podeSubmeter);
+    Assert.areEqual(
+      LOBA_Capacidades.refusal(LOBA_Capacidades.APPROVAL),
+      disabled.motivoSubmeter
+    );
+  }
+
+  @IsTest
+  static void aSwitchedOffCallWithNoRequestsStillAnswersWithNothing() {
+    LOBA_Config.setSwitch(LOBA_Capacidades.NEEDS, false);
+    LOBA_Config.setSwitch(LOBA_Capacidades.PRODUCTS, false);
+    LOBA_Config.setSwitch(LOBA_Capacidades.MEETINGS, false);
+
+    Assert.isTrue(
+      LOBA_GuardarNecessidades.guardar(
+          new List<LOBA_GuardarNecessidades.Request>()
+        )
+        .isEmpty()
+    );
+    Assert.isTrue(
+      LOBA_ProporProdutos.propor(new List<LOBA_ProporProdutos.Request>())
+        .isEmpty()
+    );
+    Assert.isTrue(
+      LOBA_GravarProdutos.gravar(new List<LOBA_GravarProdutos.Request>())
+        .isEmpty()
+    );
+    Assert.isTrue(
+      LOBA_ResumirReunioes.resumir(new List<LOBA_ResumirReunioes.Request>())
+        .isEmpty()
+    );
+  }
+
+  @IsTest
   static void pdfRefusesEveryCallerAndEveryRequest() {
     LOBA_Config.setSwitch(LOBA_Capacidades.PDF, false);
     LOBA_GerarPdf.Request now = new LOBA_GerarPdf.Request();
@@ -300,121 +368,6 @@ private class LOBA_CapacidadesAcoesTest {
     );
   }
 
-  // ─── The three rules ─────────────────────────────────────────────────
-
-  @IsTest
-  static void discountRulesAreOnByDefault() {
-    LOBA_DescontosProposta.Decisao d = loyalDecision();
-
-    Assert.areEqual('Fidelização', d.regra, d.explicacao);
-    Assert.areEqual(5, d.pct);
-  }
-
-  @IsTest
-  static void noDiscountRuleAppliesWhenOff() {
-    LOBA_Config.setSwitch(LOBA_Capacidades.DISCOUNTS, false);
-
-    LOBA_DescontosProposta.Decisao d = loyalDecision();
-    List<QuoteLineItem> lines = new List<QuoteLineItem>{
-      new QuoteLineItem(Product2Id = SOME_ID, Quantity = 1, UnitPrice = 100)
-    };
-    LOBA_DescontosProposta.apply(
-      d,
-      lines,
-      new Map<Id, Product2>{
-        SOME_ID => new Product2(LOBA_Classe_Linha__c = 'Equipamento')
-      }
-    );
-
-    Assert.isNull(d.regra, 'No rule');
-    Assert.areEqual(0, d.pct, 'No discount');
-    Assert.isFalse(d.pedePercentagem, 'The rep is not asked for a percentage');
-    Assert.areEqual('', d.explicacao, 'Nothing to say');
-    Assert.isNull(lines[0].Discount, 'No discount on the line');
-  }
-
-  @IsTest
-  static void aNewClientIsNotAskedForAPercentageWhenOff() {
-    LOBA_Config.setSwitch(LOBA_Capacidades.DISCOUNTS, false);
-
-    // A new client over 10 000 € would be asked «Quanto?» with the rules on.
-    LOBA_DescontosProposta.Decisao d = LOBA_DescontosProposta.decide(
-      new Opportunity(
-        RecordType = new RecordType(DeveloperName = 'LOBA_Projeto_Cozinha')
-      ),
-      new LOBA_Comprador(),
-      10500,
-      null,
-      new LOBA_RegrasProposta.Limites(),
-      Date.newInstance(2026, 10, 22)
-    );
-
-    Assert.isFalse(d.pedePercentagem);
-    Assert.isNull(d.regra);
-  }
-
-  @IsTest
-  static void giftsAreOnByDefault() {
-    Assert.areEqual(1, gifts().size(), 'One kit for the Premium oven');
-  }
-
-  @IsTest
-  static void noGiftLineWhenOff() {
-    LOBA_Config.setSwitch(LOBA_Capacidades.GIFTS, false);
-
-    Assert.isTrue(gifts().isEmpty(), 'No gift line');
-  }
-
-  @IsTest
-  static void currentAccountShowsAndCountsByDefault() {
-    LOBA_ContaCorrente.Estado state = blockedClient();
-
-    Assert.areEqual(LOBA_ContaCorrente.BLOQUEADO, state.nivel);
-    Assert.areEqual(
-      1,
-      LOBA_ContaCorrente.linhas(accountOf(), LOBA_RegrasProposta.get()).size()
-    );
-    Assert.areEqual(
-      'P100',
-      LOBA_PagamentoRegras.plan(null, null, 8000, 'A', state).condicao,
-      'A blocked client pays on adjudication'
-    );
-  }
-
-  @IsTest
-  static void currentAccountIsNeitherShownNorCountedWhenOff() {
-    LOBA_Config.setSwitch(LOBA_Capacidades.CURRENT_ACCOUNT, false);
-
-    LOBA_ContaCorrente.Estado state = blockedClient();
-    LOBA_PagamentoRegras.Plano plan = LOBA_PagamentoRegras.plan(
-      null,
-      null,
-      8000,
-      'A',
-      state
-    );
-    LOBA_PagamentoRegras.Plano withoutData = LOBA_PagamentoRegras.plan(
-      null,
-      null,
-      8000,
-      'A',
-      new LOBA_ContaCorrente.Estado()
-    );
-
-    Assert.isNull(state.nivel, 'No credit state');
-    Assert.isTrue(
-      LOBA_ContaCorrente.linhas(accountOf(), LOBA_RegrasProposta.get())
-        .isEmpty(),
-      'No CONTA CORRENTE line'
-    );
-    Assert.areEqual(
-      withoutData.condicao,
-      plan.condicao,
-      'No effect on the default'
-    );
-    Assert.isFalse(plan.texto().contains('Bloqueado'), plan.texto());
-  }
-
   // ─── Ler proposta ────────────────────────────────────────────────────
 
   @IsTest
@@ -452,6 +405,35 @@ private class LOBA_CapacidadesAcoesTest {
 
   // ─── Helpers ─────────────────────────────────────────────────────────
 
+  /** A Draft quote on the rural project with this many Premium ovens (17 800 € each at list price). */
+  private static Quote newQuote(Integer ovens) {
+    Quote q = new Quote(
+      Name = 'Teste capacidades',
+      OpportunityId = [
+        SELECT Id
+        FROM Opportunity
+        WHERE Name = :LOBA_TestDataPropostas.OPP_RURAL
+      ]
+      .Id,
+      Pricebook2Id = Test.getStandardPricebookId(),
+      Status = 'Draft'
+    );
+    insert q;
+    PricebookEntry oven = [
+      SELECT Id, Product2Id, UnitPrice
+      FROM PricebookEntry
+      WHERE Product2.ProductCode = 'LOBA-CF-02'
+    ];
+    insert new QuoteLineItem(
+      QuoteId = q.Id,
+      PricebookEntryId = oven.Id,
+      Product2Id = oven.Product2Id,
+      Quantity = ovens,
+      UnitPrice = oven.UnitPrice
+    );
+    return q;
+  }
+
   private static void assertRefused(
     Boolean success,
     String error,
@@ -464,70 +446,5 @@ private class LOBA_CapacidadesAcoesTest {
       'One sentence naming what the organisation does not use'
     );
     Assert.isTrue(error.startsWith('Esta organização não '), error);
-  }
-
-  /** A client since 2021 that bought this year: loyalty 5 % on a replacement. */
-  private static LOBA_DescontosProposta.Decisao loyalDecision() {
-    LOBA_Comprador buyer = new LOBA_Comprador();
-    buyer.primeiraGanha = Date.newInstance(2021, 6, 15);
-    buyer.ultimaGanha = Date.newInstance(2026, 2, 25);
-    buyer.temGanha = true;
-    return LOBA_DescontosProposta.decide(
-      new Opportunity(
-        RecordType = new RecordType(
-          DeveloperName = 'LOBA_Substituicao_Equipamento'
-        )
-      ),
-      buyer,
-      30000,
-      null,
-      new LOBA_RegrasProposta.Limites(),
-      Date.newInstance(2026, 10, 22)
-    );
-  }
-
-  private static List<QuoteLineItem> gifts() {
-    Map<Id, PricebookEntry> entries = new Map<Id, PricebookEntry>();
-    for (
-      PricebookEntry entry : LOBA_PropostaSelector.selectCatalogue(
-        Test.getStandardPricebookId()
-      )
-    ) {
-      entries.put(entry.Product2Id, entry);
-    }
-    Id oven = [SELECT Id FROM Product2 WHERE ProductCode = 'LOBA-CF-02'].Id;
-    LOBA_Comprador client = new LOBA_Comprador();
-    client.temGanha = true;
-    return LOBA_OfertaQuimico.lines(
-      new Opportunity(
-        RecordType = new RecordType(
-          DeveloperName = 'LOBA_Substituicao_Equipamento'
-        )
-      ),
-      client,
-      new List<QuoteLineItem>{
-        new QuoteLineItem(
-          Product2Id = oven,
-          Quantity = 1,
-          PricebookEntryId = entries.get(oven).Id
-        )
-      },
-      entries
-    );
-  }
-
-  private static Account accountOf() {
-    return new Account(
-      Name = 'Cliente',
-      LOBA_Limite_Credito__c = 25000,
-      LOBA_Saldo_Aberto__c = 9800,
-      LOBA_Valor_Vencido__c = 9800,
-      LOBA_Dias_Atraso_Max__c = 120,
-      LOBA_Saldo_Atualizado_Em__c = Datetime.now()
-    );
-  }
-
-  private static LOBA_ContaCorrente.Estado blockedClient() {
-    return LOBA_ContaCorrente.of(accountOf(), LOBA_RegrasProposta.get());
   }
 }

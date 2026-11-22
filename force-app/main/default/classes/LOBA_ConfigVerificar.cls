@@ -269,6 +269,18 @@ public with sharing class LOBA_ConfigVerificar {
 
   /** A capability record that names no capability switches nothing: the part it meant to turn off stays on. */
   private static void checkCapabilities(List<String> found) {
+    // Products are proposed from validated needs: with the needs off nothing can be saved to propose them from.
+    if (
+      !LOBA_Capacidades.isOn(LOBA_Capacidades.NEEDS) &&
+      LOBA_Capacidades.isOn(LOBA_Capacidades.PRODUCTS)
+    ) {
+      found.add(
+        LOBA_Capacidades.NEEDS +
+          ': com as necessidades desligadas não há necessidades validadas, e sem elas não se propõem produtos; desliga também ' +
+          LOBA_Capacidades.PRODUCTS +
+          '.'
+      );
+    }
     for (String name : LOBA_Config.switchKeys()) {
       if (!LOBA_Capacidades.isKnown(name)) {
         found.add(

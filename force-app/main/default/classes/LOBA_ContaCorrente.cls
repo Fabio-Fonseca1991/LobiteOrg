@@ -3,7 +3,7 @@
  * payment rules read. The legal entity owes the money: the Conta-mãe when the account has one, otherwise the
  * account itself. No SOQL: callers read FIELDS. The formula Account.LOBA_Estado_Credito__c shows the same state to
  * people; the thresholds of both come from LOBA_Regra_Proposta__mdt.Padrao. With the capability Conta_Corrente off
- * (LOBA_Capacidades) of returns a state without data and linhas no line.
+ * (LOBA_Capacidades) `of` returns a state without data and `linhas` returns no line.
  */
 public with sharing class LOBA_ContaCorrente {
   public static final String OK = 'OK';
