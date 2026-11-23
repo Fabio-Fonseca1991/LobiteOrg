@@ -51,20 +51,23 @@ After a read, «sim» goes to the owner of that step's write, decided by state, 
 
 ### The yes key (2026-11-23)
 
-The first conversation round on the router showed that the turn gates are not enough: with one short-answer route for «confirmação, recusa, número…», the model alone decided what a yes is. A «não» after the summary still created the quote (`canc-proposta`) and registered the client's acceptance (`canc-resposta-depois-sim`), where v30 refuses; «OK, grava as da Telepizza Braga» saved the deal on the table (`deal-outra-nomeada`, v30 too); and an «OK» after another question in the same subagent saved the products (`assunto-produtos`, v30 too).
+The turn gates were not enough. The conversation rounds of 23 November showed that neither model can be the judge of a yes:
 
-Now a save of a preview needs two keys, and the model holds only the second:
+| Judge                                                                        | What it did                                                                                                                                                                                                                                                                   |
+| ---------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| The subagent's model (one short-answer route, as designed above)             | Created the quote and registered the client's acceptance after a «não» (`canc-proposta`, `canc-resposta-depois-sim`), where v30 refuses; saved the deal on the table after «OK, grava as da Telepizza Braga»; saved the products after an «OK» that followed another question |
+| The classifier (a route for a plain yes through a hop that stamped the turn) | Read «obrigado» as a confirmation, and the answer was saved; sent a plain «sim» to the ordinary route, the save was missing and two turns later the model said it was registered                                                                                              |
 
-- **The router reads the message as a plain yes.** The short-answer route is three routes, offered under the same condition as before:
-  - `confirmar_propostas` (a plain yes, nothing else) goes to the hop `confirmacao`, whose `before_reasoning` sets `confirmado_turno = turno + 1` and transitions to `propostas`. It never answers.
-  - `recusar_propostas` (a plain no) goes to `recusa`, a subagent with no tools: nothing can be saved in that turn.
-  - `responder_propostas` (a number, a percentage, a correction, the client's reason) goes to `propostas` without the stamp.
+So no model decides it:
+
+- **Only a word-for-word yes unlocks a save.** `propostas` sets `confirmado_turno = turno` in `before_reasoning` when `@system_variables.user_input` is exactly one of 74 short confirmations («sim», «OK», «confirmo», «pode ser», «sim, regista»…, with the usual capitals and punctuation). The router has no part in it.
 - **The save exists only in that turn, right after its preview.** The seven saves of a preview (`guardar_necessidades`, `gravar_produtos`, `criar_proposta`, `registar_resposta`, `registar_pagamento`, `mudar_fase`, `resumir_reunioes`) carry `<preview>_turno + 1 == turno and confirmado_turno == turno`. The four that compared with `<` now expire like the others.
+- **The script runs the save, not the model.** With a correct «sim» and the save tool at hand, the model twice answered «gravado» without calling it (`w-conf-reunioes`, `w-conf-apresentei`). So the seven save tools left the model's list: every preview tool names what is on the table (`gravar_pendente`), and with the yes key `before_reasoning` runs that save with the inputs, the gate and the state changes the tool had, and keeps its message (`gravado_resultado`), which the instructions show before the next step. The model has 7 tools fewer and no way to claim a save it did not make: without that message, nothing was saved.
+- **A plain no goes to `recusa`**, a subagent with no tools (route `recusar_propostas`, offered under the same condition as `confirmar_propostas`): the reply says nothing was saved, and the preview expires with the turn.
+- **Any other wording finds no save**: the instructions tell the model to run the preview tool again and end with «Diz só OK para gravar.» The cost is one more turn for a yes said in other words; the gain is that a «não», an «obrigado», another deal or another subject can never save.
+- **A summary to save ends with a yes/no request**, never with alternatives («… ou queres acrescentar alguma nota?»).
 
-- **A word-for-word yes needs no classifier.** The classifier once sent a plain «sim» to the ordinary route (`w-conf-apresentei`: 17 of 18 yes turns went right): the save was missing and, two turns later, the model said the answer was registered. So `propostas` sets `confirmado_turno` itself in `before_reasoning` when `@system_variables.user_input` is exactly «sim», «ok», «confirmo», «pode ser», «avança», «isso», «certo» or «claro» (with the usual capitals and full stop). Longer forms («sim, regista») still depend on `confirmar_propostas`. A reminder shown only on turns without the key was tried and removed: it made the model skip a direct «valida a proposta».
-- **A summary to save ends with a yes/no request**, never with alternatives («… ou queres acrescentar alguma nota?»): a «sim» to a question with two halves is what the classifier misread.
-
-A message that names another deal or another subject is not a plain yes, so it takes an ordinary route and finds no save. When the classifier misreads a real yes, the save is missing, never wrong: the instructions tell the model to show the summary again and ask for the OK. `validar_proposta`, `submeter_aprovacao`, `retirar_aprovacao` and `gerar_pdf` keep their gates: the rep also asks for them directly («valida a proposta»), and a no to their question reaches `recusa` like any other.
+`validar_proposta`, `submeter_aprovacao`, `retirar_aprovacao` and `gerar_pdf` keep their gates: the rep also asks for them directly («valida a proposta»), and a no to their question reaches `recusa` like any other. Tried and removed: a reminder shown only on turns without the key (it made the model skip a direct «valida a proposta»).
 
 ## Chains
 
