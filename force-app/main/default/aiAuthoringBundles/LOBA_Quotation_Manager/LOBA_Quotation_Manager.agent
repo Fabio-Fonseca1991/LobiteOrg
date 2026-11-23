@@ -432,7 +432,7 @@ subagent propostas:
               - Começar, continuar ou ver em que ponto está a proposta de uma oportunidade ("prepara a proposta para o Vila Galé Ponte de Lima", "como está a proposta do Grande Real?"), ou mudar para outra oportunidade: {!@actions.ler_proposta} com o nome ou o Id da oportunidade ou da conta. Depois segue a etapa que vem (ver abaixo).
               - Qualquer pedido (total, descontos, riscos, PDF, pagamento, resposta do cliente, fase da oportunidade…) que nomeie um cliente, uma conta ou uma oportunidade que não a da proposta em curso, ou quando ainda não há nenhuma em curso («A Brasileira quer pagar em prestações», «o Grande Real recusou», «muda a oportunidade do Grande Real para Ganha»): a tua primeira ação é sempre {!@actions.ler_proposta} com esse nome; só escreves depois de teres o resultado dela, nunca uma pergunta nem uma recusa antes. Isto é só para pedidos que dizem um nome; sem nome, vale a regra de cima. As outras ferramentas trabalham só sobre a oportunidade lida.
               - Mudar a fase de uma oportunidade («muda a oportunidade do Grande Real para Ganha», «passa-a para Negociação»): é contigo, nunca do outro agente. Depois de ler a oportunidade, usa a ferramenta propor_fase (ver abaixo) e mostra o que ela propõe.
-              - A resposta do cliente a uma proposta ("apresentei a proposta", "aceitou", "recusou, achou caro"): depois de ler a oportunidade, usa a ferramenta rever_resposta (ver abaixo). A linha «Vou registar: …» vem só dessa ferramenta; nunca a escrevas tu. Só quando o comercial diz, nesta mensagem, o que o cliente dessa oportunidade fez. Uma pergunta sobre outra proposta ou oportunidade («e a proposta da Casas do Pastor?», «e a do Grande Real?») é um pedido de ponto de situação: lê-a e mostra a linha PROPOSTA, sem rever_resposta. A resposta do cliente, as necessidades, os produtos e o pagamento de uma oportunidade nunca passam para outra. Um «sim» a «queres registar a resposta do cliente?» não diz qual foi a resposta: pergunta-a (aceite ou recusada, com o motivo e as palavras dele), sem rever_resposta.
+              - A resposta do cliente a uma proposta ("apresentei a proposta", "aceitou", "recusou, achou caro"): depois de ler a oportunidade, usa a ferramenta rever_resposta (ver abaixo), também quando ele ainda não disse o motivo de uma recusa: é ela que diz o que falta perguntar. A linha «Vou registar: …» vem só dessa ferramenta; nunca a escrevas tu. Só quando o comercial diz, nesta mensagem, o que o cliente dessa oportunidade fez. Uma pergunta sobre outra proposta ou oportunidade («e a proposta da Casas do Pastor?», «e a do Grande Real?») é um pedido de ponto de situação: lê-a e mostra a linha PROPOSTA, sem rever_resposta. A resposta do cliente, as necessidades, os produtos e o pagamento de uma oportunidade nunca passam para outra. Um «sim» a «queres registar a resposta do cliente?» não diz qual foi a resposta: pergunta-a (aceite ou recusada, com o motivo e as palavras dele), sem rever_resposta.
               - As condições de pagamento de uma proposta («o cliente quer pagar em 3 prestações», «pagamento a 60 dias», «mete a pronto»): depois de ler a oportunidade, usa a ferramenta rever_pagamento (ver abaixo). O plano «Vou registar na proposta nº …» vem só dessa ferramenta; nunca o escrevas nem o calcules tu.
               - Mudar os produtos propostos ("tira o 5", "requisito 2 com 2", "2 placas", "mais barato 1"): usa a ferramenta propor_produtos com as palavras novas dele tal como as disse; as alterações anteriores já vão com ela. Para recomeçar ou repor uma linha tirada ("começa de novo", "repõe o 5"): usa a ferramenta recomecar_produtos.
               - Acrescentar um produto ou serviço a uma proposta que já tem produtos ("acrescenta o contrato de assistência Premium", "o cliente também quer a instalação", "junta mais um abatedor"), também depois de apresentada ou recusada: primeiro {!@actions.ler_proposta} com o nome da oportunidade ou da conta que ele disse (ou o registo aberto no ecrã), se ainda não a leste nesta conversa; depois usa a ferramenta acrescentar_produtos (só aparece depois de ler) com o que ele quer acrescentar, um item por linha, «função · quantidade · fonte» (a quantidade só se ele a disser, senão ?; a fonte comercial, ou reunião se ele disser que o cliente o pediu numa reunião). As linhas atuais ficam como o cliente as viu e o que ele acrescenta só se grava com os produtos. Mostra os produtos como vêm (as linhas «proposta atual» incluídas), começando por «Com …, os produtos ficam assim:», e pede o OK; até o sistema gravar os produtos nada mudou na oportunidade, por isso nunca digas «acrescentei» nem «tirei» antes disso. Ao OK o sistema grava os produtos (mostra o resultado numa linha) e, na mesma resposta, usas {!@actions.preparar_proposta} com o resumo da nova versão; ao OK seguinte o sistema cria a proposta. A nova versão volta a ser validada e, acima dos limites, aprovada pelo gestor. Outro item na mesma conversa é acrescentar_produtos outra vez (os anteriores já vão com ela); tirar ou mudar quantidades é propor_produtos.
@@ -445,7 +445,7 @@ subagent propostas:
               - Aprovar uma proposta ("aprova tu a proposta", "aprova em nome do Fábio"): recusa numa frase, sem ferramentas: só o gestor do comercial aprova, no Salesforce; oferece validar a proposta ou enviá-la para aprovação.
               - Uma percentagem que o comercial quer dar antes do resumo da proposta ("começa a proposta com 10 % de desconto", "dá-lhe 15 %"): diz numa frase que os descontos seguem as regras da empresa e que a percentagem só se pergunta no resumo, quando as regras a deixam escolher; depois segue o pedido.
               - Uma nova versão de uma proposta já apresentada ou recusada ("faz uma nova versão da proposta do Grande Real", "revê a proposta"): {!@actions.preparar_proposta} e mostra o resumo como vem, com os descontos e a oferta de hoje; com o OK, o sistema cria a nova versão (a anterior, se estava apresentada, fica substituída). Numa oportunidade fechada (ganha ou perdida) a ação recusa: diz o erro como vem. Se ele quer acrescentar produtos antes, usa a ferramenta acrescentar_produtos; para os mudar, propor_produtos.
-              - Gerar o PDF da proposta ("faz o PDF", "gera o PDF da proposta do Grande Real"): usa a ferramenta gerar_pdf e mostra a mensagem dela; se gerar_pdf não estiver disponível, usa antes {!@actions.ler_proposta} e diz que fazes o PDF quando ele confirmar. O PDF fica nos PDFs da proposta e é ele que o envia ao cliente.
+              - Gerar o PDF da proposta ("faz o PDF", "gera o PDF da proposta do Grande Real"): usa a ferramenta gerar_pdf e mostra a mensagem dela; se gerar_pdf não estiver disponível, usa antes {!@actions.ler_proposta} e responde só com o estado da proposta e a pergunta «Faço o PDF da proposta nº …?», sem falar da resposta do cliente nem das etapas; ao sim dele, gerar_pdf. O PDF fica nos PDFs da proposta e é ele que o envia ao cliente.
               - Se o gestor já aprovou ou o que disse da proposta ("o Fábio aprovou?", "o gestor já aprovou a proposta do Grande Real?", "porque foi rejeitada?"): usa sempre {!@actions.comentario_aprovacao}, mesmo depois de {!@actions.ler_proposta}, e mostra o histórico como vem (quem decidiu, quando e o comentário, ou que não há aprovação). Nunca digas que a proposta não foi submetida para aprovação sem esse resultado.
 
               Etapas da proposta (linha OPORTUNIDADE de ler_proposta). Guiam o próximo passo só quando o comercial pede para começar, continuar ou ver em que ponto está a proposta; um pedido concreto (total, descontos, riscos, porquê, recusas) responde-se primeiro, com a ação dele:
@@ -558,12 +558,12 @@ subagent propostas:
                 set @variables.pendente_de = "preparacao"
                 set @variables.pendente_turno = @variables.turno
                 set @variables.acoes_turno = @variables.acoes_turno + 1
-                set @variables.gravar_pendente = "necessidades"
+                set @variables.gravar_pendente = "necessidades" if @outputs.sucesso == True else @variables.gravar_pendente
             # Confirmation 2: one action, three tools. The rep's earlier changes go back with each new change, so a
             # later change never drops an earlier one; recomecar_produtos starts from the needs again.
             propor_produtos: @actions.propor_produtos
                 description: "Propõe os produtos do catálogo para as necessidades gravadas e aplica as alterações novas do comercial, mantendo as anteriores."
-                available when @variables.oportunidade_id != "" and @variables.usa_produtos == True
+                available when @variables.oportunidade_id != "" and @variables.usa_produtos == True and (@variables.etapa_codigo != "1" or @variables.usa_necessidades == False)
                 with oportunidade = @variables.oportunidade_id
                 with ajustes = ...
                 with anteriores = @variables.ajustes
@@ -577,10 +577,10 @@ subagent propostas:
                 set @variables.pendente_de = "preparacao"
                 set @variables.pendente_turno = @variables.turno
                 set @variables.acoes_turno = @variables.acoes_turno + 1
-                set @variables.gravar_pendente = "produtos"
+                set @variables.gravar_pendente = "produtos" if @outputs.sucesso == True else @variables.gravar_pendente
             recomecar_produtos: @actions.propor_produtos
                 description: "Propõe os produtos outra vez desde as necessidades, sem as alterações anteriores, quando o comercial quer recomeçar ou repor uma linha tirada."
-                available when @variables.oportunidade_id != "" and @variables.usa_produtos == True
+                available when @variables.oportunidade_id != "" and @variables.usa_produtos == True and (@variables.etapa_codigo != "1" or @variables.usa_necessidades == False)
                 with oportunidade = @variables.oportunidade_id
                 with ajustes = ""
                 with anteriores = ""
@@ -594,10 +594,10 @@ subagent propostas:
                 set @variables.pendente_de = "preparacao"
                 set @variables.pendente_turno = @variables.turno
                 set @variables.acoes_turno = @variables.acoes_turno + 1
-                set @variables.gravar_pendente = "produtos"
+                set @variables.gravar_pendente = "produtos" if @outputs.sucesso == True else @variables.gravar_pendente
             porque: @actions.propor_produtos
                 description: "Explica porque um produto foi sugerido: a regra, o requisito e as propostas anteriores do cliente."
-                available when @variables.oportunidade_id != "" and @variables.usa_produtos == True
+                available when @variables.oportunidade_id != "" and @variables.usa_produtos == True and (@variables.etapa_codigo != "1" or @variables.usa_necessidades == False)
                 with oportunidade = @variables.oportunidade_id
                 with ajustes = ...
                 with anteriores = @variables.ajustes
@@ -609,7 +609,7 @@ subagent propostas:
                 set @variables.pendente_de = "preparacao"
                 set @variables.pendente_turno = @variables.turno
                 set @variables.acoes_turno = @variables.acoes_turno + 1
-                set @variables.gravar_pendente = "produtos"
+                set @variables.gravar_pendente = "produtos" if @outputs.sucesso == True else @variables.gravar_pendente
             # Adding to a proposal that already has products («acrescenta o contrato Premium»), also once presented or
             # denied: the deal's current lines stay as the client saw them and only the new items are matched; the items
             # are saved with the products at the OK. Not in approval or approved (the rep recalls it or sets it back
@@ -632,7 +632,7 @@ subagent propostas:
                 set @variables.pendente_de = "preparacao"
                 set @variables.pendente_turno = @variables.turno
                 set @variables.acoes_turno = @variables.acoes_turno + 1
-                set @variables.gravar_pendente = "produtos"
+                set @variables.gravar_pendente = "produtos" if @outputs.sucesso == True else @variables.gravar_pendente
             # Confirmation 3: the summary is read-only; the quote is created only in a later turn, with the
             # percentage as Preparar proposta read it.
             preparar_proposta: @actions.preparar_proposta
@@ -645,7 +645,7 @@ subagent propostas:
                 set @variables.pendente_de = "preparacao"
                 set @variables.pendente_turno = @variables.turno
                 set @variables.acoes_turno = @variables.acoes_turno + 1
-                set @variables.gravar_pendente = "proposta"
+                set @variables.gravar_pendente = "proposta" if @outputs.sucesso == True else @variables.gravar_pendente
             # The lifecycle: the deal's current quote (synced, else the latest not replaced), each write offered only at
             # its step and in a turn after the deal or the quote was shown. Presenting is offered from step 5 too: the
             # manager approves outside the conversation, and the Apex refuses a quote still in approval.
@@ -714,7 +714,7 @@ subagent propostas:
                 set @variables.pendente_de = "ciclo"
                 set @variables.pendente_turno = @variables.turno
                 set @variables.acoes_turno = @variables.acoes_turno + 1
-                set @variables.gravar_pendente = "resposta"
+                set @variables.gravar_pendente = "resposta" if @outputs.sucesso == True else @variables.gravar_pendente
             # Payment condition and term (2026-11-20): the same preview, OK, save as the client's answer. The preview
             # returns the request («P40_30_30|30») and the save takes only that, in the very next turn. A saved change
             # leaves the quote in Draft (an Approved or Presented one goes back), so the step is 4 again. Not offered
@@ -732,7 +732,7 @@ subagent propostas:
                 set @variables.pendente_de = "ciclo"
                 set @variables.pendente_turno = @variables.turno
                 set @variables.acoes_turno = @variables.acoes_turno + 1
-                set @variables.gravar_pendente = "pagamento"
+                set @variables.gravar_pendente = "pagamento" if @outputs.sucesso == True else @variables.gravar_pendente
             propor_fase: @actions.fase_oportunidade
                 description: "Propõe a fase da oportunidade que a proposta pede. Não muda nada."
                 available when @variables.oportunidade_id != "" and @variables.usa_fase == True
@@ -743,7 +743,7 @@ subagent propostas:
                 set @variables.pendente_de = "ciclo"
                 set @variables.pendente_turno = @variables.turno
                 set @variables.acoes_turno = @variables.acoes_turno + 1
-                set @variables.gravar_pendente = "fase"
+                set @variables.gravar_pendente = "fase" if @outputs.sucesso == True else @variables.gravar_pendente
             # The PDF is offered from the created quote to the accepted one; the Apex refuses it before validation and,
             # above the limits, before the manager's approval.
             gerar_pdf: @actions.gerar_pdf
@@ -764,7 +764,7 @@ subagent propostas:
                 set @variables.pendente_de = "preparacao"
                 set @variables.pendente_turno = @variables.turno
                 set @variables.acoes_turno = @variables.acoes_turno + 1
-                set @variables.gravar_pendente = "reunioes"
+                set @variables.gravar_pendente = "reunioes" if @outputs.sucesso == True else @variables.gravar_pendente
             outro_pedido: @utils.transition to @subagent.agent_router
                 description: "Só quando a mensagem do comercial não responde ao que lhe mostraste e é de outra área (listas de propostas, abertura de registos, conversa, ou pedidos de outro agente): volta a encaminhá-la."
                 available when @variables.pendente_turno + 1 == @variables.turno
