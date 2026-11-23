@@ -23,6 +23,8 @@
         <members>LOBA_CozinhaTotais</members>
         <members>LOBA_CriarProposta</members>
         <members>LOBA_CriarPropostaTest</members>
+        <members>LOBA_DecisaoAprovacao</members>
+        <members>LOBA_DecisaoAprovacaoTest</members>
         <members>LOBA_DescontosProposta</members>
         <members>LOBA_DescontosPropostaTest</members>
         <members>LOBA_EstadoProposta</members>
@@ -226,6 +228,7 @@
         <name>CustomPermission</name>
     </types>
     <types>
+        <members>LOBA_Proposta_Decisao</members>
         <members>LOBA_Proposta_Pdf</members>
         <name>CustomNotificationType</name>
     </types>

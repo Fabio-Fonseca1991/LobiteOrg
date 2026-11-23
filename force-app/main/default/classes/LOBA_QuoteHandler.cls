@@ -15,6 +15,7 @@
  * - Validating stamps who and when (the rep may tick Validada, never these two); clearing it clears them. A Draft
  *   that needs no approval is Approved when validated (without Aprovada: no manager approved it).
  * - Every change that touches the denied history refreshes the deal's and the establishment's summaries.
+ * - The manager's approval or rejection of a quote in approval rings the rep's bell (LOBA_DecisaoAprovacao).
  * Field changes on the saved quote are made in before update; the line case updates its quotes as system, since the
  * rep may not edit the validation and approval fields.
  */
@@ -83,6 +84,7 @@ public with sharing class LOBA_QuoteHandler {
           }
         }
         LOBA_ResumoPropostas.refresh(opportunitiesOf(changed));
+        LOBA_DecisaoAprovacao.avisar(news, olds);
       }
       when AFTER_DELETE {
         LOBA_ResumoPropostas.refresh(opportunitiesOf(olds.values()));
