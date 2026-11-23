@@ -64,8 +64,8 @@ public with sharing class LOBA_DecisaoAprovacao {
     List<Aviso> decided = new List<Aviso>();
     for (Quote q : news) {
       String decision = decisao(olds.get(q.Id), q, UserInfo.getUserId());
-      if (decision != null && told.add(q.Id + decision)) {
-        decided.add(aviso(q, decision));
+      if (decision != null && told.add(String.valueOf(q.Id) + decision)) {
+        decided.add(bellFor(q, decision));
       }
     }
     if (decided.isEmpty()) {
@@ -75,7 +75,8 @@ public with sharing class LOBA_DecisaoAprovacao {
     enviar(decided);
   }
 
-  private static Aviso aviso(Quote q, String decision) {
+  /** Not «aviso»: Apex names ignore case, and the class is Aviso. */
+  private static Aviso bellFor(Quote q, String decision) {
     Aviso bell = new Aviso();
     bell.destinatario = q.OwnerId;
     bell.propostaId = q.Id;
