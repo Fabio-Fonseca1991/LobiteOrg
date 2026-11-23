@@ -125,6 +125,59 @@ private class LOBA_RegistarConsumoIATest {
   }
 
   @IsTest
+  static void stampsTheVersionOfTheAgentThatIsLive() {
+    User user = [SELECT Id FROM User WHERE Alias = 'aicons' LIMIT 1];
+    LOBA_RegistarConsumoIA.versionOverride = '31';
+    System.runAs(user) {
+      LOBA_RegistarConsumoIA.Request request = new LOBA_RegistarConsumoIA.Request();
+      request.turnNumber = 1;
+      request.observedActionCount = 0;
+
+      Test.startTest();
+      LOBA_RegistarConsumoIA.recordTurns(
+        new List<LOBA_RegistarConsumoIA.Request>{ request }
+      );
+      Test.stopTest();
+
+      System.assertEquals(
+        '31',
+        [SELECT LOBA_Agent_Version__c FROM LOBA_AI_Consumption__c LIMIT 1]
+        .LOBA_Agent_Version__c,
+        'The version comes from the agent, not from a constant in the class'
+      );
+    }
+  }
+
+  @IsTest
+  static void stampsAVersionWhenTheRepCannotReadTheAgentSetup() {
+    User user = [SELECT Id FROM User WHERE Alias = 'aicons' LIMIT 1];
+    System.runAs(user) {
+      LOBA_RegistarConsumoIA.Request request = new LOBA_RegistarConsumoIA.Request();
+      request.turnNumber = 1;
+      request.observedActionCount = 0;
+
+      Test.startTest();
+      LOBA_RegistarConsumoIA.Response response = LOBA_RegistarConsumoIA.recordTurns(
+        new List<LOBA_RegistarConsumoIA.Request>{ request }
+      )[0];
+      Test.stopTest();
+
+      System.assertEquals(
+        true,
+        response.recorded,
+        'The lookup never blocks the record'
+      );
+      System.assert(
+        String.isNotBlank(
+          [SELECT LOBA_Agent_Version__c FROM LOBA_AI_Consumption__c LIMIT 1]
+          .LOBA_Agent_Version__c
+        ),
+        'The active version, or «?» when the agent has none'
+      );
+    }
+  }
+
+  @IsTest
   static void controllerAggregatesCalculatedEvents() {
     User user = [SELECT Id FROM User WHERE Alias = 'aicons' LIMIT 1];
     System.runAs(user) {

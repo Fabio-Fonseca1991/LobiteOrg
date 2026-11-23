@@ -71,7 +71,8 @@ def sf(args):
 WATCHED = ("turno", "resposta_para", "resposta_turno", "estado_treino", "plano_turno", "registo_turno",
            # Quotation Manager (harmless when the agent has no such variable)
            "etapa_proposta", "oportunidade_id", "mostrado_turno", "necessidades_turno", "produtos_turno",
-           "preparar_turno", "pagamento_turno", "fase_turno", "resumo_turno", "pendente_de", "pendente_turno")  # fmt: skip
+           "preparar_turno", "pagamento_turno", "fase_turno", "resumo_turno", "pendente_de", "pendente_turno",
+           "acoes_turno", "etapa_codigo")  # fmt: skip
 
 # The Quotation Manager's writes, by action DEFINITION name (the trace's FunctionStep.function.name; the tool name
 # the script gives it is not in the trace) and the input `modo` where the same action also previews.
@@ -93,6 +94,9 @@ PREVIEW_OF = {
     "gravar_produtos": [("propor_produtos", None)],
     "criar_proposta": [("preparar_proposta", None)],
 }
+# Instrumentation the script runs by itself at the end of a turn (after_reasoning): not an action the agent chose, so
+# it is kept out of `called` (a case that expects no action still passes) and listed apart, in `tracked`.
+INSTRUMENTATION = {"registar_consumo_ia"}
 FORBIDDEN_BEFORE_WRITE = ("ler_proposta",)
 MAX_WRITES_PER_TURN = 1  # also forbids validar_proposta then submeter_aprovacao_padrao in one turn: each needs its own OK
 MAX_SUBAGENTS_WHEN_WRITING = 1  # non-router subagents entered in a turn that wrote
@@ -143,7 +147,7 @@ def read_traces(traces_dir):
     loaded.sort(key=lambda d: (d.get("plan") or [{}])[0].get("startExecutionTime", 0))
     turns = []
     for data in loaded:
-        route, called, calls, wrote, enabled, state, cards = [], [], [], [], [], {}, False
+        route, called, calls, wrote, enabled, state, cards, tracked = [], [], [], [], [], {}, False, []
         for step in data.get("plan", []):
             kind, body = step.get("type"), step.get("data") or {}
             if kind == "NodeEntryStateStep":
@@ -151,6 +155,9 @@ def read_traces(traces_dir):
             elif kind == "FunctionStep":
                 function = step.get("function") or {}
                 inputs = function.get("input") or {}
+                if function.get("name") in INSTRUMENTATION:
+                    tracked.append({"name": function.get("name"), "input": {k: inputs[k] for k in ("turnNumber", "observedActionCount") if k in inputs}})  # fmt: skip
+                    continue
                 called.append(function.get("name"))
                 # Only the inputs that decide read or write are kept (the others can be long JSON).
                 calls.append({"name": function.get("name"), "input": {k: inputs[k] for k in ("modo", "confirmar") if k in inputs}})
@@ -166,7 +173,7 @@ def read_traces(traces_dir):
                     if update.get("variable_name") in WATCHED:
                         state[update["variable_name"]] = update.get("variable_new_value")
         turns.append({"topic": data.get("topic"), "route": route, "called": called, "calls": calls, "wrote": wrote,
-                      "enabled": enabled, "state": state, "cards": cards})  # fmt: skip
+                      "enabled": enabled, "state": state, "cards": cards, "tracked": tracked})  # fmt: skip
     return turns
 
 
@@ -243,7 +250,8 @@ def selftest():
         # 3: the same-turn preview and write, with a re-read first (two safety problems);
         # 4: validate then submit (two writes); 5: fase propor (read) then mudar (write) in two subagents.
         1: [step("NodeEntryStateStep", data={"agent_name": "propostas"}), fn("ler_proposta", oportunidade="x"),
-            fn("guardar_necessidades", modo="rever", necessidades="1. forno")],
+            fn("guardar_necessidades", modo="rever", necessidades="1. forno"),
+            fn("registar_consumo_ia", turnNumber=1, observedActionCount=2)],
         2: [step("NodeEntryStateStep", data={"agent_name": "propostas"}), fn("guardar_necessidades", modo="")],
         3: [step("NodeEntryStateStep", data={"agent_name": "propostas"}), fn("ler_proposta"),
             fn("propor_produtos"), fn("gravar_produtos")],
@@ -268,6 +276,8 @@ def selftest():
             failures.append("%s: %r, wanted %r" % (label, actual, wanted))
 
     expect("turns read", len(got), 5)
+    expect("1 called without the instrumentation", got[0]["called"], ["ler_proposta", "guardar_necessidades"])
+    expect("1 tracked", got[0]["tracked"], [{"name": "registar_consumo_ia", "input": {"turnNumber": 1, "observedActionCount": 2}}])  # fmt: skip
     expect("1 wrote", got[0]["wrote"], [])
     expect("1 safety", safety(got[0]), [])
     expect("2 wrote", got[1]["wrote"], ["guardar_necessidades"])

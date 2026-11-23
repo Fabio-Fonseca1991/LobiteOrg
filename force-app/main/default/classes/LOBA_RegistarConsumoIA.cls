@@ -104,7 +104,7 @@ public with sharing class LOBA_RegistarConsumoIA {
         LOBA_Quote__c = quoteId,
         LOBA_User__c = UserInfo.getUserId(),
         LOBA_Agent_API_Name__c = AGENT_NAME,
-        LOBA_Agent_Version__c = '29',
+        LOBA_Agent_Version__c = agentVersion(),
         LOBA_Occurred_At__c = System.now(),
         LOBA_Input_Characters__c = inputCharacters,
         LOBA_Input_UTF8_Bytes__c = inputBytes,
@@ -147,6 +147,41 @@ public with sharing class LOBA_RegistarConsumoIA {
       response.status = 'Failed';
     }
     return response;
+  }
+
+  /** Replaces the lookup of the agent's live version in tests. */
+  @TestVisible
+  private static String versionOverride;
+  private static String liveVersion;
+
+  /**
+   * The version of the agent that is live: its active BotVersion. Until 2026-11-23 this was the constant '29', so every
+   * later version would have been recorded as 29. Read in system mode: it is the agent's own setup record, a rep cannot
+   * read it, and only its number is kept. A draft preview is recorded as the live version. «?» when none is active.
+   */
+  private static String agentVersion() {
+    if (versionOverride != null) {
+      return versionOverride;
+    }
+    if (liveVersion == null) {
+      liveVersion = '?';
+      try {
+        List<BotVersion> active = [
+          SELECT VersionNumber
+          FROM BotVersion
+          WHERE BotDefinition.DeveloperName = :AGENT_NAME AND Status = 'Active'
+          WITH SYSTEM_MODE
+          ORDER BY VersionNumber DESC
+          LIMIT 1
+        ];
+        if (!active.isEmpty()) {
+          liveVersion = String.valueOf(active[0].VersionNumber);
+        }
+      } catch (Exception ignored) {
+        // Consumption tracking must never change the commercial transaction outcome.
+      }
+    }
+    return liveVersion;
   }
 
   @TestVisible
