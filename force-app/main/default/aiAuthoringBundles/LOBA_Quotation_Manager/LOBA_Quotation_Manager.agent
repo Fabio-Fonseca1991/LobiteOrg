@@ -214,13 +214,13 @@ start_agent agent_router:
             | Encaminha só o último pedido do comercial. Escolhe exatamente um destino e não respondas ao pedido aqui.
         actions:
             to_propostas: @utils.transition to @subagent.propostas
-                description: "Propostas (Quotes) de uma oportunidade: leitura da oportunidade, do RFP e das reuniões; necessidades, produtos do catálogo, quantidades e porquê de cada produto; descontos, oferta, total, riscos e dúvidas da proposta; rascunho, nova versão e resumo das reuniões; validação, aprovação do gestor, PDF; condições de pagamento, parcelas, prazos e valores a pagar; comunicação pelo comercial da resposta do cliente a uma proposta (apresentação, aceitação ou recusa, com o motivo), para a registar; mudança da fase da oportunidade; etapa e estado de uma proposta."
+                description: "Propostas (Quotes) de uma oportunidade: leitura da oportunidade, do RFP e das reuniões; necessidades, produtos do catálogo, quantidades e porquê de cada produto; descontos, oferta, total, riscos e dúvidas da proposta; rascunho, nova versão e resumo das reuniões; validação, aprovação do gestor, PDF; pagamento de uma proposta ou de um cliente: condições, parcelas, prazos, quanto se paga e quando (adjudicação, entrega, prestações); comunicação pelo comercial da resposta do cliente a uma proposta (apresentação, aceitação ou recusa, com o motivo), para a registar; mudança da fase da oportunidade; etapa e estado de uma proposta."
             to_consultas: @utils.transition to @subagent.consultas
                 description: "Listas de propostas, só para consultar: as propostas do comercial por estado, as de um cliente e as de uma oportunidade, com o histórico delas; abertura de propostas, oportunidades e contas pelo nome; contactos de uma conta."
             to_cumprimento: @utils.transition to @subagent.cumprimento
                 description: "Cumprimentos sem pedido: saudações, agradecimentos, despedidas, quem é o agente e o que sabe fazer."
             to_conversa: @utils.transition to @subagent.conversa
-                description: "Pedidos fora das propostas: perguntas gerais e assuntos alheios à empresa; pedidos de outro agente (risco, probabilidade e alertas de uma oportunidade, planeamento da semana, treino do pitch); pedidos sem assunto claro."
+                description: "Assuntos alheios à empresa, aos seus clientes e às suas propostas (cultura geral, contas de aritmética, o próprio agente); pedidos de outro agente (risco, probabilidade e alertas de uma oportunidade, planeamento da semana, treino do pitch); pedidos sem assunto claro."
             confirmar_propostas: @utils.transition to @subagent.propostas
                 description: "Apenas uma resposta curta ao que o agente acabou de mostrar ou perguntar: confirmação, recusa, número de uma lista, percentagem ou correção de uma linha; sem outra oportunidade nem outro assunto."
                 available when @variables.pendente_turno == @variables.turno and (@variables.pendente_de == "preparacao" or @variables.pendente_de == "ciclo" or @variables.pendente_de == "passo")
