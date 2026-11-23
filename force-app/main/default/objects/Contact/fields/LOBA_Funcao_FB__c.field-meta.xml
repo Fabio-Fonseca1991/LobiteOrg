@@ -3,13 +3,11 @@
     <fullName>LOBA_Funcao_FB__c</fullName>
     <description
   >Persona do role-play e próximo passo (ficha técnica com o chef, preço com compras).</description>
-    <externalId>false</externalId>
     <inlineHelpText
   >O papel desta pessoa na cozinha ou na compra.</inlineHelpText>
     <label>Função</label>
     <required>false</required>
     <trackFeedHistory>false</trackFeedHistory>
-    <trackHistory>false</trackHistory>
     <type>Picklist</type>
     <valueSet>
         <restricted>true</restricted>

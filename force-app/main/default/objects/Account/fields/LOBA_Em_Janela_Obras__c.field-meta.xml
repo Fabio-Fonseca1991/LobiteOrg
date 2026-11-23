@@ -4,11 +4,9 @@
     <defaultValue>false</defaultValue>
     <description
   >Perfil · escrito pelo batch diário (Fase 2), não editar</description>
-    <externalId>false</externalId>
     <inlineHelpText
   >Calculado pelo batch diário: fechado agora ou fecha nos próximos 60 dias.</inlineHelpText>
     <label>Em janela de obras</label>
     <trackFeedHistory>false</trackFeedHistory>
-    <trackHistory>false</trackHistory>
     <type>Checkbox</type>
 </CustomField>

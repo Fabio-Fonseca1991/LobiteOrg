@@ -7,9 +7,9 @@
     <inlineHelpText>Anos de garantia do fabricante.</inlineHelpText>
     <label>Garantia (anos)</label>
     <precision>2</precision>
-    <scale>0</scale>
-    <trackTrending>false</trackTrending>
     <required>false</required>
+    <scale>0</scale>
     <trackHistory>false</trackHistory>
     <type>Number</type>
+    <unique>false</unique>
 </CustomField>

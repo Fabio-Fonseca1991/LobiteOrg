@@ -3,11 +3,10 @@
     <fullName>LOBA_Desconto_Comercial__c</fullName>
     <description
   >Passo 7 · Na primeira compra de um cliente novo, a percentagem que o comercial escolheu (0 a 10).</description>
-    <externalId>false</externalId>
     <label>Desconto escolhido pelo comercial</label>
     <precision>3</precision>
     <required>false</required>
-    <trackHistory>false</trackHistory>
     <scale>0</scale>
+    <trackHistory>false</trackHistory>
     <type>Percent</type>
 </CustomField>

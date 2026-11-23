@@ -7,10 +7,10 @@
   >Área útil da cozinha em m². Risco de espaço.</inlineHelpText>
     <label>Área da cozinha (m²)</label>
     <precision>5</precision>
-    <scale>0</scale>
-    <trackTrending>false</trackTrending>
     <required>false</required>
+    <scale>0</scale>
     <trackFeedHistory>false</trackFeedHistory>
-    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
     <type>Number</type>
+    <unique>false</unique>
 </CustomField>

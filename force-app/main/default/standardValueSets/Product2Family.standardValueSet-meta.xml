@@ -31,10 +31,4 @@
         <default>false</default>
         <label>Assistência técnica</label>
     </standardValue>
-    <standardValue>
-        <fullName>None</fullName>
-        <default>false</default>
-        <label>None</label>
-        <isActive>false</isActive>
-    </standardValue>
 </StandardValueSet>

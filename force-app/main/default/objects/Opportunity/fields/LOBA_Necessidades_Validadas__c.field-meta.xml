@@ -3,14 +3,12 @@
     <fullName>LOBA_Necessidades_Validadas__c</fullName>
     <description
   >Assistente LOBA · Resumo confirmado pelo comercial, gravado pelo agente (Quotation, fatia A).</description>
-    <externalId>false</externalId>
     <inlineHelpText
   >Resumo das necessidades que o comercial confirmou ao agente.</inlineHelpText>
     <label>Necessidades validadas</label>
     <length>32768</length>
-    <visibleLines>8</visibleLines>
-    <required>false</required>
     <trackFeedHistory>false</trackFeedHistory>
-    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
     <type>LongTextArea</type>
+    <visibleLines>8</visibleLines>
 </CustomField>

@@ -2,16 +2,16 @@
 <CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
     <fullName>LOBA_Precisa_Aprovacao__c</fullName>
     <description
-  >Passo 7 · Total acima do limite ou desconto acima do que o comercial pode dar sozinho (LOBA_Regra_Proposta__mdt.Padrao).</description>
-    <externalId>false</externalId>
-    <inlineHelpText
-  >Acima de 40 000 € ou com mais de 5 % de desconto numa linha, o gestor tem de aprovar.</inlineHelpText>
-    <label>Precisa de aprovação</label>
+  >Passo 7 · Total acima do limite, desconto acima do que o comercial pode dar sozinho (LOBA_Regra_Proposta__mdt.Padrao) ou condições de pagamento que pedem o gestor (LOBA_Pagamento_Exige_Aprovacao__c).</description>
     <formula>OR(
   TotalPrice &gt; $CustomMetadata.LOBA_Regra_Proposta__mdt.Padrao.LOBA_Limite_Aprovacao__c,
-  LOBA_Desconto_Max__c &gt; $CustomMetadata.LOBA_Regra_Proposta__mdt.Padrao.LOBA_Desconto_Sem_Aprovacao__c / 100
+  LOBA_Desconto_Max__c &gt; $CustomMetadata.LOBA_Regra_Proposta__mdt.Padrao.LOBA_Desconto_Sem_Aprovacao__c / 100,
+  LOBA_Pagamento_Exige_Aprovacao__c
 )</formula>
     <formulaTreatBlanksAs>BlankAsZero</formulaTreatBlanksAs>
-    <trackTrending>false</trackTrending>
+    <inlineHelpText
+  >O total, o desconto de uma linha ou as condições de pagamento pedem a aprovação do gestor.</inlineHelpText>
+    <label>Precisa de aprovação</label>
+    <trackHistory>false</trackHistory>
     <type>Checkbox</type>
 </CustomField>

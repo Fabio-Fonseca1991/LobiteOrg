@@ -3,11 +3,10 @@
     <fullName>LOBA_Valor_Recusado__c</fullName>
     <description
   >Estabelecimento · Passo 7 · Soma dos totais dessas propostas. Escrito pelo trigger da Quote.</description>
-    <externalId>false</externalId>
     <label>Valor recusado</label>
     <precision>16</precision>
     <required>false</required>
-    <trackHistory>false</trackHistory>
     <scale>2</scale>
+    <trackFeedHistory>false</trackFeedHistory>
     <type>Currency</type>
 </CustomField>

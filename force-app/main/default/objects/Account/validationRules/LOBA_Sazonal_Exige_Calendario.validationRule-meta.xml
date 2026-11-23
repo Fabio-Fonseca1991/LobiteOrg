@@ -6,7 +6,7 @@
   >Se o padrão não for “Todo o ano”, os meses de época alta são obrigatórios.</description>
     <errorConditionFormula>AND(
   NOT(ISBLANK(TEXT(LOBA_Sazonalidade__c))),
-  NOT(ISPICKVAL(LOBA_Sazonalidade__c, "Todo o ano")),
+  NOT(ISPICKVAL(LOBA_Sazonalidade__c, &quot;Todo o ano&quot;)),
   ISBLANK(LOBA_Meses_Epoca_Alta__c)
 )</errorConditionFormula>
     <errorDisplayField>LOBA_Meses_Epoca_Alta__c</errorDisplayField>

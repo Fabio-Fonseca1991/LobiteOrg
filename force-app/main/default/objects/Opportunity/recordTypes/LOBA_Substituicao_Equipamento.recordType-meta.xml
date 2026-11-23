@@ -7,13 +7,66 @@
   >Equipamento avariado ou velho. Ciclo curto; Quotation Manager em versão curta, sem RFP.</description>
     <label>Substituição de equipamento</label>
     <picklistValues>
-        <picklist>LOBA_Energia__c</picklist>
+        <picklist>DeliveryInstallationStatus__c</picklist>
         <values>
-            <fullName>Gas</fullName>
+            <fullName>Completed</fullName>
             <default>false</default>
         </values>
         <values>
+            <fullName>In progress</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Yet to begin</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+    <picklistValues>
+        <picklist>ForecastCategoryName</picklist>
+        <values>
+            <fullName>Best Case</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Closed</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Commit</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Omitted</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Pipeline</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+    <picklistValues>
+        <picklist>LOBA_Duracao_Contrato_Anos__c</picklist>
+        <values>
+            <fullName>1</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>2</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>3</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+    <picklistValues>
+        <picklist>LOBA_Energia__c</picklist>
+        <values>
             <fullName>Eletrica</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Gas</fullName>
             <default>false</default>
         </values>
         <values>
@@ -24,7 +77,19 @@
     <picklistValues>
         <picklist>LOBA_Familia_Substituir__c</picklist>
         <values>
+            <fullName>Assistencia tecnica</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Cafetaria e bar</fullName>
+            <default>false</default>
+        </values>
+        <values>
             <fullName>Confecao</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Consumiveis</fullName>
             <default>false</default>
         </values>
         <values>
@@ -35,23 +100,15 @@
             <fullName>Lavagem</fullName>
             <default>false</default>
         </values>
-        <values>
-            <fullName>Cafetaria e bar</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Consumiveis</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Assistencia tecnica</fullName>
-            <default>false</default>
-        </values>
     </picklistValues>
     <picklistValues>
         <picklist>LOBA_Motivo_Perda__c</picklist>
         <values>
-            <fullName>Preco</fullName>
+            <fullName>Concorrencia</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Eficiencia energetica</fullName>
             <default>false</default>
         </values>
         <values>
@@ -59,11 +116,7 @@
             <default>false</default>
         </values>
         <values>
-            <fullName>Concorrencia</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Eficiencia energetica</fullName>
+            <fullName>Preco</fullName>
             <default>false</default>
         </values>
         <values>
@@ -78,15 +131,15 @@
     <picklistValues>
         <picklist>LOBA_Risco_Nivel__c</picklist>
         <values>
+            <fullName>Alto</fullName>
+            <default>false</default>
+        </values>
+        <values>
             <fullName>Baixo</fullName>
             <default>false</default>
         </values>
         <values>
             <fullName>Medio</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Alto</fullName>
             <default>false</default>
         </values>
     </picklistValues>
@@ -104,15 +157,19 @@
     <picklistValues>
         <picklist>LOBA_Tipo_Servico__c</picklist>
         <values>
-            <fullName>Pequeno-almoco buffet</fullName>
-            <default>false</default>
-        </values>
-        <values>
             <fullName>A la carte</fullName>
             <default>false</default>
         </values>
         <values>
             <fullName>Banquetes e eventos</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Cafetaria e pastelaria</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Pequeno-almoco buffet</fullName>
             <default>false</default>
         </values>
         <values>
@@ -123,19 +180,11 @@
             <fullName>Take-away</fullName>
             <default>false</default>
         </values>
-        <values>
-            <fullName>Cafetaria e pastelaria</fullName>
-            <default>false</default>
-        </values>
     </picklistValues>
     <picklistValues>
         <picklist>LeadSource</picklist>
         <values>
-            <fullName>Web</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Phone Inquiry</fullName>
+            <fullName>Other</fullName>
             <default>false</default>
         </values>
         <values>
@@ -143,11 +192,34 @@
             <default>false</default>
         </values>
         <values>
+            <fullName>Phone Inquiry</fullName>
+            <default>false</default>
+        </values>
+        <values>
             <fullName>Purchased List</fullName>
             <default>false</default>
         </values>
         <values>
-            <fullName>Other</fullName>
+            <fullName>Web</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+    <picklistValues>
+        <picklist>Type</picklist>
+        <values>
+            <fullName>Existing Customer - Downgrade</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Existing Customer - Replacement</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Existing Customer - Upgrade</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>New Customer</fullName>
             <default>false</default>
         </values>
     </picklistValues>

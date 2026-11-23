@@ -3,7 +3,6 @@
     <fullName>LOBA_Gama__c</fullName>
     <description
   >Liga ao Potencial: A aceita Premium e Profissional, B Profissional e Essencial, C Essencial. Vazio = qualquer.</description>
-    <externalId>false</externalId>
     <inlineHelpText
   >Gama do produto. Vazio quando serve qualquer cliente (consumíveis, serviços).</inlineHelpText>
     <label>Gama</label>

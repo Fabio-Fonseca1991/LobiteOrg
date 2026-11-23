@@ -6,9 +6,9 @@
   >Desativada no Passo 7: substituída por LOBA_Apresentar_Exige_Validacao e pelo processo de aprovação.</description>
     <errorConditionFormula>AND(
   OR(
-    ISPICKVAL(Status, "Approved"),
-    ISPICKVAL(Status, "Presented"),
-    ISPICKVAL(Status, "Accepted")
+    ISPICKVAL(Status, &quot;Approved&quot;),
+    ISPICKVAL(Status, &quot;Presented&quot;),
+    ISPICKVAL(Status, &quot;Accepted&quot;)
   ),
   NOT(LOBA_Validada__c)
 )</errorConditionFormula>

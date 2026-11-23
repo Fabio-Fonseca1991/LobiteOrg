@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
     <fullName>LOBA_Validada__c</fullName>
+    <defaultValue>false</defaultValue>
     <description
   >Gravado pela ação Validar proposta (Fase 4). Exigido para Approved, Presented ou Accepted.</description>
-    <externalId>false</externalId>
     <inlineHelpText
   >A proposta foi revista e validada pelo comercial.</inlineHelpText>
     <label>Validada pelo comercial</label>
-    <defaultValue>false</defaultValue>
+    <trackHistory>false</trackHistory>
     <type>Checkbox</type>
 </CustomField>

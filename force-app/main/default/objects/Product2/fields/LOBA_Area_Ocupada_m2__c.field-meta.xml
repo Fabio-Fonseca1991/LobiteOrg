@@ -7,9 +7,9 @@
     <inlineHelpText>Área de chão que o equipamento ocupa.</inlineHelpText>
     <label>Área ocupada (m²)</label>
     <precision>4</precision>
-    <scale>1</scale>
-    <trackTrending>false</trackTrending>
     <required>false</required>
+    <scale>1</scale>
     <trackHistory>false</trackHistory>
     <type>Number</type>
+    <unique>false</unique>
 </CustomField>

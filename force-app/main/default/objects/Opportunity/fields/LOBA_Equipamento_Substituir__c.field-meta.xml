@@ -8,9 +8,9 @@
   >Que equipamento é, que idade tem e o que avariou. Match direto com o catálogo.</inlineHelpText>
     <label>Equipamento a substituir</label>
     <length>255</length>
-    <unique>false</unique>
     <required>false</required>
     <trackFeedHistory>false</trackFeedHistory>
-    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
     <type>Text</type>
+    <unique>false</unique>
 </CustomField>

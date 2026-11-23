@@ -2,13 +2,11 @@
 <CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
     <fullName>LOBA_Categoria__c</fullName>
     <description>Estabelecimento · Tipologia</description>
-    <externalId>false</externalId>
     <inlineHelpText
   >Categoria legal do estabelecimento. Controla os valores de Tipo de estabelecimento.</inlineHelpText>
     <label>Categoria</label>
     <required>false</required>
     <trackFeedHistory>false</trackFeedHistory>
-    <trackHistory>false</trackHistory>
     <type>Picklist</type>
     <valueSet>
         <restricted>true</restricted>
@@ -17,20 +15,16 @@
             <value>
                 <fullName>Empreendimento turistico</fullName>
                 <default>false</default>
-                <description
-        >Registo Nacional de Empreendimentos Turísticos</description>
                 <label>Empreendimento turístico (RNET)</label>
             </value>
             <value>
                 <fullName>Alojamento local</fullName>
                 <default>false</default>
-                <description>Registo Nacional de Alojamento Local</description>
                 <label>Alojamento local (RNAL)</label>
             </value>
             <value>
                 <fullName>Restauracao e bebidas</fullName>
                 <default>false</default>
-                <description>CAE 561 e 563</description>
                 <label>Restauração e bebidas</label>
             </value>
         </valueSetDefinition>

@@ -4,25 +4,24 @@
     <description>Perfil · fórmula; limiares do PDF v3, p. 14</description>
     <externalId>false</externalId>
     <formula>CASE(TEXT(LOBA_Categoria__c),
-"Empreendimento turistico",
+&quot;Empreendimento turistico&quot;,
   IF(OR(LOBA_Num_Quartos__c &gt;= 100,
-        Parent.LOBA_Compras_Centralizadas__c), "A",
-  IF(LOBA_Num_Quartos__c &gt;= 30, "B", "C")),
-"Alojamento local",
-  IF(Parent.LOBA_Num_Unidades__c &gt;= 20, "A",
-  IF(Parent.LOBA_Num_Unidades__c &gt;= 10, "B", "C")),
-"Restauracao e bebidas",
+        Parent.LOBA_Compras_Centralizadas__c), &quot;A&quot;,
+  IF(LOBA_Num_Quartos__c &gt;= 30, &quot;B&quot;, &quot;C&quot;)),
+&quot;Alojamento local&quot;,
+  IF(Parent.LOBA_Num_Unidades__c &gt;= 20, &quot;A&quot;,
+  IF(Parent.LOBA_Num_Unidades__c &gt;= 10, &quot;B&quot;, &quot;C&quot;)),
+&quot;Restauracao e bebidas&quot;,
   IF(OR(Parent.LOBA_Num_Unidades__c &gt;= 5,
-        LOBA_Colaboradores__c &gt;= 50), "A",
+        LOBA_Colaboradores__c &gt;= 50), &quot;A&quot;,
   IF(OR(LOBA_Colaboradores__c &gt;= 10,
-        LOBA_Refeicoes_Dia__c &gt;= 150), "B", "C")),
-"")</formula>
+        LOBA_Refeicoes_Dia__c &gt;= 150), &quot;B&quot;, &quot;C&quot;)),
+&quot;&quot;)</formula>
     <formulaTreatBlanksAs>BlankAsZero</formulaTreatBlanksAs>
     <inlineHelpText
   >A, B ou C, com um critério por categoria. Ordena o pipeline e ajusta a gama sugerida.</inlineHelpText>
     <label>Potencial</label>
-    <trackFeedHistory>false</trackFeedHistory>
-    <trackHistory>false</trackHistory>
-    <trackTrending>false</trackTrending>
+    <required>false</required>
     <type>Text</type>
+    <unique>false</unique>
 </CustomField>

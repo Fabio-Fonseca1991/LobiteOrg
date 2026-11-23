@@ -4,7 +4,11 @@
     <description>Fases de Substituição de equipamento.</description>
     <isActive>true</isActive>
     <values>
-        <fullName>Qualificação</fullName>
+        <fullName>Ganha</fullName>
+        <default>false</default>
+    </values>
+    <values>
+        <fullName>Perdida</fullName>
         <default>false</default>
     </values>
     <values>
@@ -12,11 +16,7 @@
         <default>false</default>
     </values>
     <values>
-        <fullName>Ganha</fullName>
-        <default>false</default>
-    </values>
-    <values>
-        <fullName>Perdida</fullName>
+        <fullName>Qualificação</fullName>
         <default>false</default>
     </values>
 </BusinessProcess>

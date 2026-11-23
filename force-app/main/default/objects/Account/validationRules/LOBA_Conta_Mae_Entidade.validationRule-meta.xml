@@ -4,12 +4,11 @@
     <active>true</active>
     <description
   >A conta-mãe de um Estabelecimento tem de ser uma Entidade; senão o Perfil e o Potencial leem o grupo errado.</description>
-    <errorConditionFormula
-  ><![CDATA[AND(
-  $RecordType.DeveloperName = "LOBA_Estabelecimento",
+    <errorConditionFormula>AND(
+  $RecordType.DeveloperName = &quot;LOBA_Estabelecimento&quot;,
   NOT(ISBLANK(ParentId)),
-  Parent.RecordType.DeveloperName <> "LOBA_Entidade"
-)]]></errorConditionFormula>
+  Parent.RecordType.DeveloperName &lt;&gt; &quot;LOBA_Entidade&quot;
+)</errorConditionFormula>
     <errorDisplayField>ParentId</errorDisplayField>
     <errorMessage
   >A conta-mãe de um estabelecimento tem de ser uma Entidade.</errorMessage>

@@ -3,7 +3,6 @@
     <fullName>LOBA_Tipos_Plausiveis__c</fullName>
     <description
   >Tipos de estabelecimento a que o produto se adequa. Mesmos API names de Account.LOBA_Tipo_Estabelecimento__c.</description>
-    <externalId>false</externalId>
     <inlineHelpText
   >Em que tipos de estabelecimento este produto faz sentido.</inlineHelpText>
     <label>Tipos plausíveis</label>
