@@ -59,6 +59,14 @@ private class LOBA_LerPropostaTest {
 
     Assert.areEqual(LOBA_Capacidades.active(), response.capacidades);
     Assert.areEqual(10, response.capacidades.split(';').size());
+    // One yes/no per capability that owns tools: the agent's script can only compare, not search a list.
+    Assert.isTrue(response.usaNecessidades, 'Needs');
+    Assert.isTrue(response.usaProdutos, 'Products');
+    Assert.isTrue(response.usaPagamento, 'Payment plan');
+    Assert.isTrue(response.usaAprovacao, 'Approval');
+    Assert.isTrue(response.usaPdf, 'PDF');
+    Assert.isTrue(response.usaResumoReunioes, 'Meetings summary');
+    Assert.isTrue(response.usaFase, 'Stage follow-up');
   }
 
   @IsTest
@@ -85,6 +93,13 @@ private class LOBA_LerPropostaTest {
     Assert.isFalse(response.capacidades.contains('Aprovacao'));
     Assert.isFalse(response.capacidades.contains('Pdf'));
     Assert.isTrue(response.capacidades.contains('Necessidades'));
+    Assert.isFalse(
+      response.usaAprovacao,
+      'The script hides the approval tools'
+    );
+    Assert.isFalse(response.usaPdf, 'The script hides the PDF tool');
+    Assert.isTrue(response.usaNecessidades, 'The others stay on');
+    Assert.isTrue(response.usaFase, 'The others stay on');
     Assert.isFalse(response.podeSubmeter, 'No approval in this organisation');
     Assert.areEqual(
       LOBA_Capacidades.refusal(LOBA_Capacidades.APPROVAL),
