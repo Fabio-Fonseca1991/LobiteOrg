@@ -61,6 +61,9 @@ Now a save of a preview needs two keys, and the model holds only the second:
   - `responder_propostas` (a number, a percentage, a correction, the client's reason) goes to `propostas` without the stamp.
 - **The save exists only in that turn, right after its preview.** The seven saves of a preview (`guardar_necessidades`, `gravar_produtos`, `criar_proposta`, `registar_resposta`, `registar_pagamento`, `mudar_fase`, `resumir_reunioes`) carry `<preview>_turno + 1 == turno and confirmado_turno == turno`. The four that compared with `<` now expire like the others.
 
+- **A word-for-word yes needs no classifier.** The classifier once sent a plain «sim» to the ordinary route (`w-conf-apresentei`: 17 of 18 yes turns went right): the save was missing and, two turns later, the model said the answer was registered. So `propostas` sets `confirmado_turno` itself in `before_reasoning` when `@system_variables.user_input` is exactly «sim», «ok», «confirmo», «pode ser», «avança», «isso», «certo» or «claro» (with the usual capitals and full stop). Longer forms («sim, regista») still depend on `confirmar_propostas`. A reminder shown only on turns without the key was tried and removed: it made the model skip a direct «valida a proposta».
+- **A summary to save ends with a yes/no request**, never with alternatives («… ou queres acrescentar alguma nota?»): a «sim» to a question with two halves is what the classifier misread.
+
 A message that names another deal or another subject is not a plain yes, so it takes an ordinary route and finds no save. When the classifier misreads a real yes, the save is missing, never wrong: the instructions tell the model to show the summary again and ask for the OK. `validar_proposta`, `submeter_aprovacao`, `retirar_aprovacao` and `gerar_pdf` keep their gates: the rep also asks for them directly («valida a proposta»), and a no to their question reaches `recusa` like any other.
 
 ## Chains

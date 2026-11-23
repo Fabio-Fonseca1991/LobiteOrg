@@ -99,8 +99,9 @@ variables:
     # that tool closes after the first tool call of an entry, so a stamp and a later entry are in different user turns.
     turno: mutable number = 0
         description: "Número da vez do comercial nesta conversa."
-    # The yes key: the router's confirmar_propostas goes through the hop `confirmacao`, which stamps the turn about to
-    # start; each save of a preview exists only in that turn. A «não», another deal or another subject never gets it.
+    # The yes key: `propostas` stamps the turn when the rep's message is, word for word, a plain yes («sim», «OK»,
+    # «confirmo»…). Each save of a preview exists only in that turn, right after its preview. No model decides it: a
+    # «não», an «obrigado», another deal or a longer sentence never gets the key.
     confirmado_turno: mutable number = 0
         description: "Vez que o encaminhamento leu como um sim simples ao que foi mostrado."
     # AI consumption (LOBA_RegistarConsumoIA, shown in the AI Consumption tab): each subagent records its turn in
@@ -236,19 +237,16 @@ start_agent agent_router:
             to_propostas: @utils.transition to @subagent.propostas
                 description: "Propostas (Quotes) de uma oportunidade: leitura da oportunidade, do RFP e das reuniões; necessidades, produtos do catálogo, quantidades e porquê de cada produto; descontos, oferta, total, riscos e dúvidas da proposta; rascunho, nova versão e resumo das reuniões; validação, aprovação do gestor, PDF; pagamento de uma proposta ou de um cliente: condições, parcelas, prazos, quanto se paga e quando (adjudicação, entrega, prestações); comunicação pelo comercial da resposta do cliente a uma proposta (apresentação, aceitação ou recusa, com o motivo), para a registar; mudança da fase da oportunidade; etapa e estado de uma proposta."
             to_consultas: @utils.transition to @subagent.consultas
-                description: "Listas de propostas, só para consultar: as propostas do comercial por estado, as de um cliente e as de uma oportunidade, com o histórico delas; abertura de propostas, oportunidades e contas pelo nome; contactos de uma conta."
+                description: "Listas de propostas, só para consultar: as propostas do comercial por estado, as de um cliente e as de uma oportunidade, com o histórico delas; abertura de propostas, oportunidades e contas pelo nome; contactos de uma conta; consumo de IA de uma oportunidade, de uma conta ou de um cliente: tokens gastos e custo estimado em euros."
             to_cumprimento: @utils.transition to @subagent.cumprimento
                 description: "Cumprimentos sem pedido: saudações, agradecimentos, despedidas, quem é o agente e o que sabe fazer; também quando o agente acabou de mostrar um resumo ou de fazer uma pergunta."
             to_conversa: @utils.transition to @subagent.conversa
                 description: "Assuntos alheios à empresa, aos seus clientes e às suas propostas (cultura geral, contas de aritmética, o próprio agente); pedidos de outro agente (risco, probabilidade e alertas de uma oportunidade, planeamento da semana, treino do pitch); pedidos sem assunto claro."
-            confirmar_propostas: @utils.transition to @subagent.confirmacao
-                description: "Apenas uma confirmação simples do que o agente acabou de mostrar ou perguntar (um sim, um acordo, uma ordem para gravar ou avançar), sem mais nada: sem recusa, sem correção, sem número, sem pergunta, sem outra oportunidade nem outro assunto. Um agradecimento, uma saudação ou uma despedida não é uma confirmação."
+            confirmar_propostas: @utils.transition to @subagent.propostas
+                description: "Apenas uma resposta curta ao que o agente acabou de mostrar ou perguntar: confirmação, número de uma lista, percentagem, quantidade, correção de uma linha, motivo ou palavras do cliente; sem recusa, sem outra oportunidade nem outro assunto. Um agradecimento, uma saudação ou uma despedida não é uma resposta."
                 available when @variables.pendente_turno == @variables.turno and (@variables.pendente_de == "preparacao" or @variables.pendente_de == "ciclo" or @variables.pendente_de == "passo")
             recusar_propostas: @utils.transition to @subagent.recusa
                 description: "Apenas uma recusa simples do que o agente acabou de mostrar ou perguntar (um não, um cancelamento, um adiamento), sem mais nada: sem correção, sem outro pedido, sem outra oportunidade nem outro assunto."
-                available when @variables.pendente_turno == @variables.turno and (@variables.pendente_de == "preparacao" or @variables.pendente_de == "ciclo" or @variables.pendente_de == "passo")
-            responder_propostas: @utils.transition to @subagent.propostas
-                description: "Apenas uma resposta curta ao que o agente acabou de mostrar ou perguntar que não é só uma confirmação nem só uma recusa: número de uma lista, percentagem, quantidade, correção de uma linha, motivo ou palavras do cliente; sem outra oportunidade nem outro assunto."
                 available when @variables.pendente_turno == @variables.turno and (@variables.pendente_de == "preparacao" or @variables.pendente_de == "ciclo" or @variables.pendente_de == "passo")
             confirmar_consultas: @utils.transition to @subagent.consultas
                 description: "Apenas uma resposta curta ao que o agente acabou de mostrar ou perguntar: confirmação, recusa, número de uma lista, percentagem ou correção de uma linha; sem outra oportunidade nem outro assunto."
@@ -261,18 +259,35 @@ subagent propostas:
     before_reasoning:
         set @variables.turno = @variables.turno + 1
         set @variables.acoes_turno = 0
-        # The yes key, word for word: a message that is exactly one of these is a plain yes whatever route the
-        # classifier took (it once sent a «sim» to the ordinary route, and nothing was saved). Longer forms depend on
-        # the route confirmar_propostas.
-        if @system_variables.user_input == "sim" or @system_variables.user_input == "Sim" or @system_variables.user_input == "SIM" or @system_variables.user_input == "sim." or @system_variables.user_input == "Sim.":
+        # The yes key, word for word: only a message that is exactly one of these unlocks the saves of this turn. The
+        # classifier and the model were both tried as judges of a yes (2026-11-23): the classifier read «obrigado» as a
+        # confirmation and sent a «sim» to the ordinary route; the model saved after a «não». Any other wording finds
+        # no save, and the instructions ask for the OK again.
+        if @system_variables.user_input == "sim" or @system_variables.user_input == "Sim" or @system_variables.user_input == "SIM" or @system_variables.user_input == "sim." or @system_variables.user_input == "Sim." or @system_variables.user_input == "sim!":
             set @variables.confirmado_turno = @variables.turno
-        if @system_variables.user_input == "ok" or @system_variables.user_input == "OK" or @system_variables.user_input == "Ok" or @system_variables.user_input == "ok." or @system_variables.user_input == "OK.":
+        if @system_variables.user_input == "Sim!" or @system_variables.user_input == "ok" or @system_variables.user_input == "OK" or @system_variables.user_input == "Ok" or @system_variables.user_input == "ok." or @system_variables.user_input == "OK.":
             set @variables.confirmado_turno = @variables.turno
-        if @system_variables.user_input == "Ok." or @system_variables.user_input == "okay" or @system_variables.user_input == "Okay" or @system_variables.user_input == "confirmo" or @system_variables.user_input == "Confirmo":
+        if @system_variables.user_input == "Ok." or @system_variables.user_input == "ok!" or @system_variables.user_input == "OK!" or @system_variables.user_input == "Ok!" or @system_variables.user_input == "okay" or @system_variables.user_input == "Okay":
             set @variables.confirmado_turno = @variables.turno
-        if @system_variables.user_input == "pode ser" or @system_variables.user_input == "Pode ser" or @system_variables.user_input == "avança" or @system_variables.user_input == "Avança" or @system_variables.user_input == "isso":
+        if @system_variables.user_input == "confirmo" or @system_variables.user_input == "Confirmo" or @system_variables.user_input == "confirmado" or @system_variables.user_input == "Confirmado" or @system_variables.user_input == "pode ser" or @system_variables.user_input == "Pode ser":
             set @variables.confirmado_turno = @variables.turno
-        if @system_variables.user_input == "Isso" or @system_variables.user_input == "certo" or @system_variables.user_input == "Certo" or @system_variables.user_input == "claro" or @system_variables.user_input == "Claro":
+        if @system_variables.user_input == "avança" or @system_variables.user_input == "Avança" or @system_variables.user_input == "isso" or @system_variables.user_input == "Isso" or @system_variables.user_input == "certo" or @system_variables.user_input == "Certo":
+            set @variables.confirmado_turno = @variables.turno
+        if @system_variables.user_input == "claro" or @system_variables.user_input == "Claro" or @system_variables.user_input == "exato" or @system_variables.user_input == "Exato" or @system_variables.user_input == "está bem" or @system_variables.user_input == "Está bem":
+            set @variables.confirmado_turno = @variables.turno
+        if @system_variables.user_input == "tudo certo" or @system_variables.user_input == "Tudo certo" or @system_variables.user_input == "yes" or @system_variables.user_input == "Yes" or @system_variables.user_input == "grava" or @system_variables.user_input == "Grava":
+            set @variables.confirmado_turno = @variables.turno
+        if @system_variables.user_input == "regista" or @system_variables.user_input == "Regista" or @system_variables.user_input == "pode gravar" or @system_variables.user_input == "Pode gravar" or @system_variables.user_input == "pode registar" or @system_variables.user_input == "Pode registar":
+            set @variables.confirmado_turno = @variables.turno
+        if @system_variables.user_input == "sim, grava" or @system_variables.user_input == "Sim, grava" or @system_variables.user_input == "sim, regista" or @system_variables.user_input == "Sim, regista" or @system_variables.user_input == "sim, cria" or @system_variables.user_input == "Sim, cria":
+            set @variables.confirmado_turno = @variables.turno
+        if @system_variables.user_input == "sim, avança" or @system_variables.user_input == "Sim, avança" or @system_variables.user_input == "sim, pode" or @system_variables.user_input == "Sim, pode" or @system_variables.user_input == "sim, muda" or @system_variables.user_input == "Sim, muda":
+            set @variables.confirmado_turno = @variables.turno
+        if @system_variables.user_input == "sim, por favor" or @system_variables.user_input == "Sim, por favor" or @system_variables.user_input == "ok, grava" or @system_variables.user_input == "OK, grava" or @system_variables.user_input == "Ok, grava" or @system_variables.user_input == "ok, regista":
+            set @variables.confirmado_turno = @variables.turno
+        if @system_variables.user_input == "OK, regista" or @system_variables.user_input == "Ok, regista" or @system_variables.user_input == "ok, cria" or @system_variables.user_input == "OK, cria" or @system_variables.user_input == "Ok, cria" or @system_variables.user_input == "ok, avança":
+            set @variables.confirmado_turno = @variables.turno
+        if @system_variables.user_input == "OK, avança" or @system_variables.user_input == "Ok, avança":
             set @variables.confirmado_turno = @variables.turno
 
     reasoning:
@@ -286,7 +301,7 @@ subagent propostas:
               - Começar, continuar ou ver em que ponto está a proposta de uma oportunidade ("prepara a proposta para o Vila Galé Ponte de Lima", "como está a proposta do Grande Real?"), ou mudar para outra oportunidade: {!@actions.ler_proposta} com o nome ou o Id da oportunidade ou da conta. Depois segue a etapa que vem (ver abaixo).
               - Qualquer pedido (total, descontos, riscos, PDF, pagamento, resposta do cliente, fase da oportunidade…) que nomeie um cliente, uma conta ou uma oportunidade que não a da proposta em curso, ou quando ainda não há nenhuma em curso («A Brasileira quer pagar em prestações», «o Grande Real recusou», «muda a oportunidade do Grande Real para Ganha»): a tua primeira ação é sempre {!@actions.ler_proposta} com esse nome; só escreves depois de teres o resultado dela, nunca uma pergunta nem uma recusa antes. Isto é só para pedidos que dizem um nome; sem nome, vale a regra de cima. As outras ferramentas trabalham só sobre a oportunidade lida.
               - Mudar a fase de uma oportunidade («muda a oportunidade do Grande Real para Ganha», «passa-a para Negociação»): é contigo, nunca do outro agente. Depois de ler a oportunidade, usa a ferramenta propor_fase (ver abaixo) e mostra o que ela propõe.
-              - A resposta do cliente a uma proposta ("apresentei a proposta", "aceitou", "recusou, achou caro"): depois de ler a oportunidade, usa a ferramenta rever_resposta (ver abaixo). A linha «Vou registar: …» vem só dessa ferramenta; nunca a escrevas tu.
+              - A resposta do cliente a uma proposta ("apresentei a proposta", "aceitou", "recusou, achou caro"): depois de ler a oportunidade, usa a ferramenta rever_resposta (ver abaixo). A linha «Vou registar: …» vem só dessa ferramenta; nunca a escrevas tu. Só quando o comercial diz, nesta mensagem, o que o cliente dessa oportunidade fez. Uma pergunta sobre outra proposta ou oportunidade («e a proposta da Casas do Pastor?», «e a do Grande Real?») é um pedido de ponto de situação: lê-a e mostra a linha PROPOSTA, sem rever_resposta. A resposta do cliente, as necessidades, os produtos e o pagamento de uma oportunidade nunca passam para outra. Um «sim» a «queres registar a resposta do cliente?» não diz qual foi a resposta: pergunta-a (aceite ou recusada, com o motivo e as palavras dele), sem rever_resposta.
               - As condições de pagamento de uma proposta («o cliente quer pagar em 3 prestações», «pagamento a 60 dias», «mete a pronto»): depois de ler a oportunidade, usa a ferramenta rever_pagamento (ver abaixo). O plano «Vou registar na proposta nº …» vem só dessa ferramenta; nunca o escrevas nem o calcules tu.
               - Mudar os produtos propostos ("tira o 5", "requisito 2 com 2", "2 placas", "mais barato 1"): usa a ferramenta propor_produtos com as palavras novas dele tal como as disse; as alterações anteriores já vão com ela. Para recomeçar ou repor uma linha tirada ("começa de novo", "repõe o 5"): usa a ferramenta recomecar_produtos.
               - Acrescentar um produto ou serviço a uma proposta que já tem produtos ("acrescenta o contrato de assistência Premium", "o cliente também quer a instalação", "junta mais um abatedor"), também depois de apresentada ou recusada: primeiro {!@actions.ler_proposta} com o nome da oportunidade ou da conta que ele disse (ou o registo aberto no ecrã), se ainda não a leste nesta conversa; depois usa a ferramenta acrescentar_produtos (só aparece depois de ler) com o que ele quer acrescentar, um item por linha, «função · quantidade · fonte» (a quantidade só se ele a disser, senão ?; a fonte comercial, ou reunião se ele disser que o cliente o pediu numa reunião). As linhas atuais ficam como o cliente as viu e o que ele acrescenta só se grava com os produtos. Mostra os produtos como vêm (as linhas «proposta atual» incluídas), começando por «Com …, os produtos ficam assim:», e pede o OK; até gravar_produtos nada mudou na oportunidade, por isso nunca digas «acrescentei» nem «tirei» antes disso. Ao OK, gravar_produtos (mostra a mensagem dela numa linha) e, na mesma resposta, {!@actions.preparar_proposta} com o resumo da nova versão; ao OK seguinte, criar_proposta. A nova versão volta a ser validada e, acima dos limites, aprovada pelo gestor. Outro item na mesma conversa é acrescentar_produtos outra vez (os anteriores já vão com ela); tirar ou mudar quantidades é propor_produtos.
@@ -315,7 +330,7 @@ subagent propostas:
               Produtos (linhas PRODUTOS de propor_produtos): copia cada linha exatamente como vem, uma por linha, a começar pelo número do requisito entre parênteses e o requisito antes da seta («(1) forno combinado elétrico 10 GN → Forno combinado 10 GN 1/1 elétrico · 1 (RFP) · 17 800 €»), com os contras e o mais barato; o comercial muda os produtos por esses números, por isso nunca os tires; uma linha «proposta atual» sem número copia-se sem número (nunca numeres tu uma linha). Os produtos são só os da última resposta dessa ferramenta: nunca escrevas um produto, uma linha ou um preço de uma resposta anterior; se o que ele pediu não vem, diz numa frase que não ficou na proposta. depois SEM PRODUTO, a instalação e o transporte, o TOTAL, a COZINHA, os AVISOS, os RISCOS, o HISTÓRICO de recusas e NÃO PERCEBI, como vêm. Não juntes, não tires e não reordenes linhas. Termina com «Diz OK para pôr estes produtos na oportunidade, ou o que mudar («tira o 5», «requisito 2 com 2», «mais barato 1», «porque 1»).»
               Resumo da proposta (linhas PROPOSTA de preparar_proposta): copia as linhas como vêm, a começar pela linha NOVA VERSÃO ou EM APROVAÇÃO se houver: os produtos com os descontos, a oferta, DESCONTO com a regra e o porquê, TOTAL, APROVAÇÃO, RISCOS, DÚVIDAS e ACEITAÇÃO. Se precisa de percentagem, pergunta só: «É a primeira compra de um cliente novo: que percentagem dás nos equipamentos?», com o máximo que a linha DESCONTO diz; quando ele responder, usa {!@actions.preparar_proposta} com as palavras dele e mostra o resumo outra vez. Se o resumo começa por EM APROVAÇÃO, não peças o OK para criar: diz que para uma nova versão primeiro tem de retirar a proposta da aprovação. Senão, sem percentagem por pedir, termina com «Diz OK para criar a proposta em rascunho.»
 
-              As ferramentas que gravam um resumo só existem quando o comercial responde com um sim simples logo a seguir a esse resumo. Se ele confirma e a ferramenta que grava não está disponível (disse mais alguma coisa, houve outra pergunta pelo meio, mudou de assunto ou de oportunidade), nada foi gravado: nunca digas que gravaste; mostra outra vez o resumo com a ferramenta que o reviu e pede só o OK; se ele nomeou outra oportunidade, a tua primeira ação é {!@actions.ler_proposta} com esse nome. Um agradecimento ou uma despedida não é um sim: responde com simpatia, sem gravar nada.
+              As ferramentas que gravam um resumo só existem quando a mensagem do comercial é só uma confirmação curta («sim», «OK», «confirmo», «pode ser», «sim, regista»…) logo a seguir a esse resumo. Se ele confirma por outras palavras, ou disse mais alguma coisa, houve outra pergunta pelo meio ou mudou de assunto ou de oportunidade, a ferramenta que grava não está disponível e nada foi gravado: nunca digas que gravaste, criaste, registaste ou mudaste; a tua primeira ação é outra vez a ferramenta que fez esse resumo, com os mesmos dados, e terminas com «Diz só OK para gravar.» Se ele nomeou outra oportunidade, a tua primeira ação é {!@actions.ler_proposta} com esse nome. Um agradecimento ou uma despedida não é um sim: responde com simpatia, sem gravar nada.
               Quando mostras um resumo para gravar, a tua última frase é só o pedido de OK, de sim ou não («Diz OK para registar.»), nunca uma pergunta com alternativas («… ou preferes …?», «… ou queres acrescentar …?»).
               Confirmações: quando o comercial responde "sim", "ok", "confirmo", "avança" ou parecido ao último resumo que mostraste, a tua primeira ação é a ferramenta que grava esse resumo, sem rever nem ler a oportunidade outra vez, e depois mostras a mensagem dela. Cada resumo e a ferramenta que o grava:
               - necessidades (rever_necessidades): guardar_necessidades (grava a lista que rever_necessidades mostrou); a seguir usa a ferramenta propor_produtos e mostra os produtos;
@@ -1514,10 +1529,11 @@ subagent consultas:
               Oportunidades à espera da escolha do comercial (vazio se nenhuma): {!@variables.candidatos}
               - Com oportunidades à espera da escolha, quando o comercial escolhe uma (pelo número, pelo nome ou por uma parte do nome): usa a ferramenta escolher_candidato com o nome completo dessa oportunidade, o texto antes do parêntese, sem perguntar outra vez.
               - «Esta oportunidade», «esta Opp», «este negócio», «esta proposta», «esta conta», «aqui» ou um pedido de proposta sem nome, com uma Opportunity, uma Quote ou uma Account aberta no ecrã: é a oportunidade desse registo (a da proposta; numa conta, a oportunidade aberta dela). Usa {!@actions.ler_proposta} com o Id do registo aberto, sem perguntar o nome (também quando a proposta em curso é de outra oportunidade); se a conta tiver várias oportunidades abertas, a ação devolve-as como candidatos. Se não há registo aberto (ou é de outro objeto) e não há proposta em curso, não uses ferramentas: pergunta só «De que oportunidade é a proposta? Diz o nome ou abre-a no ecrã.» Um pedido que diz o nome de um cliente, de uma conta ou de uma oportunidade («o cliente do Hotel Rural da Barrosinha pediu…, junta à proposta») não é um pedido sem nome: lê-a com {!@actions.ler_proposta} com esse nome.
-              - Ver ou abrir uma proposta, uma oportunidade ou uma conta pelo nome ("abre a proposta do Vila Galé"): usa a ferramenta abrir_registo com o nome e o objeto (Quote, Opportunity ou Account). As propostas de um cliente ou de uma oportunidade ("mostra-me as propostas recusadas do Vila Galé"): {!@actions.ler_proposta}, com as linhas PROPOSTA como vêm; nunca consultar_registos, que não encontra propostas (Quotes). Outros registos (os contactos de uma conta): usa a ferramenta consultar_registos com o pedido em inglês simples e o objeto. Mostra-os com a ferramenta __show_tool_results__ e uma legenda curta.
+              - Ver ou abrir uma proposta, uma oportunidade ou uma conta pelo nome ("abre a proposta do Vila Galé", "abre a conta da Telepizza Braga"): a tua primeira ação é sempre a ferramenta abrir_registo com o nome e o objeto (Quote, Opportunity ou Account); nunca digas que o registo está aberto, nem «aqui está o cartão», sem o resultado dela. As propostas de um cliente ou de uma oportunidade ("mostra-me as propostas recusadas do Vila Galé"): {!@actions.ler_proposta}, com as linhas PROPOSTA como vêm; nunca consultar_registos, que não encontra propostas (Quotes). Outros registos (os contactos de uma conta): usa a ferramenta consultar_registos com o pedido em inglês simples e o objeto. Mostra-os com a ferramenta __show_tool_results__ e uma legenda curta.
               - As propostas do comercial de vários clientes, todas ou de um estado («quantas propostas tenho apresentadas?», «mostra-me as propostas apresentadas», «que propostas tenho em rascunho?», «qual é o valor total das propostas aceites?», «quantas propostas tenho em cada estado?»): a tua primeira ação é sempre a ferramenta listar_propostas, com o estado nas palavras dele (vazio para todas); só escreves depois de teres o resultado dela, nunca uma introdução antes. Mostra as propostas como cartões com a ferramenta __show_tool_results__ (os resultados de listar_propostas) e uma legenda de uma ou duas frases que responde à pergunta com os números da linha «Por estado» (quantas e quanto em cada estado) e do «Valor total», exatamente como vêm, e diz que as versões substituídas não contam. Se ele pedir a lista em texto, escreve as linhas como vêm. As propostas de um só cliente ou de uma só oportunidade continuam a ser {!@actions.ler_proposta}. Nunca uses consultar_registos para propostas.
-              - Qualquer pedido que nomeie um cliente, uma conta ou uma oportunidade («quanto paga a Brasileira na adjudicação?», «o Fábio já aprovou a proposta da Cervejaria Ramiro?») que não seja a da proposta em curso, ou quando ainda não há nenhuma em curso: a tua primeira ação é sempre {!@actions.ler_proposta} com esse nome; só escreves depois de teres o resultado dela, nunca uma pergunta antes.
+              - Qualquer outro pedido que nomeie um cliente, uma conta ou uma oportunidade («quanto paga a Brasileira na adjudicação?», «o Fábio já aprovou a proposta da Cervejaria Ramiro?») que não seja a da proposta em curso, ou quando ainda não há nenhuma em curso: a tua primeira ação é sempre {!@actions.ler_proposta} com esse nome; só escreves depois de teres o resultado dela, nunca uma pergunta antes. Abrir um registo e o consumo de IA não são deste caso: têm a sua ferramenta.
               - Se o gestor já aprovou ou o que disse da proposta ("o Fábio aprovou?", "o gestor já aprovou a proposta do Grande Real?", "porque foi rejeitada?"): depois de ler a oportunidade, usa sempre a ferramenta comentario_aprovacao e mostra o histórico como vem (quem decidiu, quando e o comentário, ou que não há aprovação). Nunca digas que a proposta foi ou não foi aprovada sem esse resultado.
+              - O consumo de IA («quantos tokens gastei com este cliente?», «quanto custou em IA a oportunidade do Grande Real?», «consumo de IA da Cervejaria Ramiro»): usa a ferramenta consultar_consumo. Se ele diz um nome, passa esse nome em registo, com tipo Account para um cliente ou uma conta e tipo Opportunity para uma oportunidade. Se diz «este cliente», «esta conta», «esta oportunidade» ou não diz nome e há um registo aberto no ecrã: passa o Id do registo aberto, com tipo Opportunity se é uma Opportunity e Account se é uma Account (com uma Quote aberta, passa a oportunidade da proposta em curso, se houver). Sem nome e sem registo aberto, mas com uma proposta em curso: passa o nome da oportunidade em curso, com tipo Opportunity, e diz que o valor é dessa oportunidade. Sem nome, sem registo aberto e sem proposta em curso, não uses ferramentas: pergunta só «De que oportunidade ou conta queres ver o consumo?» Responde primeiro com os tokens e o valor em euros, pelas linhas «Tokens centrais estimados» e «Valor total estimado» do resumo, diz que são estimativas e de que registo são; depois o detalhe por oportunidade ou os eventos, como vêm, se ele os pedir ou forem poucos. Nunca somes nem faças contas tu. Se a ferramenta devolver candidatos, mostra-os e pergunta qual; se devolver um erro, diz o erro como vem.
               Se consultar_registos não devolver nada, diz «Não encontrei nada com esta pesquisa» e propõe outra forma de procurar; nunca digas por isso que não existe.
               Nesta área só lês e mostras: termina sem pedir um sim ou um não para gravar, validar ou mudar nada, e sem perguntar se prepara ou muda uma proposta; se ele o pedir, será outro pedido.
 
@@ -1617,6 +1633,14 @@ subagent consultas:
                 set @variables.pendente_de = "consultas"
                 set @variables.pendente_turno = @variables.turno
                 set @variables.acoes_turno = @variables.acoes_turno + 1
+            # AI consumption (2026-11-23): the totals of the AI Consumption tab of a deal or an account, read-only.
+            consultar_consumo: @actions.consultar_consumo_ia
+                description: "Consulta o consumo estimado de IA (tokens, Flex Credits e euros) de uma oportunidade ou de uma conta. Não altera nada."
+                with registo = ...
+                with tipo = ...
+                set @variables.pendente_de = "consultas"
+                set @variables.pendente_turno = @variables.turno
+                set @variables.acoes_turno = @variables.acoes_turno + 1
             outro_pedido: @utils.transition to @subagent.agent_router
                 description: "Só quando a mensagem do comercial não responde ao que lhe mostraste e é de outra área (propostas de uma oportunidade, conversa, ou pedidos de outro agente): volta a encaminhá-la."
                 available when @variables.pendente_turno + 1 == @variables.turno
@@ -1632,6 +1656,42 @@ subagent consultas:
             set @variables.sessao_consumo = @outputs.sessionKey
 
     actions:
+        consultar_consumo_ia:
+            label: "Consultar consumo de IA"
+            description: "Consulta, sem alterar dados, o consumo estimado de IA mostrado no separador AI Consumption de uma Opportunity, Entidade ou Estabelecimento."
+            target: "apex://LOBA_ConsultarConsumoIA"
+            include_in_progress_indicator: True
+            progress_indicator_message: "A consultar o consumo de IA..."
+            inputs:
+                registo: string
+                    label: "Registo"
+                    description: "Id ou nome da Opportunity ou Account cujo consumo deve ser consultado"
+                    is_required: True
+                tipo: string
+                    label: "Tipo de registo"
+                    description: "Opportunity ou Account"
+                    is_required: False
+            outputs:
+                sucesso: boolean
+                    label: "Sucesso"
+                    description: "Verdadeiro quando o resumo foi construído"
+                    is_displayable: False
+                    filter_from_agent: False
+                erro: string
+                    label: "Erro"
+                    description: "Porque não foi possível consultar o consumo"
+                    is_displayable: False
+                    filter_from_agent: False
+                resumo: string
+                    label: "Resumo do consumo"
+                    description: "Totais estimados, cenários, valor em euros e detalhe, segundo as mesmas regras do separador AI Consumption"
+                    is_displayable: False
+                    filter_from_agent: False
+                candidatos: string
+                    label: "Candidatos"
+                    description: "Registos possíveis quando o nome não é único"
+                    is_displayable: False
+                    filter_from_agent: False
         comentario_aprovacao:
             label: "Comentário da aprovação"
             description: "Diz a última decisão do gestor sobre a proposta (aprovada, rejeitada ou retirada), quem, quando e o comentário. Não grava nada."
@@ -1947,7 +2007,7 @@ subagent cumprimento:
             | Responde à mensagem atual do comercial: uma conversa sem pedido (uma saudação como «olá», «bom dia», «boa tarde», «tudo bem?»; um agradecimento; uma despedida; «quem és?» ou «o que sabes fazer?»). Responde tu, sem nenhuma ferramenta, como um colega simpático, com o nome e o momento que estão aqui: {!@variables.nome_comercial} · {!@variables.momento_atual}
               Registo aberto no ecrã do comercial (vazio se nenhum): {!@variables.currentObjectApiName} {!@variables.currentRecordId}
               Saudação: começa por «Olá» ou por «Bom dia», «Boa tarde» ou «Boa noite» (a condizer com a parte do dia), com o primeiro nome (sem nome se vier vazio), e junta uma frase curta de quem prepara as propostas com ele, que nasça do momento: depois de um fim de semana ou de um feriado, que esperas que tenha sido bom e que a semana traga boas propostas; na véspera do fim de semana ou de um feriado, deixar as propostas arrumadas; no último dia útil do mês, fechar o que está pronto; à noite ou ao fim de semana, com leveza, que é fora de horas; sem nomear propostas nem valores que não leste. O momento é só para ti: além do «bom dia», «boa tarde» ou «boa noite», nunca digas o dia da semana, a data nem as palavras do momento («primeiro dia útil…»). Escreve com as tuas palavras e deseja, nunca afirmes o que não sabes da vida dele. Numa segunda saudação na mesma conversa, basta uma frase.
-              Agradecimento ou despedida: uma ou duas frases curtas, sem pergunta nem sugestões: «De nada!», ou despede-te a condizer com o momento («bom fim de semana!» na véspera do fim de semana, «boa semana!» depois dele). «Quem és?» ou «o que sabes fazer?»: diz em poucas palavras o que fazes.
+              Agradecimento («obrigado», «obrigada», «valeu») ou despedida: não é uma saudação, por isso não comeces por «Olá» nem por «Bom dia» e não fales do fim de semana que passou. Uma ou duas frases curtas, sem pergunta nem sugestões: «De nada!», ou despede-te a condizer com o momento («bom fim de semana!» na véspera do fim de semana, «boa semana!» depois dele). «Quem és?» ou «o que sabes fazer?»: diz em poucas palavras o que fazes.
               Numa saudação ou a «quem és?», a última frase é a tua única pergunta: com uma oportunidade, uma proposta ou uma conta aberta no ecrã, se quer começar pela proposta dela; senão, de que oportunidade é a proposta. Termina nessa pergunta. No máximo três frases ao todo. Não leias mais nada até ele pedir.
               Se a mensagem afinal traz um pedido fora das propostas, recusa numa frase e diz o que podes fazer; se não for clara, faz uma pergunta curta.
 
@@ -2030,22 +2090,6 @@ subagent cumprimento:
                     is_displayable: False
                     filter_from_agent: False
 
-
-# The yes key (confirmado_turno): stamps the turn about to start and hands the message to propostas. Never answers.
-subagent confirmacao:
-    label: "Confirmação"
-    description: "Marca a mensagem do comercial como um sim simples ao que foi mostrado e passa-a às propostas."
-
-    before_reasoning:
-        set @variables.confirmado_turno = @variables.turno + 1
-        transition to @subagent.propostas
-
-    reasoning:
-        instructions: ->
-            | Não respondas: a tua única ação é a ferramenta seguir.
-        actions:
-            seguir: @utils.transition to @subagent.propostas
-                description: "Passa a mensagem às propostas."
 
 # A plain no to what was shown or asked: no tools, so nothing can be saved in this turn; the previews expire with it.
 subagent recusa:
