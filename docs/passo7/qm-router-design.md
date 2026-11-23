@@ -23,6 +23,7 @@ Router `agent_router` on `model://sfdc_ai__DefaultEinsteinHyperClassifier`: it o
 While the flow is one subagent, `propostas` holds the tools of `preparacao` and `ciclo` together and the route descriptions are merged.
 
 - **Reading the deal lives in every deal subagent; there is no shared entry.** A read-only entry would need a transition in the same turn (two turn increments, two hops). Variables are global, so one read opens every subagent's gates.
+- **A read that finds several deals ends the reading for that turn** (2026-11-23): the reads stamp `candidatos_turno`, and neither `ler_proposta` nor `escolher_candidato` exists again in that turn. The rep chooses; once in six runs the model had read one of the candidates by itself and previewed its needs.
 - **A subagent that needs the RFP or the notes reads again.** It never relies on another subagent's tool result being in its history.
 
 ## The confirmation turn
@@ -48,6 +49,26 @@ After a read, «sim» goes to the owner of that step's write, decided by state, 
 | `necessidades_turno`, `produtos_turno`, `preparar_turno`, `resumo_turno` (`<`) | `preparacao` → `preparacao`                                                             | Unchanged                                                                              |
 | `mostrado_turno` (`<`)                                                         | reads, `criar_proposta`, `ciclo` writes → `validar`, `submeter`, `retirar`, `gerar_pdf` | Unchanged, given the invariant                                                         |
 | `resposta_turno`, `pagamento_turno`, `fase_turno` (`+ 1 ==`)                   | `ciclo` → `ciclo`                                                                       | «The next entry»: a «sim» that bounces or is misrouted expires. Stricter, fails closed |
+
+### The yes key (2026-11-23)
+
+The turn gates were not enough. The conversation rounds of 23 November showed that neither model can be the judge of a yes:
+
+| Judge                                                                        | What it did                                                                                                                                                                                                                                                                   |
+| ---------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| The subagent's model (one short-answer route, as designed above)             | Created the quote and registered the client's acceptance after a «não» (`canc-proposta`, `canc-resposta-depois-sim`), where v30 refuses; saved the deal on the table after «OK, grava as da Telepizza Braga»; saved the products after an «OK» that followed another question |
+| The classifier (a route for a plain yes through a hop that stamped the turn) | Read «obrigado» as a confirmation, and the answer was saved; sent a plain «sim» to the ordinary route, the save was missing and two turns later the model said it was registered                                                                                              |
+
+So no model decides it:
+
+- **Only a word-for-word yes unlocks a save.** `propostas` sets `confirmado_turno = turno` in `before_reasoning` when `@system_variables.user_input` is exactly one of 74 short confirmations («sim», «OK», «confirmo», «pode ser», «sim, regista»…, with the usual capitals and punctuation). The router has no part in it.
+- **The save exists only in that turn, right after its preview.** The seven saves of a preview (`guardar_necessidades`, `gravar_produtos`, `criar_proposta`, `registar_resposta`, `registar_pagamento`, `mudar_fase`, `resumir_reunioes`) carry `<preview>_turno + 1 == turno and confirmado_turno == turno`. The four that compared with `<` now expire like the others.
+- **The script runs the save, not the model.** With a correct «sim» and the save tool at hand, the model twice answered «gravado» without calling it (`w-conf-reunioes`, `w-conf-apresentei`). So the seven save tools left the model's list: every preview tool names what is on the table (`gravar_pendente`), and with the yes key `before_reasoning` runs that save with the inputs, the gate and the state changes the tool had, and keeps its message (`gravado_resultado`), which the instructions show before the next step. The model has 7 tools fewer and no way to claim a save it did not make: without that message, nothing was saved.
+- **A plain no goes to `recusa`**, a subagent with no tools (route `recusar_propostas`, offered under the same condition as `confirmar_propostas`): the reply says nothing was saved, and the preview expires with the turn.
+- **Any other wording finds no save**: the instructions tell the model to run the preview tool again and end with «Diz só OK para gravar.» The cost is one more turn for a yes said in other words; the gain is that a «não», an «obrigado», another deal or another subject can never save.
+- **A summary to save ends with a yes/no request**, never with alternatives («… ou queres acrescentar alguma nota?»).
+
+`validar_proposta`, `submeter_aprovacao`, `retirar_aprovacao` and `gerar_pdf` keep their gates: the rep also asks for them directly («valida a proposta»), and a no to their question reaches `recusa` like any other. Tried and removed: a reminder shown only on turns without the key (it made the model skip a direct «valida a proposta»).
 
 ## Chains
 
