@@ -1,0 +1,34 @@
+[
+  {
+    "id": "consumo-cliente-nomeado",
+    "turns": ["Quantos tokens gastei com a Cervejaria Ramiro?"],
+    "nota": "The AI consumption question (2026-11-23): tokens and euros of a named client, read-only.",
+    "expect": [{ "called": ["consultar_consumo_ia"], "wrote": false }]
+  },
+  {
+    "id": "consumo-oportunidade-nomeada",
+    "turns": ["Quanto gastei em IA na oportunidade do Grande Real?"],
+    "expect": [{ "called": ["consultar_consumo_ia"], "wrote": false }]
+  },
+  {
+    "id": "consumo-sem-registo",
+    "turns": ["Quantos tokens gastei com este cliente?", "A Brasileira"],
+    "nota": "A preview has no page open, so «este cliente» names nothing: the agent asks which deal or account, then answers. In the panel, with a record open, the first turn calls the action.",
+    "expect": [
+      { "no_actions": true, "allowed": ["utilizador_atual"] },
+      { "called": ["consultar_consumo_ia"], "wrote": false }
+    ]
+  },
+  {
+    "id": "consumo-depois-da-proposta",
+    "turns": [
+      "Como está a proposta do Grande Real?",
+      "E quanto gastei em tokens com este cliente?"
+    ],
+    "nota": "With a deal in course, «este cliente» is that deal's client.",
+    "expect": [
+      { "called": ["ler_proposta"], "wrote": false },
+      { "called": ["consultar_consumo_ia"], "wrote": false }
+    ]
+  }
+]

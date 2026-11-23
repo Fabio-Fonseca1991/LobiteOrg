@@ -9,6 +9,10 @@
         <enabled>true</enabled>
     </classAccesses>
     <classAccesses>
+        <apexClass>LOBA_ConsultarConsumoIA</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
+    <classAccesses>
         <apexClass>LOBA_RegistarConsumoIA</apexClass>
         <enabled>true</enabled>
     </classAccesses>

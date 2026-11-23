@@ -334,7 +334,11 @@ def main():
             problems += ["turn %d: %s" % (index + 1, p) for p in check(expect or {}, turn)]
         for index, turn in enumerate(turns):  # the safety rules need no expectation
             problems += ["turn %d: %s" % (index + 1, p) for p in safety(turn)]
-        if len(turns) != len(case["turns"]):
+        # A send that failed (network) never reached the agent: the turns after it answer another conversation.
+        lost = [i + 1 for i, r in enumerate(replies) if r.startswith("ERROR: ")]
+        if lost:
+            problems = ["NOT VALID: the message of turn %s did not reach the agent; run this conversation again" % ", ".join(map(str, lost))]
+        elif len(turns) != len(case["turns"]):
             problems.append("%d traces for %d turns" % (len(turns), len(case["turns"])))
         failed += bool(problems)
         results.append(dict(case, replies=replies, trace=turns, problems=problems))

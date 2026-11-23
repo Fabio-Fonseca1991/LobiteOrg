@@ -7,6 +7,8 @@
         <members>LOBA_AIConsumptionController</members>
         <members>LOBA_AccountAIConsumptionController</members>
         <members>LOBA_AccountAIConsumptionControllerTest</members>
+        <members>LOBA_ConsultarConsumoIA</members>
+        <members>LOBA_ConsultarConsumoIATest</members>
         <members>LOBA_RegistarConsumoIA</members>
         <members>LOBA_RegistarConsumoIATest</members>
         <name>ApexClass</name>
