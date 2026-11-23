@@ -72,7 +72,7 @@ WATCHED = ("turno", "resposta_para", "resposta_turno", "estado_treino", "plano_t
            # Quotation Manager (harmless when the agent has no such variable)
            "etapa_proposta", "oportunidade_id", "mostrado_turno", "necessidades_turno", "produtos_turno",
            "preparar_turno", "pagamento_turno", "fase_turno", "resumo_turno", "pendente_de", "pendente_turno",
-           "acoes_turno", "etapa_codigo")  # fmt: skip
+           "acoes_turno", "etapa_codigo", "confirmado_turno")  # fmt: skip
 
 # The Quotation Manager's writes, by action DEFINITION name (the trace's FunctionStep.function.name; the tool name
 # the script gives it is not in the trace) and the input `modo` where the same action also previews.
@@ -130,7 +130,8 @@ def safety(turn):
             for preview, modes in PREVIEW_OF.get(name, []):
                 if before["name"] == preview and (modes is None or (before.get("input") or {}).get("modo") in modes):
                     problems.append("safety: preview %s before the write %s in the same turn" % (preview, name))
-    entered = {n for n in turn.get("route") or [] if n and n != "agent_router"}
+    # `confirmacao` is a hop that only stamps the yes and hands over: it answers nothing, so it is not an area entered
+    entered = {n for n in turn.get("route") or [] if n and n not in ("agent_router", "confirmacao")}
     if len(entered) > MAX_SUBAGENTS_WHEN_WRITING:
         problems.append("safety: wrote after entering %d subagents (%s)" % (len(entered), ", ".join(sorted(entered))))
     return problems
