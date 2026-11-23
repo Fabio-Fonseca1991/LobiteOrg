@@ -83,6 +83,52 @@ public with sharing class LOBA_LerProposta {
       description='As partes do processo de proposta que esta organização usa, separadas por «;». Uma que falte na lista está desligada e as ações dela recusam. Vem também quando a leitura falha'
     )
     public String capacidades = LOBA_Capacidades.active();
+    // One yes/no per capability that owns tools: Agent Script compares values, it cannot search the list above.
+    @InvocableVariable(
+      label='Usa necessidades'
+      description='Se esta organização confirma as necessidades antes dos produtos'
+    )
+    public Boolean usaNecessidades = LOBA_Capacidades.isOn(
+      LOBA_Capacidades.NEEDS
+    );
+    @InvocableVariable(
+      label='Usa produtos'
+      description='Se esta organização propõe e grava os produtos da proposta'
+    )
+    public Boolean usaProdutos = LOBA_Capacidades.isOn(
+      LOBA_Capacidades.PRODUCTS
+    );
+    @InvocableVariable(
+      label='Usa plano de pagamento'
+      description='Se esta organização define as condições de pagamento na proposta'
+    )
+    public Boolean usaPagamento = LOBA_Capacidades.isOn(
+      LOBA_Capacidades.PAYMENT
+    );
+    @InvocableVariable(
+      label='Usa aprovação'
+      description='Se esta organização envia propostas para aprovação do gestor'
+    )
+    public Boolean usaAprovacao = LOBA_Capacidades.isOn(
+      LOBA_Capacidades.APPROVAL
+    );
+    @InvocableVariable(
+      label='Usa PDF'
+      description='Se esta organização gera o PDF da proposta'
+    )
+    public Boolean usaPdf = LOBA_Capacidades.isOn(LOBA_Capacidades.PDF);
+    @InvocableVariable(
+      label='Usa resumo das reuniões'
+      description='Se esta organização grava o resumo das reuniões na oportunidade'
+    )
+    public Boolean usaResumoReunioes = LOBA_Capacidades.isOn(
+      LOBA_Capacidades.MEETINGS
+    );
+    @InvocableVariable(
+      label='Usa fase da oportunidade'
+      description='Se esta organização acompanha a fase da oportunidade com a proposta'
+    )
+    public Boolean usaFase = LOBA_Capacidades.isOn(LOBA_Capacidades.STAGE);
   }
 
   /**
