@@ -2,10 +2,14 @@
 <!-- The configuration layer (LOBA_Config): deploy it before any passoN manifest in a new org. -->
 <Package xmlns="http://soap.sforce.com/2006/04/metadata">
     <types>
+        <members>LOBA_Capacidades</members>
+        <members>LOBA_CapacidadesTest</members>
         <members>LOBA_Config</members>
         <members>LOBA_ConfigTest</members>
         <members>LOBA_ConfigVerificar</members>
         <members>LOBA_ConfigVerificarTest</members>
+        <members>LOBA_EtapaProposta</members>
+        <members>LOBA_EtapaPropostaTest</members>
         <members>LOBA_QuoteStatus</members>
         <members>LOBA_QuoteStatusTest</members>
         <name>ApexClass</name>

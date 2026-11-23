@@ -1,0 +1,311 @@
+<template>
+  <lightning-card title="AI Consumption" icon-name="utility:einstein">
+    <template lwc:if={data}>
+      <div class="slds-card__body_inner">
+        <p
+          class="slds-text-body_small slds-text-color_weak slds-m-bottom_medium"
+        >
+          {description} These values are estimates and are not native token
+          measurements or Salesforce billing.
+        </p>
+
+        <h3 class="slds-section__title slds-theme_shade">
+          <span class="slds-truncate slds-p-horizontal_small"
+            >Consumption summary</span
+          >
+        </h3>
+        <lightning-layout
+          multiple-rows
+          class="slds-m-top_small slds-m-bottom_medium"
+        >
+          <lightning-layout-item
+            size="12"
+            medium-device-size="6"
+            padding="horizontal-small"
+          >
+            <div
+              class="slds-form-element slds-form-element_readonly slds-form-element_stacked"
+            >
+              <span class="slds-form-element__label"
+                >Estimated central tokens
+                <lightning-helptext
+                  class="slds-m-left_xx-small"
+                  alternative-text="Show field explanation"
+                  content="Central token estimate for all included interactions. This is not measured token usage."
+                ></lightning-helptext>
+              </span>
+              <div class="slds-form-element__control">
+                <lightning-formatted-number
+                  value={data.estimatedTotalTokens}
+                  maximum-fraction-digits="0"
+                ></lightning-formatted-number>
+              </div>
+            </div>
+          </lightning-layout-item>
+          <lightning-layout-item
+            size="12"
+            medium-device-size="6"
+            padding="horizontal-small"
+          >
+            <div
+              class="slds-form-element slds-form-element_readonly slds-form-element_stacked"
+            >
+              <span class="slds-form-element__label"
+                >Estimated Flex Credits
+                <lightning-helptext
+                  class="slds-m-left_xx-small"
+                  alternative-text="Show field explanation"
+                  content="Estimated credits for all included interactions. This is not a billing balance."
+                ></lightning-helptext>
+              </span>
+              <div class="slds-form-element__control">
+                <lightning-formatted-number
+                  value={data.estimatedFlexCredits}
+                  maximum-fraction-digits="2"
+                ></lightning-formatted-number>
+              </div>
+            </div>
+          </lightning-layout-item>
+          <lightning-layout-item
+            size="12"
+            medium-device-size="6"
+            padding="horizontal-small"
+          >
+            <div
+              class="slds-form-element slds-form-element_readonly slds-form-element_stacked"
+            >
+              <span class="slds-form-element__label"
+                >Estimated total action cost (€)
+                <lightning-helptext
+                  class="slds-m-left_xx-small"
+                  alternative-text="Show field explanation"
+                  content="Estimated Flex Credits multiplied by €0.005. It uses the public reference price and is not an invoice."
+                ></lightning-helptext>
+              </span>
+              <div class="slds-form-element__control">
+                <lightning-formatted-number
+                  value={data.estimatedActionCostEur}
+                  format-style="currency"
+                  currency-code="EUR"
+                  currency-display-as="symbol"
+                  minimum-fraction-digits="2"
+                  maximum-fraction-digits="2"
+                ></lightning-formatted-number>
+              </div>
+            </div>
+          </lightning-layout-item>
+          <lightning-layout-item
+            size="12"
+            medium-device-size="6"
+            padding="horizontal-small"
+          >
+            <div
+              class="slds-form-element slds-form-element_readonly slds-form-element_stacked"
+            >
+              <span class="slds-form-element__label"
+                >Opportunities included
+                <lightning-helptext
+                  class="slds-m-left_xx-small"
+                  alternative-text="Show field explanation"
+                  content="Number of Opportunities with at least one Calculated or Corrected consumption event."
+                ></lightning-helptext>
+              </span>
+              <div class="slds-form-element__control">
+                <lightning-formatted-number
+                  value={data.opportunities}
+                  maximum-fraction-digits="0"
+                ></lightning-formatted-number>
+              </div>
+            </div>
+          </lightning-layout-item>
+          <lightning-layout-item
+            size="12"
+            medium-device-size="6"
+            padding="horizontal-small"
+          >
+            <div
+              class="slds-form-element slds-form-element_readonly slds-form-element_stacked"
+            >
+              <span class="slds-form-element__label"
+                >Interactions accounted for
+                <lightning-helptext
+                  class="slds-m-left_xx-small"
+                  alternative-text="Show field explanation"
+                  content="Number of Calculated or Corrected agent interactions included in these totals."
+                ></lightning-helptext>
+              </span>
+              <div class="slds-form-element__control">
+                <lightning-formatted-number
+                  value={data.interactions}
+                  maximum-fraction-digits="0"
+                ></lightning-formatted-number>
+              </div>
+            </div>
+          </lightning-layout-item>
+          <lightning-layout-item
+            size="12"
+            medium-device-size="6"
+            padding="horizontal-small"
+          >
+            <div
+              class="slds-form-element slds-form-element_readonly slds-form-element_stacked"
+            >
+              <span class="slds-form-element__label"
+                >Observed business actions
+                <lightning-helptext
+                  class="slds-m-left_xx-small"
+                  alternative-text="Show field explanation"
+                  content="Business actions executed by the agent. The automatic tracking action is not included."
+                ></lightning-helptext>
+              </span>
+              <div class="slds-form-element__control">
+                <lightning-formatted-number
+                  value={data.observedActions}
+                  maximum-fraction-digits="0"
+                ></lightning-formatted-number>
+              </div>
+            </div>
+          </lightning-layout-item>
+        </lightning-layout>
+
+        <h3 class="slds-section__title slds-theme_shade">
+          <span class="slds-truncate slds-p-horizontal_small"
+            >Estimated scenarios</span
+          >
+        </h3>
+        <lightning-layout multiple-rows class="slds-m-top_small">
+          <lightning-layout-item
+            size="12"
+            medium-device-size="6"
+            padding="horizontal-small"
+          >
+            <div
+              class="slds-form-element slds-form-element_readonly slds-form-element_stacked"
+            >
+              <span class="slds-form-element__label"
+                >Lower estimate
+                <lightning-helptext
+                  class="slds-m-left_xx-small"
+                  alternative-text="Show field explanation"
+                  content="Sum of the lower token scenarios for the included interactions."
+                ></lightning-helptext>
+              </span>
+              <div class="slds-form-element__control">
+                <lightning-formatted-number
+                  value={data.internalLower}
+                  maximum-fraction-digits="0"
+                ></lightning-formatted-number>
+              </div>
+            </div>
+          </lightning-layout-item>
+          <lightning-layout-item
+            size="12"
+            medium-device-size="6"
+            padding="horizontal-small"
+          >
+            <div
+              class="slds-form-element slds-form-element_readonly slds-form-element_stacked"
+            >
+              <span class="slds-form-element__label"
+                >Central estimate
+                <lightning-helptext
+                  class="slds-m-left_xx-small"
+                  alternative-text="Show field explanation"
+                  content="Sum of the central token scenarios for the included interactions."
+                ></lightning-helptext>
+              </span>
+              <div class="slds-form-element__control">
+                <lightning-formatted-number
+                  value={data.internalCentral}
+                  maximum-fraction-digits="0"
+                ></lightning-formatted-number>
+              </div>
+            </div>
+          </lightning-layout-item>
+          <lightning-layout-item
+            size="12"
+            medium-device-size="6"
+            padding="horizontal-small"
+          >
+            <div
+              class="slds-form-element slds-form-element_readonly slds-form-element_stacked"
+            >
+              <span class="slds-form-element__label"
+                >Stress estimate
+                <lightning-helptext
+                  class="slds-m-left_xx-small"
+                  alternative-text="Show field explanation"
+                  content="Sum of the higher token scenarios for the included interactions."
+                ></lightning-helptext>
+              </span>
+              <div class="slds-form-element__control">
+                <lightning-formatted-number
+                  value={data.internalStress}
+                  maximum-fraction-digits="0"
+                ></lightning-formatted-number>
+              </div>
+            </div>
+          </lightning-layout-item>
+          <lightning-layout-item
+            size="12"
+            medium-device-size="6"
+            padding="horizontal-small"
+          >
+            <div
+              class="slds-form-element slds-form-element_readonly slds-form-element_stacked"
+            >
+              <span class="slds-form-element__label"
+                >Last calculated
+                <lightning-helptext
+                  class="slds-m-left_xx-small"
+                  alternative-text="Show field explanation"
+                  content="Date and time of the newest interaction included in these totals."
+                ></lightning-helptext>
+              </span>
+              <div class="slds-form-element__control">
+                <template lwc:if={data.lastUpdated}
+                  ><lightning-formatted-date-time
+                    value={data.lastUpdated}
+                    year="numeric"
+                    month="2-digit"
+                    day="2-digit"
+                    hour="2-digit"
+                    minute="2-digit"
+                  ></lightning-formatted-date-time
+                ></template>
+                <template lwc:else>—</template>
+              </div>
+            </div>
+          </lightning-layout-item>
+        </lightning-layout>
+      </div>
+
+      <div class="slds-border_top slds-p-around_medium">
+        <h3 class="slds-text-heading_small slds-m-bottom_small">
+          Opportunity consumption detail
+        </h3>
+        <template lwc:if={hasRows}>
+          <lightning-datatable
+            key-field="opportunityId"
+            data={rows}
+            columns={columns}
+            hide-checkbox-column
+          ></lightning-datatable>
+        </template>
+        <template lwc:else>
+          <div
+            class="slds-box slds-theme_default slds-text-align_center slds-text-color_weak"
+          >
+            No Opportunities with eligible AI consumption were found for this
+            Account.
+          </div>
+        </template>
+      </div>
+    </template>
+    <template lwc:if={error}
+      ><div class="slds-p-around_medium slds-text-color_error">
+        {error}
+      </div></template
+    >
+  </lightning-card>
+</template>

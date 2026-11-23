@@ -93,7 +93,7 @@ public with sharing class LOBA_MotivosRecusa {
     }
     List<List<String>> rows = table();
     for (List<String> row : rows) {
-      if (said.trim() == LOBA_Pesquisa.plain(row[0])) {
+      if (said.trim() == normalised(row[0])) {
         return new List<String>{ row[0] };
       }
     }
@@ -150,15 +150,31 @@ public with sharing class LOBA_MotivosRecusa {
       )
     ) {
       List<String> row = new List<String>{ reason };
-      row.addAll(
-        LOBA_Config.listOf(
+      Set<String> seen = new Set<String>();
+      for (
+        String word : LOBA_Config.wordsOf(
           wordsKey(reason),
           defaults.get(reason) ?? new List<String>()
         )
-      );
+      ) {
+        String normal = normalised(word);
+        if (String.isNotBlank(normal) && seen.add(normal)) {
+          row.add(normal);
+        }
+      }
       rows.add(row);
     }
     return rows;
+  }
+
+  /**
+   * A word as the rep's text is read: lower case, without accents, punctuation as spaces, a trailing * kept.
+   * @return The word, or "" when nothing is left of it
+   */
+  private static String normalised(String word) {
+    String plain = LOBA_Pesquisa.plain(word);
+    String body = plain.replaceAll('[^a-z0-9]+', ' ').trim();
+    return body == '' ? '' : body + (plain.trim().endsWith('*') ? '*' : '');
   }
 
   private static Boolean says(List<String> saidWords, String word) {

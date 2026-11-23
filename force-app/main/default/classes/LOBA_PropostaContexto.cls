@@ -88,13 +88,13 @@ public with sharing class LOBA_PropostaContexto {
     List<String> lines = new List<String>{
       dealLine(deal),
       kitchenLine(deal),
-      accountLine(deal),
-      // The rep reads it before the payment terms; it never goes into a text for the client.
-      LOBA_ContaCorrente.linha(
-        LOBA_ContaCorrente.of(deal.Account, LOBA_RegrasProposta.get())
-      ),
-      c.comprador.texto()
+      accountLine(deal)
     };
+    // The rep reads it before the payment terms; it never goes into a text for the client.
+    lines.addAll(
+      LOBA_ContaCorrente.linhas(deal.Account, LOBA_RegrasProposta.get())
+    );
+    lines.add(c.comprador.texto());
     // The RFP keeps its lines (lists of requirements), fenced: every line starts with «> » and an end marker
     // follows, so no line of it can pass for one of this context's own lines («PROPOSTA nº …»).
     if (String.isNotBlank(c.rfp)) {
@@ -185,6 +185,20 @@ public with sharing class LOBA_PropostaContexto {
     return labels;
   }
 
+  /**
+   * The proposal step's code of a deal read by LOBA_PropostaSelector, from its facts (never from the formula's text).
+   * @param deal A deal with SyncedQuoteId, SyncedQuote.Status, HasOpportunityLineItem and the validated-needs date
+   * @return The step's code (LOBA_EtapaProposta)
+   */
+  public static String etapaCodigo(Opportunity deal) {
+    return LOBA_EtapaProposta.codeOf(
+      deal.SyncedQuoteId != null,
+      deal.SyncedQuote?.Status,
+      deal.HasOpportunityLineItem,
+      deal.LOBA_Necessidades_Validadas_Em__c != null
+    );
+  }
+
   private static String dealLine(Opportunity deal) {
     return 'OPORTUNIDADE ' +
       joinParts(
@@ -198,7 +212,7 @@ public with sharing class LOBA_PropostaContexto {
             ? null
             : 'fecho ' +
               LOBA_OpportunityContextFormatter.formatDate(deal.CloseDate),
-          'etapa da proposta ' + deal.LOBA_Etapa_Proposta__c
+          'etapa da proposta ' + LOBA_EtapaProposta.label(etapaCodigo(deal))
         }
       );
   }

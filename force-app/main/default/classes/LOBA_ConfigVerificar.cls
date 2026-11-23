@@ -157,6 +157,8 @@ public with sharing class LOBA_ConfigVerificar {
     checkBusinessHours(found);
     checkTimeZone(found);
     checkQuoteWords(found);
+    checkStepTexts(found);
+    checkCapabilities(found);
     return found;
   }
 
@@ -216,6 +218,139 @@ public with sharing class LOBA_ConfigVerificar {
             ': «' +
             term +
             '» não é um número de dias; o prazo seria ignorado.'
+        );
+      }
+    }
+    checkPairs(found, LOBA_Config.ANSWER_WORDS, false);
+    checkPairs(found, LOBA_Config.STATUS_FILTER_WORDS, false);
+    checkPairs(found, LOBA_Config.NUMBER_WORDS, true);
+    if (reasonField != null) {
+      checkReasonWords(found, values(reasonField));
+    }
+  }
+
+  /**
+   * The proposal step texts (LOBA_EtapaProposta): two steps with the same text can't be told apart by the rep, and a
+   * record for something that is not a step is never read (a text is one value, so there are no continuation keys).
+   */
+  private static void checkStepTexts(List<String> found) {
+    Map<String, String> firstWith = new Map<String, String>();
+    for (String code : LOBA_EtapaProposta.codes()) {
+      String text = LOBA_EtapaProposta.label(code);
+      String folded = LOBA_Config.fold(text);
+      if (firstWith.containsKey(folded)) {
+        found.add(
+          LOBA_EtapaProposta.keyOf(code) +
+            ': o texto «' +
+            text +
+            '» é igual ao do passo ' +
+            firstWith.get(folded) +
+            '; o comercial não os distinguiria.'
+        );
+      } else {
+        firstWith.put(folded, code);
+      }
+    }
+    Set<String> known = new Set<String>();
+    for (String code : LOBA_EtapaProposta.codes()) {
+      known.add(LOBA_EtapaProposta.keyOf(code).toLowerCase());
+    }
+    for (
+      String key : LOBA_Config.keysStartingWith(LOBA_EtapaProposta.keyOf(''))
+    ) {
+      if (!known.contains(key)) {
+        found.add(
+          key +
+          ': não há um passo da proposta com este nome (1 a 7, 8A e 8R); este texto nunca seria lido.'
+        );
+      }
+    }
+  }
+
+  /** A capability record that names no capability switches nothing: the part it meant to turn off stays on. */
+  private static void checkCapabilities(List<String> found) {
+    // Products are proposed from validated needs: with the needs off nothing can be saved to propose them from.
+    if (
+      !LOBA_Capacidades.isOn(LOBA_Capacidades.NEEDS) &&
+      LOBA_Capacidades.isOn(LOBA_Capacidades.PRODUCTS)
+    ) {
+      found.add(
+        LOBA_Capacidades.NEEDS +
+          ': com as necessidades desligadas não há necessidades validadas, e sem elas não se propõem produtos; desliga também ' +
+          LOBA_Capacidades.PRODUCTS +
+          '.'
+      );
+    }
+    for (String name : LOBA_Config.switchKeys()) {
+      if (!LOBA_Capacidades.isKnown(name)) {
+        found.add(
+          name +
+            ': não há uma capacidade com este nome (' +
+            String.join(LOBA_Capacidades.names(), ', ') +
+            '); este registo não desliga nada.'
+        );
+      }
+    }
+  }
+
+  /** Every pair of a word map is word=meaning (an empty meaning takes the default word away); numbers mean whole numbers. */
+  private static void checkPairs(
+    List<String> found,
+    String key,
+    Boolean numbers
+  ) {
+    for (String part : (LOBA_Config.joined(key) ?? '').split(';')) {
+      if (String.isBlank(part)) {
+        continue;
+      }
+      Integer at = part.indexOf('=');
+      String meaning = at < 0 ? '' : part.substring(at + 1).trim();
+      if (at < 1 || String.isBlank(part.left(at))) {
+        found.add(
+          key + ': «' + part.trim() + '» não é um par palavra=significado.'
+        );
+      } else if (numbers && meaning != '' && !meaning.isNumeric()) {
+        found.add(
+          key +
+            ': «' +
+            part.trim() +
+            '» o significado tem de ser um número inteiro.'
+        );
+      }
+    }
+  }
+
+  /** A record of words for something that is not a refusal reason is never read. */
+  private static void checkReasonWords(
+    List<String> found,
+    Set<String> reasons
+  ) {
+    Set<String> known = new Set<String>();
+    for (String reason : reasons) {
+      known.add(
+        (LOBA_Config.REASON_WORDS_PREFIX +
+          reason.replaceAll('[^A-Za-z0-9]+', '_'))
+          .toLowerCase()
+      );
+    }
+    for (
+      String key : LOBA_Config.keysStartingWith(LOBA_Config.REASON_WORDS_PREFIX)
+    ) {
+      Boolean read = false;
+      for (String name : known) {
+        // The words of a reason, or the continuation of a long list of them (<name>_2).
+        if (
+          key == name ||
+          (key.startsWith(name + '_') &&
+          key.removeStart(name + '_').isNumeric())
+        ) {
+          read = true;
+        }
+      }
+      if (!read) {
+        found.add(
+          key +
+          ': não há um motivo de recusa com este nome; estas palavras nunca seriam lidas.'
         );
       }
     }

@@ -58,6 +58,10 @@ public with sharing class LOBA_SubmeterAprovacao {
     category='LOBA'
   )
   public static List<Response> submeter(List<Request> requests) {
+    String off = LOBA_Capacidades.refusal(LOBA_Capacidades.APPROVAL);
+    if (off != null) {
+      return refused(requests.size(), off);
+    }
     List<String> terms = new List<String>();
     for (Request request : requests) {
       terms.add(request.proposta);
@@ -85,6 +89,18 @@ public with sharing class LOBA_SubmeterAprovacao {
     return responses;
   }
 
+  /** The refusal, once per request: the capability is off, so nothing is read or written. */
+  private static List<Response> refused(Integer count, String reason) {
+    List<Response> responses = new List<Response>();
+    while (responses.size() < count) {
+      Response response = new Response();
+      response.sucesso = false;
+      response.erro = reason;
+      responses.add(response);
+    }
+    return responses;
+  }
+
   /**
    * Why the current user may not submit this quote for approval: the rule the approval process can't check (it can't
    * read the limits). The Quotation Manager offers the standard Submit for Approval action only when this is null.
@@ -92,6 +108,11 @@ public with sharing class LOBA_SubmeterAprovacao {
    * @return The reason in pt-PT, or null when it may be submitted
    */
   public static String motivoParaNaoSubmeter(Quote q) {
+    // Without approval in this organisation (LOBA_Capacidades) nothing is submitted, whatever the quote needs.
+    String off = LOBA_Capacidades.refusal(LOBA_Capacidades.APPROVAL);
+    if (off != null) {
+      return off;
+    }
     if (q.Status == IN_REVIEW) {
       return ERROR_PENDING;
     }

@@ -32,6 +32,11 @@ private class LOBA_LerPropostaTest {
     );
     Assert.areEqual('1 · Necessidades por validar', response.etapa, 'Step');
     Assert.areEqual(
+      LOBA_EtapaProposta.NEEDS_TO_VALIDATE,
+      response.etapaCodigo,
+      'The neutral code the agent compares'
+    );
+    Assert.areEqual(
       LOBA_TestDataPropostas.OPP_RURAL,
       response.oportunidadeNome,
       'Its name, so the agent knows which deal is open'
@@ -46,6 +51,45 @@ private class LOBA_LerPropostaTest {
       'Card record'
     );
     Assert.areEqual('', response.candidatos, 'No list waiting for a choice');
+  }
+
+  @IsTest
+  static void shouldListEveryCapability_WhenNoneIsSwitchedOff() {
+    LOBA_LerProposta.Response response = ask(LOBA_TestDataPropostas.OPP_RURAL);
+
+    Assert.areEqual(LOBA_Capacidades.active(), response.capacidades);
+    Assert.areEqual(10, response.capacidades.split(';').size());
+  }
+
+  @IsTest
+  static void shouldLeaveOutTheSwitchedOffCapabilities_AndSaySubmittingIsNotPossible() {
+    Opportunity deal = [
+      SELECT Id
+      FROM Opportunity
+      WHERE Name = :LOBA_TestDataPropostas.OPP_RURAL
+    ];
+    Quote draft = new Quote(
+      Name = 'Rascunho',
+      OpportunityId = deal.Id,
+      Pricebook2Id = Test.getStandardPricebookId(),
+      Status = 'Draft'
+    );
+    insert draft;
+    update new Opportunity(Id = deal.Id, SyncedQuoteId = draft.Id);
+    LOBA_Config.setSwitch(LOBA_Capacidades.APPROVAL, false);
+    LOBA_Config.setSwitch(LOBA_Capacidades.PDF, false);
+
+    LOBA_LerProposta.Response response = ask(String.valueOf(deal.Id));
+
+    Assert.isTrue(response.sucesso, 'Erro: ' + response.erro);
+    Assert.isFalse(response.capacidades.contains('Aprovacao'));
+    Assert.isFalse(response.capacidades.contains('Pdf'));
+    Assert.isTrue(response.capacidades.contains('Necessidades'));
+    Assert.isFalse(response.podeSubmeter, 'No approval in this organisation');
+    Assert.areEqual(
+      LOBA_Capacidades.refusal(LOBA_Capacidades.APPROVAL),
+      response.motivoSubmeter
+    );
   }
 
   @IsTest
@@ -66,6 +110,51 @@ private class LOBA_LerPropostaTest {
     );
     Assert.isTrue(
       response.contexto.contains('etapa da proposta 1 · Necessidades'),
+      response.contexto
+    );
+  }
+
+  @IsTest
+  static void shouldGiveTheCodeAndTheFormulasText_WhenTheDealHasASyncedQuote() {
+    Opportunity deal = [
+      SELECT Id
+      FROM Opportunity
+      WHERE Name = :LOBA_TestDataPropostas.OPP_RURAL
+    ];
+    Quote draft = new Quote(
+      Name = 'Rascunho',
+      OpportunityId = deal.Id,
+      Pricebook2Id = Test.getStandardPricebookId(),
+      Status = 'Draft'
+    );
+    insert draft;
+    update new Opportunity(Id = deal.Id, SyncedQuoteId = draft.Id);
+
+    LOBA_LerProposta.Response response = ask(String.valueOf(deal.Id));
+
+    Assert.areEqual(
+      LOBA_EtapaProposta.QUOTE_CREATED,
+      response.etapaCodigo,
+      'A synced Draft quote'
+    );
+    Assert.areEqual(
+      [SELECT LOBA_Etapa_Proposta__c FROM Opportunity WHERE Id = :deal.Id]
+      .LOBA_Etapa_Proposta__c,
+      response.etapa,
+      'Without configuration the text is the formula text'
+    );
+  }
+
+  @IsTest
+  static void shouldReadTheStepsTextFromConfiguration_AndKeepTheCode() {
+    LOBA_Config.setText('Passo_Proposta_1', 'Passo A · Por validar');
+
+    LOBA_LerProposta.Response response = ask(LOBA_TestDataPropostas.OPP_RURAL);
+
+    Assert.areEqual('Passo A · Por validar', response.etapa, 'Configured text');
+    Assert.areEqual('1', response.etapaCodigo, 'The code does not change');
+    Assert.isTrue(
+      response.contexto.contains('etapa da proposta Passo A · Por validar'),
       response.contexto
     );
   }

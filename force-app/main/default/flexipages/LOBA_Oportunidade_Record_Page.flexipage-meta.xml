@@ -1149,7 +1149,39 @@
                 <identifier>relatedListsTab</identifier>
             </componentInstance>
         </itemInstances>
+        <itemInstances>
+            <componentInstance>
+                <componentInstanceProperties>
+                    <name>body</name>
+                    <value>aiConsumptionTabContent</value>
+                </componentInstanceProperties>
+                <componentInstanceProperties>
+                    <name>title</name>
+                    <value>AI Consumption</value>
+                </componentInstanceProperties>
+                <componentName>flexipage:tab</componentName>
+                <identifier>aiConsumptionTab</identifier>
+                <visibilityRule>
+                    <criteria>
+                        <leftValue
+            >{!$Permission.CustomPermission.LOBA_Ver_Consumo_IA}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>true</rightValue>
+                    </criteria>
+                </visibilityRule>
+            </componentInstance>
+        </itemInstances>
         <name>maintabs</name>
+        <type>Facet</type>
+    </flexiPageRegions>
+    <flexiPageRegions>
+        <itemInstances>
+            <componentInstance>
+                <componentName>c:lobaAIConsumption</componentName>
+                <identifier>c_lobaAIConsumption</identifier>
+            </componentInstance>
+        </itemInstances>
+        <name>aiConsumptionTabContent</name>
         <type>Facet</type>
     </flexiPageRegions>
     <flexiPageRegions>

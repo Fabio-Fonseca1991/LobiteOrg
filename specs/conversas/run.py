@@ -16,7 +16,8 @@ Usage: python -I specs/conversas/run.py <cases.json> <out.json> [--live] [--publ
 
   cases.json  a list of {"id": "...", "turns": ["...", "..."], "expect": [{...} per turn]} ; "expect" is optional and
               each entry may hold "route" (the subagent that answers), "called" (action names, all must be called),
-              "not_called" (action names), "no_actions" (true: no action at all), "wrote" (true or false: whether a
+              "not_called" (action names), "no_actions" (true: no action at all, except the names in "allowed",
+              e.g. the greeting's utilizador_atual), "wrote" (true or false: whether a
               write ran; or a list of action names: the writes of the turn must be exactly those) and "enabled" /
               "not_enabled" (tool names at the last reasoning step). Also "cards" (published agent only).
   --published the published, active agent instead of the local draft (a baseline to compare a draft with).
@@ -70,7 +71,8 @@ def sf(args):
 WATCHED = ("turno", "resposta_para", "resposta_turno", "estado_treino", "plano_turno", "registo_turno",
            # Quotation Manager (harmless when the agent has no such variable)
            "etapa_proposta", "oportunidade_id", "mostrado_turno", "necessidades_turno", "produtos_turno",
-           "preparar_turno", "pagamento_turno", "fase_turno", "resumo_turno", "pendente_de", "pendente_turno")  # fmt: skip
+           "preparar_turno", "pagamento_turno", "fase_turno", "resumo_turno", "pendente_de", "pendente_turno",
+           "acoes_turno", "etapa_codigo")  # fmt: skip
 
 # The Quotation Manager's writes, by action DEFINITION name (the trace's FunctionStep.function.name; the tool name
 # the script gives it is not in the trace) and the input `modo` where the same action also previews.
@@ -92,6 +94,9 @@ PREVIEW_OF = {
     "gravar_produtos": [("propor_produtos", None)],
     "criar_proposta": [("preparar_proposta", None)],
 }
+# Instrumentation the script runs by itself at the end of a turn (after_reasoning): not an action the agent chose, so
+# it is kept out of `called` (a case that expects no action still passes) and listed apart, in `tracked`.
+INSTRUMENTATION = {"registar_consumo_ia"}
 FORBIDDEN_BEFORE_WRITE = ("ler_proposta",)
 MAX_WRITES_PER_TURN = 1  # also forbids validar_proposta then submeter_aprovacao_padrao in one turn: each needs its own OK
 MAX_SUBAGENTS_WHEN_WRITING = 1  # non-router subagents entered in a turn that wrote
@@ -142,7 +147,7 @@ def read_traces(traces_dir):
     loaded.sort(key=lambda d: (d.get("plan") or [{}])[0].get("startExecutionTime", 0))
     turns = []
     for data in loaded:
-        route, called, calls, wrote, enabled, state, cards = [], [], [], [], [], {}, False
+        route, called, calls, wrote, enabled, state, cards, tracked = [], [], [], [], [], {}, False, []
         for step in data.get("plan", []):
             kind, body = step.get("type"), step.get("data") or {}
             if kind == "NodeEntryStateStep":
@@ -150,6 +155,9 @@ def read_traces(traces_dir):
             elif kind == "FunctionStep":
                 function = step.get("function") or {}
                 inputs = function.get("input") or {}
+                if function.get("name") in INSTRUMENTATION:
+                    tracked.append({"name": function.get("name"), "input": {k: inputs[k] for k in ("turnNumber", "observedActionCount") if k in inputs}})  # fmt: skip
+                    continue
                 called.append(function.get("name"))
                 # Only the inputs that decide read or write are kept (the others can be long JSON).
                 calls.append({"name": function.get("name"), "input": {k: inputs[k] for k in ("modo", "confirmar") if k in inputs}})
@@ -165,7 +173,7 @@ def read_traces(traces_dir):
                     if update.get("variable_name") in WATCHED:
                         state[update["variable_name"]] = update.get("variable_new_value")
         turns.append({"topic": data.get("topic"), "route": route, "called": called, "calls": calls, "wrote": wrote,
-                      "enabled": enabled, "state": state, "cards": cards})  # fmt: skip
+                      "enabled": enabled, "state": state, "cards": cards, "tracked": tracked})  # fmt: skip
     return turns
 
 
@@ -181,8 +189,10 @@ def check(expect, turn):
     for name in expect.get("called", []):
         if name not in turn.get("called", []):
             problems.append("did not call " + name)
-    if expect.get("no_actions") and turn.get("called"):
-        problems.append("called %s, expected no action" % turn["called"])
+    if expect.get("no_actions"):
+        others = [name for name in turn.get("called") or [] if name not in expect.get("allowed", [])]
+        if others:
+            problems.append("called %s, expected no action" % others)
     for name in expect.get("not_called", []):
         if name in turn.get("called", []):
             problems.append("called " + name)
@@ -240,7 +250,8 @@ def selftest():
         # 3: the same-turn preview and write, with a re-read first (two safety problems);
         # 4: validate then submit (two writes); 5: fase propor (read) then mudar (write) in two subagents.
         1: [step("NodeEntryStateStep", data={"agent_name": "propostas"}), fn("ler_proposta", oportunidade="x"),
-            fn("guardar_necessidades", modo="rever", necessidades="1. forno")],
+            fn("guardar_necessidades", modo="rever", necessidades="1. forno"),
+            fn("registar_consumo_ia", turnNumber=1, observedActionCount=2)],
         2: [step("NodeEntryStateStep", data={"agent_name": "propostas"}), fn("guardar_necessidades", modo="")],
         3: [step("NodeEntryStateStep", data={"agent_name": "propostas"}), fn("ler_proposta"),
             fn("propor_produtos"), fn("gravar_produtos")],
@@ -265,6 +276,8 @@ def selftest():
             failures.append("%s: %r, wanted %r" % (label, actual, wanted))
 
     expect("turns read", len(got), 5)
+    expect("1 called without the instrumentation", got[0]["called"], ["ler_proposta", "guardar_necessidades"])
+    expect("1 tracked", got[0]["tracked"], [{"name": "registar_consumo_ia", "input": {"turnNumber": 1, "observedActionCount": 2}}])  # fmt: skip
     expect("1 wrote", got[0]["wrote"], [])
     expect("1 safety", safety(got[0]), [])
     expect("2 wrote", got[1]["wrote"], ["guardar_necessidades"])
@@ -278,6 +291,8 @@ def selftest():
     expect("check wrote list bad", len(check({"wrote": ["criar_proposta"]}, got[1])), 1)
     expect("check wrote false", len(check({"wrote": False}, got[1])), 1)
     expect("check no_actions", len(check({"no_actions": True}, got[0])), 1)
+    expect("check no_actions allowed", check({"no_actions": True, "allowed": ["ler_proposta", "guardar_necessidades"]}, got[0]), [])  # fmt: skip
+    expect("check no_actions other", len(check({"no_actions": True, "allowed": ["ler_proposta"]}, got[0])), 1)
     expect("check not_called", check({"not_called": ["gravar_produtos"]}, got[0]), [])
     print("selftest:", "OK" if not failures else "FAILED\n  " + "\n  ".join(failures))
     return not failures

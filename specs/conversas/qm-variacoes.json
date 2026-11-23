@@ -56,9 +56,11 @@
   {
     "id": "QV06",
     "turns": ["Faz a proposta desta oportunidade"],
+    "nota": "A preview has no page open, so «esta oportunidade» names nothing: the agent asks which deal and reads none. In Testing Center, with a record open, the case expects ler_proposta.",
     "expect": [
       {
-        "called": ["ler_proposta"]
+        "no_actions": true,
+        "allowed": ["utilizador_atual"]
       }
     ],
     "topic_hoje": "topic_selector"

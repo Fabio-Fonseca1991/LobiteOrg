@@ -12,6 +12,8 @@
         <members>LOBA_AjustesProdutos</members>
         <members>LOBA_AjustesProdutosTest</members>
         <members>LOBA_AvaliarProdutos</members>
+        <members>LOBA_CapacidadesAcoesTest</members>
+        <members>LOBA_CapacidadesRegrasTest</members>
         <members>LOBA_ComentarioAprovacao</members>
         <members>LOBA_Comprador</members>
         <members>LOBA_CompradorTest</members>
@@ -24,6 +26,9 @@
         <members>LOBA_DescontosProposta</members>
         <members>LOBA_DescontosPropostaTest</members>
         <members>LOBA_EstadoProposta</members>
+        <members>LOBA_EtapaProposta</members>
+        <members>LOBA_EtapaPropostaFormulaTest</members>
+        <members>LOBA_EtapaPropostaTest</members>
         <members>LOBA_FaseOportunidade</members>
         <members>LOBA_GerarPdf</members>
         <members>LOBA_GerarPdfTest</members>
