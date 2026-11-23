@@ -49,6 +49,20 @@ After a read, «sim» goes to the owner of that step's write, decided by state, 
 | `mostrado_turno` (`<`)                                                         | reads, `criar_proposta`, `ciclo` writes → `validar`, `submeter`, `retirar`, `gerar_pdf` | Unchanged, given the invariant                                                         |
 | `resposta_turno`, `pagamento_turno`, `fase_turno` (`+ 1 ==`)                   | `ciclo` → `ciclo`                                                                       | «The next entry»: a «sim» that bounces or is misrouted expires. Stricter, fails closed |
 
+### The yes key (2026-11-23)
+
+The first conversation round on the router showed that the turn gates are not enough: with one short-answer route for «confirmação, recusa, número…», the model alone decided what a yes is. A «não» after the summary still created the quote (`canc-proposta`) and registered the client's acceptance (`canc-resposta-depois-sim`), where v30 refuses; «OK, grava as da Telepizza Braga» saved the deal on the table (`deal-outra-nomeada`, v30 too); and an «OK» after another question in the same subagent saved the products (`assunto-produtos`, v30 too).
+
+Now a save of a preview needs two keys, and the model holds only the second:
+
+- **The router reads the message as a plain yes.** The short-answer route is three routes, offered under the same condition as before:
+  - `confirmar_propostas` (a plain yes, nothing else) goes to the hop `confirmacao`, whose `before_reasoning` sets `confirmado_turno = turno + 1` and transitions to `propostas`. It never answers.
+  - `recusar_propostas` (a plain no) goes to `recusa`, a subagent with no tools: nothing can be saved in that turn.
+  - `responder_propostas` (a number, a percentage, a correction, the client's reason) goes to `propostas` without the stamp.
+- **The save exists only in that turn, right after its preview.** The seven saves of a preview (`guardar_necessidades`, `gravar_produtos`, `criar_proposta`, `registar_resposta`, `registar_pagamento`, `mudar_fase`, `resumir_reunioes`) carry `<preview>_turno + 1 == turno and confirmado_turno == turno`. The four that compared with `<` now expire like the others.
+
+A message that names another deal or another subject is not a plain yes, so it takes an ordinary route and finds no save. When the classifier misreads a real yes, the save is missing, never wrong: the instructions tell the model to show the summary again and ask for the OK. `validar_proposta`, `submeter_aprovacao`, `retirar_aprovacao` and `gerar_pdf` keep their gates: the rep also asks for them directly («valida a proposta»), and a no to their question reaches `recusa` like any other.
+
 ## Chains
 
 Inside one subagent (unchanged): read → needs / products / summary / add products / meetings summary; needs saved → products; products saved → summary; read → answer preview / payment preview / approval comment; validate → submit; answer saved → stage; payment saved → validate.

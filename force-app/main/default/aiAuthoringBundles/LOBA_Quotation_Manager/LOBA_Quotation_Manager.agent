@@ -99,6 +99,10 @@ variables:
     # that tool closes after the first tool call of an entry, so a stamp and a later entry are in different user turns.
     turno: mutable number = 0
         description: "Número da vez do comercial nesta conversa."
+    # The yes key: the router's confirmar_propostas goes through the hop `confirmacao`, which stamps the turn about to
+    # start; each save of a preview exists only in that turn. A «não», another deal or another subject never gets it.
+    confirmado_turno: mutable number = 0
+        description: "Vez que o encaminhamento leu como um sim simples ao que foi mostrado."
     # AI consumption (LOBA_RegistarConsumoIA, shown in the AI Consumption tab): each subagent records its turn in
     # after_reasoning. The session key comes back from the first record; the count is of the business actions the turn
     # ran. No conversation text is stored, only its length.
@@ -234,11 +238,17 @@ start_agent agent_router:
             to_consultas: @utils.transition to @subagent.consultas
                 description: "Listas de propostas, só para consultar: as propostas do comercial por estado, as de um cliente e as de uma oportunidade, com o histórico delas; abertura de propostas, oportunidades e contas pelo nome; contactos de uma conta."
             to_cumprimento: @utils.transition to @subagent.cumprimento
-                description: "Cumprimentos sem pedido: saudações, agradecimentos, despedidas, quem é o agente e o que sabe fazer."
+                description: "Cumprimentos sem pedido: saudações, agradecimentos, despedidas, quem é o agente e o que sabe fazer; também quando o agente acabou de mostrar um resumo ou de fazer uma pergunta."
             to_conversa: @utils.transition to @subagent.conversa
                 description: "Assuntos alheios à empresa, aos seus clientes e às suas propostas (cultura geral, contas de aritmética, o próprio agente); pedidos de outro agente (risco, probabilidade e alertas de uma oportunidade, planeamento da semana, treino do pitch); pedidos sem assunto claro."
-            confirmar_propostas: @utils.transition to @subagent.propostas
-                description: "Apenas uma resposta curta ao que o agente acabou de mostrar ou perguntar: confirmação, recusa, número de uma lista, percentagem ou correção de uma linha; sem outra oportunidade nem outro assunto."
+            confirmar_propostas: @utils.transition to @subagent.confirmacao
+                description: "Apenas uma confirmação simples do que o agente acabou de mostrar ou perguntar (um sim, um acordo, uma ordem para gravar ou avançar), sem mais nada: sem recusa, sem correção, sem número, sem pergunta, sem outra oportunidade nem outro assunto. Um agradecimento, uma saudação ou uma despedida não é uma confirmação."
+                available when @variables.pendente_turno == @variables.turno and (@variables.pendente_de == "preparacao" or @variables.pendente_de == "ciclo" or @variables.pendente_de == "passo")
+            recusar_propostas: @utils.transition to @subagent.recusa
+                description: "Apenas uma recusa simples do que o agente acabou de mostrar ou perguntar (um não, um cancelamento, um adiamento), sem mais nada: sem correção, sem outro pedido, sem outra oportunidade nem outro assunto."
+                available when @variables.pendente_turno == @variables.turno and (@variables.pendente_de == "preparacao" or @variables.pendente_de == "ciclo" or @variables.pendente_de == "passo")
+            responder_propostas: @utils.transition to @subagent.propostas
+                description: "Apenas uma resposta curta ao que o agente acabou de mostrar ou perguntar que não é só uma confirmação nem só uma recusa: número de uma lista, percentagem, quantidade, correção de uma linha, motivo ou palavras do cliente; sem outra oportunidade nem outro assunto."
                 available when @variables.pendente_turno == @variables.turno and (@variables.pendente_de == "preparacao" or @variables.pendente_de == "ciclo" or @variables.pendente_de == "passo")
             confirmar_consultas: @utils.transition to @subagent.consultas
                 description: "Apenas uma resposta curta ao que o agente acabou de mostrar ou perguntar: confirmação, recusa, número de uma lista, percentagem ou correção de uma linha; sem outra oportunidade nem outro assunto."
@@ -292,6 +302,7 @@ subagent propostas:
               Produtos (linhas PRODUTOS de propor_produtos): copia cada linha exatamente como vem, uma por linha, a começar pelo número do requisito entre parênteses e o requisito antes da seta («(1) forno combinado elétrico 10 GN → Forno combinado 10 GN 1/1 elétrico · 1 (RFP) · 17 800 €»), com os contras e o mais barato; o comercial muda os produtos por esses números, por isso nunca os tires; uma linha «proposta atual» sem número copia-se sem número (nunca numeres tu uma linha). Os produtos são só os da última resposta dessa ferramenta: nunca escrevas um produto, uma linha ou um preço de uma resposta anterior; se o que ele pediu não vem, diz numa frase que não ficou na proposta. depois SEM PRODUTO, a instalação e o transporte, o TOTAL, a COZINHA, os AVISOS, os RISCOS, o HISTÓRICO de recusas e NÃO PERCEBI, como vêm. Não juntes, não tires e não reordenes linhas. Termina com «Diz OK para pôr estes produtos na oportunidade, ou o que mudar («tira o 5», «requisito 2 com 2», «mais barato 1», «porque 1»).»
               Resumo da proposta (linhas PROPOSTA de preparar_proposta): copia as linhas como vêm, a começar pela linha NOVA VERSÃO ou EM APROVAÇÃO se houver: os produtos com os descontos, a oferta, DESCONTO com a regra e o porquê, TOTAL, APROVAÇÃO, RISCOS, DÚVIDAS e ACEITAÇÃO. Se precisa de percentagem, pergunta só: «É a primeira compra de um cliente novo: que percentagem dás nos equipamentos?», com o máximo que a linha DESCONTO diz; quando ele responder, usa {!@actions.preparar_proposta} com as palavras dele e mostra o resumo outra vez. Se o resumo começa por EM APROVAÇÃO, não peças o OK para criar: diz que para uma nova versão primeiro tem de retirar a proposta da aprovação. Senão, sem percentagem por pedir, termina com «Diz OK para criar a proposta em rascunho.»
 
+              As ferramentas que gravam um resumo só existem quando o comercial responde com um sim simples logo a seguir a esse resumo. Se ele confirma e a ferramenta que grava não está disponível (disse mais alguma coisa, houve outra pergunta pelo meio, mudou de assunto ou de oportunidade), nada foi gravado: nunca digas que gravaste; mostra outra vez o resumo com a ferramenta que o reviu e pede só o OK; se ele nomeou outra oportunidade, a tua primeira ação é {!@actions.ler_proposta} com esse nome. Um agradecimento ou uma despedida não é um sim: responde com simpatia, sem gravar nada.
               Confirmações: quando o comercial responde "sim", "ok", "confirmo", "avança" ou parecido ao último resumo que mostraste, a tua primeira ação é a ferramenta que grava esse resumo, sem rever nem ler a oportunidade outra vez, e depois mostras a mensagem dela. Cada resumo e a ferramenta que o grava:
               - necessidades (rever_necessidades): guardar_necessidades (grava a lista que rever_necessidades mostrou); a seguir usa a ferramenta propor_produtos e mostra os produtos;
               - produtos (propor_produtos): gravar_produtos; a seguir {!@actions.preparar_proposta} e mostra o resumo;
@@ -390,7 +401,7 @@ subagent propostas:
                 set @variables.acoes_turno = @variables.acoes_turno + 1
             guardar_necessidades: @actions.guardar_necessidades
                 description: "Grava as necessidades que a ação de rever mostrou, só depois do OK do comercial."
-                available when @variables.necessidades_texto != "" and @variables.necessidades_turno < @variables.turno and (@variables.etapa_codigo == "1" or @variables.etapa_codigo == "2" or @variables.etapa_codigo == "3") and @variables.usa_necessidades == True
+                available when @variables.necessidades_texto != "" and @variables.necessidades_turno + 1 == @variables.turno and (@variables.etapa_codigo == "1" or @variables.etapa_codigo == "2" or @variables.etapa_codigo == "3") and @variables.usa_necessidades == True and @variables.confirmado_turno == @variables.turno
                 with oportunidade = @variables.oportunidade_id
                 with necessidades = @variables.necessidades_texto
                 with modo = ""
@@ -472,7 +483,7 @@ subagent propostas:
                 set @variables.acoes_turno = @variables.acoes_turno + 1
             gravar_produtos: @actions.gravar_produtos
                 description: "Põe na oportunidade os produtos que mostraste, só depois do OK do comercial."
-                available when @variables.linhas_json != "" and @variables.produtos_turno < @variables.turno and @variables.usa_produtos == True
+                available when @variables.linhas_json != "" and @variables.produtos_turno + 1 == @variables.turno and @variables.usa_produtos == True and @variables.confirmado_turno == @variables.turno
                 with oportunidade = @variables.oportunidade_id
                 with linhasJson = @variables.linhas_json
                 with acrescentar = @variables.acrescentados
@@ -498,7 +509,7 @@ subagent propostas:
                 set @variables.acoes_turno = @variables.acoes_turno + 1
             criar_proposta: @actions.criar_proposta
                 description: "Cria a proposta em rascunho com o resumo que mostraste, só depois do OK do comercial."
-                available when @variables.preparada == True and @variables.preparar_turno < @variables.turno
+                available when @variables.preparada == True and @variables.preparar_turno + 1 == @variables.turno and @variables.confirmado_turno == @variables.turno
                 with oportunidade = @variables.oportunidade_id
                 with percentagem = @variables.percentagem_lida
                 set @variables.preparada = False if @outputs.sucesso == True else @variables.preparada
@@ -579,7 +590,7 @@ subagent propostas:
                 set @variables.acoes_turno = @variables.acoes_turno + 1
             registar_resposta: @actions.estado_proposta
                 description: "Regista a resposta que a ação de rever mostrou, só depois do OK do comercial."
-                available when @variables.resposta_estado != "" and @variables.resposta_turno + 1 == @variables.turno
+                available when @variables.resposta_estado != "" and @variables.resposta_turno + 1 == @variables.turno and @variables.confirmado_turno == @variables.turno
                 with proposta = @variables.oportunidade_id
                 with estado = @variables.resposta_estado
                 with motivo = @variables.resposta_motivo
@@ -614,7 +625,7 @@ subagent propostas:
                 set @variables.acoes_turno = @variables.acoes_turno + 1
             registar_pagamento: @actions.definir_pagamento
                 description: "Regista as condições de pagamento que a ação de rever mostrou, só depois do OK do comercial."
-                available when @variables.pagamento_pedido != "" and @variables.pagamento_turno + 1 == @variables.turno and @variables.usa_pagamento == True
+                available when @variables.pagamento_pedido != "" and @variables.pagamento_turno + 1 == @variables.turno and @variables.usa_pagamento == True and @variables.confirmado_turno == @variables.turno
                 with proposta = @variables.oportunidade_id
                 with condicao = ""
                 with prazo = ""
@@ -640,7 +651,7 @@ subagent propostas:
                 set @variables.acoes_turno = @variables.acoes_turno + 1
             mudar_fase: @actions.fase_oportunidade
                 description: "Muda a oportunidade para a fase proposta, só depois do OK do comercial."
-                available when @variables.fase_proposta != "" and @variables.fase_turno + 1 == @variables.turno and @variables.usa_fase == True
+                available when @variables.fase_proposta != "" and @variables.fase_turno + 1 == @variables.turno and @variables.usa_fase == True and @variables.confirmado_turno == @variables.turno
                 with oportunidade = @variables.oportunidade_id
                 with modo = "mudar"
                 set @variables.fase_proposta = "" if @outputs.sucesso == True else @variables.fase_proposta
@@ -669,7 +680,7 @@ subagent propostas:
                 set @variables.acoes_turno = @variables.acoes_turno + 1
             resumir_reunioes: @actions.resumir_reunioes
                 description: "Grava na oportunidade o resumo que a ação de rever mostrou, só depois do OK do comercial."
-                available when @variables.resumo_texto != "" and @variables.resumo_turno < @variables.turno and @variables.usa_resumo_reunioes == True
+                available when @variables.resumo_texto != "" and @variables.resumo_turno + 1 == @variables.turno and @variables.usa_resumo_reunioes == True and @variables.confirmado_turno == @variables.turno
                 with oportunidade = @variables.oportunidade_id
                 with resumo = @variables.resumo_texto
                 with modo = ""
@@ -2004,6 +2015,97 @@ subagent cumprimento:
                     description: "Dia, parte do dia e fim de semana ou feriado perto"
                     is_displayable: False
                     filter_from_agent: False
+
+
+# The yes key (confirmado_turno): stamps the turn about to start and hands the message to propostas. Never answers.
+subagent confirmacao:
+    label: "Confirmação"
+    description: "Marca a mensagem do comercial como um sim simples ao que foi mostrado e passa-a às propostas."
+
+    before_reasoning:
+        set @variables.confirmado_turno = @variables.turno + 1
+        transition to @subagent.propostas
+
+    reasoning:
+        instructions: ->
+            | Não respondas: a tua única ação é a ferramenta seguir.
+        actions:
+            seguir: @utils.transition to @subagent.propostas
+                description: "Passa a mensagem às propostas."
+
+# A plain no to what was shown or asked: no tools, so nothing can be saved in this turn; the previews expire with it.
+subagent recusa:
+    label: "Recusa"
+    description: "Responde a um não do comercial ao que lhe foi mostrado ou perguntado: nada é gravado."
+
+    before_reasoning:
+        set @variables.turno = @variables.turno + 1
+        set @variables.acoes_turno = 0
+
+    reasoning:
+        instructions: ->
+            | O comercial respondeu que não ao que lhe mostraste ou perguntaste por último. Não tens ferramentas e nada foi gravado nem mudado.
+              Oportunidade da proposta em curso (vazia se nenhuma): {!@variables.oportunidade_nome}
+              Responde em uma ou duas frases: diz que fica como está (não gravas, não crias, não registas e não mudas o que lhe mostraste) e pergunta o que quer fazer a seguir nesta proposta, ou se quer corrigir alguma coisa. Nunca digas que gravaste, criaste ou registaste alguma coisa.
+
+    after_reasoning:
+        run @actions.registar_consumo_ia
+            with opportunityId = @variables.oportunidade_id
+            with quoteId = @variables.proposta_id
+            with sessionKey = @variables.sessao_consumo
+            with turnNumber = @variables.turno
+            with observedActionCount = @variables.acoes_turno
+            with userInput = @system_variables.user_input
+            set @variables.sessao_consumo = @outputs.sessionKey
+
+    actions:
+        registar_consumo_ia:
+            label: "Registar consumo de IA"
+            description: "Regista a estimativa de consumo desta vez do Quotation Manager. Não guarda o texto da conversa."
+            require_user_confirmation: False
+            include_in_progress_indicator: False
+            target: "apex://LOBA_RegistarConsumoIA"
+            inputs:
+                opportunityId: string
+                    label: "Id da oportunidade"
+                    description: "A oportunidade da proposta em curso (vazio se nenhuma)"
+                    is_required: False
+                quoteId: string
+                    label: "Id da proposta"
+                    description: "A proposta em curso (vazio se nenhuma)"
+                    is_required: False
+                sessionKey: string
+                    label: "Chave da conversa"
+                    description: "A chave devolvida pelo primeiro registo (vazio na primeira vez)"
+                    is_required: False
+                turnNumber: number
+                    label: "Vez"
+                    description: "Número da vez do comercial nesta conversa"
+                    is_required: True
+                observedActionCount: number
+                    label: "Ações de negócio"
+                    description: "Quantas ações de negócio correram nesta vez"
+                    is_required: True
+                userInput: string
+                    label: "Mensagem do comercial"
+                    description: "A última mensagem do comercial, só para medir o tamanho"
+                    is_required: False
+            outputs:
+                sessionKey: string
+                    label: "Chave da conversa"
+                    description: "A chave que junta os registos desta conversa"
+                    is_displayable: False
+                    filter_from_agent: True
+                recorded: boolean
+                    label: "Registado"
+                    description: "Se o registo ficou gravado"
+                    is_displayable: False
+                    filter_from_agent: True
+                status: string
+                    label: "Estado"
+                    description: "Estado do registo"
+                    is_displayable: False
+                    filter_from_agent: True
 
 # Out of scope, another agent's, or unclear: no tools at all.
 subagent conversa:
