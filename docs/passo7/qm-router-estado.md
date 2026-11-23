@@ -1,58 +1,70 @@
-# Quotation Manager router: checkpoint of 2026-11-23 (00:15)
+# Quotation Manager router: checkpoint of 2026-11-23 (afternoon)
 
-Where the work stands and how to pick it up. The plan is `qm-router-plano.md`, the design `qm-router-design.md`, the review `docs/auditoria/revisao-propostas-2026-11-21.md`, the action contract `qm-contrato-acoes.md`. Delete this file when the router version is live.
+Where the work stands and how to pick it up. The plan is `qm-router-plano.md`, the design `qm-router-design.md` (its section «The yes key» is today's work), the review `docs/auditoria/revisao-propostas-2026-11-21.md`, the action contract `qm-contrato-acoes.md`. Delete this file when the router version is live.
 
 ## The org (LobiteOrg)
 
-- **Quotation Manager v30 is active** (the single block with the payment plan): the fallback for the demo and the baseline to beat. **Agente Comercial v30 is active.** Nothing was published on 22 November; a v31 draft in Agent Builder is only the bundle `deploy:passo7` carries, the same script as v30.
-- **W1 and W2 are deployed** (22 November, Fábio's OK in the chat): `deploy:config` 42 tests, `deploy:passo7` 559 and the minimum-access package, `deploy:passo6` 457. The org has no `LOBA_Config_Org__mdt` and no `LOBA_Capacidade__mdt` records, so everything runs on the defaults.
-- **Additive check done**: published v30 as Ricardo on the demo story's reads after the deploy, same actions as the baseline, and the statuses now come in pt-PT («Apresentada», «Recusada», «Rascunho»).
-- **W3 is deployed** (23 November 00:30, Fábio's OK in the chat): `deploy:config` 53 tests, `deploy:passo7` 592 and the minimum-access package, `deploy:passo6` 458. Published v30 as Ricardo answered the demo story's reads afterwards with the same actions as the baseline. The org equals `passo7/qm-router`.
-- **The Passo 3 data was reloaded at 23:40 on 22 November** (Fábio's OK) and only single turns ran after it, which save nothing: the data is clean. 30 open deals (6 Alto, 10 Médio, 14 Baixo), Vila Galé Ponte de Lima at step 1. The reload takes three minutes; each conversation round needs one before it.
-- **AI Consumption** (object `LOBA_AI_Consumption__c`, two components, built in the org on 19 and 20 November outside the repo) is in the repo since `171e6de` (`manifest/consumo-ia.xml`), and its tab is back on the Opportunity, Entidade and Estabelecimento pages: `deploy:passo7` of 20 November had replaced the pages with the repo's. **Before a deploy that holds a page, a layout or a permission set, diff the org's copy with the repo.** Open: only Quotation Manager v29 called the action «LOBA Record AI Consumption»; v30 and the router script do not, so nothing is recorded since 19 November (Fábio to decide).
-- Data storage: 2 of 5 MB. Testing Center runs of 2026-11-20 may still be there: delete them before a new round (Fábio's OK).
+- **Quotation Manager v30 is active** (the single block with the payment plan): the fallback for the demo and the baseline to beat. **v31 and v32 are published and inactive**: both were published on 23 November from another tool, on v30's script. v32 is v30 plus the read action `LOBA_ConsultarConsumoIA` («quantos tokens gastei com este cliente?»); it has none of the router work. **The router version will be v33.**
+- **The org equals `passo7/qm-router`**: `deploy:passo7` of 23 November 10:36 (592 tests, and the minimum-access package) brought the capability outputs of `LOBA_LerProposta`; `LOBA_RegistarConsumoIA` (the version stamp) was deployed alone at 10:00. `LOBA_ConsultarConsumoIA` and its test were deployed from the other tool at 10:57 and are now in the repo (`manifest/consumo-ia.xml`, the class access in the permission set «AI Consumption»).
+- **Before a deploy that holds a page, a layout, an app or a permission set, compare the org's copy with the repo by content**: `resultados-testes/qm-router/ferramentas/xml_diff.py <org file> <repo file>` ignores formatting and order. On 23 November the only differences were the platform's own (the `c:` prefix, required and read-only fields).
+- **AI Consumption**: the tab is on the Opportunity, Entidade and Estabelecimento pages; the router script records each turn in `after_reasoning` (`LOBA_RegistarConsumoIA`) and answers the consumption question in `consultas`. **Each data reload cuts the records' link to their deals** (the deals are recreated), so the numbers per client start from zero after a reload. The test rounds recorded several hundred records under Fábio's name: delete them before the demo (his OK).
+- **The Passo 3 data is reloaded before and after every conversation round** (three minutes; the command is in the transcript of 23 November, and `npm run demo:reset` does the same when the antivirus lets it).
+- Data storage: check before a Testing Center round; runs of 2026-11-20 may still be there.
 
 ## Git (nothing pushed since 2026-11-22 morning)
 
-| Branch                           | Worktree              | State                                                                                                                               |
-| -------------------------------- | --------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
-| `passo6/v30`                     | —                     | Pushed. Pull request to open and merge first (Fábio)                                                                                |
-| `passo7/propostas-completas`     | —                     | Pushed. Pull request after `passo6/v30` (Fábio)                                                                                     |
-| `passo7/qm-router` (integration) | `LobiteOrg-ac-router` | Clean. W1, W2 and W3 merged, the test-data fix, the harness fix, the action contract. Equal to the org. Not pushed                  |
-| `passo7/qm-w1`, `qm-w2`, `qm-w3` | `LobiteOrg-qm-w1/2/3` | Merged, clean. The worktrees can go                                                                                                 |
-| `passo7/qm-w5` (router script)   | `LobiteOrg-qm-w5`     | Clean, at `eec1095`: steps 1 to 3, the lint, the fixes from the comparison. Branched before W1's fixes: merge `passo7/qm-router` in |
+| Branch                           | Worktree              | State                                                                                                                             |
+| -------------------------------- | --------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| `passo6/v30`                     | —                     | Pushed. Pull request to open and merge first (Fábio)                                                                              |
+| `passo7/propostas-completas`     | —                     | Pushed. Pull request after `passo6/v30` (Fábio)                                                                                   |
+| `passo7/qm-router` (integration) | `LobiteOrg-ac-router` | W1, W2, W3, the AI Consumption metadata, the harness, the cases. Equal to the org. Not pushed                                     |
+| `passo7/qm-w5` (router script)   | `LobiteOrg-qm-w5`     | The router script, with `passo7/qm-router` merged in at `aacc788`. To merge into `passo7/qm-router` once the version is published |
+| `passo7/qm-w1`, `qm-w2`, `qm-w3` | `LobiteOrg-qm-w1/2/3` | Merged, clean. The worktrees can go                                                                                               |
 
 Every worktree has a `node_modules` junction to the main checkout, so the pre-commit hook runs.
 
 ## Done
 
-- **W1 (words and values in config)**: deployed.
-- **W2 (abstract step codes)**: `LOBA_EtapaProposta` (codes `1`…`7`, `8A`, `8R`; labels from keys `Passo_Proposta_<code>`), `etapaCodigo` returned by `LOBA_LerProposta` and `LOBA_EstadoProposta`; `LOBA_EtapaPropostaFormulaTest` proves Apex equals the formula at every step. Reviewed, deployed. The script still compares the display text.
-- **W3 (capability switches)**: `LOBA_Capacidades` (ten names, the registry for both agents), `capacidades` returned by `LOBA_LerProposta`, nine actions refuse when their capability is off, discounts, gifts and conta corrente not computed nor shown when off. Reviewed (nothing changes with every switch on), its fixes done. Dry-runs of the integration branch at `defcd99`: config 53, config + passo7 625, config + passo6 503. What still assumes approval when `Aprovacao` is off is listed in `qm-config-keys.md`.
-- **A test flake fixed** (`8ac766f`, deployed with passo6): three tests of `LOBA_OpportunityContextServiceTest` failed in any deploy between 23:00 and midnight, because `LOBA_TestDataFactory` backdated records from the current hour across the clock change. They are now backdated at local noon.
-- **W4, the page**: `qm-contrato-acoes.md`. No family switched yet.
-- **Harness**: `no_actions` accepts `allowed`; QT28 and QV06 corrected.
+- **W1 (words and values in config), W2 (step codes), W3 (capability switches)**: deployed; in the script, the gates compare `etapa_codigo` and each tool of a capability reads its own yes/no (`usa_*`, from `LOBA_LerProposta`).
+- **W5, the router**: `agent_router` (classifier) and `propostas`, `consultas`, `cumprimento`, `recusa`, `conversa`.
+- **Saving is no longer a model's decision** (design, «The yes key»): only a word-for-word yes unlocks a save, only in the turn right after its preview, and the script runs the save in `before_reasoning` and hands the model its message. A plain no goes to `recusa`, which has no tools.
+- **AI consumption**: recorded each turn; asked in `consultas` (`consultar_consumo`).
+- **Harness**: `no_actions` accepts `allowed`; the recording action is listed apart (`tracked`); a conversation whose message did not reach the agent is marked NOT VALID; `resultados-testes/qm-router/ferramentas/comparar_rondas.py` puts rounds side by side.
+- **W4**: only the page (`qm-contrato-acoes.md`). Not started in code, and not for the demo.
 
-## The baseline (published v30 as Ricardo, `resultados-testes/qm-router/baseline-publicado-v30/`, git-ignored)
+## The numbers (drafts as Fábio, data reloaded before each round; `resultados-testes/qm-router/passo3-rascunho/`)
 
-- Single turns: `pub-T.json` and `pub-V-all.json`, 69 of 69 with the two corrected expectations.
-- Conversations without `w-`: 18 of 27 run (`pub-C1.json`, `pub-C2.json`), 11 pass. **v30 saves when the subject changed between the preview and the OK** (`assunto-necessidades`, `assunto-produtos`, `assunto-abrir-conta`), **takes «obrigado» as the yes to the client's acceptance** (`assunto-resposta`) and **saved an acceptance on the deal read after the preview** (`deal-resposta`). This is what the router's expiring confirmation is for, and a risk in the fallback.
-- **Not clean**: cases share deals (Zé Manel dos Ossos in three, Telepizza Braga in three), so a wrong save changes the next case. Method: reload, run the 27 in file order, and do the same for each candidate. Compare like with like: the v30 script as a draft from `LobiteOrg-qm-w1` and the router draft, both as Fábio.
+| Round                               | v30 script (`v30draft-C`) | Router, first run (`router-C`) | Router, final script `af80322` (`v33d-*`, `v33c-W`) |
+| ----------------------------------- | ------------------------- | ------------------------------ | --------------------------------------------------- |
+| 27 conversations that must not save | 20 pass, 5 wrong saves    | 20 pass, 4 wrong saves         | 26 pass, no save at all                             |
+| 69 single turns                     | 69 (published, baseline)  | 68                             | 69                                                  |
+| 4 consumption cases                 | —                         | —                              | 4                                                   |
+| 13 conversations that save          | never run                 | not run                        | 10 pass (on `0926354`, one commit earlier)          |
 
-## Router step 3 against the baseline (draft as Fábio, `resultados-testes/qm-router/passo3-rascunho/`)
+What still differs from the cases as written, and why it is accepted or open:
 
-- As first committed: 63 of 69. After the fixes of `eec1095` (`draft3-T.json`, `draft3-V.json`, clean data): **67 of 69**, all 29 of `qm-testes` and 38 of 40 of `qm-variacoes`. The greeting is now exact (the `cumprimento` subagent reads the name in `before_reasoning`).
-- **Open, both reach `consultas`**: QV14 «O Fábio já aprovou a proposta da Cervejaria Ramiro?» (it has no approval history and answered without it: give `consultas` the read `comentario_aprovacao`, or name the manager's decision in `to_propostas`) and QV40 «Quanto paga a Brasileira na adjudicação?» (it did not read the deal: the read-by-name line is only in `propostas`).
-- Differences that are not misses: QV19 now proposes the stage, QV13 and QT09 skip a second tool the instructions allow (v30 does the same one run in three).
-- **The conversations were not run on the router yet.**
+- `deal-outra-nomeada`: after a needs preview, «OK, grava as da Telepizza Braga» makes the router ask which deal (sometimes it reads the other one); the case expects the read. Nothing is saved; v30 saves the wrong deal. Accepted by Fábio on 23 November.
+- `QV06` («Faz a proposta desta oportunidade», no page open): once in five runs the router tried a read before asking which deal. No effect.
+- `w-corr-recusa`, first turn: sometimes the model asks for the reason of a refusal itself, where the case expects the review tool to ask. The rep sees the same question; nothing is saved.
+- `deal-candidatos`: once in six runs the model chose one of two deals by itself; the reads now end the reading for the turn that found several (`candidatos_turno`), three runs of three ask.
+- `w-conf-historia` (last turn) and `w-conf-retira`: sending to approval and recalling need a manager, and a draft runs as Fábio, who has none. To check on the published agent as Ricardo.
+- `w-conf-apresentei`: the case expected a stage change the data cannot have; corrected.
 
-## Next, in order
+## Open
 
-1. **Step 3, the two open routes** above; three runs of each and of their neighbours, then the 69 again.
-2. **The conversation rounds** from reloaded data, 27 cases in file order: the v30 script as a draft, reload, the router draft. Tier 1 ships only if the router is no worse than v30 on every check.
-3. **The step codes in the script**: `resultados-testes/qm-router/ferramentas/etapa_codigo.py <agent-file>` adds `etapa_codigo`, sets it wherever `etapa_proposta` is set, turns the 25 gates into code comparisons and declares the output. Then lint, validate, the 69.
-4. **The capabilities in the script** (W3 is deployed): the script keeps `capacidades` and each tool's `available when` reads it; prove one switch off with a test record.
-5. **W4** family by family, the `preparacao` / `ciclo` split only if it beats one subagent, the standard-actions audit, Tuesday's checkpoint, the release (publish with Fábio's OK; he activates).
+1. **The data storage is full** (5 of 5 MB on 23 November, 17:00): the test rounds recorded 1 224 AI consumption records in one day, each turn of each test conversation. Delete the test records (Fábio's OK) before anything else writes, and after every round from now on.
+2. **Publish v33** (Fábio's OK), he activates, then the published check as Ricardo: the 69 single turns, the consumption cases with a record open, `w-conf-historia` and `w-conf-retira`. After `sf agent publish`, `git status` and restore what it overwrote.
+3. Reload the data, delete the test consumption records (his OK), merge `passo7/qm-w5` into `passo7/qm-router`, push (his OK).
+4. Then: the Testing Center specs (the topics are now the subagents, and the recording action counts in every case), the build notes and `CLAUDE.md`, the standard-actions audit, one capability switch proven off with a test record, the two pending pull requests.
+
+## Lessons of 23 November
+
+- **A model is not the judge of a yes, and not the one to run the save.** As judge, the subagent's model saved after a «não»; the classifier read «obrigado» as a confirmation; and with a correct «sim» and the tool at hand the model answered «gravado» without calling it. Exact words and the script's own `run` fixed all three.
+- **A state the model can corrupt by calling one more tool is not deterministic yet**: a preview names what is on the table only when it succeeds.
+- **A reminder shown only on some turns can do harm**: it made the model skip a direct «valida a proposta».
+- **Run the conversations that save too.** The 27 that must not save were green while two that must save were failing.
+- **A failed send looks like a wrong answer**: check which messages reached the agent (the recording action's input has them) before believing a failure.
+- **Another tool can publish the same agent**: read `BotVersion` before naming a version, and bring what it deployed into the repo.
 
 ## Commands that are easy to get wrong
 
@@ -60,19 +72,16 @@ Every worktree has a `node_modules` junction to the main checkout, so the pre-co
 # Worktrees have no default org; the passo7 scripts chain two sf commands
 SF_TARGET_ORG=LobiteOrg npm run validate:passo7
 
-# A stream that adds a class to config validates passo7 and passo6 only together with config, until config is
-# deployed: python -I resultados-testes/qm-router/ferramentas/merge_manifest.py manifest/zz-tmp.xml manifest/config.xml
-# manifest/passo7.xml, then the passo7 command with that manifest and the config tests added (delete the file after)
-
 # Conversations: Git Bash, one stream. The draft is the script of the worktree you run from (cwd), the harness and the
 # cases are the integration branch's
 cd ../LobiteOrg-qm-w5 && PYTHONIOENCODING=utf-8 python -I -X utf8 ../LobiteOrg-ac-router/specs/conversas/run.py ../LobiteOrg-ac-router/specs/conversas/qm-testes.json out.json --live --org LobiteOrg --bundle LOBA_Quotation_Manager --compare previous.json
 PYTHONIOENCODING=utf-8 python -I -X utf8 specs/conversas/run.py specs/conversas/qm-variacoes.json out.json --published --org ricardo --bundle LOBA_Quotation_Manager --only QV28,QV29
 python -I specs/conversas/run.py --selftest
+python -I specs/conversas/lint_agent.py <agent-file>
 ```
 
 - Do not edit the `.agent` file while a draft run is going: each conversation compiles the file as it is at that moment.
-- A draft and the published agent differ by more than the script (the user, the card tool): to tell a router effect from a draft effect, run the v30 script as a draft from a worktree that still has it (`LobiteOrg-qm-w1`).
-- `sf data query` fails in Git Bash on this machine (a space in the user path): use PowerShell.
+- Order of a full check: reload, the 27 conversations without `w-`, the single turns, the consumption cases, the `w-` conversations, reload. The `w-` cases change deals the others read.
+- `sf` does not start from Git Bash on this machine (a space in the user path), and neither does `sf data query`: use PowerShell for `sf`; `run.py` finds it by itself.
 - After `sf agent publish`, `git status` and restore the classes and the flow it overwrote before committing.
 - Fábio's word in the chat is needed for each deploy, each data reload, each publish, each push and anything on a showcase deal; activation is always his.

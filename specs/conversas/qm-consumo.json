@@ -13,9 +13,12 @@
   {
     "id": "consumo-sem-registo",
     "turns": ["Quantos tokens gastei com este cliente?", "A Brasileira"],
-    "nota": "A preview has no page open, so «este cliente» names nothing: the agent asks which deal or account, then answers. In the panel, with a record open, the first turn calls the action.",
+    "nota": "A preview has no page open, so «este cliente» names nothing: the agent asks which deal or account (it may first try the read-only action, which finds nothing), then answers. In the panel, with a record open, the first turn calls the action.",
     "expect": [
-      { "no_actions": true, "allowed": ["utilizador_atual"] },
+      {
+        "no_actions": true,
+        "allowed": ["utilizador_atual", "consultar_consumo_ia"]
+      },
       { "called": ["consultar_consumo_ia"], "wrote": false }
     ]
   },
