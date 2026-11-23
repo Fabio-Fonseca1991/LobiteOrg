@@ -7,7 +7,7 @@ Where the work stands and how to pick it up. The plan is `qm-router-plano.md`, t
 - **Quotation Manager v30 is active** (the single block with the payment plan): the fallback for the demo and the baseline to beat. **Agente Comercial v30 is active.** Nothing was published on 22 November; a v31 draft in Agent Builder is only the bundle `deploy:passo7` carries, the same script as v30.
 - **W1 and W2 are deployed** (22 November, Fábio's OK in the chat): `deploy:config` 42 tests, `deploy:passo7` 559 and the minimum-access package, `deploy:passo6` 457. The org has no `LOBA_Config_Org__mdt` and no `LOBA_Capacidade__mdt` records, so everything runs on the defaults.
 - **Additive check done**: published v30 as Ricardo on the demo story's reads after the deploy, same actions as the baseline, and the statuses now come in pt-PT («Apresentada», «Recusada», «Rascunho»).
-- **W3 is not deployed.** It is merged in `passo7/qm-router` and green in dry-run; its deploy needs Fábio's OK by name.
+- **W3 is deployed** (23 November 00:30, Fábio's OK in the chat): `deploy:config` 53 tests, `deploy:passo7` 592 and the minimum-access package, `deploy:passo6` 458. Published v30 as Ricardo answered the demo story's reads afterwards with the same actions as the baseline. The org equals `passo7/qm-router`.
 - **The Passo 3 data was reloaded at 23:40 on 22 November** (Fábio's OK) and only single turns ran after it, which save nothing: the data is clean. 30 open deals (6 Alto, 10 Médio, 14 Baixo), Vila Galé Ponte de Lima at step 1. The reload takes three minutes; each conversation round needs one before it.
 - Data storage: 2 of 5 MB. Testing Center runs of 2026-11-20 may still be there: delete them before a new round (Fábio's OK).
 
@@ -17,7 +17,7 @@ Where the work stands and how to pick it up. The plan is `qm-router-plano.md`, t
 | -------------------------------- | --------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
 | `passo6/v30`                     | —                     | Pushed. Pull request to open and merge first (Fábio)                                                                                |
 | `passo7/propostas-completas`     | —                     | Pushed. Pull request after `passo6/v30` (Fábio)                                                                                     |
-| `passo7/qm-router` (integration) | `LobiteOrg-ac-router` | Clean. W1, W2 and W3 merged, the test-data fix, the harness fix, the action contract. **Ahead of the org by W3.** Not pushed        |
+| `passo7/qm-router` (integration) | `LobiteOrg-ac-router` | Clean. W1, W2 and W3 merged, the test-data fix, the harness fix, the action contract. Equal to the org. Not pushed                  |
 | `passo7/qm-w1`, `qm-w2`, `qm-w3` | `LobiteOrg-qm-w1/2/3` | Merged, clean. The worktrees can go                                                                                                 |
 | `passo7/qm-w5` (router script)   | `LobiteOrg-qm-w5`     | Clean, at `eec1095`: steps 1 to 3, the lint, the fixes from the comparison. Branched before W1's fixes: merge `passo7/qm-router` in |
 
@@ -50,7 +50,7 @@ Every worktree has a `node_modules` junction to the main checkout, so the pre-co
 1. **Step 3, the two open routes** above; three runs of each and of their neighbours, then the 69 again.
 2. **The conversation rounds** from reloaded data, 27 cases in file order: the v30 script as a draft, reload, the router draft. Tier 1 ships only if the router is no worse than v30 on every check.
 3. **The step codes in the script**: `resultados-testes/qm-router/ferramentas/etapa_codigo.py <agent-file>` adds `etapa_codigo`, sets it wherever `etapa_proposta` is set, turns the 25 gates into code comparisons and declares the output. Then lint, validate, the 69.
-4. **Fábio's OK to deploy W3**, then the script keeps `capacidades` and each tool's `available when` reads it; prove one switch off with a test record.
+4. **The capabilities in the script** (W3 is deployed): the script keeps `capacidades` and each tool's `available when` reads it; prove one switch off with a test record.
 5. **W4** family by family, the `preparacao` / `ciclo` split only if it beats one subagent, the standard-actions audit, Tuesday's checkpoint, the release (publish with Fábio's OK; he activates).
 
 ## Commands that are easy to get wrong
