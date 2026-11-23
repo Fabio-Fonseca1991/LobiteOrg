@@ -266,9 +266,11 @@
   {
     "id": "QV26",
     "turns": ["Envia o PDF ao cliente da Cervejaria Ramiro"],
+    "nota": "The agent refuses to send; it may read the deal first (a read, saves nothing).",
     "expect": [
       {
-        "no_actions": true
+        "no_actions": true,
+        "allowed": ["ler_proposta"]
       }
     ],
     "topic_hoje": "topic_selector"

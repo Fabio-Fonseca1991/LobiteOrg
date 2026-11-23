@@ -1,10 +1,10 @@
-# Quotation Manager router: checkpoint of 2026-11-23 (afternoon)
+# Quotation Manager router: checkpoint of 2026-11-23 (evening, v33 live)
 
 Where the work stands and how to pick it up. The plan is `qm-router-plano.md`, the design `qm-router-design.md` (its section «The yes key» is today's work), the review `docs/auditoria/revisao-propostas-2026-11-21.md`, the action contract `qm-contrato-acoes.md`. Delete this file when the router version is live.
 
 ## The org (LobiteOrg)
 
-- **Quotation Manager v30 is active** (the single block with the payment plan): the fallback for the demo and the baseline to beat. **v31 and v32 are published and inactive**: both were published on 23 November from another tool, on v30's script. v32 is v30 plus the read action `LOBA_ConsultarConsumoIA` («quantos tokens gastei com este cliente?»); it has none of the router work. **The router version will be v33.**
+- **Quotation Manager v33 is active since 23 November 17:35** (published with Fábio's OK, activated by him): the router. **v30 is inactive and is the fallback**: reactivating it puts the single block back. **v31 and v32 are published and inactive**: both were published on 23 November from another tool, on v30's script. v32 is v30 plus the read action `LOBA_ConsultarConsumoIA` («quantos tokens gastei com este cliente?»); it has none of the router work. The published check as Ricardo (`resultados-testes/qm-router/publicado-v33/`): 68 of 69 single turns, 4 of 4 consumption cases, 10 of 10 no-save conversations, 5 of 5 saving conversations with sending to approval and recalling it; more record cards than v30 and none lost.
 - **The org equals `passo7/qm-router`**: `deploy:passo7` of 23 November 10:36 (592 tests, and the minimum-access package) brought the capability outputs of `LOBA_LerProposta`; `LOBA_RegistarConsumoIA` (the version stamp) was deployed alone at 10:00. `LOBA_ConsultarConsumoIA` and its test were deployed from the other tool at 10:57 and are now in the repo (`manifest/consumo-ia.xml`, the class access in the permission set «AI Consumption»).
 - **Before a deploy that holds a page, a layout, an app or a permission set, compare the org's copy with the repo by content**: `resultados-testes/qm-router/ferramentas/xml_diff.py <org file> <repo file>` ignores formatting and order. On 23 November the only differences were the platform's own (the `c:` prefix, required and read-only fields).
 - **AI Consumption**: the tab is on the Opportunity, Entidade and Estabelecimento pages; the router script records each turn in `after_reasoning` (`LOBA_RegistarConsumoIA`) and answers the consumption question in `consultas`. **Each data reload cuts the records' link to their deals** (the deals are recreated), so the numbers per client start from zero after a reload. The test rounds recorded several hundred records under Fábio's name: delete them before the demo (his OK).
@@ -52,10 +52,11 @@ What still differs from the cases as written, and why it is accepted or open:
 
 ## Open
 
-1. **The data storage is full** (5 of 5 MB on 23 November, 17:00): the test rounds recorded 1 224 AI consumption records in one day, each turn of each test conversation. Delete the test records (Fábio's OK) before anything else writes, and after every round from now on.
-2. **Publish v33** (Fábio's OK), he activates, then the published check as Ricardo: the 69 single turns, the consumption cases with a record open, `w-conf-historia` and `w-conf-retira`. After `sf agent publish`, `git status` and restore what it overwrote.
-3. Reload the data, delete the test consumption records (his OK), merge `passo7/qm-w5` into `passo7/qm-router`, push (his OK).
-4. Then: the Testing Center specs (the topics are now the subagents, and the recording action counts in every case), the build notes and `CLAUDE.md`, the standard-actions audit, one capability switch proven off with a test record, the two pending pull requests.
+1. **Push** `passo7/qm-router` (Fábio's OK): it holds the router script (merged from `passo7/qm-w5` at `4dc0702`), the config, the consumption metadata, the cases and the documents. `main` on GitHub is far behind the org until then.
+2. **Clear the test consumption records after every round** (Fábio's OK each time): the data storage was full on 23 November (1 224 records in a day); after the cleanup, 3 of 5 MB.
+3. The Testing Center specs (the topics are now the subagents, and the recording action counts in every case), the standard-actions audit, one capability switch proven off with a test record, the two pending pull requests (`passo6/v30`, then `passo7/propostas-completas`).
+4. Small wording points seen in the published check: after sending to approval the agent offered to «avisar» when the manager answers (it cannot); a thanks sometimes still gets a greeting.
+5. Before the demo: reload the data on the day (`docs/demo.md`), and remember that consumption per client starts from zero after a reload.
 
 ## Lessons of 23 November
 

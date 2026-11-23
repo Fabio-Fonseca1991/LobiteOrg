@@ -330,12 +330,12 @@ Design and decisions: `propostas-completas-design.md`; plan: `propostas-completa
 - `LOBA_Condicao_Pagamento__mdt`, one record per condition: the instalments (`30:na adjudicação;70:…`, or `Mensal:6`), the minimum total, the segments allowed, whether it always needs the manager, the worst credit state in which the rep uses it alone, and the rep's words for it.
 - `LOBA_Regra_Proposta__mdt.Padrao`: the default condition, the default for a small quote and its limit (5 000 €), the term that needs the manager (60 days), the days overdue for Atenção (30) and Bloqueado (90).
 
-| Class | What it does |
-| --- | --- |
-| `LOBA_ContaCorrente` | The credit state of the entity that pays and the line the agents read; no SOQL |
-| `LOBA_PagamentoRegras` | Instalments with IVA (they always add up to the total), the default, the approval reasons, the refusals, the rep's words; no SOQL |
-| `LOBA_PagamentoQuote` | Writes the plan and the checkbox before a quote is saved and after its lines change |
-| `LOBA_DefinirPagamento` | Agent action: preview, then save only what the preview returned |
+| Class                   | What it does                                                                                                                      |
+| ----------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| `LOBA_ContaCorrente`    | The credit state of the entity that pays and the line the agents read; no SOQL                                                    |
+| `LOBA_PagamentoRegras`  | Instalments with IVA (they always add up to the total), the default, the approval reasons, the refusals, the rep's words; no SOQL |
+| `LOBA_PagamentoQuote`   | Writes the plan and the checkbox before a quote is saved and after its lines change                                               |
+| `LOBA_DefinirPagamento` | Agent action: preview, then save only what the preview returned                                                                   |
 
 **Why custom.** Salesforce has no payment terms on Quote, and Payment Schedules belong to Revenue Cloud Billing, which Lobite does not use. The fields are on the standard Quote and Account, the approval is the standard approval process, and the one new action follows the pattern of the others (preview → OK → save).
 
@@ -350,13 +350,13 @@ Design and decisions: `propostas-completas-design.md`; plan: `propostas-completa
 
 **Checks (2026-11-20):**
 
-| Check | Result |
-| --- | --- |
-| Apex, full dry-runs | `validate:passo7` and `validate:passo6` green after every task that touched them; after the review fixes: 500 and 449 tests, 0 failing |
-| New test classes | `LOBA_ContaCorrenteTest` 6, `LOBA_PagamentoRegrasTest` 15, `LOBA_PagamentoQuoteTest` 13, `LOBA_DefinirPagamentoTest` 10, plus tests added to the PDF, context, summary and validation classes; each watched failing first |
-| Org data | A Brasileira: Atenção, 16 800 € available; Grande Real reads Real Hotels Group's state (OK) |
+| Check                             | Result                                                                                                                                                                                                                                                                                                                                                                                            |
+| --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Apex, full dry-runs               | `validate:passo7` and `validate:passo6` green after every task that touched them; after the review fixes: 500 and 449 tests, 0 failing                                                                                                                                                                                                                                                            |
+| New test classes                  | `LOBA_ContaCorrenteTest` 6, `LOBA_PagamentoRegrasTest` 15, `LOBA_PagamentoQuoteTest` 13, `LOBA_DefinirPagamentoTest` 10, plus tests added to the PDF, context, summary and validation classes; each watched failing first                                                                                                                                                                         |
+| Org data                          | A Brasileira: Atenção, 16 800 € available; Grande Real reads Real Hotels Group's state (OK)                                                                                                                                                                                                                                                                                                       |
 | Quotation Manager draft, as Fábio | «Como está a proposta da Brasileira?» names the 3 200 € overdue and the 50/50 default; «quer pagar em 3 prestações» shows the plan and that it needs the manager; «pagamento a 60 dias» the manager; «em prestações» asks which; «quanto paga na adjudicação?» answers 4 446,45 € from the plan; preview → «sim» → saved → back to Draft → validated, on a non-showcase quote put back afterwards |
-| Agente Comercial draft | «Faz-me um resumo da conta A Brasileira» shows the conta corrente |
+| Agente Comercial draft            | «Faz-me um resumo da conta A Brasileira» shows the conta corrente                                                                                                                                                                                                                                                                                                                                 |
 
 The worktree's npm scripts need the org: `SF_TARGET_ORG=LobiteOrg npm run validate:passo7` (the passo7 scripts chain two commands, so `-- --target-org` reaches only the second).
 
@@ -373,3 +373,28 @@ Left as they are, by decision:
 - «Pronto» is both the word for 100 % na adjudicação and the 0-day term: «50/50 a pronto pagamento» is asked back, never guessed.
 - The credit rule compares the quote total without IVA with the available credit (the debt will include IVA): a quote within 23 % of the available credit is not flagged. Fábio's call.
 - Smaller points for later: a Conta-mãe the rep cannot see falls back to the establishment's own balance; a payment change on a validated draft clears the validation without the action saying so; a new version of a proposal does not copy the payment terms; the rep cannot return to the default condition by voice; the terms 0/30/60 and a few Portuguese words are still in Apex.
+
+## Router and subagents: version 33 (2026-11-23, Fábio's OK and activation)
+
+The Quotation Manager is now a router and five subagents, edited directly in `aiAuthoringBundles/LOBA_Quotation_Manager` (no generator). Plan `qm-router-plano.md`, design `qm-router-design.md`, the day's checkpoint `qm-router-estado.md`.
+
+- **Shape.** `agent_router` (Salesforce's classifier, it only routes) and `propostas` (the whole proposal flow), `consultas` (lists, opening records, the approval history, AI consumption), `cumprimento` (greeting, thanks, goodbye; reads the rep's name in `before_reasoning`), `recusa` (a plain no: no tools) and `conversa` (out of scope, another agent's, unclear).
+- **Configuration (W1–W3, deployed 22–23 November).** Words and values in `LOBA_Config`; the proposal step as a code (`LOBA_EtapaProposta`: `1`…`7`, `8A`, `8R`), which every gate compares; the capability switches (`LOBA_Capacidades`), returned by `LOBA_LerProposta` one yes/no per capability and read by each tool's `available when`. `npm run deploy:config` before `deploy:passo7`.
+- **Saving is the script's decision, not a model's.** Only a message that is word for word a short yes («sim», «OK», «confirmo», «sim, regista»… 74 forms, compared in `before_reasoning` with `@system_variables.user_input`) unlocks a save, only in the turn right after its preview, and `before_reasoning` itself runs the save of the preview on the table (`gravar_pendente`) and hands the model its message. The seven saves of a preview are no longer tools of the model. Any other wording saves nothing and the agent ends with «Diz só OK para gravar.» `validar_proposta`, `submeter_aprovacao`, `retirar_aprovacao` and `gerar_pdf` stay the model's: the rep also asks for them directly.
+- **Why**, each seen in the conversation rounds of 23 November: with one short-answer route the model saved after a «não» and after «OK, grava as da Telepizza Braga»; the classifier, made the judge of a yes, read «obrigado» as a confirmation and sent a plain «sim» to the ordinary route; with a correct «sim» and the tool at hand the model answered «gravado» without calling it; and a preview tool that failed still took the place of the preview on the table.
+- **Smaller guards.** A read that finds several deals ends the reading for that turn (the rep chooses); the product tools do not exist before the needs are saved; a summary to save ends with a yes/no request; a client's answer is never carried from one deal to another; a thanks is not a greeting.
+- **AI consumption.** Each subagent records its turn in `after_reasoning` (`LOBA_RegistarConsumoIA`, stamped with the active version), and `consultas` answers «quantos tokens gastei com este cliente?» with `LOBA_ConsultarConsumoIA` (built by Fábio's friend from another tool, which published it as v31 and v32 on v30's script; in the repo since `16a841e`, `manifest/consumo-ia.xml`). **Every test conversation writes one record per turn**: 1 224 records in one day filled the 5 MB of data storage. Delete the test records after each round (Fábio's OK). A data reload cuts the records' link to their deals.
+
+Checks (`specs/conversas/`: `qm-testes.json` 29, `qm-variacoes.json` 40, `quotation-manager.json` 41, `qm-consumo.json` 4; `lint_agent.py`; results in `resultados-testes/qm-router/`, git-ignored):
+
+| Check                                 | v30                            | v33                                                         |
+| ------------------------------------- | ------------------------------ | ----------------------------------------------------------- |
+| 69 single turns, published as Ricardo | 69                             | 68 (one reads the deal before refusing to send the PDF)     |
+| 27 conversations that must not save   | 20 pass, 5 wrong saves (draft) | 26 pass, no save (draft); 10 of 10 run as Ricardo           |
+| Conversations that save               | never run                      | 10 of 13 on the draft; 5 of 5 as Ricardo, with the approval |
+| 4 consumption cases                   | —                              | 4, draft and published                                      |
+| Record cards (published)              | 2 cases                        | 9 cases, none lost                                          |
+
+The draft runs as Fábio, who has no manager: sending to approval and recalling pass only on the published agent as Ricardo. Known and accepted: after a needs preview, «OK, grava as da Telepizza Braga» makes the agent ask which deal instead of reading the other one (Fábio, 23 November); for «o cliente recusou a proposta» the model sometimes asks the reason itself instead of through the review tool.
+
+Not done: the Testing Center specs still describe the single block (the topics are now the subagents, and the recording action counts in every case); W4, one contract for all actions (`qm-contrato-acoes.md`), is only its page; the per-user split of consumption for an administrator.
