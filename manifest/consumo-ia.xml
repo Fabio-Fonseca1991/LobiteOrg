@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes" ?>
+<!-- AI Consumption (built in the org on 19-20 November 2026, retrieved on 23 November): the estimates of the
+     Quotation Manager's consumption per opportunity and per account. Its tab sits on the three LOBA record pages,
+     which manifest/passo7.xml deploys: in a new org deploy this manifest before passo7. -->
+<Package xmlns="http://soap.sforce.com/2006/04/metadata">
+    <types>
+        <members>LOBA_AIConsumptionController</members>
+        <members>LOBA_AccountAIConsumptionController</members>
+        <members>LOBA_AccountAIConsumptionControllerTest</members>
+        <members>LOBA_RegistarConsumoIA</members>
+        <members>LOBA_RegistarConsumoIATest</members>
+        <name>ApexClass</name>
+    </types>
+    <types>
+        <members>LOBA_AI_Consumption__c</members>
+        <name>CustomObject</name>
+    </types>
+    <types>
+        <members>LOBA_Ver_Consumo_IA</members>
+        <name>CustomPermission</name>
+    </types>
+    <types>
+        <members>lobaAIConsumption</members>
+        <members>lobaAccountAIConsumption</members>
+        <name>LightningComponentBundle</name>
+    </types>
+    <types>
+        <members>LOBA_AI_Consumption</members>
+        <name>PermissionSet</name>
+    </types>
+    <version>67.0</version>
+</Package>
