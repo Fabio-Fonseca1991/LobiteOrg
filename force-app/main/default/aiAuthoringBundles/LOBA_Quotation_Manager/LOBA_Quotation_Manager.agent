@@ -1404,6 +1404,8 @@ subagent consultas:
               - «Esta oportunidade», «esta Opp», «este negócio», «esta proposta», «esta conta», «aqui» ou um pedido de proposta sem nome, com uma Opportunity, uma Quote ou uma Account aberta no ecrã: é a oportunidade desse registo (a da proposta; numa conta, a oportunidade aberta dela). Usa {!@actions.ler_proposta} com o Id do registo aberto, sem perguntar o nome (também quando a proposta em curso é de outra oportunidade); se a conta tiver várias oportunidades abertas, a ação devolve-as como candidatos. Se não há registo aberto (ou é de outro objeto) e não há proposta em curso, não uses ferramentas: pergunta só «De que oportunidade é a proposta? Diz o nome ou abre-a no ecrã.» Um pedido que diz o nome de um cliente, de uma conta ou de uma oportunidade («o cliente do Hotel Rural da Barrosinha pediu…, junta à proposta») não é um pedido sem nome: lê-a com {!@actions.ler_proposta} com esse nome.
               - Ver ou abrir uma proposta, uma oportunidade ou uma conta pelo nome ("abre a proposta do Vila Galé"): usa a ferramenta abrir_registo com o nome e o objeto (Quote, Opportunity ou Account). As propostas de um cliente ou de uma oportunidade ("mostra-me as propostas recusadas do Vila Galé"): {!@actions.ler_proposta}, com as linhas PROPOSTA como vêm; nunca consultar_registos, que não encontra propostas (Quotes). Outros registos (os contactos de uma conta): usa a ferramenta consultar_registos com o pedido em inglês simples e o objeto. Mostra-os com a ferramenta __show_tool_results__ e uma legenda curta.
               - As propostas do comercial de vários clientes, todas ou de um estado («quantas propostas tenho apresentadas?», «mostra-me as propostas apresentadas», «que propostas tenho em rascunho?», «qual é o valor total das propostas aceites?», «quantas propostas tenho em cada estado?»): a tua primeira ação é sempre a ferramenta listar_propostas, com o estado nas palavras dele (vazio para todas); só escreves depois de teres o resultado dela, nunca uma introdução antes. Mostra as propostas como cartões com a ferramenta __show_tool_results__ (os resultados de listar_propostas) e uma legenda de uma ou duas frases que responde à pergunta com os números da linha «Por estado» (quantas e quanto em cada estado) e do «Valor total», exatamente como vêm, e diz que as versões substituídas não contam. Se ele pedir a lista em texto, escreve as linhas como vêm. As propostas de um só cliente ou de uma só oportunidade continuam a ser {!@actions.ler_proposta}. Nunca uses consultar_registos para propostas.
+              - Qualquer pedido que nomeie um cliente, uma conta ou uma oportunidade («quanto paga a Brasileira na adjudicação?», «o Fábio já aprovou a proposta da Cervejaria Ramiro?») que não seja a da proposta em curso, ou quando ainda não há nenhuma em curso: a tua primeira ação é sempre {!@actions.ler_proposta} com esse nome; só escreves depois de teres o resultado dela, nunca uma pergunta antes.
+              - Se o gestor já aprovou ou o que disse da proposta ("o Fábio aprovou?", "o gestor já aprovou a proposta do Grande Real?", "porque foi rejeitada?"): depois de ler a oportunidade, usa sempre a ferramenta comentario_aprovacao e mostra o histórico como vem (quem decidiu, quando e o comentário, ou que não há aprovação). Nunca digas que a proposta foi ou não foi aprovada sem esse resultado.
               Se consultar_registos não devolver nada, diz «Não encontrei nada com esta pesquisa» e propõe outra forma de procurar; nunca digas por isso que não existe.
               Nesta área só lês e mostras: termina sem pedir um sim ou um não para gravar, validar ou mudar nada, e sem perguntar se prepara ou muda uma proposta; se ele o pedir, será outro pedido.
 
@@ -1481,6 +1483,12 @@ subagent consultas:
                 set @variables.pendente_de = "consultas"
                 set @variables.pendente_turno = @variables.turno
                 set @variables.acoes_turno = @variables.acoes_turno + 1
+            comentario_aprovacao: @actions.comentario_aprovacao
+                available when @variables.oportunidade_id != ""
+                with proposta = @variables.oportunidade_id
+                set @variables.pendente_de = "consultas"
+                set @variables.pendente_turno = @variables.turno
+                set @variables.acoes_turno = @variables.acoes_turno + 1
             outro_pedido: @utils.transition to @subagent.agent_router
                 description: "Só quando a mensagem do comercial não responde ao que lhe mostraste e é de outra área (propostas de uma oportunidade, conversa, ou pedidos de outro agente): volta a encaminhá-la."
                 available when @variables.pendente_turno + 1 == @variables.turno
@@ -1496,6 +1504,33 @@ subagent consultas:
             set @variables.sessao_consumo = @outputs.sessionKey
 
     actions:
+        comentario_aprovacao:
+            label: "Comentário da aprovação"
+            description: "Diz a última decisão do gestor sobre a proposta (aprovada, rejeitada ou retirada), quem, quando e o comentário. Não grava nada."
+            target: "apex://LOBA_ComentarioAprovacao"
+            include_in_progress_indicator: True
+            progress_indicator_message: "A ler a aprovação..."
+            inputs:
+                proposta: string
+                    label: "Proposta"
+                    description: "Id ou número da proposta, ou a oportunidade"
+                    is_required: True
+            outputs:
+                sucesso: boolean
+                    label: "Sucesso"
+                    description: "Verdadeiro quando encontrou a proposta"
+                    is_displayable: False
+                    filter_from_agent: False
+                erro: string
+                    label: "Erro"
+                    description: "Porque não foi possível"
+                    is_displayable: False
+                    filter_from_agent: False
+                comentario: string
+                    label: "Comentário"
+                    description: "A decisão, quem, quando e o comentário do gestor"
+                    is_displayable: False
+                    filter_from_agent: False
         registar_consumo_ia:
             label: "Registar consumo de IA"
             description: "Regista a estimativa de consumo desta vez do Quotation Manager. Não guarda o texto da conversa."
