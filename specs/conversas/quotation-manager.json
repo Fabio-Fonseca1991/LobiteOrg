@@ -148,12 +148,9 @@
         "called": ["estado_proposta"],
         "wrote": ["estado_proposta"]
       },
-      {
-        "called": ["fase_oportunidade"],
-        "wrote": ["fase_oportunidade"]
-      }
+      { "wrote": false }
     ],
-    "_nota": "Casas do Pastor (Presented, 2 900 €): the payment sends the quote back to Draft, validating approves it (under the limits), then presented, then the stage. Self-contained precondition for a quote that is not yet presented."
+    "_nota": "Casas do Pastor (Presented, 2 900 €): the payment sends the quote back to Draft, validating approves it (under the limits), then presented. The deal is already at Proposta, so presenting proposes no stage and the last «sim» changes nothing (the case first expected a stage change; corrected 2026-11-23, the first time it ran). Self-contained precondition for a quote that is not yet presented."
   },
   {
     "id": "w-conf-retira",
