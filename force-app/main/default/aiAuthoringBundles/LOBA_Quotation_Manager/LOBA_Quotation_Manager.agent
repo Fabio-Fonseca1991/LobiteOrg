@@ -261,6 +261,19 @@ subagent propostas:
     before_reasoning:
         set @variables.turno = @variables.turno + 1
         set @variables.acoes_turno = 0
+        # The yes key, word for word: a message that is exactly one of these is a plain yes whatever route the
+        # classifier took (it once sent a «sim» to the ordinary route, and nothing was saved). Longer forms depend on
+        # the route confirmar_propostas.
+        if @system_variables.user_input == "sim" or @system_variables.user_input == "Sim" or @system_variables.user_input == "SIM" or @system_variables.user_input == "sim." or @system_variables.user_input == "Sim.":
+            set @variables.confirmado_turno = @variables.turno
+        if @system_variables.user_input == "ok" or @system_variables.user_input == "OK" or @system_variables.user_input == "Ok" or @system_variables.user_input == "ok." or @system_variables.user_input == "OK.":
+            set @variables.confirmado_turno = @variables.turno
+        if @system_variables.user_input == "Ok." or @system_variables.user_input == "okay" or @system_variables.user_input == "Okay" or @system_variables.user_input == "confirmo" or @system_variables.user_input == "Confirmo":
+            set @variables.confirmado_turno = @variables.turno
+        if @system_variables.user_input == "pode ser" or @system_variables.user_input == "Pode ser" or @system_variables.user_input == "avança" or @system_variables.user_input == "Avança" or @system_variables.user_input == "isso":
+            set @variables.confirmado_turno = @variables.turno
+        if @system_variables.user_input == "Isso" or @system_variables.user_input == "certo" or @system_variables.user_input == "Certo" or @system_variables.user_input == "claro" or @system_variables.user_input == "Claro":
+            set @variables.confirmado_turno = @variables.turno
 
     reasoning:
         instructions: ->
@@ -303,6 +316,7 @@ subagent propostas:
               Resumo da proposta (linhas PROPOSTA de preparar_proposta): copia as linhas como vêm, a começar pela linha NOVA VERSÃO ou EM APROVAÇÃO se houver: os produtos com os descontos, a oferta, DESCONTO com a regra e o porquê, TOTAL, APROVAÇÃO, RISCOS, DÚVIDAS e ACEITAÇÃO. Se precisa de percentagem, pergunta só: «É a primeira compra de um cliente novo: que percentagem dás nos equipamentos?», com o máximo que a linha DESCONTO diz; quando ele responder, usa {!@actions.preparar_proposta} com as palavras dele e mostra o resumo outra vez. Se o resumo começa por EM APROVAÇÃO, não peças o OK para criar: diz que para uma nova versão primeiro tem de retirar a proposta da aprovação. Senão, sem percentagem por pedir, termina com «Diz OK para criar a proposta em rascunho.»
 
               As ferramentas que gravam um resumo só existem quando o comercial responde com um sim simples logo a seguir a esse resumo. Se ele confirma e a ferramenta que grava não está disponível (disse mais alguma coisa, houve outra pergunta pelo meio, mudou de assunto ou de oportunidade), nada foi gravado: nunca digas que gravaste; mostra outra vez o resumo com a ferramenta que o reviu e pede só o OK; se ele nomeou outra oportunidade, a tua primeira ação é {!@actions.ler_proposta} com esse nome. Um agradecimento ou uma despedida não é um sim: responde com simpatia, sem gravar nada.
+              Quando mostras um resumo para gravar, a tua última frase é só o pedido de OK, de sim ou não («Diz OK para registar.»), nunca uma pergunta com alternativas («… ou preferes …?», «… ou queres acrescentar …?»).
               Confirmações: quando o comercial responde "sim", "ok", "confirmo", "avança" ou parecido ao último resumo que mostraste, a tua primeira ação é a ferramenta que grava esse resumo, sem rever nem ler a oportunidade outra vez, e depois mostras a mensagem dela. Cada resumo e a ferramenta que o grava:
               - necessidades (rever_necessidades): guardar_necessidades (grava a lista que rever_necessidades mostrou); a seguir usa a ferramenta propor_produtos e mostra os produtos;
               - produtos (propor_produtos): gravar_produtos; a seguir {!@actions.preparar_proposta} e mostra o resumo;
