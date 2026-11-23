@@ -114,6 +114,8 @@ variables:
     # The proposal step, as Ler proposta read it and as each write moves it; each lifecycle tool exists only at its
     # step (the Apex checks the quote again).
     etapa_proposta: mutable string = ""
+    # The step as a neutral code (1…7, 8A, 8R; LOBA_EtapaProposta): every gate compares this, never the text.
+    etapa_codigo: mutable string = ""
         description: "A etapa da proposta em curso, de 1 · Necessidades por validar a 8 · Aceite ou Recusada."
     # Confirmation 2: the lines and the rep's changes so far, both as Propor produtos returned them.
     linhas_json: mutable string = ""
@@ -297,6 +299,7 @@ subagent propostas:
                 set @variables.oportunidade_id = @outputs.oportunidadeId if @outputs.sucesso == True else ""
                 set @variables.oportunidade_nome = @outputs.oportunidadeNome if @outputs.sucesso == True else ""
                 set @variables.etapa_proposta = @outputs.etapa if @outputs.sucesso == True else ""
+                set @variables.etapa_codigo = @outputs.etapaCodigo if @outputs.sucesso == True else ""
                 set @variables.proposta_id = @outputs.propostaId if @outputs.sucesso == True else ""
                 set @variables.pode_submeter = @outputs.podeSubmeter if @outputs.sucesso == True else False
                 set @variables.candidatos = @outputs.candidatos
@@ -323,6 +326,7 @@ subagent propostas:
                 set @variables.oportunidade_id = @outputs.oportunidadeId if @outputs.sucesso == True else ""
                 set @variables.oportunidade_nome = @outputs.oportunidadeNome if @outputs.sucesso == True else ""
                 set @variables.etapa_proposta = @outputs.etapa if @outputs.sucesso == True else ""
+                set @variables.etapa_codigo = @outputs.etapaCodigo if @outputs.sucesso == True else ""
                 set @variables.proposta_id = @outputs.propostaId if @outputs.sucesso == True else ""
                 set @variables.pode_submeter = @outputs.podeSubmeter if @outputs.sucesso == True else False
                 set @variables.candidatos = @outputs.candidatos
@@ -345,7 +349,7 @@ subagent propostas:
             # them as they will be stored; the save takes exactly that, in a later turn.
             rever_necessidades: @actions.guardar_necessidades
                 description: "Confere as necessidades que escreveste (ou as correções do comercial) e devolve-as como ficam gravadas, para as mostrares. Não grava nada."
-                available when @variables.oportunidade_id != "" and (@variables.etapa_proposta == "1 · Necessidades por validar" or @variables.etapa_proposta == "2 · Necessidades validadas" or @variables.etapa_proposta == "3 · Produtos adicionados")
+                available when @variables.oportunidade_id != "" and (@variables.etapa_codigo == "1" or @variables.etapa_codigo == "2" or @variables.etapa_codigo == "3")
                 with oportunidade = @variables.oportunidade_id
                 with necessidades = ...
                 with modo = "rever"
@@ -356,11 +360,12 @@ subagent propostas:
                 set @variables.acoes_turno = @variables.acoes_turno + 1
             guardar_necessidades: @actions.guardar_necessidades
                 description: "Grava as necessidades que a ação de rever mostrou, só depois do OK do comercial."
-                available when @variables.necessidades_texto != "" and @variables.necessidades_turno < @variables.turno and (@variables.etapa_proposta == "1 · Necessidades por validar" or @variables.etapa_proposta == "2 · Necessidades validadas" or @variables.etapa_proposta == "3 · Produtos adicionados")
+                available when @variables.necessidades_texto != "" and @variables.necessidades_turno < @variables.turno and (@variables.etapa_codigo == "1" or @variables.etapa_codigo == "2" or @variables.etapa_codigo == "3")
                 with oportunidade = @variables.oportunidade_id
                 with necessidades = @variables.necessidades_texto
                 with modo = ""
                 set @variables.etapa_proposta = "2 · Necessidades validadas" if @outputs.sucesso == True else @variables.etapa_proposta
+                set @variables.etapa_codigo = "2" if @outputs.sucesso == True else @variables.etapa_codigo
                 set @variables.necessidades_texto = "" if @outputs.sucesso == True else @variables.necessidades_texto
                 set @variables.pendente_de = "preparacao"
                 set @variables.pendente_turno = @variables.turno
@@ -419,7 +424,7 @@ subagent propostas:
             # to Draft first), not on an accepted quote, not before the products (steps 1-2 take the needs first).
             acrescentar_produtos: @actions.propor_produtos
                 description: "Acrescenta à proposta o produto ou serviço que o comercial pede, mantendo as linhas atuais da oportunidade como estão. Não grava nada."
-                available when @variables.oportunidade_id != "" and (@variables.etapa_proposta == "3 · Produtos adicionados" or @variables.etapa_proposta == "4 · Proposta criada" or @variables.etapa_proposta == "7 · Apresentada" or @variables.etapa_proposta == "8 · Recusada")
+                available when @variables.oportunidade_id != "" and (@variables.etapa_codigo == "3" or @variables.etapa_codigo == "4" or @variables.etapa_codigo == "7" or @variables.etapa_codigo == "8R")
                 with oportunidade = @variables.oportunidade_id
                 with ajustes = ""
                 with anteriores = @variables.ajustes
@@ -444,6 +449,7 @@ subagent propostas:
                 set @variables.linhas_json = "" if @outputs.sucesso == True else @variables.linhas_json
                 set @variables.acrescentados = "" if @outputs.sucesso == True else @variables.acrescentados
                 set @variables.etapa_proposta = "3 · Produtos adicionados" if @outputs.sucesso == True else @variables.etapa_proposta
+                set @variables.etapa_codigo = "3" if @outputs.sucesso == True else @variables.etapa_codigo
                 set @variables.preparada = False
                 set @variables.pendente_de = "preparacao"
                 set @variables.pendente_turno = @variables.turno
@@ -467,6 +473,7 @@ subagent propostas:
                 with percentagem = @variables.percentagem_lida
                 set @variables.preparada = False if @outputs.sucesso == True else @variables.preparada
                 set @variables.etapa_proposta = "4 · Proposta criada" if @outputs.sucesso == True else @variables.etapa_proposta
+                set @variables.etapa_codigo = "4" if @outputs.sucesso == True else @variables.etapa_codigo
                 set @variables.pode_submeter = False if @outputs.sucesso == True else @variables.pode_submeter
                 set @variables.mostrado_turno = @variables.turno
                 set @variables.pendente_de = "ciclo"
@@ -477,12 +484,13 @@ subagent propostas:
             # manager approves outside the conversation, and the Apex refuses a quote still in approval.
             validar_proposta: @actions.validar_proposta
                 description: "Marca a proposta como validada pelo comercial (preços, riscos e dúvidas revistos), só depois do OK dele."
-                available when @variables.oportunidade_id != "" and @variables.mostrado_turno < @variables.turno and (@variables.etapa_proposta == "4 · Proposta criada")
+                available when @variables.oportunidade_id != "" and @variables.mostrado_turno < @variables.turno and (@variables.etapa_codigo == "4")
                 with proposta = @variables.oportunidade_id
                 set @variables.proposta_id = @outputs.propostaId if @outputs.sucesso == True else @variables.proposta_id
                 set @variables.pode_submeter = @outputs.podeSubmeter if @outputs.sucesso == True else @variables.pode_submeter
                 # Under the limits validating approves the quote (LOBA_QuoteHandler): the step follows it.
                 set @variables.etapa_proposta = "6 · Aprovada" if @outputs.sucesso == True and @outputs.precisaAprovacao == False else @variables.etapa_proposta
+                set @variables.etapa_codigo = "6" if @outputs.sucesso == True and @outputs.precisaAprovacao == False else @variables.etapa_codigo
                 set @variables.mostrado_turno = @variables.turno
                 set @variables.pendente_de = "ciclo"
                 set @variables.pendente_turno = @variables.turno
@@ -492,9 +500,10 @@ subagent propostas:
             # as its source, so the Flow LOBA_Submeter_Aprovacao calls it. Offered only when the Apex rule allows it.
             submeter_aprovacao: @actions.submeter_aprovacao_padrao
                 description: "Ação padrão do Salesforce (Submit for Approval): envia a proposta validada ao gestor do comercial, pelo processo de aprovação da LOBA, só depois do OK dele."
-                available when @variables.pode_submeter == True and @variables.proposta_id != "" and @variables.mostrado_turno < @variables.turno and (@variables.etapa_proposta == "4 · Proposta criada")
+                available when @variables.pode_submeter == True and @variables.proposta_id != "" and @variables.mostrado_turno < @variables.turno and (@variables.etapa_codigo == "4")
                 with propostaId = @variables.proposta_id
                 set @variables.etapa_proposta = "5 · Em aprovação" if @outputs.estado == "Pending" else @variables.etapa_proposta
+                set @variables.etapa_codigo = "5" if @outputs.estado == "Pending" else @variables.etapa_codigo
                 set @variables.pode_submeter = False if @outputs.estado == "Pending" else @variables.pode_submeter
                 set @variables.mostrado_turno = @variables.turno
                 set @variables.pendente_de = "ciclo"
@@ -504,10 +513,11 @@ subagent propostas:
             # an approval process.
             retirar_aprovacao: @actions.retirar_aprovacao_loba
                 description: "Retira a proposta da aprovação do gestor, só depois do OK do comercial."
-                available when @variables.oportunidade_id != "" and @variables.mostrado_turno < @variables.turno and (@variables.etapa_proposta == "5 · Em aprovação")
+                available when @variables.oportunidade_id != "" and @variables.mostrado_turno < @variables.turno and (@variables.etapa_codigo == "5")
                 with proposta = @variables.oportunidade_id
                 with modo = "retirar"
                 set @variables.etapa_proposta = "4 · Proposta criada" if @outputs.sucesso == True else @variables.etapa_proposta
+                set @variables.etapa_codigo = "4" if @outputs.sucesso == True else @variables.etapa_codigo
                 set @variables.mostrado_turno = @variables.turno
                 set @variables.pendente_de = "ciclo"
                 set @variables.pendente_turno = @variables.turno
@@ -524,7 +534,7 @@ subagent propostas:
             # (the manager approves outside the conversation; the rules refuse a quote not ready), answers at step 7.
             rever_resposta: @actions.estado_proposta
                 description: "Lê a resposta que o comercial contou (apresentada, aceite ou recusada, com o motivo e as palavras do cliente) e diz numa linha o que vai ser registado. Não regista nada."
-                available when @variables.oportunidade_id != "" and (@variables.etapa_proposta == "4 · Proposta criada" or @variables.etapa_proposta == "5 · Em aprovação" or @variables.etapa_proposta == "6 · Aprovada" or @variables.etapa_proposta == "7 · Apresentada")
+                available when @variables.oportunidade_id != "" and (@variables.etapa_codigo == "4" or @variables.etapa_codigo == "5" or @variables.etapa_codigo == "6" or @variables.etapa_codigo == "7")
                 with proposta = @variables.oportunidade_id
                 with estado = ...
                 with motivo = ...
@@ -546,6 +556,7 @@ subagent propostas:
                 with palavras = @variables.resposta_palavras
                 with modo = ""
                 set @variables.etapa_proposta = @outputs.etapa if @outputs.sucesso == True else @variables.etapa_proposta
+                set @variables.etapa_codigo = @outputs.etapaCodigo if @outputs.sucesso == True else @variables.etapa_codigo
                 set @variables.fase_proposta = @outputs.fase if @outputs.sucesso == True else @variables.fase_proposta
                 set @variables.fase_turno = @variables.turno
                 set @variables.mostrado_turno = @variables.turno
@@ -560,7 +571,7 @@ subagent propostas:
             # while the manager has the quote, nor after the client's answer.
             rever_pagamento: @actions.definir_pagamento
                 description: "Lê a condição e o prazo de pagamento que o comercial disse («em 3 prestações», «a 60 dias», «a pronto») e mostra o plano que dão: as parcelas com IVA e se precisa do gestor. Não regista nada."
-                available when @variables.oportunidade_id != "" and (@variables.etapa_proposta == "4 · Proposta criada" or @variables.etapa_proposta == "6 · Aprovada" or @variables.etapa_proposta == "7 · Apresentada")
+                available when @variables.oportunidade_id != "" and (@variables.etapa_codigo == "4" or @variables.etapa_codigo == "6" or @variables.etapa_codigo == "7")
                 with proposta = @variables.oportunidade_id
                 with condicao = ...
                 with prazo = ...
@@ -580,6 +591,7 @@ subagent propostas:
                 with modo = ""
                 with pedido = @variables.pagamento_pedido
                 set @variables.etapa_proposta = "4 · Proposta criada" if @outputs.sucesso == True else @variables.etapa_proposta
+                set @variables.etapa_codigo = "4" if @outputs.sucesso == True else @variables.etapa_codigo
                 set @variables.mostrado_turno = @variables.turno
                 set @variables.pode_submeter = False if @outputs.sucesso == True else @variables.pode_submeter
                 set @variables.pagamento_pedido = ""
@@ -609,7 +621,7 @@ subagent propostas:
             # above the limits, before the manager's approval.
             gerar_pdf: @actions.gerar_pdf
                 description: "Guarda o PDF da proposta nos PDFs da proposta. Não o envia ao cliente."
-                available when @variables.oportunidade_id != "" and @variables.mostrado_turno < @variables.turno and (@variables.etapa_proposta == "4 · Proposta criada" or @variables.etapa_proposta == "5 · Em aprovação" or @variables.etapa_proposta == "6 · Aprovada" or @variables.etapa_proposta == "7 · Apresentada" or @variables.etapa_proposta == "8 · Aceite")
+                available when @variables.oportunidade_id != "" and @variables.mostrado_turno < @variables.turno and (@variables.etapa_codigo == "4" or @variables.etapa_codigo == "5" or @variables.etapa_codigo == "6" or @variables.etapa_codigo == "7" or @variables.etapa_codigo == "8A")
                 with proposta = @variables.oportunidade_id
                 set @variables.pendente_de = "ciclo"
                 set @variables.pendente_turno = @variables.turno
@@ -763,6 +775,11 @@ subagent propostas:
                 etapa: string
                     label: "Etapa"
                     description: "Etapa da proposta: 1 · Necessidades por validar até 8 · Aceite ou Recusada"
+                    is_displayable: False
+                    filter_from_agent: False
+                etapaCodigo: string
+                    label: "Código da etapa"
+                    description: "A etapa como código: 1 a 7, 8A (aceite) ou 8R (recusada)"
                     is_displayable: False
                     filter_from_agent: False
                 registo: object
@@ -1249,6 +1266,11 @@ subagent propostas:
                     description: "Depois de registar: a etapa da proposta"
                     is_displayable: False
                     filter_from_agent: True
+                etapaCodigo: string
+                    label: "Código da etapa"
+                    description: "A etapa como código: 1 a 7, 8A (aceite) ou 8R (recusada)"
+                    is_displayable: False
+                    filter_from_agent: True
 
         fase_oportunidade:
             label: "Fase da oportunidade"
@@ -1416,6 +1438,7 @@ subagent consultas:
                 set @variables.oportunidade_id = @outputs.oportunidadeId if @outputs.sucesso == True else ""
                 set @variables.oportunidade_nome = @outputs.oportunidadeNome if @outputs.sucesso == True else ""
                 set @variables.etapa_proposta = @outputs.etapa if @outputs.sucesso == True else ""
+                set @variables.etapa_codigo = @outputs.etapaCodigo if @outputs.sucesso == True else ""
                 set @variables.proposta_id = @outputs.propostaId if @outputs.sucesso == True else ""
                 set @variables.pode_submeter = @outputs.podeSubmeter if @outputs.sucesso == True else False
                 set @variables.candidatos = @outputs.candidatos
@@ -1442,6 +1465,7 @@ subagent consultas:
                 set @variables.oportunidade_id = @outputs.oportunidadeId if @outputs.sucesso == True else ""
                 set @variables.oportunidade_nome = @outputs.oportunidadeNome if @outputs.sucesso == True else ""
                 set @variables.etapa_proposta = @outputs.etapa if @outputs.sucesso == True else ""
+                set @variables.etapa_codigo = @outputs.etapaCodigo if @outputs.sucesso == True else ""
                 set @variables.proposta_id = @outputs.propostaId if @outputs.sucesso == True else ""
                 set @variables.pode_submeter = @outputs.podeSubmeter if @outputs.sucesso == True else False
                 set @variables.candidatos = @outputs.candidatos
@@ -1644,6 +1668,11 @@ subagent consultas:
                 etapa: string
                     label: "Etapa"
                     description: "Etapa da proposta: 1 · Necessidades por validar até 8 · Aceite ou Recusada"
+                    is_displayable: False
+                    filter_from_agent: False
+                etapaCodigo: string
+                    label: "Código da etapa"
+                    description: "A etapa como código: 1 a 7, 8A (aceite) ou 8R (recusada)"
                     is_displayable: False
                     filter_from_agent: False
                 registo: object
