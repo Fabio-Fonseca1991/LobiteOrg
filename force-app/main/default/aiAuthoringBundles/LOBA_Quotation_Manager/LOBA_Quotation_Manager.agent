@@ -117,6 +117,22 @@ variables:
     # The step as a neutral code (1…7, 8A, 8R; LOBA_EtapaProposta): every gate compares this, never the text.
     etapa_codigo: mutable string = ""
         description: "A etapa da proposta em curso, de 1 · Necessidades por validar a 8 · Aceite ou Recusada."
+    # Capability switches (LOBA_Capacidade__mdt, through LOBA Ler proposta): on until a read says otherwise. Each tool
+    # of a capability compares its own yes/no, because the script cannot search the list of names.
+    usa_necessidades: mutable boolean = True
+        description: "Usa necessidades (capacidade desta organização)."
+    usa_produtos: mutable boolean = True
+        description: "Usa produtos (capacidade desta organização)."
+    usa_pagamento: mutable boolean = True
+        description: "Usa plano de pagamento (capacidade desta organização)."
+    usa_aprovacao: mutable boolean = True
+        description: "Usa aprovação (capacidade desta organização)."
+    usa_pdf: mutable boolean = True
+        description: "Usa PDF (capacidade desta organização)."
+    usa_resumo_reunioes: mutable boolean = True
+        description: "Usa resumo das reuniões (capacidade desta organização)."
+    usa_fase: mutable boolean = True
+        description: "Usa fase da oportunidade (capacidade desta organização)."
     # Confirmation 2: the lines and the rep's changes so far, both as Propor produtos returned them.
     linhas_json: mutable string = ""
         description: "As linhas propostas (JSON) devolvidas pela ação de propor produtos."
@@ -300,6 +316,13 @@ subagent propostas:
                 set @variables.oportunidade_nome = @outputs.oportunidadeNome if @outputs.sucesso == True else ""
                 set @variables.etapa_proposta = @outputs.etapa if @outputs.sucesso == True else ""
                 set @variables.etapa_codigo = @outputs.etapaCodigo if @outputs.sucesso == True else ""
+                set @variables.usa_necessidades = @outputs.usaNecessidades
+                set @variables.usa_produtos = @outputs.usaProdutos
+                set @variables.usa_pagamento = @outputs.usaPagamento
+                set @variables.usa_aprovacao = @outputs.usaAprovacao
+                set @variables.usa_pdf = @outputs.usaPdf
+                set @variables.usa_resumo_reunioes = @outputs.usaResumoReunioes
+                set @variables.usa_fase = @outputs.usaFase
                 set @variables.proposta_id = @outputs.propostaId if @outputs.sucesso == True else ""
                 set @variables.pode_submeter = @outputs.podeSubmeter if @outputs.sucesso == True else False
                 set @variables.candidatos = @outputs.candidatos
@@ -327,6 +350,13 @@ subagent propostas:
                 set @variables.oportunidade_nome = @outputs.oportunidadeNome if @outputs.sucesso == True else ""
                 set @variables.etapa_proposta = @outputs.etapa if @outputs.sucesso == True else ""
                 set @variables.etapa_codigo = @outputs.etapaCodigo if @outputs.sucesso == True else ""
+                set @variables.usa_necessidades = @outputs.usaNecessidades
+                set @variables.usa_produtos = @outputs.usaProdutos
+                set @variables.usa_pagamento = @outputs.usaPagamento
+                set @variables.usa_aprovacao = @outputs.usaAprovacao
+                set @variables.usa_pdf = @outputs.usaPdf
+                set @variables.usa_resumo_reunioes = @outputs.usaResumoReunioes
+                set @variables.usa_fase = @outputs.usaFase
                 set @variables.proposta_id = @outputs.propostaId if @outputs.sucesso == True else ""
                 set @variables.pode_submeter = @outputs.podeSubmeter if @outputs.sucesso == True else False
                 set @variables.candidatos = @outputs.candidatos
@@ -349,7 +379,7 @@ subagent propostas:
             # them as they will be stored; the save takes exactly that, in a later turn.
             rever_necessidades: @actions.guardar_necessidades
                 description: "Confere as necessidades que escreveste (ou as correções do comercial) e devolve-as como ficam gravadas, para as mostrares. Não grava nada."
-                available when @variables.oportunidade_id != "" and (@variables.etapa_codigo == "1" or @variables.etapa_codigo == "2" or @variables.etapa_codigo == "3")
+                available when @variables.oportunidade_id != "" and (@variables.etapa_codigo == "1" or @variables.etapa_codigo == "2" or @variables.etapa_codigo == "3") and @variables.usa_necessidades == True
                 with oportunidade = @variables.oportunidade_id
                 with necessidades = ...
                 with modo = "rever"
@@ -360,7 +390,7 @@ subagent propostas:
                 set @variables.acoes_turno = @variables.acoes_turno + 1
             guardar_necessidades: @actions.guardar_necessidades
                 description: "Grava as necessidades que a ação de rever mostrou, só depois do OK do comercial."
-                available when @variables.necessidades_texto != "" and @variables.necessidades_turno < @variables.turno and (@variables.etapa_codigo == "1" or @variables.etapa_codigo == "2" or @variables.etapa_codigo == "3")
+                available when @variables.necessidades_texto != "" and @variables.necessidades_turno < @variables.turno and (@variables.etapa_codigo == "1" or @variables.etapa_codigo == "2" or @variables.etapa_codigo == "3") and @variables.usa_necessidades == True
                 with oportunidade = @variables.oportunidade_id
                 with necessidades = @variables.necessidades_texto
                 with modo = ""
@@ -374,7 +404,7 @@ subagent propostas:
             # later change never drops an earlier one; recomecar_produtos starts from the needs again.
             propor_produtos: @actions.propor_produtos
                 description: "Propõe os produtos do catálogo para as necessidades gravadas e aplica as alterações novas do comercial, mantendo as anteriores."
-                available when @variables.oportunidade_id != ""
+                available when @variables.oportunidade_id != "" and @variables.usa_produtos == True
                 with oportunidade = @variables.oportunidade_id
                 with ajustes = ...
                 with anteriores = @variables.ajustes
@@ -390,7 +420,7 @@ subagent propostas:
                 set @variables.acoes_turno = @variables.acoes_turno + 1
             recomecar_produtos: @actions.propor_produtos
                 description: "Propõe os produtos outra vez desde as necessidades, sem as alterações anteriores, quando o comercial quer recomeçar ou repor uma linha tirada."
-                available when @variables.oportunidade_id != ""
+                available when @variables.oportunidade_id != "" and @variables.usa_produtos == True
                 with oportunidade = @variables.oportunidade_id
                 with ajustes = ""
                 with anteriores = ""
@@ -406,7 +436,7 @@ subagent propostas:
                 set @variables.acoes_turno = @variables.acoes_turno + 1
             porque: @actions.propor_produtos
                 description: "Explica porque um produto foi sugerido: a regra, o requisito e as propostas anteriores do cliente."
-                available when @variables.oportunidade_id != ""
+                available when @variables.oportunidade_id != "" and @variables.usa_produtos == True
                 with oportunidade = @variables.oportunidade_id
                 with ajustes = ...
                 with anteriores = @variables.ajustes
@@ -424,7 +454,7 @@ subagent propostas:
             # to Draft first), not on an accepted quote, not before the products (steps 1-2 take the needs first).
             acrescentar_produtos: @actions.propor_produtos
                 description: "Acrescenta à proposta o produto ou serviço que o comercial pede, mantendo as linhas atuais da oportunidade como estão. Não grava nada."
-                available when @variables.oportunidade_id != "" and (@variables.etapa_codigo == "3" or @variables.etapa_codigo == "4" or @variables.etapa_codigo == "7" or @variables.etapa_codigo == "8R")
+                available when @variables.oportunidade_id != "" and (@variables.etapa_codigo == "3" or @variables.etapa_codigo == "4" or @variables.etapa_codigo == "7" or @variables.etapa_codigo == "8R") and @variables.usa_produtos == True
                 with oportunidade = @variables.oportunidade_id
                 with ajustes = ""
                 with anteriores = @variables.ajustes
@@ -442,7 +472,7 @@ subagent propostas:
                 set @variables.acoes_turno = @variables.acoes_turno + 1
             gravar_produtos: @actions.gravar_produtos
                 description: "Põe na oportunidade os produtos que mostraste, só depois do OK do comercial."
-                available when @variables.linhas_json != "" and @variables.produtos_turno < @variables.turno
+                available when @variables.linhas_json != "" and @variables.produtos_turno < @variables.turno and @variables.usa_produtos == True
                 with oportunidade = @variables.oportunidade_id
                 with linhasJson = @variables.linhas_json
                 with acrescentar = @variables.acrescentados
@@ -500,7 +530,7 @@ subagent propostas:
             # as its source, so the Flow LOBA_Submeter_Aprovacao calls it. Offered only when the Apex rule allows it.
             submeter_aprovacao: @actions.submeter_aprovacao_padrao
                 description: "Ação padrão do Salesforce (Submit for Approval): envia a proposta validada ao gestor do comercial, pelo processo de aprovação da LOBA, só depois do OK dele."
-                available when @variables.pode_submeter == True and @variables.proposta_id != "" and @variables.mostrado_turno < @variables.turno and (@variables.etapa_codigo == "4")
+                available when @variables.pode_submeter == True and @variables.proposta_id != "" and @variables.mostrado_turno < @variables.turno and (@variables.etapa_codigo == "4") and @variables.usa_aprovacao == True
                 with propostaId = @variables.proposta_id
                 set @variables.etapa_proposta = "5 · Em aprovação" if @outputs.estado == "Pending" else @variables.etapa_proposta
                 set @variables.etapa_codigo = "5" if @outputs.estado == "Pending" else @variables.etapa_codigo
@@ -513,7 +543,7 @@ subagent propostas:
             # an approval process.
             retirar_aprovacao: @actions.retirar_aprovacao_loba
                 description: "Retira a proposta da aprovação do gestor, só depois do OK do comercial."
-                available when @variables.oportunidade_id != "" and @variables.mostrado_turno < @variables.turno and (@variables.etapa_codigo == "5")
+                available when @variables.oportunidade_id != "" and @variables.mostrado_turno < @variables.turno and (@variables.etapa_codigo == "5") and @variables.usa_aprovacao == True
                 with proposta = @variables.oportunidade_id
                 with modo = "retirar"
                 set @variables.etapa_proposta = "4 · Proposta criada" if @outputs.sucesso == True else @variables.etapa_proposta
@@ -523,7 +553,7 @@ subagent propostas:
                 set @variables.pendente_turno = @variables.turno
                 set @variables.acoes_turno = @variables.acoes_turno + 1
             comentario_aprovacao: @actions.comentario_aprovacao
-                available when @variables.oportunidade_id != ""
+                available when @variables.oportunidade_id != "" and @variables.usa_aprovacao == True
                 with proposta = @variables.oportunidade_id
                 set @variables.pendente_de = "ciclo"
                 set @variables.pendente_turno = @variables.turno
@@ -571,7 +601,7 @@ subagent propostas:
             # while the manager has the quote, nor after the client's answer.
             rever_pagamento: @actions.definir_pagamento
                 description: "Lê a condição e o prazo de pagamento que o comercial disse («em 3 prestações», «a 60 dias», «a pronto») e mostra o plano que dão: as parcelas com IVA e se precisa do gestor. Não regista nada."
-                available when @variables.oportunidade_id != "" and (@variables.etapa_codigo == "4" or @variables.etapa_codigo == "6" or @variables.etapa_codigo == "7")
+                available when @variables.oportunidade_id != "" and (@variables.etapa_codigo == "4" or @variables.etapa_codigo == "6" or @variables.etapa_codigo == "7") and @variables.usa_pagamento == True
                 with proposta = @variables.oportunidade_id
                 with condicao = ...
                 with prazo = ...
@@ -584,7 +614,7 @@ subagent propostas:
                 set @variables.acoes_turno = @variables.acoes_turno + 1
             registar_pagamento: @actions.definir_pagamento
                 description: "Regista as condições de pagamento que a ação de rever mostrou, só depois do OK do comercial."
-                available when @variables.pagamento_pedido != "" and @variables.pagamento_turno + 1 == @variables.turno
+                available when @variables.pagamento_pedido != "" and @variables.pagamento_turno + 1 == @variables.turno and @variables.usa_pagamento == True
                 with proposta = @variables.oportunidade_id
                 with condicao = ""
                 with prazo = ""
@@ -600,7 +630,7 @@ subagent propostas:
                 set @variables.acoes_turno = @variables.acoes_turno + 1
             propor_fase: @actions.fase_oportunidade
                 description: "Propõe a fase da oportunidade que a proposta pede. Não muda nada."
-                available when @variables.oportunidade_id != ""
+                available when @variables.oportunidade_id != "" and @variables.usa_fase == True
                 with oportunidade = @variables.oportunidade_id
                 with modo = "propor"
                 set @variables.fase_proposta = @outputs.fase if @outputs.sucesso == True else ""
@@ -610,7 +640,7 @@ subagent propostas:
                 set @variables.acoes_turno = @variables.acoes_turno + 1
             mudar_fase: @actions.fase_oportunidade
                 description: "Muda a oportunidade para a fase proposta, só depois do OK do comercial."
-                available when @variables.fase_proposta != "" and @variables.fase_turno + 1 == @variables.turno
+                available when @variables.fase_proposta != "" and @variables.fase_turno + 1 == @variables.turno and @variables.usa_fase == True
                 with oportunidade = @variables.oportunidade_id
                 with modo = "mudar"
                 set @variables.fase_proposta = "" if @outputs.sucesso == True else @variables.fase_proposta
@@ -621,14 +651,14 @@ subagent propostas:
             # above the limits, before the manager's approval.
             gerar_pdf: @actions.gerar_pdf
                 description: "Guarda o PDF da proposta nos PDFs da proposta. Não o envia ao cliente."
-                available when @variables.oportunidade_id != "" and @variables.mostrado_turno < @variables.turno and (@variables.etapa_codigo == "4" or @variables.etapa_codigo == "5" or @variables.etapa_codigo == "6" or @variables.etapa_codigo == "7" or @variables.etapa_codigo == "8A")
+                available when @variables.oportunidade_id != "" and @variables.mostrado_turno < @variables.turno and (@variables.etapa_codigo == "4" or @variables.etapa_codigo == "5" or @variables.etapa_codigo == "6" or @variables.etapa_codigo == "7" or @variables.etapa_codigo == "8A") and @variables.usa_pdf == True
                 with proposta = @variables.oportunidade_id
                 set @variables.pendente_de = "ciclo"
                 set @variables.pendente_turno = @variables.turno
                 set @variables.acoes_turno = @variables.acoes_turno + 1
             rever_resumo: @actions.resumir_reunioes
                 description: "Confere o resumo das notas das reuniões e chamadas que escreveste e devolve-o como fica gravado, para o mostrares. Não grava nada."
-                available when @variables.oportunidade_id != ""
+                available when @variables.oportunidade_id != "" and @variables.usa_resumo_reunioes == True
                 with oportunidade = @variables.oportunidade_id
                 with resumo = ...
                 with modo = "rever"
@@ -639,7 +669,7 @@ subagent propostas:
                 set @variables.acoes_turno = @variables.acoes_turno + 1
             resumir_reunioes: @actions.resumir_reunioes
                 description: "Grava na oportunidade o resumo que a ação de rever mostrou, só depois do OK do comercial."
-                available when @variables.resumo_texto != "" and @variables.resumo_turno < @variables.turno
+                available when @variables.resumo_texto != "" and @variables.resumo_turno < @variables.turno and @variables.usa_resumo_reunioes == True
                 with oportunidade = @variables.oportunidade_id
                 with resumo = @variables.resumo_texto
                 with modo = ""
@@ -782,6 +812,41 @@ subagent propostas:
                     description: "A etapa como código: 1 a 7, 8A (aceite) ou 8R (recusada)"
                     is_displayable: False
                     filter_from_agent: False
+                usaNecessidades: boolean
+                    label: "Usa necessidades"
+                    description: "Se esta organização usa esta parte do processo de proposta"
+                    is_displayable: False
+                    filter_from_agent: True
+                usaProdutos: boolean
+                    label: "Usa produtos"
+                    description: "Se esta organização usa esta parte do processo de proposta"
+                    is_displayable: False
+                    filter_from_agent: True
+                usaPagamento: boolean
+                    label: "Usa plano de pagamento"
+                    description: "Se esta organização usa esta parte do processo de proposta"
+                    is_displayable: False
+                    filter_from_agent: True
+                usaAprovacao: boolean
+                    label: "Usa aprovação"
+                    description: "Se esta organização usa esta parte do processo de proposta"
+                    is_displayable: False
+                    filter_from_agent: True
+                usaPdf: boolean
+                    label: "Usa PDF"
+                    description: "Se esta organização usa esta parte do processo de proposta"
+                    is_displayable: False
+                    filter_from_agent: True
+                usaResumoReunioes: boolean
+                    label: "Usa resumo das reuniões"
+                    description: "Se esta organização usa esta parte do processo de proposta"
+                    is_displayable: False
+                    filter_from_agent: True
+                usaFase: boolean
+                    label: "Usa fase da oportunidade"
+                    description: "Se esta organização usa esta parte do processo de proposta"
+                    is_displayable: False
+                    filter_from_agent: True
                 registo: object
                     complex_data_type_name: "lightning__recordInfoType"
                     label: "Oportunidade"
@@ -1439,6 +1504,13 @@ subagent consultas:
                 set @variables.oportunidade_nome = @outputs.oportunidadeNome if @outputs.sucesso == True else ""
                 set @variables.etapa_proposta = @outputs.etapa if @outputs.sucesso == True else ""
                 set @variables.etapa_codigo = @outputs.etapaCodigo if @outputs.sucesso == True else ""
+                set @variables.usa_necessidades = @outputs.usaNecessidades
+                set @variables.usa_produtos = @outputs.usaProdutos
+                set @variables.usa_pagamento = @outputs.usaPagamento
+                set @variables.usa_aprovacao = @outputs.usaAprovacao
+                set @variables.usa_pdf = @outputs.usaPdf
+                set @variables.usa_resumo_reunioes = @outputs.usaResumoReunioes
+                set @variables.usa_fase = @outputs.usaFase
                 set @variables.proposta_id = @outputs.propostaId if @outputs.sucesso == True else ""
                 set @variables.pode_submeter = @outputs.podeSubmeter if @outputs.sucesso == True else False
                 set @variables.candidatos = @outputs.candidatos
@@ -1466,6 +1538,13 @@ subagent consultas:
                 set @variables.oportunidade_nome = @outputs.oportunidadeNome if @outputs.sucesso == True else ""
                 set @variables.etapa_proposta = @outputs.etapa if @outputs.sucesso == True else ""
                 set @variables.etapa_codigo = @outputs.etapaCodigo if @outputs.sucesso == True else ""
+                set @variables.usa_necessidades = @outputs.usaNecessidades
+                set @variables.usa_produtos = @outputs.usaProdutos
+                set @variables.usa_pagamento = @outputs.usaPagamento
+                set @variables.usa_aprovacao = @outputs.usaAprovacao
+                set @variables.usa_pdf = @outputs.usaPdf
+                set @variables.usa_resumo_reunioes = @outputs.usaResumoReunioes
+                set @variables.usa_fase = @outputs.usaFase
                 set @variables.proposta_id = @outputs.propostaId if @outputs.sucesso == True else ""
                 set @variables.pode_submeter = @outputs.podeSubmeter if @outputs.sucesso == True else False
                 set @variables.candidatos = @outputs.candidatos
@@ -1508,7 +1587,7 @@ subagent consultas:
                 set @variables.pendente_turno = @variables.turno
                 set @variables.acoes_turno = @variables.acoes_turno + 1
             comentario_aprovacao: @actions.comentario_aprovacao
-                available when @variables.oportunidade_id != ""
+                available when @variables.oportunidade_id != "" and @variables.usa_aprovacao == True
                 with proposta = @variables.oportunidade_id
                 set @variables.pendente_de = "consultas"
                 set @variables.pendente_turno = @variables.turno
@@ -1675,6 +1754,41 @@ subagent consultas:
                     description: "A etapa como código: 1 a 7, 8A (aceite) ou 8R (recusada)"
                     is_displayable: False
                     filter_from_agent: False
+                usaNecessidades: boolean
+                    label: "Usa necessidades"
+                    description: "Se esta organização usa esta parte do processo de proposta"
+                    is_displayable: False
+                    filter_from_agent: True
+                usaProdutos: boolean
+                    label: "Usa produtos"
+                    description: "Se esta organização usa esta parte do processo de proposta"
+                    is_displayable: False
+                    filter_from_agent: True
+                usaPagamento: boolean
+                    label: "Usa plano de pagamento"
+                    description: "Se esta organização usa esta parte do processo de proposta"
+                    is_displayable: False
+                    filter_from_agent: True
+                usaAprovacao: boolean
+                    label: "Usa aprovação"
+                    description: "Se esta organização usa esta parte do processo de proposta"
+                    is_displayable: False
+                    filter_from_agent: True
+                usaPdf: boolean
+                    label: "Usa PDF"
+                    description: "Se esta organização usa esta parte do processo de proposta"
+                    is_displayable: False
+                    filter_from_agent: True
+                usaResumoReunioes: boolean
+                    label: "Usa resumo das reuniões"
+                    description: "Se esta organização usa esta parte do processo de proposta"
+                    is_displayable: False
+                    filter_from_agent: True
+                usaFase: boolean
+                    label: "Usa fase da oportunidade"
+                    description: "Se esta organização usa esta parte do processo de proposta"
+                    is_displayable: False
+                    filter_from_agent: True
                 registo: object
                     complex_data_type_name: "lightning__recordInfoType"
                     label: "Oportunidade"
