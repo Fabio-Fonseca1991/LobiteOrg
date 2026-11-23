@@ -209,6 +209,10 @@ variables:
     # choice goes to escolher_candidato (by the model alone, it asked again instead of reading the chosen deal).
     candidatos: mutable string = ""
         description: "As oportunidades (uma por linha) da última leitura com várias, à espera da escolha do comercial."
+    # A read that found several deals ends the reading for that turn: the rep chooses, never the model (it once read
+    # one of the candidates by itself and went on to preview its needs).
+    candidatos_turno: mutable number = 0
+        description: "Vez em que a última leitura devolveu várias oportunidades."
     # The record open on the rep's Lightning page, filled by the Agentforce panel (Salesforce's employee agent context
     # variables; External, so the platform may write them): "esta oportunidade" is that record.
     currentRecordId: mutable string = ""
@@ -481,6 +485,7 @@ subagent propostas:
         actions:
             # A failed read (not found, several deals) clears the deal: no tool acts on the previous one meanwhile.
             ler_proposta: @actions.ler_proposta
+                available when @variables.candidatos_turno != @variables.turno
                 with oportunidade = ...
                 set @variables.oportunidade_id = @outputs.oportunidadeId if @outputs.sucesso == True else ""
                 set @variables.oportunidade_nome = @outputs.oportunidadeNome if @outputs.sucesso == True else ""
@@ -496,6 +501,7 @@ subagent propostas:
                 set @variables.proposta_id = @outputs.propostaId if @outputs.sucesso == True else ""
                 set @variables.pode_submeter = @outputs.podeSubmeter if @outputs.sucesso == True else False
                 set @variables.candidatos = @outputs.candidatos
+                set @variables.candidatos_turno = @variables.turno if @outputs.candidatos != "" else @variables.candidatos_turno
                 set @variables.mostrado_turno = @variables.turno
                 set @variables.linhas_json = ""
                 set @variables.ajustes = ""
@@ -514,7 +520,7 @@ subagent propostas:
             # The rep's choice from the listed deals: the same read, by the chosen deal's full name.
             escolher_candidato: @actions.ler_proposta
                 description: "Lê a oportunidade que o comercial escolheu da lista de oportunidades à espera da escolha, pelo nome completo dela."
-                available when @variables.candidatos != ""
+                available when @variables.candidatos != "" and @variables.candidatos_turno != @variables.turno
                 with oportunidade = ...
                 set @variables.oportunidade_id = @outputs.oportunidadeId if @outputs.sucesso == True else ""
                 set @variables.oportunidade_nome = @outputs.oportunidadeNome if @outputs.sucesso == True else ""
@@ -530,6 +536,7 @@ subagent propostas:
                 set @variables.proposta_id = @outputs.propostaId if @outputs.sucesso == True else ""
                 set @variables.pode_submeter = @outputs.podeSubmeter if @outputs.sucesso == True else False
                 set @variables.candidatos = @outputs.candidatos
+                set @variables.candidatos_turno = @variables.turno if @outputs.candidatos != "" else @variables.candidatos_turno
                 set @variables.mostrado_turno = @variables.turno
                 set @variables.linhas_json = ""
                 set @variables.ajustes = ""
@@ -1588,6 +1595,7 @@ subagent consultas:
         actions:
             # A failed read (not found, several deals) clears the deal: no tool acts on the previous one meanwhile.
             ler_proposta: @actions.ler_proposta
+                available when @variables.candidatos_turno != @variables.turno
                 with oportunidade = ...
                 set @variables.oportunidade_id = @outputs.oportunidadeId if @outputs.sucesso == True else ""
                 set @variables.oportunidade_nome = @outputs.oportunidadeNome if @outputs.sucesso == True else ""
@@ -1603,6 +1611,7 @@ subagent consultas:
                 set @variables.proposta_id = @outputs.propostaId if @outputs.sucesso == True else ""
                 set @variables.pode_submeter = @outputs.podeSubmeter if @outputs.sucesso == True else False
                 set @variables.candidatos = @outputs.candidatos
+                set @variables.candidatos_turno = @variables.turno if @outputs.candidatos != "" else @variables.candidatos_turno
                 set @variables.mostrado_turno = @variables.turno
                 set @variables.linhas_json = ""
                 set @variables.ajustes = ""
@@ -1621,7 +1630,7 @@ subagent consultas:
             # The rep's choice from the listed deals: the same read, by the chosen deal's full name.
             escolher_candidato: @actions.ler_proposta
                 description: "Lê a oportunidade que o comercial escolheu da lista de oportunidades à espera da escolha, pelo nome completo dela."
-                available when @variables.candidatos != ""
+                available when @variables.candidatos != "" and @variables.candidatos_turno != @variables.turno
                 with oportunidade = ...
                 set @variables.oportunidade_id = @outputs.oportunidadeId if @outputs.sucesso == True else ""
                 set @variables.oportunidade_nome = @outputs.oportunidadeNome if @outputs.sucesso == True else ""
@@ -1637,6 +1646,7 @@ subagent consultas:
                 set @variables.proposta_id = @outputs.propostaId if @outputs.sucesso == True else ""
                 set @variables.pode_submeter = @outputs.podeSubmeter if @outputs.sucesso == True else False
                 set @variables.candidatos = @outputs.candidatos
+                set @variables.candidatos_turno = @variables.turno if @outputs.candidatos != "" else @variables.candidatos_turno
                 set @variables.mostrado_turno = @variables.turno
                 set @variables.linhas_json = ""
                 set @variables.ajustes = ""
