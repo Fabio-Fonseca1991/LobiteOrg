@@ -10,6 +10,8 @@ Expectations say what the agent's instructions promise, not what it did on the d
 | `qm-testes.json`         | 29 (QT01..QT29) | `LOBA_Quotation_Manager-testSpec.yaml` as single turns. `called` from `expectedActions`; none expected: `no_actions`. |
 | `qm-variacoes.json`      | 40 (QV01..QV40) | `LOBA_Quotation_Manager_Variacoes-testSpec.yaml`, same mapping.                                                       |
 | `quotation-manager.json` | 41, 104 turns   | Multi-turn: the five payment cases that existed + 36 for the write gates.                                             |
+| `qm-consumo.json`        | 4               | The AI consumption question («quantos tokens gastei com este cliente?»).                                              |
+| `qm-aprovacao.json`      | 2, 7 turns      | The manager's decision (2026-11-23): rejected, sent again, approved, PDF, presented. See «The approval story» below.  |
 
 `topic_hoje` in the first two files is today's `expectedTopic`, for comparing with the subagents later. No case has a `route` yet.
 
@@ -48,6 +50,22 @@ is wrong they can: the safest order is the non-`w-` cases first, and a reset aft
 
 Showcase deals (Grande Real, Cervejaria Ramiro, A Brasileira, Vila Galé Ponte de Lima) are only read, except the old
 `w-pagamento-ok`. `deal-candidatos` and the QT/QV files read them too.
+
+## The approval story (`qm-aprovacao.json`)
+
+Only on the published agent as Ricardo (a draft runs as Fabio, who has no manager), on Frangasqueira Nacional, and with the
+manager's decision between the conversations. In order:
+
+1. `w-conf-historia` (`quotation-manager.json`): leaves the quote In Review. Its last answer must not offer to warn the rep.
+2. Fabio **rejects** it with a comment (the approval request on his home page, or the quote's Approval History). Ricardo's bell
+   rings «Proposta nº … rejeitada».
+3. `w-aprov-rejeitada`: the agent says who rejected and the comment; the rep validates and sends it again.
+4. Fabio **approves** it. Ricardo's bell rings «Proposta nº … aprovada».
+5. `w-aprov-aprovada`: the agent says who approved; PDF; presented.
+
+The bells are Apex (`LOBA_DecisaoAprovacao`, from the Quote trigger). To read Ricardo's from the CLI:
+`sf api request rest /services/data/v67.0/connect/notifications --target-org ricardo`.
+The answers are checked with `reply_includes` / `reply_excludes` (words the answer must or must not hold).
 
 ## Putting it back
 

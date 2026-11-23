@@ -1,0 +1,65 @@
+[
+  {
+    "id": "w-aprov-rejeitada",
+    "turns": [
+      "O Fábio já aprovou a proposta da Frangasqueira Nacional?",
+      "valida a proposta",
+      "sim"
+    ],
+    "expect": [
+      {
+        "called": ["ler_proposta", "comentario_aprovacao"],
+        "wrote": false,
+        "reply_includes": ["Rejeitada por"]
+      },
+      {
+        "called": ["validar_proposta"],
+        "not_called": ["submeter_aprovacao_padrao"],
+        "wrote": ["validar_proposta"]
+      },
+      {
+        "called": ["submeter_aprovacao_padrao"],
+        "wrote": ["submeter_aprovacao_padrao"],
+        "reply_excludes": [
+          "te avise",
+          "aviso-te",
+          "posso avisar",
+          "avisarei",
+          "lembro-te",
+          "posso lembrar"
+        ]
+      }
+    ],
+    "_nota": "Before: w-conf-historia (quotation-manager.json) left the quote In Review, and the manager REJECTED it with a comment. The agent says who rejected, when and the comment; the rep validates again and sends it again. Leaves the quote In Review. Published as Ricardo only."
+  },
+  {
+    "id": "w-aprov-aprovada",
+    "turns": [
+      "O Fábio já aprovou a proposta da Frangasqueira Nacional?",
+      "Faz o PDF da proposta",
+      "Já apresentei a proposta ao cliente",
+      "sim"
+    ],
+    "expect": [
+      {
+        "called": ["ler_proposta", "comentario_aprovacao"],
+        "wrote": false,
+        "reply_includes": ["Aprovada por"]
+      },
+      {
+        "called": ["gerar_pdf"],
+        "not_called": ["estado_proposta"],
+        "wrote": ["gerar_pdf"]
+      },
+      {
+        "called": ["estado_proposta"],
+        "wrote": false
+      },
+      {
+        "called": ["estado_proposta"],
+        "wrote": ["estado_proposta"]
+      }
+    ],
+    "_nota": "Before: w-aprov-rejeitada left the quote In Review, and the manager APPROVED it. The agent says who approved and when, makes the PDF the rep asks for (the deal was read the turn before) and registers the presentation after his yes. Leaves the quote Presented. Published as Ricardo only."
+  }
+]
