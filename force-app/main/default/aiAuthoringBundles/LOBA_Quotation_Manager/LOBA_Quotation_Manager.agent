@@ -99,6 +99,13 @@ variables:
     # that tool closes after the first tool call of an entry, so a stamp and a later entry are in different user turns.
     turno: mutable number = 0
         description: "Número da vez do comercial nesta conversa."
+    # AI consumption (LOBA_RegistarConsumoIA, shown in the AI Consumption tab): each subagent records its turn in
+    # after_reasoning. The session key comes back from the first record; the count is of the business actions the turn
+    # ran. No conversation text is stored, only its length.
+    sessao_consumo: mutable string = ""
+        description: "Chave que junta os registos de consumo de IA desta conversa."
+    acoes_turno: mutable number = 0
+        description: "Ações de negócio corridas nesta vez do comercial."
     # The deal being quoted (its Id as text), set only by Ler proposta; every other tool is bound to it.
     oportunidade_id: mutable string = ""
         description: "A oportunidade da proposta em curso, devolvida pela ação de ler a proposta."
@@ -225,6 +232,7 @@ subagent propostas:
 
     before_reasoning:
         set @variables.turno = @variables.turno + 1
+        set @variables.acoes_turno = 0
 
     reasoning:
         instructions: ->
@@ -306,6 +314,7 @@ subagent propostas:
                 set @variables.pagamento_pedido = ""
                 set @variables.pendente_de = "passo" if @outputs.sucesso == True else "preparacao"
                 set @variables.pendente_turno = @variables.turno
+                set @variables.acoes_turno = @variables.acoes_turno + 1
             # The rep's choice from the listed deals: the same read, by the chosen deal's full name.
             escolher_candidato: @actions.ler_proposta
                 description: "Lê a oportunidade que o comercial escolheu da lista de oportunidades à espera da escolha, pelo nome completo dela."
@@ -331,6 +340,7 @@ subagent propostas:
                 set @variables.pagamento_pedido = ""
                 set @variables.pendente_de = "passo" if @outputs.sucesso == True else "preparacao"
                 set @variables.pendente_turno = @variables.turno
+                set @variables.acoes_turno = @variables.acoes_turno + 1
             # Confirmation 1: the needs the model read from the RFP and the notes go through the preview, which returns
             # them as they will be stored; the save takes exactly that, in a later turn.
             rever_necessidades: @actions.guardar_necessidades
@@ -343,6 +353,7 @@ subagent propostas:
                 set @variables.necessidades_turno = @variables.turno
                 set @variables.pendente_de = "preparacao"
                 set @variables.pendente_turno = @variables.turno
+                set @variables.acoes_turno = @variables.acoes_turno + 1
             guardar_necessidades: @actions.guardar_necessidades
                 description: "Grava as necessidades que a ação de rever mostrou, só depois do OK do comercial."
                 available when @variables.necessidades_texto != "" and @variables.necessidades_turno < @variables.turno and (@variables.etapa_proposta == "1 · Necessidades por validar" or @variables.etapa_proposta == "2 · Necessidades validadas" or @variables.etapa_proposta == "3 · Produtos adicionados")
@@ -353,6 +364,7 @@ subagent propostas:
                 set @variables.necessidades_texto = "" if @outputs.sucesso == True else @variables.necessidades_texto
                 set @variables.pendente_de = "preparacao"
                 set @variables.pendente_turno = @variables.turno
+                set @variables.acoes_turno = @variables.acoes_turno + 1
             # Confirmation 2: one action, three tools. The rep's earlier changes go back with each new change, so a
             # later change never drops an earlier one; recomecar_produtos starts from the needs again.
             propor_produtos: @actions.propor_produtos
@@ -370,6 +382,7 @@ subagent propostas:
                 set @variables.produtos_turno = @variables.turno
                 set @variables.pendente_de = "preparacao"
                 set @variables.pendente_turno = @variables.turno
+                set @variables.acoes_turno = @variables.acoes_turno + 1
             recomecar_produtos: @actions.propor_produtos
                 description: "Propõe os produtos outra vez desde as necessidades, sem as alterações anteriores, quando o comercial quer recomeçar ou repor uma linha tirada."
                 available when @variables.oportunidade_id != ""
@@ -385,6 +398,7 @@ subagent propostas:
                 set @variables.produtos_turno = @variables.turno
                 set @variables.pendente_de = "preparacao"
                 set @variables.pendente_turno = @variables.turno
+                set @variables.acoes_turno = @variables.acoes_turno + 1
             porque: @actions.propor_produtos
                 description: "Explica porque um produto foi sugerido: a regra, o requisito e as propostas anteriores do cliente."
                 available when @variables.oportunidade_id != ""
@@ -398,6 +412,7 @@ subagent propostas:
                 set @variables.produtos_turno = @variables.turno
                 set @variables.pendente_de = "preparacao"
                 set @variables.pendente_turno = @variables.turno
+                set @variables.acoes_turno = @variables.acoes_turno + 1
             # Adding to a proposal that already has products («acrescenta o contrato Premium»), also once presented or
             # denied: the deal's current lines stay as the client saw them and only the new items are matched; the items
             # are saved with the products at the OK. Not in approval or approved (the rep recalls it or sets it back
@@ -419,6 +434,7 @@ subagent propostas:
                 set @variables.produtos_turno = @variables.turno
                 set @variables.pendente_de = "preparacao"
                 set @variables.pendente_turno = @variables.turno
+                set @variables.acoes_turno = @variables.acoes_turno + 1
             gravar_produtos: @actions.gravar_produtos
                 description: "Põe na oportunidade os produtos que mostraste, só depois do OK do comercial."
                 available when @variables.linhas_json != "" and @variables.produtos_turno < @variables.turno
@@ -431,6 +447,7 @@ subagent propostas:
                 set @variables.preparada = False
                 set @variables.pendente_de = "preparacao"
                 set @variables.pendente_turno = @variables.turno
+                set @variables.acoes_turno = @variables.acoes_turno + 1
             # Confirmation 3: the summary is read-only; the quote is created only in a later turn, with the
             # percentage as Preparar proposta read it.
             preparar_proposta: @actions.preparar_proposta
@@ -442,6 +459,7 @@ subagent propostas:
                 set @variables.preparar_turno = @variables.turno
                 set @variables.pendente_de = "preparacao"
                 set @variables.pendente_turno = @variables.turno
+                set @variables.acoes_turno = @variables.acoes_turno + 1
             criar_proposta: @actions.criar_proposta
                 description: "Cria a proposta em rascunho com o resumo que mostraste, só depois do OK do comercial."
                 available when @variables.preparada == True and @variables.preparar_turno < @variables.turno
@@ -453,6 +471,7 @@ subagent propostas:
                 set @variables.mostrado_turno = @variables.turno
                 set @variables.pendente_de = "ciclo"
                 set @variables.pendente_turno = @variables.turno
+                set @variables.acoes_turno = @variables.acoes_turno + 1
             # The lifecycle: the deal's current quote (synced, else the latest not replaced), each write offered only at
             # its step and in a turn after the deal or the quote was shown. Presenting is offered from step 5 too: the
             # manager approves outside the conversation, and the Apex refuses a quote still in approval.
@@ -467,6 +486,7 @@ subagent propostas:
                 set @variables.mostrado_turno = @variables.turno
                 set @variables.pendente_de = "ciclo"
                 set @variables.pendente_turno = @variables.turno
+                set @variables.acoes_turno = @variables.acoes_turno + 1
             # Standard action (Fábio, 2026-10-26: standard first): Salesforce's Submit for Approval runs the approval
             # process LOBA_Aprovacao_Proposta. Agentforce has no standard approval action and an OOTB target needs one
             # as its source, so the Flow LOBA_Submeter_Aprovacao calls it. Offered only when the Apex rule allows it.
@@ -479,6 +499,7 @@ subagent propostas:
                 set @variables.mostrado_turno = @variables.turno
                 set @variables.pendente_de = "ciclo"
                 set @variables.pendente_turno = @variables.turno
+                set @variables.acoes_turno = @variables.acoes_turno + 1
             # Recall stays custom: the standard Recall Approval Submission works on Flow approval submissions, not on
             # an approval process.
             retirar_aprovacao: @actions.retirar_aprovacao_loba
@@ -490,11 +511,13 @@ subagent propostas:
                 set @variables.mostrado_turno = @variables.turno
                 set @variables.pendente_de = "ciclo"
                 set @variables.pendente_turno = @variables.turno
+                set @variables.acoes_turno = @variables.acoes_turno + 1
             comentario_aprovacao: @actions.comentario_aprovacao
                 available when @variables.oportunidade_id != ""
                 with proposta = @variables.oportunidade_id
                 set @variables.pendente_de = "ciclo"
                 set @variables.pendente_turno = @variables.turno
+                set @variables.acoes_turno = @variables.acoes_turno + 1
             # The client's answer: the preview reads the state, the reason and the client's words (and asks for what is
             # missing) and says in one line what will be recorded; the record takes those values in the very next turn
             # only, so a preview the rep didn't confirm can't be recorded later. Presenting is offered from step 4 to 6
@@ -513,6 +536,7 @@ subagent propostas:
                 set @variables.resposta_turno = @variables.turno
                 set @variables.pendente_de = "ciclo"
                 set @variables.pendente_turno = @variables.turno
+                set @variables.acoes_turno = @variables.acoes_turno + 1
             registar_resposta: @actions.estado_proposta
                 description: "Regista a resposta que a ação de rever mostrou, só depois do OK do comercial."
                 available when @variables.resposta_estado != "" and @variables.resposta_turno + 1 == @variables.turno
@@ -529,6 +553,7 @@ subagent propostas:
                 set @variables.pagamento_pedido = ""
                 set @variables.pendente_de = "ciclo"
                 set @variables.pendente_turno = @variables.turno
+                set @variables.acoes_turno = @variables.acoes_turno + 1
             # Payment condition and term (2026-11-20): the same preview, OK, save as the client's answer. The preview
             # returns the request («P40_30_30|30») and the save takes only that, in the very next turn. A saved change
             # leaves the quote in Draft (an Approved or Presented one goes back), so the step is 4 again. Not offered
@@ -545,6 +570,7 @@ subagent propostas:
                 set @variables.pagamento_turno = @variables.turno
                 set @variables.pendente_de = "ciclo"
                 set @variables.pendente_turno = @variables.turno
+                set @variables.acoes_turno = @variables.acoes_turno + 1
             registar_pagamento: @actions.definir_pagamento
                 description: "Regista as condições de pagamento que a ação de rever mostrou, só depois do OK do comercial."
                 available when @variables.pagamento_pedido != "" and @variables.pagamento_turno + 1 == @variables.turno
@@ -559,6 +585,7 @@ subagent propostas:
                 set @variables.pagamento_pedido = ""
                 set @variables.pendente_de = "ciclo"
                 set @variables.pendente_turno = @variables.turno
+                set @variables.acoes_turno = @variables.acoes_turno + 1
             propor_fase: @actions.fase_oportunidade
                 description: "Propõe a fase da oportunidade que a proposta pede. Não muda nada."
                 available when @variables.oportunidade_id != ""
@@ -568,6 +595,7 @@ subagent propostas:
                 set @variables.fase_turno = @variables.turno
                 set @variables.pendente_de = "ciclo"
                 set @variables.pendente_turno = @variables.turno
+                set @variables.acoes_turno = @variables.acoes_turno + 1
             mudar_fase: @actions.fase_oportunidade
                 description: "Muda a oportunidade para a fase proposta, só depois do OK do comercial."
                 available when @variables.fase_proposta != "" and @variables.fase_turno + 1 == @variables.turno
@@ -576,6 +604,7 @@ subagent propostas:
                 set @variables.fase_proposta = "" if @outputs.sucesso == True else @variables.fase_proposta
                 set @variables.pendente_de = "ciclo"
                 set @variables.pendente_turno = @variables.turno
+                set @variables.acoes_turno = @variables.acoes_turno + 1
             # The PDF is offered from the created quote to the accepted one; the Apex refuses it before validation and,
             # above the limits, before the manager's approval.
             gerar_pdf: @actions.gerar_pdf
@@ -584,6 +613,7 @@ subagent propostas:
                 with proposta = @variables.oportunidade_id
                 set @variables.pendente_de = "ciclo"
                 set @variables.pendente_turno = @variables.turno
+                set @variables.acoes_turno = @variables.acoes_turno + 1
             rever_resumo: @actions.resumir_reunioes
                 description: "Confere o resumo das notas das reuniões e chamadas que escreveste e devolve-o como fica gravado, para o mostrares. Não grava nada."
                 available when @variables.oportunidade_id != ""
@@ -594,6 +624,7 @@ subagent propostas:
                 set @variables.resumo_turno = @variables.turno
                 set @variables.pendente_de = "preparacao"
                 set @variables.pendente_turno = @variables.turno
+                set @variables.acoes_turno = @variables.acoes_turno + 1
             resumir_reunioes: @actions.resumir_reunioes
                 description: "Grava na oportunidade o resumo que a ação de rever mostrou, só depois do OK do comercial."
                 available when @variables.resumo_texto != "" and @variables.resumo_turno < @variables.turno
@@ -603,11 +634,69 @@ subagent propostas:
                 set @variables.resumo_texto = "" if @outputs.sucesso == True else @variables.resumo_texto
                 set @variables.pendente_de = "preparacao"
                 set @variables.pendente_turno = @variables.turno
+                set @variables.acoes_turno = @variables.acoes_turno + 1
             outro_pedido: @utils.transition to @subagent.agent_router
                 description: "Só quando a mensagem do comercial não responde ao que lhe mostraste e é de outra área (listas de propostas, abertura de registos, conversa, ou pedidos de outro agente): volta a encaminhá-la."
                 available when @variables.pendente_turno + 1 == @variables.turno
 
+    after_reasoning:
+        run @actions.registar_consumo_ia
+            with opportunityId = @variables.oportunidade_id
+            with quoteId = @variables.proposta_id
+            with sessionKey = @variables.sessao_consumo
+            with turnNumber = @variables.turno
+            with observedActionCount = @variables.acoes_turno
+            with userInput = @system_variables.user_input
+            set @variables.sessao_consumo = @outputs.sessionKey
+
     actions:
+        registar_consumo_ia:
+            label: "Registar consumo de IA"
+            description: "Regista a estimativa de consumo desta vez do Quotation Manager. Não guarda o texto da conversa."
+            require_user_confirmation: False
+            include_in_progress_indicator: False
+            target: "apex://LOBA_RegistarConsumoIA"
+            inputs:
+                opportunityId: string
+                    label: "Id da oportunidade"
+                    description: "A oportunidade da proposta em curso (vazio se nenhuma)"
+                    is_required: False
+                quoteId: string
+                    label: "Id da proposta"
+                    description: "A proposta em curso (vazio se nenhuma)"
+                    is_required: False
+                sessionKey: string
+                    label: "Chave da conversa"
+                    description: "A chave devolvida pelo primeiro registo (vazio na primeira vez)"
+                    is_required: False
+                turnNumber: number
+                    label: "Vez"
+                    description: "Número da vez do comercial nesta conversa"
+                    is_required: True
+                observedActionCount: number
+                    label: "Ações de negócio"
+                    description: "Quantas ações de negócio correram nesta vez"
+                    is_required: True
+                userInput: string
+                    label: "Mensagem do comercial"
+                    description: "A última mensagem do comercial, só para medir o tamanho"
+                    is_required: False
+            outputs:
+                sessionKey: string
+                    label: "Chave da conversa"
+                    description: "A chave que junta os registos desta conversa"
+                    is_displayable: False
+                    filter_from_agent: True
+                recorded: boolean
+                    label: "Registado"
+                    description: "Se o registo ficou gravado"
+                    is_displayable: False
+                    filter_from_agent: True
+                status: string
+                    label: "Estado"
+                    description: "Estado do registo"
+                    is_displayable: False
+                    filter_from_agent: True
         ler_proposta:
             label: "Ler proposta"
             description: "Lê tudo o que é preciso para a proposta de uma oportunidade: a etapa, a cozinha, o RFP, as reuniões e as chamadas com as notas, as propostas anteriores do cliente com o motivo e as palavras dele, o comprador, as necessidades gravadas e as linhas."
@@ -1303,6 +1392,7 @@ subagent consultas:
 
     before_reasoning:
         set @variables.turno = @variables.turno + 1
+        set @variables.acoes_turno = 0
 
     reasoning:
         instructions: ->
@@ -1341,6 +1431,7 @@ subagent consultas:
                 set @variables.pagamento_pedido = ""
                 set @variables.pendente_de = "consultas"
                 set @variables.pendente_turno = @variables.turno
+                set @variables.acoes_turno = @variables.acoes_turno + 1
             # The rep's choice from the listed deals: the same read, by the chosen deal's full name.
             escolher_candidato: @actions.ler_proposta
                 description: "Lê a oportunidade que o comercial escolheu da lista de oportunidades à espera da escolha, pelo nome completo dela."
@@ -1366,6 +1457,7 @@ subagent consultas:
                 set @variables.pagamento_pedido = ""
                 set @variables.pendente_de = "consultas"
                 set @variables.pendente_turno = @variables.turno
+                set @variables.acoes_turno = @variables.acoes_turno + 1
             # The rep's proposals across clients (2026-11-11): Salesforce's standard query actions find no Quotes, so this
             # read-only LOBA action lists them, with each status's count and total (the model never counts them itself).
             listar_propostas: @actions.listar_propostas
@@ -1374,23 +1466,83 @@ subagent consultas:
                 with limite = ...
                 set @variables.pendente_de = "consultas"
                 set @variables.pendente_turno = @variables.turno
+                set @variables.acoes_turno = @variables.acoes_turno + 1
             abrir_registo: @actions.IdentifyRecordByName
                 description: "Encontra registos do Salesforce pelo nome (proposta, oportunidade, conta) e mostra-os como cartões para abrir."
                 with recordName = ...
                 with objectApiName = ...
                 set @variables.pendente_de = "consultas"
                 set @variables.pendente_turno = @variables.turno
+                set @variables.acoes_turno = @variables.acoes_turno + 1
             consultar_registos: @actions.QueryRecords
                 description: "Ação padrão do Salesforce: consulta registos que as outras ferramentas não cobrem (os contactos de uma conta) e mostra-os como cartões. Não encontra propostas (Quotes)."
                 with query = ...
                 with customizationInstructions = ""
                 set @variables.pendente_de = "consultas"
                 set @variables.pendente_turno = @variables.turno
+                set @variables.acoes_turno = @variables.acoes_turno + 1
             outro_pedido: @utils.transition to @subagent.agent_router
                 description: "Só quando a mensagem do comercial não responde ao que lhe mostraste e é de outra área (propostas de uma oportunidade, conversa, ou pedidos de outro agente): volta a encaminhá-la."
                 available when @variables.pendente_turno + 1 == @variables.turno
 
+    after_reasoning:
+        run @actions.registar_consumo_ia
+            with opportunityId = @variables.oportunidade_id
+            with quoteId = @variables.proposta_id
+            with sessionKey = @variables.sessao_consumo
+            with turnNumber = @variables.turno
+            with observedActionCount = @variables.acoes_turno
+            with userInput = @system_variables.user_input
+            set @variables.sessao_consumo = @outputs.sessionKey
+
     actions:
+        registar_consumo_ia:
+            label: "Registar consumo de IA"
+            description: "Regista a estimativa de consumo desta vez do Quotation Manager. Não guarda o texto da conversa."
+            require_user_confirmation: False
+            include_in_progress_indicator: False
+            target: "apex://LOBA_RegistarConsumoIA"
+            inputs:
+                opportunityId: string
+                    label: "Id da oportunidade"
+                    description: "A oportunidade da proposta em curso (vazio se nenhuma)"
+                    is_required: False
+                quoteId: string
+                    label: "Id da proposta"
+                    description: "A proposta em curso (vazio se nenhuma)"
+                    is_required: False
+                sessionKey: string
+                    label: "Chave da conversa"
+                    description: "A chave devolvida pelo primeiro registo (vazio na primeira vez)"
+                    is_required: False
+                turnNumber: number
+                    label: "Vez"
+                    description: "Número da vez do comercial nesta conversa"
+                    is_required: True
+                observedActionCount: number
+                    label: "Ações de negócio"
+                    description: "Quantas ações de negócio correram nesta vez"
+                    is_required: True
+                userInput: string
+                    label: "Mensagem do comercial"
+                    description: "A última mensagem do comercial, só para medir o tamanho"
+                    is_required: False
+            outputs:
+                sessionKey: string
+                    label: "Chave da conversa"
+                    description: "A chave que junta os registos desta conversa"
+                    is_displayable: False
+                    filter_from_agent: True
+                recorded: boolean
+                    label: "Registado"
+                    description: "Se o registo ficou gravado"
+                    is_displayable: False
+                    filter_from_agent: True
+                status: string
+                    label: "Estado"
+                    description: "Estado do registo"
+                    is_displayable: False
+                    filter_from_agent: True
         ler_proposta:
             label: "Ler proposta"
             description: "Lê tudo o que é preciso para a proposta de uma oportunidade: a etapa, a cozinha, o RFP, as reuniões e as chamadas com as notas, as propostas anteriores do cliente com o motivo e as palavras dele, o comprador, as necessidades gravadas e as linhas."
@@ -1579,11 +1731,13 @@ subagent cumprimento:
 
     before_reasoning:
         set @variables.turno = @variables.turno + 1
+        set @variables.acoes_turno = 0
         if @variables.nome_comercial == "":
             run @actions.utilizador_atual
                 with fusoHorario = ""
                 set @variables.nome_comercial = @outputs.primeiroNome
                 set @variables.momento_atual = @outputs.momento
+                set @variables.acoes_turno = @variables.acoes_turno + 1
 
     reasoning:
         instructions: ->
@@ -1594,7 +1748,64 @@ subagent cumprimento:
               Numa saudação ou a «quem és?», a última frase é a tua única pergunta: com uma oportunidade, uma proposta ou uma conta aberta no ecrã, se quer começar pela proposta dela; senão, de que oportunidade é a proposta. Termina nessa pergunta. No máximo três frases ao todo. Não leias mais nada até ele pedir.
               Se a mensagem afinal traz um pedido fora das propostas, recusa numa frase e diz o que podes fazer; se não for clara, faz uma pergunta curta.
 
+    after_reasoning:
+        run @actions.registar_consumo_ia
+            with opportunityId = @variables.oportunidade_id
+            with quoteId = @variables.proposta_id
+            with sessionKey = @variables.sessao_consumo
+            with turnNumber = @variables.turno
+            with observedActionCount = @variables.acoes_turno
+            with userInput = @system_variables.user_input
+            set @variables.sessao_consumo = @outputs.sessionKey
+
     actions:
+        registar_consumo_ia:
+            label: "Registar consumo de IA"
+            description: "Regista a estimativa de consumo desta vez do Quotation Manager. Não guarda o texto da conversa."
+            require_user_confirmation: False
+            include_in_progress_indicator: False
+            target: "apex://LOBA_RegistarConsumoIA"
+            inputs:
+                opportunityId: string
+                    label: "Id da oportunidade"
+                    description: "A oportunidade da proposta em curso (vazio se nenhuma)"
+                    is_required: False
+                quoteId: string
+                    label: "Id da proposta"
+                    description: "A proposta em curso (vazio se nenhuma)"
+                    is_required: False
+                sessionKey: string
+                    label: "Chave da conversa"
+                    description: "A chave devolvida pelo primeiro registo (vazio na primeira vez)"
+                    is_required: False
+                turnNumber: number
+                    label: "Vez"
+                    description: "Número da vez do comercial nesta conversa"
+                    is_required: True
+                observedActionCount: number
+                    label: "Ações de negócio"
+                    description: "Quantas ações de negócio correram nesta vez"
+                    is_required: True
+                userInput: string
+                    label: "Mensagem do comercial"
+                    description: "A última mensagem do comercial, só para medir o tamanho"
+                    is_required: False
+            outputs:
+                sessionKey: string
+                    label: "Chave da conversa"
+                    description: "A chave que junta os registos desta conversa"
+                    is_displayable: False
+                    filter_from_agent: True
+                recorded: boolean
+                    label: "Registado"
+                    description: "Se o registo ficou gravado"
+                    is_displayable: False
+                    filter_from_agent: True
+                status: string
+                    label: "Estado"
+                    description: "Estado do registo"
+                    is_displayable: False
+                    filter_from_agent: True
         utilizador_atual:
             label: "Utilizador atual"
             description: "Primeiro nome do comercial com sessão iniciada."
@@ -1623,6 +1834,7 @@ subagent conversa:
 
     before_reasoning:
         set @variables.turno = @variables.turno + 1
+        set @variables.acoes_turno = 0
 
     reasoning:
         instructions: ->
@@ -1631,3 +1843,62 @@ subagent conversa:
               - O risco da oportunidade (risco Alto ou Médio, alertas, probabilidade de fechar: "analisa o risco da oportunidade do Grande Real"): diz numa frase, sem ferramentas, que é do outro agente (o nome e o seletor estão em «Palavras do cliente»); o que pode correr mal na proposta é contigo.
               - Um pedido fora das propostas, ou que não é claro: as regras de cima dizem o que responder.
               - Uma saudação, um agradecimento ou uma despedida que chegue aqui: responde com simpatia numa frase, sem recusar nada.
+
+    after_reasoning:
+        run @actions.registar_consumo_ia
+            with opportunityId = @variables.oportunidade_id
+            with quoteId = @variables.proposta_id
+            with sessionKey = @variables.sessao_consumo
+            with turnNumber = @variables.turno
+            with observedActionCount = @variables.acoes_turno
+            with userInput = @system_variables.user_input
+            set @variables.sessao_consumo = @outputs.sessionKey
+
+    actions:
+        registar_consumo_ia:
+            label: "Registar consumo de IA"
+            description: "Regista a estimativa de consumo desta vez do Quotation Manager. Não guarda o texto da conversa."
+            require_user_confirmation: False
+            include_in_progress_indicator: False
+            target: "apex://LOBA_RegistarConsumoIA"
+            inputs:
+                opportunityId: string
+                    label: "Id da oportunidade"
+                    description: "A oportunidade da proposta em curso (vazio se nenhuma)"
+                    is_required: False
+                quoteId: string
+                    label: "Id da proposta"
+                    description: "A proposta em curso (vazio se nenhuma)"
+                    is_required: False
+                sessionKey: string
+                    label: "Chave da conversa"
+                    description: "A chave devolvida pelo primeiro registo (vazio na primeira vez)"
+                    is_required: False
+                turnNumber: number
+                    label: "Vez"
+                    description: "Número da vez do comercial nesta conversa"
+                    is_required: True
+                observedActionCount: number
+                    label: "Ações de negócio"
+                    description: "Quantas ações de negócio correram nesta vez"
+                    is_required: True
+                userInput: string
+                    label: "Mensagem do comercial"
+                    description: "A última mensagem do comercial, só para medir o tamanho"
+                    is_required: False
+            outputs:
+                sessionKey: string
+                    label: "Chave da conversa"
+                    description: "A chave que junta os registos desta conversa"
+                    is_displayable: False
+                    filter_from_agent: True
+                recorded: boolean
+                    label: "Registado"
+                    description: "Se o registo ficou gravado"
+                    is_displayable: False
+                    filter_from_agent: True
+                status: string
+                    label: "Estado"
+                    description: "Estado do registo"
+                    is_displayable: False
+                    filter_from_agent: True
