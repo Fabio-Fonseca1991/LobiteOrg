@@ -23,6 +23,7 @@ Router `agent_router` on `model://sfdc_ai__DefaultEinsteinHyperClassifier`: it o
 While the flow is one subagent, `propostas` holds the tools of `preparacao` and `ciclo` together and the route descriptions are merged.
 
 - **Reading the deal lives in every deal subagent; there is no shared entry.** A read-only entry would need a transition in the same turn (two turn increments, two hops). Variables are global, so one read opens every subagent's gates.
+- **A read that finds several deals ends the reading for that turn** (2026-11-23): the reads stamp `candidatos_turno`, and neither `ler_proposta` nor `escolher_candidato` exists again in that turn. The rep chooses; once in six runs the model had read one of the candidates by itself and previewed its needs.
 - **A subagent that needs the RFP or the notes reads again.** It never relies on another subagent's tool result being in its history.
 
 ## The confirmation turn
