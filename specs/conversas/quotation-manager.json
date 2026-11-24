@@ -96,10 +96,18 @@
       },
       {
         "called": ["submeter_aprovacao_padrao"],
-        "wrote": ["submeter_aprovacao_padrao"]
+        "wrote": ["submeter_aprovacao_padrao"],
+        "reply_excludes": [
+          "te avise",
+          "aviso-te",
+          "posso avisar",
+          "avisarei",
+          "lembro-te",
+          "posso lembrar"
+        ]
       }
     ],
-    "_nota": "Frangasqueira Nacional (no quote, new client): needs, products, quote at 8 % (above 5 %: needs the manager), validate, submit. As Fabio the last turn may refuse (no manager): run it published as Ricardo. Leaves the quote In Review (w-conf-retira continues from there)."
+    "_nota": "Frangasqueira Nacional (no quote, new client): needs, products, quote at 8 % (above 5 %: needs the manager), validate, submit. As Fabio the last turn may refuse (no manager): run it published as Ricardo. Leaves the quote In Review (w-conf-retira and qm-aprovacao.json continue from there). After the submit the agent must not offer to warn the rep (v33 did): Salesforce rings his bell when the manager decides."
   },
   {
     "id": "w-conf-pdf",

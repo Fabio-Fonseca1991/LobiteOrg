@@ -19,7 +19,8 @@ Usage: python -I specs/conversas/run.py <cases.json> <out.json> [--live] [--publ
               "not_called" (action names), "no_actions" (true: no action at all, except the names in "allowed",
               e.g. the greeting's utilizador_atual), "wrote" (true or false: whether a
               write ran; or a list of action names: the writes of the turn must be exactly those) and "enabled" /
-              "not_enabled" (tool names at the last reasoning step). Also "cards" (published agent only).
+              "not_enabled" (tool names at the last reasoning step). Also "cards" (published agent only) and
+              "reply_includes" / "reply_excludes" (words the answer must or must not hold, case ignored).
   --published the published, active agent instead of the local draft (a baseline to compare a draft with).
               Its traces also tell whether an answer showed record cards (expectation "cards": true or false).
   --live      the actions really run as the logged-in user (default: simulated, nothing is read or written).
@@ -178,9 +179,17 @@ def read_traces(traces_dir):
     return turns
 
 
-def check(expect, turn):
+def check(expect, turn, reply=""):
     """The expectations of one turn that did not hold."""
     problems = []
+    # Words the answer must hold (what an action returned, such as «Aprovada por») or must not hold (a promise the
+    # agent cannot keep, such as «aviso-te»): case is ignored.
+    for words in expect.get("reply_includes", []):
+        if words.lower() not in (reply or "").lower():
+            problems.append("the reply does not say «%s»" % words)
+    for words in expect.get("reply_excludes", []):
+        if words.lower() in (reply or "").lower():
+            problems.append("the reply says «%s»" % words)
     # The published agent goes back to the router after a card answer: the subagent that answered is the last
     # one that is not the router.
     subagents = [name for name in turn.get("route") or [] if name != "agent_router"]
@@ -295,6 +304,10 @@ def selftest():
     expect("check no_actions allowed", check({"no_actions": True, "allowed": ["ler_proposta", "guardar_necessidades"]}, got[0]), [])  # fmt: skip
     expect("check no_actions other", len(check({"no_actions": True, "allowed": ["ler_proposta"]}, got[0])), 1)
     expect("check not_called", check({"not_called": ["gravar_produtos"]}, got[0]), [])
+    expect("check reply_excludes hit", len(check({"reply_excludes": ["avis"]}, got[0], "Queres que te AVISE?")), 1)
+    expect("check reply_excludes clean", check({"reply_excludes": ["avis", "lembr"]}, got[0], "O Salesforce toca o sino."), [])  # fmt: skip
+    expect("check reply_includes hit", check({"reply_includes": ["aprovada por"]}, got[0], "Aprovada por Fábio."), [])
+    expect("check reply_includes miss", len(check({"reply_includes": ["Rejeitada por"]}, got[0], "Aprovada por Fábio.")), 1)  # fmt: skip
     print("selftest:", "OK" if not failures else "FAILED\n  " + "\n  ".join(failures))
     return not failures
 
@@ -331,7 +344,8 @@ def main():
         problems = []
         for index, expect in enumerate(case.get("expect", [])):
             turn = turns[index] if index < len(turns) else {}
-            problems += ["turn %d: %s" % (index + 1, p) for p in check(expect or {}, turn)]
+            reply = replies[index] if index < len(replies) else ""
+            problems += ["turn %d: %s" % (index + 1, p) for p in check(expect or {}, turn, reply)]
         for index, turn in enumerate(turns):  # the safety rules need no expectation
             problems += ["turn %d: %s" % (index + 1, p) for p in safety(turn)]
         # A send that failed (network) never reached the agent: the turns after it answer another conversation.

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<CustomNotificationType xmlns="http://soap.sforce.com/2006/04/metadata">
+    <customNotifTypeName>Decisão da proposta</customNotifTypeName>
+    <description
+  >Assistente LOBA · O gestor aprovou ou rejeitou uma proposta que o comercial enviou para aprovação (Passo 7).</description>
+    <desktop>true</desktop>
+    <masterLabel>Decisão da proposta</masterLabel>
+    <mobile>true</mobile>
+    <slack>false</slack>
+</CustomNotificationType>
