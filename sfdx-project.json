@@ -19,6 +19,10 @@
     {
       "path": "loba-sandbox",
       "default": false
+    },
+    {
+      "path": "test-fixtures",
+      "default": false
     }
   ],
   "name": "LobiteOrg",
