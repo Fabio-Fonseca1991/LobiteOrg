@@ -215,7 +215,13 @@ public with sharing class LOBA_AC_ListarOportunidades {
     if (ownerId != null) {
       filters.add('OwnerId = :ownerId');
     }
-    if (!recordTypes.isEmpty()) {
+    // An org whose opportunities have no record types has no RecordType relationship to filter by.
+    if (
+      !recordTypes.isEmpty() &&
+      Opportunity.SObjectType.getDescribe()
+        .fields.getMap()
+        .containsKey('recordtypeid')
+    ) {
       filters.add(
         '(RecordType.Name IN :recordTypes OR RecordType.DeveloperName IN :recordTypes)'
       );

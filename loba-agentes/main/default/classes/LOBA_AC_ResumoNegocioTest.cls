@@ -144,4 +144,52 @@ private class LOBA_AC_ResumoNegocioTest {
     Assert.isFalse(response.sucesso, 'Two deals');
     Assert.isTrue(String.isNotBlank(response.candidatas), 'Candidates');
   }
+
+  @IsTest
+  static void shouldAddTheConfiguredExtraFields_WithStandardFields() {
+    Opportunity record = deal();
+    record.Description = 'Cliente quer entrega em duas fases';
+    record.TotalOpportunityQuantity = 3;
+    update record;
+    LOBA_AC_Config.overrides.put(
+      LOBA_AC_Config.EXTRA_FIELDS_OPPORTUNITY,
+      'Description;TotalOpportunityQuantity;NaoExiste__c;NextStep'
+    );
+
+    LOBA_AC_ResumoNegocio.Response response = summarise(record.Id);
+
+    Assert.isTrue(response.sucesso, 'Erro: ' + response.erro);
+    Assert.isTrue(
+      response.resumo.contains(
+        Opportunity.Description.getDescribe().getLabel() +
+        ': Cliente quer entrega em duas fases'
+      ),
+      response.resumo
+    );
+    Assert.isTrue(
+      response.resumo.contains(
+        Opportunity.TotalOpportunityQuantity.getDescribe().getLabel() + ': 3'
+      ),
+      response.resumo
+    );
+    Assert.isFalse(
+      response.resumo.contains('NaoExiste'),
+      'A field that does not exist is left out: ' + response.resumo
+    );
+  }
+
+  @IsTest
+  static void shouldNotChangeTheSummary_WhenNoExtraFieldIsConfigured() {
+    Opportunity record = deal();
+    record.Description = 'Não deve aparecer';
+    update record;
+
+    LOBA_AC_ResumoNegocio.Response response = summarise(record.Id);
+
+    Assert.isTrue(response.sucesso, 'Erro: ' + response.erro);
+    Assert.isFalse(
+      response.resumo.contains('Não deve aparecer'),
+      response.resumo
+    );
+  }
 }

@@ -1,7 +1,7 @@
 /**
  * The org's own words for the Assistente Comercial (LOBA_Config_Org__mdt): stage names, record types, the
  * decision-maker's contact role, the field that holds a deal's value, the company's Business Hours, the client
- * contacts' record type. Each key has a default (LOBA's sandbox; blank for the optional ones), so a missing record
+ * contacts' record type. Each key has a default (blank for the optional ones: no record-type filter, the org's default Business Hours), so a missing record
  * never breaks an action.
  *
  * @example
@@ -26,16 +26,29 @@ public with sharing class LOBA_AC_Config {
    */
   public static final String CONTACT_RECORD_TYPE = 'Tipo_Registo_Contacto_Cliente';
 
+  /**
+   * Optional: extra Opportunity fields (API names, ";" between them) the deal summary adds as «Label: value» lines.
+   * A value holds 255 characters at most, so a long list continues in the keys with the suffix _2, _3 ... (up to
+   * EXTRA_PARTS parts: getLongList joins them). Fields that don't exist or the user can't read are left out.
+   */
+  public static final String EXTRA_FIELDS_OPPORTUNITY = 'Campos_Extra_Oportunidade';
+  /** Optional: extra Quote fields for the proposal readings; same format and continuation as the Opportunity key. */
+  public static final String EXTRA_FIELDS_QUOTE = 'Campos_Extra_Proposta';
+  /** How many parts a long list may have: the key itself, then _2 to _5. */
+  public static final Integer EXTRA_PARTS = 5;
+
   private static final Map<String, String> DEFAULTS = new Map<String, String>{
     STAGE_QUALIFY => 'Discovery',
     STAGE_DEMO => 'Demonstration',
     STAGE_PROPOSAL => 'Proposal',
     STAGE_NEGOTIATE => 'Closing',
-    RECORD_TYPES => 'Greenfield;Brownfield;Outros',
+    RECORD_TYPES => '',
     DECISION_MAKER_ROLE => 'Decisão final',
     VALUE_FIELD => 'Amount',
     CLIENT_TYPE => 'Customer',
-    BUSINESS_HOURS => ''
+    BUSINESS_HOURS => '',
+    EXTRA_FIELDS_OPPORTUNITY => '',
+    EXTRA_FIELDS_QUOTE => ''
   };
 
   @TestVisible
@@ -80,6 +93,25 @@ public with sharing class LOBA_AC_Config {
     for (String part : raw.split(';')) {
       if (String.isNotBlank(part)) {
         values.add(part.trim());
+      }
+    }
+    return values;
+  }
+
+  /**
+   * A list key that may continue in the keys key_2 ... key_5 (a CMDT value holds 255 characters): the values of every
+   * part, in order, as getList reads them.
+   * @param key A key with a continuation, e.g. EXTRA_FIELDS_QUOTE
+   * @return The values, trimmed, without blanks and repeats; empty when none
+   */
+  public static List<String> getLongList(String key) {
+    List<String> values = new List<String>();
+    Set<String> seen = new Set<String>();
+    for (Integer part = 1; part <= EXTRA_PARTS; part++) {
+      for (String value : getList(part == 1 ? key : key + '_' + part)) {
+        if (seen.add(value.toLowerCase())) {
+          values.add(value);
+        }
       }
     }
     return values;

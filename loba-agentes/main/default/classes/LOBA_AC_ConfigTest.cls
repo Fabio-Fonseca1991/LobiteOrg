@@ -11,15 +11,27 @@ private class LOBA_AC_ConfigTest {
         LOBA_AC_Config.STAGE_DEMO,
         LOBA_AC_Config.STAGE_PROPOSAL,
         LOBA_AC_Config.STAGE_NEGOTIATE,
-        LOBA_AC_Config.RECORD_TYPES,
         LOBA_AC_Config.DECISION_MAKER_ROLE,
         LOBA_AC_Config.VALUE_FIELD,
-        LOBA_AC_Config.CLIENT_TYPE,
-        LOBA_AC_Config.BUSINESS_HOURS
+        LOBA_AC_Config.CLIENT_TYPE
       }
     ) {
       Assert.isTrue(String.isNotBlank(LOBA_AC_Config.get(key)), key);
     }
+  }
+
+  @IsTest
+  static void shouldNeverReturnNull_ForTheOptionalKeys() {
+    // Optional keys default to blank (the org's default Business Hours, no record-type filter); an org's own record
+    // may fill them, so the test only asks that a missing record never gives null.
+    Assert.isNotNull(
+      LOBA_AC_Config.get(LOBA_AC_Config.BUSINESS_HOURS),
+      'Business Hours'
+    );
+    Assert.isNotNull(
+      LOBA_AC_Config.get(LOBA_AC_Config.RECORD_TYPES),
+      'Record types'
+    );
   }
 
   @IsTest
@@ -86,6 +98,33 @@ private class LOBA_AC_ConfigTest {
         new Opportunity(Amount = 100, TotalOpportunityQuantity = 0)
       ),
       'A zero formula falls back to Amount'
+    );
+  }
+
+  @IsTest
+  static void shouldHaveNoExtraFieldsByDefault() {
+    Assert.isTrue(
+      LOBA_AC_Config.getLongList(LOBA_AC_Config.EXTRA_FIELDS_OPPORTUNITY)
+        .isEmpty(),
+      'No extra Opportunity fields'
+    );
+    Assert.isTrue(
+      LOBA_AC_Config.getLongList(LOBA_AC_Config.EXTRA_FIELDS_QUOTE).isEmpty(),
+      'No extra Quote fields'
+    );
+  }
+
+  @IsTest
+  static void shouldJoinALongList_FromItsContinuationKeys() {
+    String key = LOBA_AC_Config.EXTRA_FIELDS_QUOTE;
+    LOBA_AC_Config.overrides.put(key, 'Description; Tax');
+    LOBA_AC_Config.overrides.put(key + '_2', 'Phone;description');
+    LOBA_AC_Config.overrides.put(key + '_4', 'Email');
+
+    Assert.areEqual(
+      new List<String>{ 'Description', 'Tax', 'Phone', 'Email' },
+      LOBA_AC_Config.getLongList(key),
+      'Parts in order, a repeat (any case) once, a missing part skipped'
     );
   }
 }

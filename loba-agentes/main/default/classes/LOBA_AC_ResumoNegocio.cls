@@ -97,7 +97,11 @@ public with sharing class LOBA_AC_ResumoNegocio {
   }
 
   private static void summarise(Id dealId, Response response, Date today) {
-    Opportunity deal = selectDeal(dealId);
+    List<LOBA_AC_CamposExtra.Extra> extras = LOBA_AC_CamposExtra.resolve(
+      'Opportunity',
+      LOBA_AC_Config.EXTRA_FIELDS_OPPORTUNITY
+    );
+    Opportunity deal = selectDeal(dealId, extras);
     if (deal == null) {
       response.erro = 'Não tens acesso a esta oportunidade.';
       return;
@@ -110,7 +114,7 @@ public with sharing class LOBA_AC_ResumoNegocio {
       deal.Name +
         ' · ' +
         (deal.Account?.Name ?? 'sem conta') +
-        (deal.RecordType?.Name == null ? '' : ' · ' + deal.RecordType.Name)
+        (recordTypeName(deal) == null ? '' : ' · ' + recordTypeName(deal))
     );
     String stage = 'Fase ' + deal.StageName;
     if (deal.LastStageChangeDate != null) {
@@ -147,6 +151,8 @@ public with sharing class LOBA_AC_ResumoNegocio {
     activity(deal.Id, today, lines, missing);
     lastEmail(deal.Id, lines);
     proposal(deal, lines);
+    // The org's own extra fields (LOBA_Config_Org__mdt Campos_Extra_Oportunidade), when it names any.
+    lines.addAll(LOBA_AC_CamposExtra.lines(deal, extras));
 
     if (!missing.isEmpty()) {
       lines.add('Falta: ' + String.join(missing, ', ') + '.');
@@ -158,11 +164,28 @@ public with sharing class LOBA_AC_ResumoNegocio {
     );
   }
 
+  /** An org whose opportunities have no record types has no RecordType relationship to select or compile against. */
+  private static final Boolean HAS_RECORD_TYPES = Opportunity.SObjectType.getDescribe()
+    .fields.getMap()
+    .containsKey('recordtypeid');
+
+  private static String recordTypeName(Opportunity deal) {
+    if (!HAS_RECORD_TYPES) {
+      return null;
+    }
+    SObject recordType = deal.getSObject('RecordType');
+    return recordType == null ? null : (String) recordType.get('Name');
+  }
+
   /**
    * The deal with the value field the config names (dynamic, so the field is the org's own; LOBA_AC_CampoValor checks
-   * it against the schema, so a wrong record reads Amount instead of breaking the query).
+   * it against the schema, so a wrong record reads Amount instead of breaking the query), and the configured extra
+   * fields the user can read (LOBA_AC_CamposExtra).
    */
-  private static Opportunity selectDeal(Id dealId) {
+  private static Opportunity selectDeal(
+    Id dealId,
+    List<LOBA_AC_CamposExtra.Extra> extras
+  ) {
     List<String> fields = new List<String>{
       'Id',
       'Name',
@@ -173,7 +196,6 @@ public with sharing class LOBA_AC_ResumoNegocio {
       'LastStageChangeDate',
       'AccountId',
       'Account.Name',
-      'RecordType.Name',
       'Owner.Name',
       'SyncedQuoteId',
       'SyncedQuote.Name',
@@ -181,9 +203,18 @@ public with sharing class LOBA_AC_ResumoNegocio {
       'SyncedQuote.GrandTotal',
       'SyncedQuote.ExpirationDate'
     };
+    if (HAS_RECORD_TYPES) {
+      fields.add('RecordType.Name');
+    }
     List<Opportunity> rows = Database.queryWithBinds(
       'SELECT ' +
-        String.join(LOBA_AC_CampoValor.selectFields(fields), ', ') +
+        String.join(
+          LOBA_AC_CamposExtra.withExtras(
+            LOBA_AC_CampoValor.selectFields(fields),
+            extras
+          ),
+          ', '
+        ) +
         ' FROM Opportunity WHERE Id = :dealId LIMIT 1',
       new Map<String, Object>{ 'dealId' => dealId },
       AccessLevel.USER_MODE

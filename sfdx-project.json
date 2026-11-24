@@ -5,6 +5,18 @@
       "default": true
     },
     {
+      "versionName": "ver 0.1",
+      "versionNumber": "0.1.0.NEXT",
+      "path": "loba-agentes",
+      "default": false,
+      "package": "LOBA Agentes",
+      "versionDescription": "Agentes de vendas LOBA: motor configuravel por cliente (assistente comercial e leitura de propostas)",
+      "definitionFile": "config/loba-agentes-scratch-def.json",
+      "apexTestAccess": {
+        "permissionSets": ["LOBA_AC_Campos"]
+      }
+    },
+    {
       "path": "loba-sandbox",
       "default": false
     }
@@ -12,5 +24,9 @@
   "name": "LobiteOrg",
   "namespace": "",
   "sfdcLoginUrl": "https://login.salesforce.com",
-  "sourceApiVersion": "67.0"
+  "sourceApiVersion": "67.0",
+  "packageAliases": {
+    "LOBA Agentes": "0Hoak0000007pIjCAI",
+    "LOBA Agentes@0.1.0-1": "04tak000000xN73AAE"
+  }
 }

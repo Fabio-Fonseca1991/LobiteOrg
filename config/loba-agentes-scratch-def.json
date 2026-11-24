@@ -1,0 +1,14 @@
+{
+  "orgName": "LOBA Agentes - build do pacote",
+  "edition": "Developer",
+  "language": "en_US",
+  "country": "PT",
+  "settings": {
+    "quoteSettings": {
+      "enableQuote": true
+    },
+    "emailAdministrationSettings": {
+      "enableEnhancedEmailEnabled": true
+    }
+  }
+}
