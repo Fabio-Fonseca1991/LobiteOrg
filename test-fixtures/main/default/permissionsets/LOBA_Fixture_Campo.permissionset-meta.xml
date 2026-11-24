@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<PermissionSet xmlns="http://soap.sforce.com/2006/04/metadata">
+    <description
+  >Test fixture. Grants edit on LOBA_Fixture_Bloqueado__c; assigned to the scratch org administrator only.</description>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Quote.LOBA_Fixture_Bloqueado__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <hasActivationRequired>false</hasActivationRequired>
+    <label>LOBA Fixture Campo</label>
+</PermissionSet>

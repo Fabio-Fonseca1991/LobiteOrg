@@ -116,6 +116,14 @@
         <apexClass>LOBA_AC_UtilizadorAtual</apexClass>
         <enabled>true</enabled>
     </classAccesses>
+    <classAccesses>
+        <apexClass>LOBA_AC_VerificarCampos</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
+    <classAccesses>
+        <apexClass>LOBA_AC_VerificarConfig</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
     <customMetadataTypeAccesses>
         <enabled>true</enabled>
         <name>LOBA_Config_Org__mdt</name>

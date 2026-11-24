@@ -1,0 +1,53 @@
+# How the product is tested
+
+For whoever changes the package's Apex or checks a release. The product's tests run in an empty scratch org, so nothing in them may depend on a client's fields, stages or products.
+
+Terms used here. **Scratch org**: a short-lived Salesforce org made from a definition file. **Fixture**: metadata that exists only to let a test or an observation see how the platform behaves (a validation rule, a flow, an approval process); it never ships. **User-mode journey**: a check-only run in a client's org that walks the whole proposal journey as a real user.
+
+## Run the Apex tests in a scratch org
+
+1. Create the org from the package's own definition (Developer edition, Quote and Enhanced Email enabled):
+
+   ```
+   sf org create scratch --definition-file config/loba-agentes-scratch-def.json --alias pacoteTeste --duration-days 7 --set-default
+   ```
+
+2. Deploy the package, then the fixtures:
+
+   ```
+   sf project deploy start --source-dir loba-agentes --target-org pacoteTeste --wait 30
+   sf project deploy start --source-dir test-fixtures --target-org pacoteTeste --wait 30
+   ```
+
+3. Run every local test with coverage:
+
+   ```
+   sf apex run test --test-level RunLocalTests --code-coverage --result-format human --target-org pacoteTeste --wait 60
+   ```
+
+   One class on its own: `sf apex run test --class-names LOBA_PR_PedidoTest --target-org pacoteTeste --code-coverage --result-format human --wait 20`.
+
+Notes:
+
+- Each class should reach at least 85 % coverage, and aim for 90 %. The fixture classes are the exception (see below).
+- A test class is named after the class it tests plus `Test`; a test method is named `shouldX_WhenY` and uses the `Assert` class. `LOBA_PR_FundacoesTest` is the integration test of the foundations (the token, the error wording, the rehearsal, the field-value reader and the configuration agreeing with each other).
+- Test data comes from `LOBA_AC_TestData` and `LOBA_PR_TestData` (standard objects and fields only, the standard price book, a Standard User for the rep). A test that needs a client's word sets it with `LOBA_AC_Config.overrides.put(key, value)`.
+- The tests run one class at a time. Many of them insert entries in the standard price book, and classes that run side by side lock each other's rows there: a full run on a quiet org failed 4 of 441 tests with `UNABLE_TO_LOCK_ROW` on 2026-11-24, each of which passed alone. So the scratch definition switches parallel testing off (`apexSettings.enableDisableParallelApexTesting`), which is also the org a package version is built and tested in, and the fixtures carry the same setting (`test-fixtures/main/default/settings/`) for a scratch org made from another definition. In a client org that runs tests in parallel the same failure can appear: run the failed class again on its own.
+- A test that needs a rep who cannot see another user's record cannot rely on the scratch org's sharing, which is public read and write for deals and quotes. Make the record unavailable another way (for example a closed stage, or a field the rep cannot edit).
+
+## What the fixtures are for
+
+`test-fixtures/` is a source folder outside the package directory. It deploys only to a scratch org and is never part of a package version or of a client deploy. It exists because some platform behaviour cannot be assumed: it has to be observed, and later guarded by a test. Examples, each recorded in `propostas-escrita.md` under «Mechanisms proven»: a rollback discards a queued job, an inserted record and what a trigger did; how a validation rule, a flow's custom error and a flow fault arrive; what an approval process answers to a submitter, an administrator and a stranger; a Visualforce page rendered to PDF from an invocable.
+
+Rules the fixtures follow:
+
+- Everything is named `LOBA_Fixture_*`, and a fixture that changes how a record saves does nothing unless the Quote's name is exactly its marker.
+- No user or record Id is written in a fixture.
+- Fixture classes do not reach the coverage bar (a render to PDF throws inside a test, so that path can only be observed in a real transaction). They never ship.
+- A second real user for an observation needs a free licence: create it with `sf org create user` and assign the fixture permission set.
+
+## The user-mode journey in a client org
+
+A scratch org cannot show what a client's own org does: its approval process, its validation rules and flows, the field access of its reps, whether its automation sends email. For that the journey test is a throwaway `@IsTest` class that walks the whole proposal journey with every read and write in user mode, reports through `Assert.fail(text)`, and is run as a **check-only deploy** that runs only that class. A check-only deploy saves nothing, and the test rolls back what it created. It runs once per kind of user (a rep, an administrator) and also on the other user's records.
+
+It is run only with the owner's explicit approval for that org. The class and its results are kept in the client's repo, not here, because they name that client's own fields and rules; the product repo keeps only what the run taught about the platform, in `propostas-escrita.md`.

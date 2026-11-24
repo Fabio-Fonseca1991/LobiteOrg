@@ -1,0 +1,13 @@
+<apex:page
+  standardController="Quote"
+  renderAs="pdf"
+  applyBodyTag="false"
+  showHeader="false"
+>
+  <html>
+    <body>
+      <h1>LOBA fixture: {!Quote.Name}</h1>
+      <p>Pagina de teste, nunca empacotada.</p>
+    </body>
+  </html>
+</apex:page>

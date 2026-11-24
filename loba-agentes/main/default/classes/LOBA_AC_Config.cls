@@ -37,6 +37,74 @@ public with sharing class LOBA_AC_Config {
   /** How many parts a long list may have: the key itself, then _2 to _5. */
   public static final Integer EXTRA_PARTS = 5;
 
+  // ─── Proposal writing: what each quote status is called in the org ───
+  // Every key of this block is optional: the default is the standard Salesforce value, so an org with standard quotes
+  // needs no record. A role names the org's Quote.Status API value (not its label).
+
+  /** Quote.Status value of a proposal being written (the role «Rascunho»). */
+  public static final String QUOTE_STATUS_DRAFT = 'Estado_Proposta_Rascunho';
+  /** Quote.Status value of a proposal waiting for an approval. */
+  public static final String QUOTE_STATUS_IN_REVIEW = 'Estado_Proposta_Em_Aprovacao';
+  /** Quote.Status value of a proposal whose approval was refused (sent back to be changed). */
+  public static final String QUOTE_STATUS_REJECTED = 'Estado_Proposta_Nao_Aprovada';
+  /** Quote.Status value of a proposal shown to the client. */
+  public static final String QUOTE_STATUS_PRESENTED = 'Estado_Proposta_Apresentada';
+  /** Quote.Status value of a proposal the client accepted. */
+  public static final String QUOTE_STATUS_ACCEPTED = 'Estado_Proposta_Aceite';
+  /** Quote.Status value of a proposal the client refused. */
+  public static final String QUOTE_STATUS_DENIED = 'Estado_Proposta_Recusada';
+
+  // ─── Proposal writing: lists (";" between values) ───
+
+  /** Quote.Status values in which lines and conditions may change. Default: the Draft and Rejected values above. */
+  public static final String QUOTE_EDITABLE_STATUSES = 'Estados_Proposta_Editavel';
+  /** Opportunity record types (name or DeveloperName) whose deals take proposals. Blank: any record type. */
+  public static final String QUOTE_RECORD_TYPES = 'Tipos_Registo_Com_Proposta';
+  /** Open stages in which a deal takes a proposal. Blank: any open stage. */
+  public static final String QUOTE_STAGES = 'Etapas_Com_Proposta';
+  /**
+   * Quote fields (API names) read and written as the proposal's conditions (modality, term, validity). Default
+   * ExpirationDate, the standard validity. A long list: it continues in the keys with the suffix _2 to _5.
+   */
+  public static final String QUOTE_CONDITION_FIELDS = 'Campos_Condicoes_Proposta';
+  /** Quote fields the rep may still write once the proposal is Presented (for example a bank approval flag). Blank: none. */
+  public static final String QUOTE_FIELDS_AFTER_PRESENTING = 'Campos_Proposta_Apos_Apresentar';
+  /** Quote fields that record why the client refused (reason, the client's words). Blank: none. */
+  public static final String QUOTE_REFUSAL_FIELDS = 'Campos_Recusa_Proposta';
+  /** Quote.Status values whose proposal has a PDF worth showing. Default: the Presented and Accepted values above. */
+  public static final String PDF_STATUSES = 'Estados_Com_Pdf';
+  /** Opportunity fields the rep must fill when a deal is lost (reason, competitor). Blank: none. */
+  public static final String LOSS_FIELDS = 'Campos_Perda';
+  /** Opportunity fields the agent may write besides the stage (delivery date, deposit). Long list, continues in _2 to _5. */
+  public static final String DEAL_WRITE_FIELDS = 'Campos_Negocio_Escrita';
+  /** Extra Asset fields shown with a deal's vehicles or assets. Long list, continues in _2 to _5. */
+  public static final String ASSET_EXTRA_FIELDS = 'Campos_Extra_Ativo';
+
+  // ─── Proposal writing: single values ───
+
+  /** Quote field that holds the proposal-level discount (percent). Blank: the org has no such field. */
+  public static final String QUOTE_DISCOUNT_FIELD = 'Campo_Desconto_Proposta';
+  /** Checkbox or formula on the Quote that says the proposal needs an approval. Blank: the org has none. */
+  public static final String QUOTE_NEEDS_APPROVAL_FIELD = 'Campo_Precisa_Aprovacao';
+  /** Text formula on the Quote that says what is missing before it can be presented. Blank: the org has none. */
+  public static final String QUOTE_MISSING_FIELD = 'Campo_Falta_Proposta';
+  /** Product2 field that holds the units in stock. Blank: the org does not keep stock on products. */
+  public static final String PRODUCT_STOCK_FIELD = 'Campo_Stock_Produto';
+  /** A sentence shown when a new proposal replaces the deal's others. Blank: no sentence. */
+  public static final String NEW_QUOTE_WARNING = 'Aviso_Nova_Proposta';
+  /** Name of the Visualforce page that renders the proposal's PDF. Blank: the org has no page for it. */
+  public static final String QUOTE_PDF_PAGE = 'Pagina_Pdf_Proposta';
+  /** Opportunity stage of a won deal. Default Closed Won. */
+  public static final String STAGE_WON = 'Etapa_Ganha';
+  /** Opportunity stage of a lost deal. Default Closed Lost. */
+  public static final String STAGE_LOST = 'Etapa_Perdida';
+  /** Lookup to Asset on the deal's line (OpportunityLineItem), the vehicle or asset sold on that line. Blank: none. */
+  public static final String LINE_ASSET_FIELD = 'Campo_Ativo_Linha';
+  /** Asset field that holds the asset's state (in stock, reserved, sold). Blank: none. */
+  public static final String ASSET_STATE_FIELD = 'Campo_Estado_Ativo';
+  /** Switch, off by default: «sim» lets the agent rehearse an update in a savepoint to preview totals. Read it with isOn. */
+  public static final String REHEARSAL = 'Previsao_Com_Ensaio';
+
   private static final Map<String, String> DEFAULTS = new Map<String, String>{
     STAGE_QUALIFY => 'Discovery',
     STAGE_DEMO => 'Demonstration',
@@ -48,7 +116,41 @@ public with sharing class LOBA_AC_Config {
     CLIENT_TYPE => 'Customer',
     BUSINESS_HOURS => '',
     EXTRA_FIELDS_OPPORTUNITY => '',
-    EXTRA_FIELDS_QUOTE => ''
+    EXTRA_FIELDS_QUOTE => '',
+    QUOTE_STATUS_DRAFT => 'Draft',
+    QUOTE_STATUS_IN_REVIEW => 'In Review',
+    QUOTE_STATUS_REJECTED => 'Rejected',
+    QUOTE_STATUS_PRESENTED => 'Presented',
+    QUOTE_STATUS_ACCEPTED => 'Accepted',
+    QUOTE_STATUS_DENIED => 'Denied',
+    QUOTE_RECORD_TYPES => '',
+    QUOTE_STAGES => '',
+    QUOTE_CONDITION_FIELDS => 'ExpirationDate',
+    QUOTE_FIELDS_AFTER_PRESENTING => '',
+    QUOTE_REFUSAL_FIELDS => '',
+    LOSS_FIELDS => '',
+    DEAL_WRITE_FIELDS => '',
+    ASSET_EXTRA_FIELDS => '',
+    QUOTE_DISCOUNT_FIELD => '',
+    QUOTE_NEEDS_APPROVAL_FIELD => '',
+    QUOTE_MISSING_FIELD => '',
+    PRODUCT_STOCK_FIELD => '',
+    NEW_QUOTE_WARNING => '',
+    QUOTE_PDF_PAGE => '',
+    STAGE_WON => 'Closed Won',
+    STAGE_LOST => 'Closed Lost',
+    LINE_ASSET_FIELD => '',
+    ASSET_STATE_FIELD => '',
+    REHEARSAL => ''
+  };
+
+  /** What a switch says when on, as LOBA_AC_Pesquisa.plain writes it. */
+  private static final Set<String> ON_VALUES = new Set<String>{
+    'sim',
+    's',
+    'true',
+    '1',
+    'yes'
   };
 
   @TestVisible
@@ -76,7 +178,39 @@ public with sharing class LOBA_AC_Config {
         }
       }
     }
-    return cache.containsKey(key) ? cache.get(key) : DEFAULTS.get(key);
+    return cache.containsKey(key) ? cache.get(key) : defaultOf(key);
+  }
+
+  /** The default of a key: fixed, except the two lists that follow the status roles above. */
+  private static String defaultOf(String key) {
+    if (key == QUOTE_EDITABLE_STATUSES) {
+      return get(QUOTE_STATUS_DRAFT) + ';' + get(QUOTE_STATUS_REJECTED);
+    }
+    if (key == PDF_STATUSES) {
+      return get(QUOTE_STATUS_PRESENTED) + ';' + get(QUOTE_STATUS_ACCEPTED);
+    }
+    return DEFAULTS.get(key);
+  }
+
+  /**
+   * Whether a switch key is on: its value is sim, s, true, 1 or yes, without case or accents. Blank, anything else and
+   * an unknown key are off.
+   * @param key A switch key, e.g. REHEARSAL
+   * @return True when on
+   */
+  public static Boolean isOn(String key) {
+    String value = get(key);
+    return value != null &&
+      ON_VALUES.contains(LOBA_AC_Pesquisa.plain(value).trim());
+  }
+
+  /**
+   * The Quote.Status values in which a proposal's lines and conditions may change (QUOTE_EDITABLE_STATUSES; by default
+   * the Draft and Rejected values).
+   * @return The API values
+   */
+  public static Set<String> editableStatuses() {
+    return new Set<String>(getList(QUOTE_EDITABLE_STATUSES));
   }
 
   /**

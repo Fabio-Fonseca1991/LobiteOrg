@@ -156,4 +156,162 @@ public class LOBA_PR_TestData {
     insert line;
     return line;
   }
+
+  /**
+   * A new product with an active entry in the standard price book (stored). Run it as an administrator: a rep cannot
+   * create products.
+   * @param name Product name
+   * @param price The entry's unit price
+   * @return The inserted entry, with Product2Id and UnitPrice filled
+   */
+  public static PricebookEntry createProduct(String name, Decimal price) {
+    Product2 item = (Product2) LOBA_AC_TestData.fillRequired(
+      new Product2(Name = name, IsActive = true)
+    );
+    insert item;
+    PricebookEntry entry = new PricebookEntry(
+      Pricebook2Id = Test.getStandardPricebookId(),
+      Product2Id = item.Id,
+      UnitPrice = price,
+      IsActive = true
+    );
+    insert entry;
+    return entry;
+  }
+
+  /**
+   * A client account (stored), as the Assistente Comercial's factory makes it.
+   * @param name Account name
+   * @return The inserted account
+   */
+  public static Account createAccount(String name) {
+    Account client = LOBA_AC_TestData.newAccount(name);
+    insert client;
+    return client;
+  }
+
+  /**
+   * An open deal on an account, on the standard price book, in the org's first open stage (stored).
+   * @param accountId The account
+   * @param name Deal name
+   * @return The inserted deal
+   */
+  public static Opportunity createDeal(Id accountId, String name) {
+    return createDeal(accountId, name, null);
+  }
+
+  /**
+   * An open deal on an account, on the standard price book (stored).
+   * @param accountId The account
+   * @param name Deal name
+   * @param stage The stage name, or null for the org's first open stage
+   * @return The inserted deal
+   */
+  public static Opportunity createDeal(
+    Id accountId,
+    String name,
+    String stage
+  ) {
+    return insertDeal(accountId, name, stage ?? firstOpenStage());
+  }
+
+  /**
+   * A closed deal on an account, on the standard price book, in the configured won or lost stage (stored).
+   * @param accountId The account
+   * @param name Deal name
+   * @param won True for the won stage (STAGE_WON), false for the lost one (STAGE_LOST)
+   * @return The inserted deal
+   */
+  public static Opportunity createClosedDeal(
+    Id accountId,
+    String name,
+    Boolean won
+  ) {
+    return insertDeal(
+      accountId,
+      name,
+      LOBA_AC_Config.get(
+        won ? LOBA_AC_Config.STAGE_WON : LOBA_AC_Config.STAGE_LOST
+      )
+    );
+  }
+
+  /**
+   * A stored proposal on a deal with one line per entry, each at the entry's price.
+   * @param dealId The deal
+   * @param name The proposal's name
+   * @param entries Standard price book entries (see createProduct)
+   * @param quantities One quantity per entry, in the same order
+   * @return The inserted quote (read TotalPrice by querying it again)
+   * @throws IllegalArgumentException When the two lists differ in size
+   */
+  public static Quote createQuoteWithLines(
+    Id dealId,
+    String name,
+    List<PricebookEntry> entries,
+    List<Decimal> quantities
+  ) {
+    if (entries.size() != quantities.size()) {
+      throw new IllegalArgumentException(
+        'As quantidades têm de ser tantas como as entradas.'
+      );
+    }
+    Quote proposal = createQuote(dealId, name);
+    List<QuoteLineItem> lines = new List<QuoteLineItem>();
+    for (Integer i = 0; i < entries.size(); i++) {
+      lines.add(
+        (QuoteLineItem) LOBA_AC_TestData.fillRequired(
+          new QuoteLineItem(
+            QuoteId = proposal.Id,
+            PricebookEntryId = entries[i].Id,
+            Quantity = quantities[i],
+            UnitPrice = entries[i].UnitPrice
+          )
+        )
+      );
+    }
+    insert lines;
+    return proposal;
+  }
+
+  /**
+   * A second user for access tests: a rep on the standard Salesforce profile «Standard User», which every empty
+   * Developer org has, with no permission set (so no package field and no team view). He can create and edit accounts,
+   * deals, quotes and their lines (insert as user works inside System.runAs); he can only read products, price books
+   * and price book entries; he cannot edit calculated fields such as Quote.GrandTotal; and the fields the package adds
+   * stay read-only to him until a permission set gives them.
+   * @return The inserted user
+   */
+  public static User createRep() {
+    return LOBA_AC_TestData.createUser('Standard User', null);
+  }
+
+  private static Opportunity insertDeal(
+    Id accountId,
+    String name,
+    String stage
+  ) {
+    Opportunity deal = (Opportunity) LOBA_AC_TestData.fillRequired(
+      new Opportunity(
+        AccountId = accountId,
+        Name = name,
+        StageName = stage,
+        CloseDate = Date.today().addDays(30),
+        Pricebook2Id = Test.getStandardPricebookId()
+      )
+    );
+    insert deal;
+    return deal;
+  }
+
+  private static String firstOpenStage() {
+    return [
+      SELECT MasterLabel
+      FROM OpportunityStage
+      WHERE IsActive = TRUE AND IsClosed = FALSE
+      ORDER BY SortOrder
+      LIMIT 1
+    ]
+    .MasterLabel;
+  }
 }

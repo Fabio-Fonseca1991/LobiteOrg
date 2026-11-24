@@ -114,6 +114,221 @@ private class LOBA_AC_ConfigTest {
     );
   }
 
+  /** Every key of the proposal-writing side: each must read as a string, never null, without any record. */
+  private static List<String> writingKeys() {
+    return new List<String>{
+      LOBA_AC_Config.QUOTE_STATUS_DRAFT,
+      LOBA_AC_Config.QUOTE_STATUS_IN_REVIEW,
+      LOBA_AC_Config.QUOTE_STATUS_REJECTED,
+      LOBA_AC_Config.QUOTE_STATUS_PRESENTED,
+      LOBA_AC_Config.QUOTE_STATUS_ACCEPTED,
+      LOBA_AC_Config.QUOTE_STATUS_DENIED,
+      LOBA_AC_Config.QUOTE_EDITABLE_STATUSES,
+      LOBA_AC_Config.QUOTE_RECORD_TYPES,
+      LOBA_AC_Config.QUOTE_STAGES,
+      LOBA_AC_Config.QUOTE_CONDITION_FIELDS,
+      LOBA_AC_Config.QUOTE_FIELDS_AFTER_PRESENTING,
+      LOBA_AC_Config.QUOTE_REFUSAL_FIELDS,
+      LOBA_AC_Config.PDF_STATUSES,
+      LOBA_AC_Config.LOSS_FIELDS,
+      LOBA_AC_Config.DEAL_WRITE_FIELDS,
+      LOBA_AC_Config.ASSET_EXTRA_FIELDS,
+      LOBA_AC_Config.QUOTE_DISCOUNT_FIELD,
+      LOBA_AC_Config.QUOTE_NEEDS_APPROVAL_FIELD,
+      LOBA_AC_Config.QUOTE_MISSING_FIELD,
+      LOBA_AC_Config.PRODUCT_STOCK_FIELD,
+      LOBA_AC_Config.NEW_QUOTE_WARNING,
+      LOBA_AC_Config.QUOTE_PDF_PAGE,
+      LOBA_AC_Config.STAGE_WON,
+      LOBA_AC_Config.STAGE_LOST,
+      LOBA_AC_Config.LINE_ASSET_FIELD,
+      LOBA_AC_Config.ASSET_STATE_FIELD,
+      LOBA_AC_Config.REHEARSAL
+    };
+  }
+
+  @IsTest
+  static void shouldGiveEveryWritingKeyAValue_WithoutAnyRecord() {
+    for (String key : writingKeys()) {
+      LOBA_AC_Config.overrides.remove(key);
+      Assert.isNotNull(LOBA_AC_Config.get(key), key);
+    }
+  }
+
+  @IsTest
+  static void shouldDefaultTheStatusRolesAndStagesToTheStandardValues() {
+    Assert.areEqual(
+      'Draft',
+      LOBA_AC_Config.get(LOBA_AC_Config.QUOTE_STATUS_DRAFT)
+    );
+    Assert.areEqual(
+      'In Review',
+      LOBA_AC_Config.get(LOBA_AC_Config.QUOTE_STATUS_IN_REVIEW)
+    );
+    Assert.areEqual(
+      'Rejected',
+      LOBA_AC_Config.get(LOBA_AC_Config.QUOTE_STATUS_REJECTED)
+    );
+    Assert.areEqual(
+      'Presented',
+      LOBA_AC_Config.get(LOBA_AC_Config.QUOTE_STATUS_PRESENTED)
+    );
+    Assert.areEqual(
+      'Accepted',
+      LOBA_AC_Config.get(LOBA_AC_Config.QUOTE_STATUS_ACCEPTED)
+    );
+    Assert.areEqual(
+      'Denied',
+      LOBA_AC_Config.get(LOBA_AC_Config.QUOTE_STATUS_DENIED)
+    );
+    Assert.areEqual('Closed Won', LOBA_AC_Config.get(LOBA_AC_Config.STAGE_WON));
+    Assert.areEqual(
+      'Closed Lost',
+      LOBA_AC_Config.get(LOBA_AC_Config.STAGE_LOST)
+    );
+    Assert.areEqual(
+      new List<String>{ 'ExpirationDate' },
+      LOBA_AC_Config.getLongList(LOBA_AC_Config.QUOTE_CONDITION_FIELDS),
+      'The only standard condition'
+    );
+  }
+
+  @IsTest
+  static void shouldDefaultTheOptionalWritingKeysToBlank() {
+    for (
+      String key : new List<String>{
+        LOBA_AC_Config.QUOTE_RECORD_TYPES,
+        LOBA_AC_Config.QUOTE_STAGES,
+        LOBA_AC_Config.QUOTE_FIELDS_AFTER_PRESENTING,
+        LOBA_AC_Config.QUOTE_REFUSAL_FIELDS,
+        LOBA_AC_Config.LOSS_FIELDS,
+        LOBA_AC_Config.DEAL_WRITE_FIELDS,
+        LOBA_AC_Config.ASSET_EXTRA_FIELDS,
+        LOBA_AC_Config.QUOTE_DISCOUNT_FIELD,
+        LOBA_AC_Config.QUOTE_NEEDS_APPROVAL_FIELD,
+        LOBA_AC_Config.QUOTE_MISSING_FIELD,
+        LOBA_AC_Config.PRODUCT_STOCK_FIELD,
+        LOBA_AC_Config.NEW_QUOTE_WARNING,
+        LOBA_AC_Config.QUOTE_PDF_PAGE,
+        LOBA_AC_Config.LINE_ASSET_FIELD,
+        LOBA_AC_Config.ASSET_STATE_FIELD,
+        LOBA_AC_Config.REHEARSAL
+      }
+    ) {
+      Assert.areEqual('', LOBA_AC_Config.get(key), key);
+    }
+  }
+
+  @IsTest
+  static void shouldMakeTheEditableStatusesFollowDraftAndRejected() {
+    Assert.areEqual(
+      new Set<String>{ 'Draft', 'Rejected' },
+      LOBA_AC_Config.editableStatuses(),
+      'Standard values'
+    );
+
+    LOBA_AC_Config.overrides.put(LOBA_AC_Config.QUOTE_STATUS_DRAFT, 'Rascunho');
+    LOBA_AC_Config.overrides.put(
+      LOBA_AC_Config.QUOTE_STATUS_REJECTED,
+      'Não Aprovada'
+    );
+
+    Assert.areEqual(
+      new Set<String>{ 'Rascunho', 'Não Aprovada' },
+      LOBA_AC_Config.editableStatuses(),
+      'The derived default follows the two roles'
+    );
+    LOBA_AC_Config.overrides.put(
+      LOBA_AC_Config.QUOTE_EDITABLE_STATUSES,
+      'Rascunho'
+    );
+    Assert.areEqual(
+      new Set<String>{ 'Rascunho' },
+      LOBA_AC_Config.editableStatuses(),
+      'An own list wins'
+    );
+  }
+
+  @IsTest
+  static void shouldMakeTheStatusesWithPdfFollowPresentedAndAccepted() {
+    Assert.areEqual(
+      new List<String>{ 'Presented', 'Accepted' },
+      LOBA_AC_Config.getList(LOBA_AC_Config.PDF_STATUSES),
+      'Standard values'
+    );
+
+    LOBA_AC_Config.overrides.put(LOBA_AC_Config.QUOTE_STATUS_PRESENTED, 'Ap');
+    LOBA_AC_Config.overrides.put(LOBA_AC_Config.QUOTE_STATUS_ACCEPTED, 'Ac');
+
+    Assert.areEqual(
+      new List<String>{ 'Ap', 'Ac' },
+      LOBA_AC_Config.getList(LOBA_AC_Config.PDF_STATUSES),
+      'Follows the two roles'
+    );
+  }
+
+  @IsTest
+  static void shouldJoinTheLongWritingLists_FromTheirContinuationKeys() {
+    String key = LOBA_AC_Config.QUOTE_CONDITION_FIELDS;
+    LOBA_AC_Config.overrides.put(key, 'ExpirationDate;Tax');
+    LOBA_AC_Config.overrides.put(key + '_2', 'Phone');
+    LOBA_AC_Config.overrides.put(
+      LOBA_AC_Config.DEAL_WRITE_FIELDS + '_5',
+      'NextStep'
+    );
+
+    Assert.areEqual(
+      new List<String>{ 'ExpirationDate', 'Tax', 'Phone' },
+      LOBA_AC_Config.getLongList(key)
+    );
+    Assert.areEqual(
+      new List<String>{ 'NextStep' },
+      LOBA_AC_Config.getLongList(LOBA_AC_Config.DEAL_WRITE_FIELDS),
+      'A continuation counts even when the first part is blank'
+    );
+  }
+
+  @IsTest
+  static void shouldReadASwitch_WithoutCaseOrAccents() {
+    for (
+      String yes : new List<String>{
+        'Sim',
+        'sim',
+        'S',
+        's',
+        'SÍM',
+        'true',
+        'TRUE',
+        '1',
+        'Yes',
+        ' sim '
+      }
+    ) {
+      LOBA_AC_Config.overrides.put(LOBA_AC_Config.REHEARSAL, yes);
+      Assert.isTrue(LOBA_AC_Config.isOn(LOBA_AC_Config.REHEARSAL), yes);
+    }
+    for (
+      String no : new List<String>{
+        'Não',
+        'nao',
+        'false',
+        '0',
+        'no',
+        '',
+        'talvez'
+      }
+    ) {
+      LOBA_AC_Config.overrides.put(LOBA_AC_Config.REHEARSAL, no);
+      Assert.isFalse(LOBA_AC_Config.isOn(LOBA_AC_Config.REHEARSAL), no);
+    }
+    Assert.isFalse(LOBA_AC_Config.isOn('Chave_Desconhecida'), 'Unknown key');
+  }
+
+  @IsTest
+  static void shouldBeOff_ByDefault() {
+    Assert.isFalse(LOBA_AC_Config.isOn(LOBA_AC_Config.REHEARSAL), 'Off');
+  }
+
   @IsTest
   static void shouldJoinALongList_FromItsContinuationKeys() {
     String key = LOBA_AC_Config.EXTRA_FIELDS_QUOTE;

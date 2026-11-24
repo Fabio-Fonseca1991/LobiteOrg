@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<Flow xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>67.0</apiVersion>
+    <description
+  >Test fixture. An unhandled fault on a marked Quote whose Description is the command (after save): it creates an Account without the required Name and has no fault path.</description>
+    <environments>Default</environments>
+    <interviewLabel
+  >LOBA_Fixture_FlowFalha {!$Flow.CurrentDateTime}</interviewLabel>
+    <label>LOBA_Fixture_FlowFalha</label>
+    <processMetadataValues>
+        <name>BuilderType</name>
+        <value>
+            <stringValue>LightningFlowBuilder</stringValue>
+        </value>
+    </processMetadataValues>
+    <processMetadataValues>
+        <name>CanvasMode</name>
+        <value>
+            <stringValue>AUTO_LAYOUT_CANVAS</stringValue>
+        </value>
+    </processMetadataValues>
+    <processType>AutoLaunchedFlow</processType>
+    <recordCreates>
+        <name>CriarSemNome</name>
+        <label>Criar sem nome</label>
+        <locationX>176</locationX>
+        <locationY>287</locationY>
+        <inputAssignments>
+            <field>Description</field>
+            <value>
+                <stringValue>LOBA_FIXTURE falha</stringValue>
+            </value>
+        </inputAssignments>
+        <object>Account</object>
+    </recordCreates>
+    <start>
+        <locationX>50</locationX>
+        <locationY>0</locationY>
+        <connector>
+            <targetReference>CriarSemNome</targetReference>
+        </connector>
+        <filterFormula
+    >{!$Record.Name} = &apos;LOBA_FIXTURE_FLOWFALHA&apos;</filterFormula>
+        <object>Quote</object>
+        <recordTriggerType>Update</recordTriggerType>
+        <triggerType>RecordAfterSave</triggerType>
+    </start>
+    <status>Active</status>
+</Flow>

@@ -9,6 +9,9 @@
     },
     "emailAdministrationSettings": {
       "enableEnhancedEmailEnabled": true
+    },
+    "apexSettings": {
+      "enableDisableParallelApexTesting": true
     }
   }
 }
