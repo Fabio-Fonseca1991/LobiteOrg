@@ -2,10 +2,12 @@
 <CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
     <fullName>LOBA_Meses_Epoca_Alta__c</fullName>
     <description>Estabelecimento · Sazonalidade</description>
+    <externalId>false</externalId>
     <inlineHelpText>Quando a cozinha não pode parar.</inlineHelpText>
     <label>Meses de época alta</label>
     <required>false</required>
     <trackFeedHistory>false</trackFeedHistory>
+    <trackHistory>false</trackHistory>
     <type>MultiselectPicklist</type>
     <valueSet>
         <restricted>true</restricted>

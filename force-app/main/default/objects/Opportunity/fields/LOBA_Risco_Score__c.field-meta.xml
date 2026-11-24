@@ -8,10 +8,10 @@
   >Calculado todos os dias pelas regras de risco. Não editar à mão.</inlineHelpText>
     <label>Score de risco</label>
     <precision>3</precision>
-    <required>false</required>
     <scale>0</scale>
-    <trackFeedHistory>false</trackFeedHistory>
     <trackTrending>false</trackTrending>
+    <required>false</required>
+    <trackFeedHistory>false</trackFeedHistory>
+    <trackHistory>false</trackHistory>
     <type>Number</type>
-    <unique>false</unique>
 </CustomField>

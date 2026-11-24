@@ -5,12 +5,12 @@
     <description
   >Alojamento exige nº de quartos; restauração e bebidas exige lugares ou refeições por dia.</description>
     <errorConditionFormula>AND(
-  $RecordType.DeveloperName = &quot;LOBA_Estabelecimento&quot;,
+  $RecordType.DeveloperName = "LOBA_Estabelecimento",
   OR(
-    AND(OR(ISPICKVAL(LOBA_Categoria__c, &quot;Empreendimento turistico&quot;),
-           ISPICKVAL(LOBA_Categoria__c, &quot;Alojamento local&quot;)),
+    AND(OR(ISPICKVAL(LOBA_Categoria__c, "Empreendimento turistico"),
+           ISPICKVAL(LOBA_Categoria__c, "Alojamento local")),
         ISBLANK(LOBA_Num_Quartos__c)),
-    AND(ISPICKVAL(LOBA_Categoria__c, &quot;Restauracao e bebidas&quot;),
+    AND(ISPICKVAL(LOBA_Categoria__c, "Restauracao e bebidas"),
         ISBLANK(LOBA_Lugares__c),
         ISBLANK(LOBA_Refeicoes_Dia__c))
   )

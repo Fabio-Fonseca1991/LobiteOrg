@@ -8,13 +8,13 @@
   NOT(ISBLANK(TEXT(LOBA_Classificacao__c))),
   NOT(ISBLANK(TEXT(LOBA_Tipo_Estabelecimento__c))),
   CASE(TEXT(LOBA_Tipo_Estabelecimento__c),
-    &quot;Hotel&quot;, IF(ISPICKVAL(LOBA_Classificacao__c, &quot;Sem classificacao&quot;), 1, 0),
-    &quot;Pousada&quot;, IF(OR(ISPICKVAL(LOBA_Classificacao__c, &quot;3 estrelas&quot;),
-                     ISPICKVAL(LOBA_Classificacao__c, &quot;4 estrelas&quot;)), 0, 1),
-    &quot;Hotel rural&quot;, IF(OR(ISPICKVAL(LOBA_Classificacao__c, &quot;3 estrelas&quot;),
-                         ISPICKVAL(LOBA_Classificacao__c, &quot;4 estrelas&quot;),
-                         ISPICKVAL(LOBA_Classificacao__c, &quot;5 estrelas&quot;)), 0, 1),
-    IF(ISPICKVAL(LOBA_Classificacao__c, &quot;Sem classificacao&quot;), 0, 1)
+    "Hotel", IF(ISPICKVAL(LOBA_Classificacao__c, "Sem classificacao"), 1, 0),
+    "Pousada", IF(OR(ISPICKVAL(LOBA_Classificacao__c, "3 estrelas"),
+                     ISPICKVAL(LOBA_Classificacao__c, "4 estrelas")), 0, 1),
+    "Hotel rural", IF(OR(ISPICKVAL(LOBA_Classificacao__c, "3 estrelas"),
+                         ISPICKVAL(LOBA_Classificacao__c, "4 estrelas"),
+                         ISPICKVAL(LOBA_Classificacao__c, "5 estrelas")), 0, 1),
+    IF(ISPICKVAL(LOBA_Classificacao__c, "Sem classificacao"), 0, 1)
   ) = 1
 )</errorConditionFormula>
     <errorDisplayField>LOBA_Classificacao__c</errorDisplayField>

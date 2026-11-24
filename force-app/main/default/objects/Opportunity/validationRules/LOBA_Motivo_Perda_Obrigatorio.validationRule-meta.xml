@@ -5,7 +5,7 @@
     <description
   >Oportunidade perdida precisa de motivo: objeções reais para o role-play e semelhantes para a análise.</description>
     <errorConditionFormula>AND(
-  ISPICKVAL(StageName, &quot;Perdida&quot;),
+  ISPICKVAL(StageName, "Perdida"),
   ISBLANK(TEXT(LOBA_Motivo_Perda__c))
 )</errorConditionFormula>
     <errorDisplayField>LOBA_Motivo_Perda__c</errorDisplayField>

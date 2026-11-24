@@ -3,12 +3,13 @@
     <fullName>LOBA_Motivo_Perda__c</fullName>
     <description
   >Todos · Obrigatório em Perdida. Objeções reais para o role-play.</description>
+    <externalId>false</externalId>
     <inlineHelpText
   >Porque se perdeu. Obrigatório quando a fase é Perdida.</inlineHelpText>
     <label>Motivo de perda</label>
     <required>false</required>
     <trackFeedHistory>false</trackFeedHistory>
-    <trackTrending>false</trackTrending>
+    <trackHistory>false</trackHistory>
     <type>Picklist</type>
     <valueSet>
         <restricted>true</restricted>

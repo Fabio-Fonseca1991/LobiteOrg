@@ -37,6 +37,7 @@
         <wednesdayStartTime>09:00:00.000Z</wednesdayStartTime>
     </businessHours>
     <holidays>
+        <activityDate>2026-01-01</activityDate>
         <businessHours>LOBA Portugal</businessHours>
         <description
     >Feriado nacional obrigatório (Código do Trabalho, art. 234.º).</description>
@@ -48,33 +49,7 @@
         <recurrenceType>RecursYearly</recurrenceType>
     </holidays>
     <holidays>
-        <businessHours>LOBA Portugal</businessHours>
-        <description
-    >Feriado nacional obrigatório (Código do Trabalho, art. 234.º).</description>
-        <isRecurring>true</isRecurring>
-        <name>Assunção de Nossa Senhora</name>
-        <recurrenceDayOfMonth>15</recurrenceDayOfMonth>
-        <recurrenceMonthOfYear>August</recurrenceMonthOfYear>
-        <recurrenceStartDate>2026-08-15</recurrenceStartDate>
-        <recurrenceType>RecursYearly</recurrenceType>
-    </holidays>
-    <holidays>
-        <activityDate>2026-06-04</activityDate>
-        <businessHours>LOBA Portugal</businessHours>
-        <description
-    >Feriado nacional obrigatório (Código do Trabalho, art. 234.º); data móvel, ligada à Páscoa.</description>
-        <isRecurring>false</isRecurring>
-        <name>Corpo de Deus 2026</name>
-    </holidays>
-    <holidays>
-        <activityDate>2027-05-27</activityDate>
-        <businessHours>LOBA Portugal</businessHours>
-        <description
-    >Feriado nacional obrigatório (Código do Trabalho, art. 234.º); data móvel, ligada à Páscoa.</description>
-        <isRecurring>false</isRecurring>
-        <name>Corpo de Deus 2027</name>
-    </holidays>
-    <holidays>
+        <activityDate>2026-04-25</activityDate>
         <businessHours>LOBA Portugal</businessHours>
         <description
     >Feriado nacional obrigatório (Código do Trabalho, art. 234.º).</description>
@@ -86,28 +61,7 @@
         <recurrenceType>RecursYearly</recurrenceType>
     </holidays>
     <holidays>
-        <businessHours>LOBA Portugal</businessHours>
-        <description
-    >Feriado nacional obrigatório (Código do Trabalho, art. 234.º).</description>
-        <isRecurring>true</isRecurring>
-        <name>Dia de Portugal</name>
-        <recurrenceDayOfMonth>10</recurrenceDayOfMonth>
-        <recurrenceMonthOfYear>June</recurrenceMonthOfYear>
-        <recurrenceStartDate>2026-06-10</recurrenceStartDate>
-        <recurrenceType>RecursYearly</recurrenceType>
-    </holidays>
-    <holidays>
-        <businessHours>LOBA Portugal</businessHours>
-        <description
-    >Feriado nacional obrigatório (Código do Trabalho, art. 234.º).</description>
-        <isRecurring>true</isRecurring>
-        <name>Dia de Todos os Santos</name>
-        <recurrenceDayOfMonth>1</recurrenceDayOfMonth>
-        <recurrenceMonthOfYear>November</recurrenceMonthOfYear>
-        <recurrenceStartDate>2026-11-01</recurrenceStartDate>
-        <recurrenceType>RecursYearly</recurrenceType>
-    </holidays>
-    <holidays>
+        <activityDate>2026-05-01</activityDate>
         <businessHours>LOBA Portugal</businessHours>
         <description
     >Feriado nacional obrigatório (Código do Trabalho, art. 234.º).</description>
@@ -119,17 +73,31 @@
         <recurrenceType>RecursYearly</recurrenceType>
     </holidays>
     <holidays>
+        <activityDate>2026-06-10</activityDate>
         <businessHours>LOBA Portugal</businessHours>
         <description
     >Feriado nacional obrigatório (Código do Trabalho, art. 234.º).</description>
         <isRecurring>true</isRecurring>
-        <name>Imaculada Conceição</name>
-        <recurrenceDayOfMonth>8</recurrenceDayOfMonth>
-        <recurrenceMonthOfYear>December</recurrenceMonthOfYear>
-        <recurrenceStartDate>2026-12-08</recurrenceStartDate>
+        <name>Dia de Portugal</name>
+        <recurrenceDayOfMonth>10</recurrenceDayOfMonth>
+        <recurrenceMonthOfYear>June</recurrenceMonthOfYear>
+        <recurrenceStartDate>2026-06-10</recurrenceStartDate>
         <recurrenceType>RecursYearly</recurrenceType>
     </holidays>
     <holidays>
+        <activityDate>2026-08-15</activityDate>
+        <businessHours>LOBA Portugal</businessHours>
+        <description
+    >Feriado nacional obrigatório (Código do Trabalho, art. 234.º).</description>
+        <isRecurring>true</isRecurring>
+        <name>Assunção de Nossa Senhora</name>
+        <recurrenceDayOfMonth>15</recurrenceDayOfMonth>
+        <recurrenceMonthOfYear>August</recurrenceMonthOfYear>
+        <recurrenceStartDate>2026-08-15</recurrenceStartDate>
+        <recurrenceType>RecursYearly</recurrenceType>
+    </holidays>
+    <holidays>
+        <activityDate>2026-10-05</activityDate>
         <businessHours>LOBA Portugal</businessHours>
         <description
     >Feriado nacional obrigatório (Código do Trabalho, art. 234.º).</description>
@@ -141,33 +109,19 @@
         <recurrenceType>RecursYearly</recurrenceType>
     </holidays>
     <holidays>
+        <activityDate>2026-11-01</activityDate>
         <businessHours>LOBA Portugal</businessHours>
         <description
     >Feriado nacional obrigatório (Código do Trabalho, art. 234.º).</description>
         <isRecurring>true</isRecurring>
-        <name>Natal</name>
-        <recurrenceDayOfMonth>25</recurrenceDayOfMonth>
-        <recurrenceMonthOfYear>December</recurrenceMonthOfYear>
-        <recurrenceStartDate>2026-12-25</recurrenceStartDate>
+        <name>Dia de Todos os Santos</name>
+        <recurrenceDayOfMonth>1</recurrenceDayOfMonth>
+        <recurrenceMonthOfYear>November</recurrenceMonthOfYear>
+        <recurrenceStartDate>2026-11-01</recurrenceStartDate>
         <recurrenceType>RecursYearly</recurrenceType>
     </holidays>
     <holidays>
-        <activityDate>2026-04-05</activityDate>
-        <businessHours>LOBA Portugal</businessHours>
-        <description
-    >Feriado nacional obrigatório (Código do Trabalho, art. 234.º); data móvel, ligada à Páscoa.</description>
-        <isRecurring>false</isRecurring>
-        <name>Páscoa 2026</name>
-    </holidays>
-    <holidays>
-        <activityDate>2027-03-28</activityDate>
-        <businessHours>LOBA Portugal</businessHours>
-        <description
-    >Feriado nacional obrigatório (Código do Trabalho, art. 234.º); data móvel, ligada à Páscoa.</description>
-        <isRecurring>false</isRecurring>
-        <name>Páscoa 2027</name>
-    </holidays>
-    <holidays>
+        <activityDate>2026-12-01</activityDate>
         <businessHours>LOBA Portugal</businessHours>
         <description
     >Feriado nacional obrigatório (Código do Trabalho, art. 234.º).</description>
@@ -179,6 +133,30 @@
         <recurrenceType>RecursYearly</recurrenceType>
     </holidays>
     <holidays>
+        <activityDate>2026-12-08</activityDate>
+        <businessHours>LOBA Portugal</businessHours>
+        <description
+    >Feriado nacional obrigatório (Código do Trabalho, art. 234.º).</description>
+        <isRecurring>true</isRecurring>
+        <name>Imaculada Conceição</name>
+        <recurrenceDayOfMonth>8</recurrenceDayOfMonth>
+        <recurrenceMonthOfYear>December</recurrenceMonthOfYear>
+        <recurrenceStartDate>2026-12-08</recurrenceStartDate>
+        <recurrenceType>RecursYearly</recurrenceType>
+    </holidays>
+    <holidays>
+        <activityDate>2026-12-25</activityDate>
+        <businessHours>LOBA Portugal</businessHours>
+        <description
+    >Feriado nacional obrigatório (Código do Trabalho, art. 234.º).</description>
+        <isRecurring>true</isRecurring>
+        <name>Natal</name>
+        <recurrenceDayOfMonth>25</recurrenceDayOfMonth>
+        <recurrenceMonthOfYear>December</recurrenceMonthOfYear>
+        <recurrenceStartDate>2026-12-25</recurrenceStartDate>
+        <recurrenceType>RecursYearly</recurrenceType>
+    </holidays>
+    <holidays>
         <activityDate>2026-04-03</activityDate>
         <businessHours>LOBA Portugal</businessHours>
         <description
@@ -187,11 +165,43 @@
         <name>Sexta-feira Santa 2026</name>
     </holidays>
     <holidays>
+        <activityDate>2026-04-05</activityDate>
+        <businessHours>LOBA Portugal</businessHours>
+        <description
+    >Feriado nacional obrigatório (Código do Trabalho, art. 234.º); data móvel, ligada à Páscoa.</description>
+        <isRecurring>false</isRecurring>
+        <name>Páscoa 2026</name>
+    </holidays>
+    <holidays>
+        <activityDate>2026-06-04</activityDate>
+        <businessHours>LOBA Portugal</businessHours>
+        <description
+    >Feriado nacional obrigatório (Código do Trabalho, art. 234.º); data móvel, ligada à Páscoa.</description>
+        <isRecurring>false</isRecurring>
+        <name>Corpo de Deus 2026</name>
+    </holidays>
+    <holidays>
         <activityDate>2027-03-26</activityDate>
         <businessHours>LOBA Portugal</businessHours>
         <description
     >Feriado nacional obrigatório (Código do Trabalho, art. 234.º); data móvel, ligada à Páscoa.</description>
         <isRecurring>false</isRecurring>
         <name>Sexta-feira Santa 2027</name>
+    </holidays>
+    <holidays>
+        <activityDate>2027-03-28</activityDate>
+        <businessHours>LOBA Portugal</businessHours>
+        <description
+    >Feriado nacional obrigatório (Código do Trabalho, art. 234.º); data móvel, ligada à Páscoa.</description>
+        <isRecurring>false</isRecurring>
+        <name>Páscoa 2027</name>
+    </holidays>
+    <holidays>
+        <activityDate>2027-05-27</activityDate>
+        <businessHours>LOBA Portugal</businessHours>
+        <description
+    >Feriado nacional obrigatório (Código do Trabalho, art. 234.º); data móvel, ligada à Páscoa.</description>
+        <isRecurring>false</isRecurring>
+        <name>Corpo de Deus 2027</name>
     </holidays>
 </BusinessHoursSettings>

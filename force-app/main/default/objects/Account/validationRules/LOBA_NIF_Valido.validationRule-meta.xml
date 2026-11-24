@@ -4,17 +4,18 @@
     <active>true</active>
     <description
   >O NIF tem 9 dígitos e o dígito de controlo certo (módulo 11, pesos 9 a 2).</description>
-    <errorConditionFormula>AND(
+    <errorConditionFormula
+  ><![CDATA[AND(
   NOT(ISBLANK(LOBA_NIF__c)),
   IF(
-    NOT(REGEX(LOBA_NIF__c, &quot;\\d{9}&quot;)),
+    NOT(REGEX(LOBA_NIF__c, "\\d{9}")),
     TRUE,
-    VALUE(MID(LOBA_NIF__c, 9, 1)) &lt;&gt;
+    VALUE(MID(LOBA_NIF__c, 9, 1)) <>
       IF(
         MOD(9 * VALUE(MID(LOBA_NIF__c, 1, 1)) + 8 * VALUE(MID(LOBA_NIF__c, 2, 1)) +
             7 * VALUE(MID(LOBA_NIF__c, 3, 1)) + 6 * VALUE(MID(LOBA_NIF__c, 4, 1)) +
             5 * VALUE(MID(LOBA_NIF__c, 5, 1)) + 4 * VALUE(MID(LOBA_NIF__c, 6, 1)) +
-            3 * VALUE(MID(LOBA_NIF__c, 7, 1)) + 2 * VALUE(MID(LOBA_NIF__c, 8, 1)), 11) &lt; 2,
+            3 * VALUE(MID(LOBA_NIF__c, 7, 1)) + 2 * VALUE(MID(LOBA_NIF__c, 8, 1)), 11) < 2,
         0,
         11 - MOD(9 * VALUE(MID(LOBA_NIF__c, 1, 1)) + 8 * VALUE(MID(LOBA_NIF__c, 2, 1)) +
                  7 * VALUE(MID(LOBA_NIF__c, 3, 1)) + 6 * VALUE(MID(LOBA_NIF__c, 4, 1)) +
@@ -22,7 +23,7 @@
                  3 * VALUE(MID(LOBA_NIF__c, 7, 1)) + 2 * VALUE(MID(LOBA_NIF__c, 8, 1)), 11)
       )
   )
-)</errorConditionFormula>
+)]]></errorConditionFormula>
     <errorDisplayField>LOBA_NIF__c</errorDisplayField>
     <errorMessage
   >NIF inválido: tem de ter 9 dígitos e o dígito de controlo certo.</errorMessage>

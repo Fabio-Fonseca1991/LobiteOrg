@@ -4,7 +4,6 @@
     <description
   >Passo 7 · Maior desconto das linhas que não são oferta; decide a aprovação mesmo quando alguém muda um desconto à mão.</description>
     <label>Maior desconto nas linhas</label>
-    <summarizedField>QuoteLineItem.Discount</summarizedField>
     <summaryFilterItems>
         <field>QuoteLineItem.LOBA_Oferta__c</field>
         <operation>equals</operation>
@@ -12,6 +11,6 @@
     </summaryFilterItems>
     <summaryForeignKey>QuoteLineItem.QuoteId</summaryForeignKey>
     <summaryOperation>max</summaryOperation>
-    <trackHistory>false</trackHistory>
+    <summarizedField>QuoteLineItem.Discount</summarizedField>
     <type>Summary</type>
 </CustomField>

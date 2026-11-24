@@ -3,11 +3,13 @@
     <fullName>LOBA_Risco_Motivos__c</fullName>
     <description
   >Assistente LOBA · Escrito pelo batch de risco (Fase 2).</description>
+    <externalId>false</externalId>
     <inlineHelpText>Porque é que a oportunidade está em risco.</inlineHelpText>
     <label>Motivos do risco</label>
     <length>32768</length>
-    <trackFeedHistory>false</trackFeedHistory>
-    <trackTrending>false</trackTrending>
-    <type>LongTextArea</type>
     <visibleLines>4</visibleLines>
+    <required>false</required>
+    <trackFeedHistory>false</trackFeedHistory>
+    <trackHistory>false</trackHistory>
+    <type>LongTextArea</type>
 </CustomField>

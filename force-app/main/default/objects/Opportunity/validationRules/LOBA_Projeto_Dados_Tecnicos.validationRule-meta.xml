@@ -5,12 +5,12 @@
     <description
   >Projeto em Levantamento técnico ou depois precisa dos dados que o Quotation Manager usa para dimensionar. Perdida fica de fora.</description>
     <errorConditionFormula>AND(
-  RecordType.DeveloperName = &quot;LOBA_Projeto_Cozinha&quot;,
+  RecordType.DeveloperName = "LOBA_Projeto_Cozinha",
   OR(
-    ISPICKVAL(StageName, &quot;Levantamento técnico&quot;),
-    ISPICKVAL(StageName, &quot;Proposta&quot;),
-    ISPICKVAL(StageName, &quot;Negociação&quot;),
-    ISPICKVAL(StageName, &quot;Ganha&quot;)
+    ISPICKVAL(StageName, "Levantamento técnico"),
+    ISPICKVAL(StageName, "Proposta"),
+    ISPICKVAL(StageName, "Negociação"),
+    ISPICKVAL(StageName, "Ganha")
   ),
   OR(
     ISBLANK(LOBA_Data_Abertura__c),

@@ -3,12 +3,14 @@
     <fullName>LOBA_RFP_Texto__c</fullName>
     <description
   >Projeto · Texto do caderno de encargos, colado pelo comercial.</description>
+    <externalId>false</externalId>
     <inlineHelpText
   >Cole aqui o texto do RFP ou caderno de encargos.</inlineHelpText>
     <label>Texto do RFP</label>
     <length>131072</length>
-    <trackFeedHistory>false</trackFeedHistory>
-    <trackTrending>false</trackTrending>
-    <type>LongTextArea</type>
     <visibleLines>10</visibleLines>
+    <required>false</required>
+    <trackFeedHistory>false</trackFeedHistory>
+    <trackHistory>false</trackHistory>
+    <type>LongTextArea</type>
 </CustomField>

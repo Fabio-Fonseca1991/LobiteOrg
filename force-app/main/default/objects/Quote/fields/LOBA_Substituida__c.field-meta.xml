@@ -1,12 +1,13 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
     <fullName>LOBA_Substituida__c</fullName>
-    <defaultValue>false</defaultValue>
     <description
   >Passo 7 · Uma versão nova da proposta substituiu esta; fica fora das contagens de recusas e das taxas de aceitação.</description>
+    <externalId>false</externalId>
     <inlineHelpText
   >Esta versão foi substituída por uma mais recente.</inlineHelpText>
     <label>Substituída por nova versão</label>
+    <defaultValue>false</defaultValue>
     <trackHistory>false</trackHistory>
     <type>Checkbox</type>
 </CustomField>

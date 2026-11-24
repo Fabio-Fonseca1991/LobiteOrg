@@ -3,9 +3,9 @@
     <fullName>LOBA_Ultimo_Contacto__c</fullName>
     <description
   >Passo 7 · Última reunião realizada ou chamada concluída. Escrito por trigger.</description>
+    <externalId>false</externalId>
     <label>Último contacto</label>
     <required>false</required>
-    <trackFeedHistory>false</trackFeedHistory>
-    <trackTrending>false</trackTrending>
+    <trackHistory>false</trackHistory>
     <type>Date</type>
 </CustomField>

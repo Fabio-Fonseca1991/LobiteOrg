@@ -4,7 +4,6 @@
     <description
   >Passo 7 · Soma dos totais das propostas Denied, sem as versões substituídas.</description>
     <label>Valor recusado</label>
-    <summarizedField>Quote.TotalPrice</summarizedField>
     <summaryFilterItems>
         <field>Quote.Status</field>
         <operation>equals</operation>
@@ -17,6 +16,6 @@
     </summaryFilterItems>
     <summaryForeignKey>Quote.OpportunityId</summaryForeignKey>
     <summaryOperation>sum</summaryOperation>
-    <trackTrending>false</trackTrending>
+    <summarizedField>Quote.TotalPrice</summarizedField>
     <type>Summary</type>
 </CustomField>

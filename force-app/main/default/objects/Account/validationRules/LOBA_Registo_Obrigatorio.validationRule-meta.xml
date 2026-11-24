@@ -5,9 +5,9 @@
     <description
   >Empreendimentos turísticos e alojamento local exigem nº de registo e estado do registo.</description>
     <errorConditionFormula>AND(
-  $RecordType.DeveloperName = &quot;LOBA_Estabelecimento&quot;,
-  OR(ISPICKVAL(LOBA_Categoria__c, &quot;Empreendimento turistico&quot;),
-     ISPICKVAL(LOBA_Categoria__c, &quot;Alojamento local&quot;)),
+  $RecordType.DeveloperName = "LOBA_Estabelecimento",
+  OR(ISPICKVAL(LOBA_Categoria__c, "Empreendimento turistico"),
+     ISPICKVAL(LOBA_Categoria__c, "Alojamento local")),
   OR(ISBLANK(LOBA_Registo_Turismo__c),
      ISBLANK(TEXT(LOBA_Estado_Registo__c)))
 )</errorConditionFormula>

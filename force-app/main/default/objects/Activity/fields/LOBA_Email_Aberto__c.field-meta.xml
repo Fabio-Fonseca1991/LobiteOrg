@@ -1,9 +1,10 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
     <fullName>LOBA_Email_Aberto__c</fullName>
-    <defaultValue>false</defaultValue>
     <description
   >Demo: simula a abertura de emails (sinal de emails ignorados). Em produção muda só a query.</description>
+    <externalId>false</externalId>
     <label>Email aberto</label>
+    <defaultValue>false</defaultValue>
     <type>Checkbox</type>
 </CustomField>

@@ -8,9 +8,9 @@
   >Abaixo destas refeições por dia o equipamento é demasiado grande.</inlineHelpText>
     <label>Refeições por dia (mínimo)</label>
     <precision>5</precision>
-    <required>false</required>
     <scale>0</scale>
+    <trackTrending>false</trackTrending>
+    <required>false</required>
     <trackHistory>false</trackHistory>
     <type>Number</type>
-    <unique>false</unique>
 </CustomField>

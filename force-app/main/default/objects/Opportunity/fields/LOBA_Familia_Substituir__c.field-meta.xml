@@ -3,12 +3,13 @@
     <fullName>LOBA_Familia_Substituir__c</fullName>
     <description
   >Substituição · Mesmas famílias do catálogo (Product2.Family). Filtra o catálogo antes do LLM.</description>
+    <externalId>false</externalId>
     <inlineHelpText
   >A família do catálogo a que pertence o equipamento a substituir.</inlineHelpText>
     <label>Família do equipamento</label>
     <required>false</required>
     <trackFeedHistory>false</trackFeedHistory>
-    <trackTrending>false</trackTrending>
+    <trackHistory>false</trackHistory>
     <type>Picklist</type>
     <valueSet>
         <restricted>true</restricted>

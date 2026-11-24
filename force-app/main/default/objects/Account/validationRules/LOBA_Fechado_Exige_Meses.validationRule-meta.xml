@@ -5,7 +5,7 @@
     <description
   >Quem fecha parte do ano indica os meses fechado: é a janela de obras, o indicador mais valioso de F&amp;B.</description>
     <errorConditionFormula>AND(
-  ISPICKVAL(LOBA_Sazonalidade__c, &quot;Fecha parte do ano&quot;),
+  ISPICKVAL(LOBA_Sazonalidade__c, "Fecha parte do ano"),
   ISBLANK(LOBA_Meses_Fechado__c)
 )</errorConditionFormula>
     <errorDisplayField>LOBA_Meses_Fechado__c</errorDisplayField>
