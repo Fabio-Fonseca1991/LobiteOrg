@@ -9,8 +9,8 @@ public with sharing class LOBA_GravarProdutos {
   public static final String ERROR_FORMAT = 'As linhas não vêm no formato de LOBA Propor produtos.';
   public static final String ERROR_LOCKED = 'A proposta desta oportunidade está em aprovação ou aprovada: cria uma nova versão antes de mudar os produtos.';
   private static final Set<String> LOCKED_STATUSES = new Set<String>{
-    'In Review',
-    'Approved'
+    LOBA_QuoteStatus.IN_REVIEW,
+    LOBA_QuoteStatus.APPROVED
   };
 
   /** The deal and the lines the rep confirmed. */
@@ -65,6 +65,13 @@ public with sharing class LOBA_GravarProdutos {
         responses.add(extra);
       }
       return responses;
+    }
+    String off = LOBA_Capacidades.refusal(LOBA_Capacidades.PRODUCTS);
+    if (off != null && !requests.isEmpty()) {
+      Response refused = new Response();
+      refused.sucesso = false;
+      refused.erro = off;
+      return new List<Response>{ refused };
     }
     List<String> terms = new List<String>();
     for (Request request : requests) {

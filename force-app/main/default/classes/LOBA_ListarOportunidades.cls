@@ -56,7 +56,7 @@ public with sharing class LOBA_ListarOportunidades {
     public String periodo;
     @InvocableVariable(
       label='Ordenar por'
-      description='probabilidade, risco, valor ou fecho (por omissão probabilidade)'
+      description='probabilidade, risco, valor ou fecho (por omissão probabilidade); as mais urgentes: fecho'
     )
     public String ordenar;
     @InvocableVariable(
@@ -195,7 +195,12 @@ public with sharing class LOBA_ListarOportunidades {
     if (plain.contains('valor') || plain.contains('montante')) {
       return ORDER_AMOUNT;
     }
-    if (plain.contains('fech') || plain.contains('data')) {
+    // «As mais urgentes» are the deals that close first: the model sends the rep's word («urgência») now and then.
+    if (
+      plain.contains('fech') ||
+      plain.contains('data') ||
+      plain.contains('urg')
+    ) {
       return ORDER_CLOSE;
     }
     return null;

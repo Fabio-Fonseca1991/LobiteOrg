@@ -29,6 +29,10 @@ public with sharing class LOBA_PropostaPdfController {
   public String taxaIva { get; private set; }
   public String descontoRegra { get; private set; }
   public Boolean temOferta { get; private set; }
+  /** The payment plan: the condition's label (null when it no longer fits the quote), the term and one row per instalment. */
+  public String condicaoPagamento { get; private set; }
+  public String prazoPagamento { get; private set; }
+  public List<LinhaPlano> plano { get; private set; }
 
   /** Nothing to print: the quote isn't readable. An empty proposal must not reach a client. */
   public class PropostaException extends Exception {
@@ -57,6 +61,24 @@ public with sharing class LOBA_PropostaPdfController {
         Subtotal,
         TotalPrice,
         LOBA_Desconto_Regra__c,
+        Status,
+        OpportunityId,
+        LOBA_Condicao_Pagamento__c,
+        LOBA_Condicao_Aplicada__c,
+        LOBA_Prazo_Pagamento_Dias__c,
+        Account.LOBA_Potencial__c,
+        Account.ParentId,
+        Account.LOBA_Limite_Credito__c,
+        Account.LOBA_Saldo_Aberto__c,
+        Account.LOBA_Valor_Vencido__c,
+        Account.LOBA_Dias_Atraso_Max__c,
+        Account.LOBA_Saldo_Atualizado_Em__c,
+        Account.Parent.Name,
+        Account.Parent.LOBA_Limite_Credito__c,
+        Account.Parent.LOBA_Saldo_Aberto__c,
+        Account.Parent.LOBA_Valor_Vencido__c,
+        Account.Parent.LOBA_Dias_Atraso_Max__c,
+        Account.Parent.LOBA_Saldo_Atualizado_Em__c,
         Contact.Name,
         Account.Name,
         Account.LOBA_NIF__c,
@@ -92,6 +114,7 @@ public with sharing class LOBA_PropostaPdfController {
     proposta = found[0];
     readClient();
     readTotals();
+    readPlan();
   }
 
   private void readClient() {
@@ -151,6 +174,22 @@ public with sharing class LOBA_PropostaPdfController {
     totalComIva = euros(net + iva);
   }
 
+  /** The instalments the client pays, never why (the client's balance stays out of the document). */
+  private void readPlan() {
+    plano = new List<LinhaPlano>();
+    LOBA_PagamentoRegras.Plano plan = LOBA_PagamentoQuote.of(proposta);
+    if (plan.erro != null) {
+      return;
+    }
+    condicaoPagamento = plan.rotulo;
+    prazoPagamento = plan.prazoDias == 0
+      ? 'a pronto pagamento'
+      : 'a ' + plan.prazoDias + ' dias da data da fatura';
+    for (LOBA_PagamentoRegras.Parcela part : plan.parcelas) {
+      plano.add(new LinhaPlano(part));
+    }
+  }
+
   /**
    * An amount as Portugal writes it: thousands with a space, cents after a comma, the euro sign after.
    * @param value Amount
@@ -192,6 +231,21 @@ public with sharing class LOBA_PropostaPdfController {
       }
     }
     return result;
+  }
+
+  /** One instalment of the payment plan, ready to print. */
+  public class LinhaPlano {
+    public String parcela { get; private set; }
+    public String momento { get; private set; }
+    public String pct { get; private set; }
+    public String valor { get; private set; }
+
+    LinhaPlano(LOBA_PagamentoRegras.Parcela part) {
+      parcela = part.numero + '.ª';
+      momento = part.momento;
+      pct = part.pct == null ? '—' : LOBA_PropostaContexto.num(part.pct) + ' %';
+      valor = part.valor == null ? '—' : euros(part.valor);
+    }
   }
 
   /**

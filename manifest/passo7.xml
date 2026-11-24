@@ -12,6 +12,8 @@
         <members>LOBA_AjustesProdutos</members>
         <members>LOBA_AjustesProdutosTest</members>
         <members>LOBA_AvaliarProdutos</members>
+        <members>LOBA_CapacidadesAcoesTest</members>
+        <members>LOBA_CapacidadesRegrasTest</members>
         <members>LOBA_ComentarioAprovacao</members>
         <members>LOBA_Comprador</members>
         <members>LOBA_CompradorTest</members>
@@ -24,6 +26,9 @@
         <members>LOBA_DescontosProposta</members>
         <members>LOBA_DescontosPropostaTest</members>
         <members>LOBA_EstadoProposta</members>
+        <members>LOBA_EtapaProposta</members>
+        <members>LOBA_EtapaPropostaFormulaTest</members>
+        <members>LOBA_EtapaPropostaTest</members>
         <members>LOBA_FaseOportunidade</members>
         <members>LOBA_GerarPdf</members>
         <members>LOBA_GerarPdfTest</members>
@@ -45,6 +50,11 @@
         <members>LOBA_OfertaValidator</members>
         <members>LOBA_OfertaValidatorTest</members>
         <members>LOBA_OpportunityContext</members>
+        <members>LOBA_QuoteStatus</members>
+        <members>LOBA_QuoteStatusTest</members>
+        <members>LOBA_QuoteStatusWordsTest</members>
+        <members>LOBA_QuotationWordsTest</members>
+        <members>LOBA_MotivosRecusa</members>
         <members>LOBA_OpportunityContextFormatter</members>
         <members>LOBA_OpportunityContextFormatterTest</members>
         <members>LOBA_OpportunityContextProposalTest</members>
@@ -76,6 +86,14 @@
         <members>LOBA_ReconciliarResumos</members>
         <members>LOBA_RegrasProposta</members>
         <members>LOBA_RegrasPropostaTest</members>
+        <members>LOBA_ContaCorrente</members>
+        <members>LOBA_ContaCorrenteTest</members>
+        <members>LOBA_PagamentoRegras</members>
+        <members>LOBA_PagamentoRegrasTest</members>
+        <members>LOBA_PagamentoQuote</members>
+        <members>LOBA_PagamentoQuoteTest</members>
+        <members>LOBA_DefinirPagamento</members>
+        <members>LOBA_DefinirPagamentoTest</members>
         <members>LOBA_ResumirReunioes</members>
         <members>LOBA_ResumoPropostas</members>
         <members>LOBA_ResumoPropostasTest</members>
@@ -114,6 +132,13 @@
         <members>Account.LOBA_Propostas_Recusadas__c</members>
         <members>Account.LOBA_Resumo_Recusas__c</members>
         <members>Account.LOBA_Valor_Recusado__c</members>
+        <members>Account.LOBA_Limite_Credito__c</members>
+        <members>Account.LOBA_Saldo_Aberto__c</members>
+        <members>Account.LOBA_Valor_Vencido__c</members>
+        <members>Account.LOBA_Dias_Atraso_Max__c</members>
+        <members>Account.LOBA_Saldo_Atualizado_Em__c</members>
+        <members>Account.LOBA_Estado_Credito__c</members>
+        <members>Account.LOBA_Credito_Disponivel__c</members>
         <members>LOBA_Regra_Proposta__mdt.LOBA_Anos_Contrato_Min__c</members>
         <members>LOBA_Regra_Proposta__mdt.LOBA_Anos_Fidelizacao__c</members>
         <members>LOBA_Regra_Proposta__mdt.LOBA_Aviso_kW_Pct__c</members>
@@ -156,16 +181,44 @@
         <members>Quote.LOBA_Motivo_Recusa__c</members>
         <members>Quote.LOBA_Palavras_Cliente__c</members>
         <members>Quote.LOBA_Precisa_Aprovacao__c</members>
+        <members>Quote.LOBA_Condicao_Pagamento__c</members>
+        <members>Quote.LOBA_Condicao_Aplicada__c</members>
+        <members>Quote.LOBA_Prazo_Pagamento_Dias__c</members>
+        <members>Quote.LOBA_Plano_Pagamento__c</members>
+        <members>Quote.LOBA_Pagamento_Exige_Aprovacao__c</members>
+        <members>LOBA_Condicao_Pagamento__mdt.LOBA_Ordem__c</members>
+        <members>LOBA_Condicao_Pagamento__mdt.LOBA_Parcelas__c</members>
+        <members>LOBA_Condicao_Pagamento__mdt.LOBA_Total_Minimo__c</members>
+        <members>LOBA_Condicao_Pagamento__mdt.LOBA_Segmentos__c</members>
+        <members>LOBA_Condicao_Pagamento__mdt.LOBA_Exige_Aprovacao__c</members>
+        <members
+    >LOBA_Condicao_Pagamento__mdt.LOBA_Estado_Credito_Max__c</members>
+        <members>LOBA_Condicao_Pagamento__mdt.LOBA_Palavras__c</members>
+        <members>LOBA_Regra_Proposta__mdt.LOBA_Pagamento_Padrao__c</members>
+        <members>LOBA_Regra_Proposta__mdt.LOBA_Pagamento_Pequeno__c</members>
+        <members
+    >LOBA_Regra_Proposta__mdt.LOBA_Pagamento_Limite_Pequeno__c</members>
+        <members>LOBA_Regra_Proposta__mdt.LOBA_Prazo_Dias_Aprovacao__c</members>
+        <members>LOBA_Regra_Proposta__mdt.LOBA_Credito_Dias_Atencao__c</members>
+        <members
+    >LOBA_Regra_Proposta__mdt.LOBA_Credito_Dias_Bloqueio__c</members>
         <members>Quote.LOBA_Substituida__c</members>
         <members>QuoteLineItem.LOBA_Oferta__c</members>
         <name>CustomField</name>
     </types>
     <types>
         <members>LOBA_Regra_Proposta.Padrao</members>
+        <members>LOBA_Condicao_Pagamento.P30_70</members>
+        <members>LOBA_Condicao_Pagamento.P50_50</members>
+        <members>LOBA_Condicao_Pagamento.P100</members>
+        <members>LOBA_Condicao_Pagamento.P40_30_30</members>
+        <members>LOBA_Condicao_Pagamento.Mensal_6</members>
+        <members>LOBA_Condicao_Pagamento.Mensal_12</members>
         <name>CustomMetadata</name>
     </types>
     <types>
         <members>LOBA_Regra_Proposta__mdt</members>
+        <members>LOBA_Condicao_Pagamento__mdt</members>
         <name>CustomObject</name>
     </types>
     <types>
@@ -177,6 +230,7 @@
         <name>CustomNotificationType</name>
     </types>
     <types>
+        <members>LOBA_Entidade_Record_Page</members>
         <members>LOBA_Estabelecimento_Record_Page</members>
         <members>LOBA_Oportunidade_Record_Page</members>
         <name>FlexiPage</name>
@@ -211,6 +265,7 @@
         <members>Quote.LOBA_Apresentar_Exige_Validacao</members>
         <members>Quote.LOBA_Criacao_Exige_Rascunho</members>
         <members>Quote.LOBA_Estado_Via_Aprovacao</members>
+        <members>Quote.LOBA_Prazo_Pagamento_Valido</members>
         <members>Quote.LOBA_Proposta_Validada</members>
         <members>Quote.LOBA_Recusa_Exige_Motivo</members>
         <members>Quote.LOBA_Resposta_Apos_Apresentada</members>

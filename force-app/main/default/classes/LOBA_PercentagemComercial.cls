@@ -6,20 +6,20 @@
 public with sharing class LOBA_PercentagemComercial {
   private static final String ERROR = 'Indica uma percentagem inteira de 0 a {0}.';
   private static final Pattern WHOLE_NUMBER = Pattern.compile('^\\d{1,2}$');
-  private static final Map<String, Integer> NUMBER_WORDS = new Map<String, Integer>{
-    'zero' => 0,
-    'um' => 1,
-    'uma' => 1,
-    'dois' => 2,
-    'duas' => 2,
-    'tres' => 3,
-    'quatro' => 4,
-    'cinco' => 5,
-    'seis' => 6,
-    'sete' => 7,
-    'oito' => 8,
-    'nove' => 9,
-    'dez' => 10
+  private static final Map<String, String> DEFAULT_NUMBER_WORDS = new Map<String, String>{
+    'zero' => '0',
+    'um' => '1',
+    'uma' => '1',
+    'dois' => '2',
+    'duas' => '2',
+    'tres' => '3',
+    'quatro' => '4',
+    'cinco' => '5',
+    'seis' => '6',
+    'sete' => '7',
+    'oito' => '8',
+    'nove' => '9',
+    'dez' => '10'
   };
 
   /** A percentage that isn't a whole number from 0 to the maximum. */
@@ -45,10 +45,10 @@ public with sharing class LOBA_PercentagemComercial {
       return 0;
     }
     String said = LOBA_Pesquisa.plain(words)
-      .replace('por cento', '')
+      .replace(percentWord(), '')
       .replace('%', '')
       .trim();
-    Integer percent = NUMBER_WORDS.get(said);
+    Integer percent = numberOf(said);
     if (percent == null && WHOLE_NUMBER.matcher(said).matches()) {
       percent = Integer.valueOf(said);
     }
@@ -56,6 +56,30 @@ public with sharing class LOBA_PercentagemComercial {
       return percent;
     }
     throw new InvalidaException(error());
+  }
+
+  /** The word that follows the number: the configured one, or Lobite's when nothing is left of it once normalised. */
+  private static String percentWord() {
+    String word = LOBA_Pesquisa.plain(
+        LOBA_Config.textOf(LOBA_Config.PERCENT_WORD, 'por cento')
+      )
+      .replaceAll('[^a-z0-9 ]', '')
+      .trim();
+    return word == '' ? 'por cento' : word;
+  }
+
+  /** The number a word says, or null: the configured words, else Lobite's. */
+  private static Integer numberOf(String said) {
+    Map<String, String> words = LOBA_Config.mapOf(
+      LOBA_Config.NUMBER_WORDS,
+      DEFAULT_NUMBER_WORDS
+    );
+    for (String word : words.keySet()) {
+      if (LOBA_Pesquisa.plain(word) == said && words.get(word).isNumeric()) {
+        return Integer.valueOf(words.get(word));
+      }
+    }
+    return null;
   }
 
   private static Integer max() {

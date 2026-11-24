@@ -121,6 +121,10 @@
         <enabled>true</enabled>
     </classAccesses>
     <classAccesses>
+        <apexClass>LOBA_DefinirPagamento</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
+    <classAccesses>
         <apexClass>LOBA_EstadoProposta</apexClass>
         <enabled>true</enabled>
     </classAccesses>
@@ -155,6 +159,10 @@
     <customMetadataTypeAccesses>
         <enabled>true</enabled>
         <name>LOBA_Regra_Proposta__mdt</name>
+    </customMetadataTypeAccesses>
+    <customMetadataTypeAccesses>
+        <enabled>true</enabled>
+        <name>LOBA_Condicao_Pagamento__mdt</name>
     </customMetadataTypeAccesses>
     <description
   >Acesso aos campos do modelo de dados F&amp;B (Passo 1 e Passo 2) para a equipa de vendas e para os agentes Agente Comercial e Quotation Manager; e o acesso base de um comercial com o perfil Minimum Access - Salesforce (Passo 7).</description>
@@ -1381,6 +1389,66 @@
     <fieldPermissions>
         <editable>false</editable>
         <field>Quote.LOBA_Precisa_Aprovacao__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Quote.LOBA_Condicao_Pagamento__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Quote.LOBA_Prazo_Pagamento_Dias__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>Quote.LOBA_Plano_Pagamento__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>Quote.LOBA_Condicao_Aplicada__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>Quote.LOBA_Pagamento_Exige_Aprovacao__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>Account.LOBA_Limite_Credito__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>Account.LOBA_Saldo_Aberto__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>Account.LOBA_Valor_Vencido__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>Account.LOBA_Dias_Atraso_Max__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>Account.LOBA_Saldo_Atualizado_Em__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>Account.LOBA_Estado_Credito__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>Account.LOBA_Credito_Disponivel__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>

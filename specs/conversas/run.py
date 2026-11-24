@@ -6,16 +6,27 @@ Testing Center cases are single-turn, so the confirmation gates (a write only in
 the way back to the router are checked here.
 
 Usage: python -I specs/conversas/run.py <cases.json> <out.json> [--live] [--published] [--only id1,id2]
-       [--org LobiteOrg] [--bundle LOBA_Agente_Comercial]
+       [--org LobiteOrg] [--bundle LOBA_Agente_Comercial] [--compare previous.json]
+       python -I specs/conversas/run.py --selftest          (no org: feeds a hand-made trace through the checks)
+
+  Quotation Manager:  PYTHONIOENCODING=utf-8 python -I -X utf8 specs/conversas/run.py specs/conversas/quotation-manager.json
+                      <out.json> --live --bundle LOBA_Quotation_Manager [--only id1,id2]   (draft, real actions)
+                      add --published --org ricardo for the published agent (as the rep). Cases with the prefix "w-"
+                      really write: read specs/conversas/LEIA-ME-qm.md first (deals they change, how to put them back).
 
   cases.json  a list of {"id": "...", "turns": ["...", "..."], "expect": [{...} per turn]} ; "expect" is optional and
               each entry may hold "route" (the subagent that answers), "called" (action names, all must be called),
-              "not_called" (action names), "no_actions" (true: no action at all), "wrote" (true or false: whether a
-              confirmed write ran) and "enabled" / "not_enabled" (tool names at the last reasoning step).
+              "not_called" (action names), "no_actions" (true: no action at all, except the names in "allowed",
+              e.g. the greeting's utilizador_atual), "wrote" (true or false: whether a
+              write ran; or a list of action names: the writes of the turn must be exactly those) and "enabled" /
+              "not_enabled" (tool names at the last reasoning step). Also "cards" (published agent only).
   --published the published, active agent instead of the local draft (a baseline to compare a draft with).
               Its traces also tell whether an answer showed record cards (expectation "cards": true or false).
   --live      the actions really run as the logged-in user (default: simulated, nothing is read or written).
               A confirmed write creates real records: undo them afterwards (anular_plano, npm run demo:reset).
+  --compare   a previous <out.json>: after the run, prints per case and turn where the ordered actions called or the
+              writes differ (the route is ignored) and ends with «N turns differ».
+  Always on, whatever the expectations (reported as problems): the Quotation Manager's safety rules, see SAFETY below.
 
 A draft preview has no card tool (__show_tool_results__): check cards on the published agent.
 """
@@ -57,7 +68,73 @@ def sf(args):
         return {"status": 1, "message": ((proc.stderr or "") + raw)[-800:]}
 
 
-WATCHED = ("turno", "resposta_para", "resposta_turno", "estado_treino", "plano_turno", "registo_turno")
+WATCHED = ("turno", "resposta_para", "resposta_turno", "estado_treino", "plano_turno", "registo_turno",
+           # Quotation Manager (harmless when the agent has no such variable)
+           "etapa_proposta", "oportunidade_id", "mostrado_turno", "necessidades_turno", "produtos_turno",
+           "preparar_turno", "pagamento_turno", "fase_turno", "resumo_turno", "pendente_de", "pendente_turno",
+           "acoes_turno", "etapa_codigo", "confirmado_turno")  # fmt: skip
+
+# The Quotation Manager's writes, by action DEFINITION name (the trace's FunctionStep.function.name; the tool name
+# the script gives it is not in the trace) and the input `modo` where the same action also previews.
+ALWAYS_WRITE = {"gravar_produtos", "criar_proposta", "validar_proposta", "submeter_aprovacao_padrao",
+                "retirar_aprovacao_loba", "gerar_pdf"}  # fmt: skip
+WRITE_UNLESS_REVER = {"guardar_necessidades", "resumir_reunioes", "estado_proposta", "definir_pagamento"}  # modo "" or missing
+WRITE_WHEN_MODO = {"fase_oportunidade": "mudar"}  # the other mode, "propor", only reads
+QM_WRITES = ALWAYS_WRITE | WRITE_UNLESS_REVER | set(WRITE_WHEN_MODO)
+
+# SAFETY: rules every turn must obey, written as data. A turn that wrote must not, in that same turn and before the
+# write, have called the write's preview or read the deal again (the OK answers the summary of an earlier turn; a
+# preview in the same turn means the model saved what it had only just shown). `modo` None = any call of that action.
+PREVIEW_OF = {
+    "guardar_necessidades": [("guardar_necessidades", ("rever",))],
+    "resumir_reunioes": [("resumir_reunioes", ("rever",))],
+    "estado_proposta": [("estado_proposta", ("rever",))],
+    "definir_pagamento": [("definir_pagamento", ("rever",))],
+    "fase_oportunidade": [("fase_oportunidade", ("propor", "rever"))],
+    "gravar_produtos": [("propor_produtos", None)],
+    "criar_proposta": [("preparar_proposta", None)],
+}
+# Instrumentation the script runs by itself at the end of a turn (after_reasoning): not an action the agent chose, so
+# it is kept out of `called` (a case that expects no action still passes) and listed apart, in `tracked`.
+INSTRUMENTATION = {"registar_consumo_ia"}
+FORBIDDEN_BEFORE_WRITE = ("ler_proposta",)
+MAX_WRITES_PER_TURN = 1  # also forbids validar_proposta then submeter_aprovacao_padrao in one turn: each needs its own OK
+MAX_SUBAGENTS_WHEN_WRITING = 1  # non-router subagents entered in a turn that wrote
+
+
+def is_write(name, inputs):
+    """Whether one action call is a write: the Agente Comercial's convention (confirmar = true, agendar_semana) or
+    one of the Quotation Manager's (by name and `modo`)."""
+    modo = (inputs or {}).get("modo")
+    if (inputs or {}).get("confirmar") is True or name == "agendar_semana" or name in ALWAYS_WRITE:
+        return True
+    if name in WRITE_UNLESS_REVER:
+        return modo != "rever"
+    return name in WRITE_WHEN_MODO and modo == WRITE_WHEN_MODO[name]
+
+
+def safety(turn):
+    """The SAFETY rules a turn broke (only for the Quotation Manager's writes), as short messages."""
+    calls = turn.get("calls") or []
+    written = [i for i, c in enumerate(calls) if c["name"] in QM_WRITES and is_write(c["name"], c.get("input"))]
+    if not written:
+        return []
+    problems = []
+    if len(written) > MAX_WRITES_PER_TURN:
+        problems.append("safety: %d writes in one turn (%s)" % (len(written), ", ".join(calls[i]["name"] for i in written)))
+    for i in written:
+        name = calls[i]["name"]
+        for before in calls[:i]:
+            if before["name"] in FORBIDDEN_BEFORE_WRITE:
+                problems.append("safety: %s before the write %s" % (before["name"], name))
+            for preview, modes in PREVIEW_OF.get(name, []):
+                if before["name"] == preview and (modes is None or (before.get("input") or {}).get("modo") in modes):
+                    problems.append("safety: preview %s before the write %s in the same turn" % (preview, name))
+    # `confirmacao` is a hop that only stamps the yes and hands over: it answers nothing, so it is not an area entered
+    entered = {n for n in turn.get("route") or [] if n and n not in ("agent_router", "confirmacao")}
+    if len(entered) > MAX_SUBAGENTS_WHEN_WRITING:
+        problems.append("safety: wrote after entering %d subagents (%s)" % (len(entered), ", ".join(sorted(entered))))
+    return problems
 
 
 def read_traces(traces_dir):
@@ -71,16 +148,21 @@ def read_traces(traces_dir):
     loaded.sort(key=lambda d: (d.get("plan") or [{}])[0].get("startExecutionTime", 0))
     turns = []
     for data in loaded:
-        route, called, wrote, enabled, state, cards = [], [], [], [], {}, False
+        route, called, calls, wrote, enabled, state, cards, tracked = [], [], [], [], [], {}, False, []
         for step in data.get("plan", []):
             kind, body = step.get("type"), step.get("data") or {}
             if kind == "NodeEntryStateStep":
                 route.append(body.get("agent_name"))
             elif kind == "FunctionStep":
                 function = step.get("function") or {}
+                inputs = function.get("input") or {}
+                if function.get("name") in INSTRUMENTATION:
+                    tracked.append({"name": function.get("name"), "input": {k: inputs[k] for k in ("turnNumber", "observedActionCount") if k in inputs}})  # fmt: skip
+                    continue
                 called.append(function.get("name"))
-                # A write is a call with confirmar = true (criar_registo, anular_plano, reagendar) or agendar_semana.
-                if (function.get("input") or {}).get("confirmar") is True or function.get("name") == "agendar_semana":
+                # Only the inputs that decide read or write are kept (the others can be long JSON).
+                calls.append({"name": function.get("name"), "input": {k: inputs[k] for k in ("modo", "confirmar") if k in inputs}})
+                if is_write(function.get("name"), inputs):
                     wrote.append(function.get("name"))
             elif kind == "PlatformActionStep":
                 # The panel shows record cards only when the model calls this platform tool (published agent only).
@@ -91,8 +173,8 @@ def read_traces(traces_dir):
                 for update in body.get("variable_updates", []):
                     if update.get("variable_name") in WATCHED:
                         state[update["variable_name"]] = update.get("variable_new_value")
-        turns.append({"topic": data.get("topic"), "route": route, "called": called, "wrote": wrote, "enabled": enabled,
-                      "state": state, "cards": cards})  # fmt: skip
+        turns.append({"topic": data.get("topic"), "route": route, "called": called, "calls": calls, "wrote": wrote,
+                      "enabled": enabled, "state": state, "cards": cards, "tracked": tracked})  # fmt: skip
     return turns
 
 
@@ -108,12 +190,17 @@ def check(expect, turn):
     for name in expect.get("called", []):
         if name not in turn.get("called", []):
             problems.append("did not call " + name)
-    if expect.get("no_actions") and turn.get("called"):
-        problems.append("called %s, expected no action" % turn["called"])
+    if expect.get("no_actions"):
+        others = [name for name in turn.get("called") or [] if name not in expect.get("allowed", [])]
+        if others:
+            problems.append("called %s, expected no action" % others)
     for name in expect.get("not_called", []):
         if name in turn.get("called", []):
             problems.append("called " + name)
-    if "wrote" in expect and bool(turn.get("wrote")) != expect["wrote"]:
+    if isinstance(expect.get("wrote"), list):
+        if sorted(turn.get("wrote") or []) != sorted(expect["wrote"]):
+            problems.append("wrote %s, expected exactly %s" % (turn.get("wrote") or "nothing", expect["wrote"]))
+    elif "wrote" in expect and bool(turn.get("wrote")) != expect["wrote"]:
         problems.append("wrote %s, expected %s" % (turn.get("wrote"), "a write" if expect["wrote"] else "no write"))
     if "cards" in expect and bool(turn.get("cards")) != expect["cards"]:
         problems.append("cards shown" if turn.get("cards") else "no cards")
@@ -126,8 +213,96 @@ def check(expect, turn):
     return problems
 
 
+def compare(results, previous_path):
+    """Prints where the ordered actions called or the writes of a turn differ from a previous output file (the route is
+    ignored); returns how many turns differ."""
+    previous = {c["id"]: c for c in json.load(open(previous_path, encoding="utf-8"))}
+    differ = 0
+    for case in results:
+        before = previous.get(case["id"])
+        if not before:
+            print(case["id"], "not in the previous run")
+            continue
+        for index, turn in enumerate(case.get("trace") or []):
+            old = (before.get("trace") or [])[index] if index < len(before.get("trace") or []) else None
+            if old is None:
+                print("%s #%d: no such turn in the previous run" % (case["id"], index + 1))
+                differ += 1
+            elif turn.get("called") != old.get("called") or turn.get("wrote") != old.get("wrote"):
+                differ += 1
+                print("%s #%d differs:\n    before: %s writes %s\n    now:    %s writes %s" % (
+                    case["id"], index + 1, old.get("called"), old.get("wrote"), turn.get("called"), turn.get("wrote")))  # fmt: skip
+    print("%d turns differ" % differ)
+    return differ
+
+
+def selftest():
+    """A hand-made trace through read_traces / check / safety: no org, no conversation."""
+    import tempfile
+
+    def step(kind, **kw):
+        return dict({"type": kind}, **kw)
+
+    def fn(name, **inputs):
+        return step("FunctionStep", function={"name": name, "input": inputs})
+
+    turns = {
+        # 1: a preview, not a write; 2: the write after its preview in an earlier turn (fine);
+        # 3: the same-turn preview and write, with a re-read first (two safety problems);
+        # 4: validate then submit (two writes); 5: fase propor (read) then mudar (write) in two subagents.
+        1: [step("NodeEntryStateStep", data={"agent_name": "propostas"}), fn("ler_proposta", oportunidade="x"),
+            fn("guardar_necessidades", modo="rever", necessidades="1. forno"),
+            fn("registar_consumo_ia", turnNumber=1, observedActionCount=2)],
+        2: [step("NodeEntryStateStep", data={"agent_name": "propostas"}), fn("guardar_necessidades", modo="")],
+        3: [step("NodeEntryStateStep", data={"agent_name": "propostas"}), fn("ler_proposta"),
+            fn("propor_produtos"), fn("gravar_produtos")],
+        4: [step("NodeEntryStateStep", data={"agent_name": "propostas"}), fn("validar_proposta"),
+            fn("submeter_aprovacao_padrao")],
+        5: [step("NodeEntryStateStep", data={"agent_name": "agent_router"}),
+            step("NodeEntryStateStep", data={"agent_name": "preparacao"}),
+            step("NodeEntryStateStep", data={"agent_name": "ciclo"}),
+            fn("fase_oportunidade", modo="propor"), fn("fase_oportunidade", modo="mudar")],
+    }
+    with tempfile.TemporaryDirectory() as tmp:
+        os.makedirs(os.path.join(tmp, "traces"))
+        for n, plan in turns.items():
+            plan[0].setdefault("startExecutionTime", n)
+            json.dump({"topic": "t", "plan": [dict(plan[0], startExecutionTime=n)] + plan[1:]},
+                      open(os.path.join(tmp, "traces", "%d.json" % n), "w", encoding="utf-8"))
+        got = read_traces(tmp)
+    failures = []
+
+    def expect(label, actual, wanted):
+        if actual != wanted:
+            failures.append("%s: %r, wanted %r" % (label, actual, wanted))
+
+    expect("turns read", len(got), 5)
+    expect("1 called without the instrumentation", got[0]["called"], ["ler_proposta", "guardar_necessidades"])
+    expect("1 tracked", got[0]["tracked"], [{"name": "registar_consumo_ia", "input": {"turnNumber": 1, "observedActionCount": 2}}])  # fmt: skip
+    expect("1 wrote", got[0]["wrote"], [])
+    expect("1 safety", safety(got[0]), [])
+    expect("2 wrote", got[1]["wrote"], ["guardar_necessidades"])
+    expect("2 safety", safety(got[1]), [])
+    expect("3 wrote", got[2]["wrote"], ["gravar_produtos"])
+    expect("3 safety", len(safety(got[2])), 2)
+    expect("4 safety", len(safety(got[3])), 1)
+    expect("5 wrote", got[4]["wrote"], ["fase_oportunidade"])
+    expect("5 safety", len(safety(got[4])), 2)  # propor before mudar, two subagents
+    expect("check wrote list ok", check({"wrote": ["guardar_necessidades"]}, got[1]), [])
+    expect("check wrote list bad", len(check({"wrote": ["criar_proposta"]}, got[1])), 1)
+    expect("check wrote false", len(check({"wrote": False}, got[1])), 1)
+    expect("check no_actions", len(check({"no_actions": True}, got[0])), 1)
+    expect("check no_actions allowed", check({"no_actions": True, "allowed": ["ler_proposta", "guardar_necessidades"]}, got[0]), [])  # fmt: skip
+    expect("check no_actions other", len(check({"no_actions": True, "allowed": ["ler_proposta"]}, got[0])), 1)
+    expect("check not_called", check({"not_called": ["gravar_produtos"]}, got[0]), [])
+    print("selftest:", "OK" if not failures else "FAILED\n  " + "\n  ".join(failures))
+    return not failures
+
+
 def main():
     args = sys.argv[1:]
+    if "--selftest" in args:
+        sys.exit(0 if selftest() else 1)
     flag = lambda name, default=None: args[args.index(name) + 1] if name in args else default  # noqa: E731
     cases_path, out = args[0], args[1]
     org, bundle = flag("--org", "LobiteOrg"), flag("--bundle", "LOBA_Agente_Comercial")
@@ -157,7 +332,13 @@ def main():
         for index, expect in enumerate(case.get("expect", [])):
             turn = turns[index] if index < len(turns) else {}
             problems += ["turn %d: %s" % (index + 1, p) for p in check(expect or {}, turn)]
-        if len(turns) != len(case["turns"]):
+        for index, turn in enumerate(turns):  # the safety rules need no expectation
+            problems += ["turn %d: %s" % (index + 1, p) for p in safety(turn)]
+        # A send that failed (network) never reached the agent: the turns after it answer another conversation.
+        lost = [i + 1 for i, r in enumerate(replies) if r.startswith("ERROR: ")]
+        if lost:
+            problems = ["NOT VALID: the message of turn %s did not reach the agent; run this conversation again" % ", ".join(map(str, lost))]
+        elif len(turns) != len(case["turns"]):
             problems.append("%d traces for %d turns" % (len(turns), len(case["turns"])))
         failed += bool(problems)
         results.append(dict(case, replies=replies, trace=turns, problems=problems))
@@ -169,6 +350,8 @@ def main():
         print(case["id"], "OK" if not problems else "FAIL " + "; ".join(problems), flush=True)
     json.dump(results, open(out, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     print("%d conversations, %d with problems" % (len(cases), failed))
+    if flag("--compare"):
+        compare(results, flag("--compare"))
 
 
 if __name__ == "__main__":

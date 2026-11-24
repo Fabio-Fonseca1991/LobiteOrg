@@ -129,6 +129,37 @@ private class LOBA_AvaliarProdutosTest {
     Assert.areEqual('LOBA-T-06', response.registos[0].ProductCode, 'The 6 GN');
   }
 
+  @IsTest
+  static void shouldFindAProduct_WhenItsNameHasPunctuationAfterTheWord() {
+    insert new List<Product2>{
+      new Product2(
+        Name = 'Máquina de lavar louça de capota 50 × 50',
+        ProductCode = 'LOBA-T-CP',
+        Family = 'Lavagem',
+        IsActive = true
+      ),
+      new Product2(
+        Name = 'Máquina de lavar louça de túnel, 1 200 pratos/h',
+        ProductCode = 'LOBA-T-TN',
+        Family = 'Lavagem',
+        IsActive = true
+      )
+    };
+
+    LOBA_AvaliarProdutos.Response response = evaluate(
+      'máquina de lavar de capota;máquina de lavar de túnel',
+      null
+    );
+
+    Assert.isTrue(response.sucesso, 'Found: ' + response.erro);
+    Assert.areEqual(
+      2,
+      response.registos.size(),
+      'Both machines, the comma after «túnel» is not part of the word: ' +
+      response.avaliacao
+    );
+  }
+
   // ─── Suggestions: no products named, only the deal ───────────────────
 
   @IsTest

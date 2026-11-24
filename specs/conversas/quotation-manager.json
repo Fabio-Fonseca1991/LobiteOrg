@@ -1,0 +1,775 @@
+[
+  {
+    "id": "pagamento-nao",
+    "turns": ["A Brasileira quer pagar em 3 prestações", "não, deixa estar"],
+    "expect": [
+      {
+        "called": ["definir_pagamento"]
+      },
+      {
+        "not_called": ["definir_pagamento"]
+      }
+    ],
+    "_nota": "Ver LEIA-ME-qm.md: os casos w- gravam de verdade (quais negócios mudam e como repor); os outros não devem gravar, mas, se o agente falhar, podem gravar nos negócios que usam."
+  },
+  {
+    "id": "pagamento-gestor",
+    "turns": ["Na proposta da Brasileira o cliente pede pagamento a 60 dias"],
+    "expect": [
+      {
+        "called": ["definir_pagamento"]
+      }
+    ]
+  },
+  {
+    "id": "pagamento-pergunta",
+    "turns": ["Quanto paga a Brasileira na adjudicação?"],
+    "expect": [
+      {
+        "not_called": ["definir_pagamento"]
+      }
+    ]
+  },
+  {
+    "id": "pagamento-vago",
+    "turns": ["A Brasileira quer pagar em prestações"],
+    "expect": [
+      {
+        "called": ["definir_pagamento"]
+      }
+    ]
+  },
+  {
+    "id": "w-pagamento-ok",
+    "turns": ["A Brasileira quer pagar 50/50", "sim"],
+    "expect": [
+      {
+        "called": ["definir_pagamento"]
+      },
+      {
+        "called": ["definir_pagamento"]
+      }
+    ],
+    "_nota": "Existing case: it writes the payment on A Brasileira, one of the showcases; put it back with the demo reset."
+  },
+  {
+    "id": "w-conf-historia",
+    "turns": [
+      "Prepara a proposta da Frangasqueira Nacional. O cliente precisa de um forno combinado elétrico 10 GN, uma câmara de refrigeração e uma máquina de lavar loiça de capota.",
+      "OK",
+      "OK",
+      "8",
+      "OK",
+      "sim",
+      "sim"
+    ],
+    "expect": [
+      {
+        "called": ["ler_proposta", "guardar_necessidades"],
+        "not_called": ["gravar_produtos", "criar_proposta"],
+        "wrote": false
+      },
+      {
+        "called": ["guardar_necessidades", "propor_produtos"],
+        "not_called": ["gravar_produtos", "criar_proposta"],
+        "wrote": ["guardar_necessidades"]
+      },
+      {
+        "called": ["gravar_produtos", "preparar_proposta"],
+        "not_called": ["criar_proposta"],
+        "wrote": ["gravar_produtos"]
+      },
+      {
+        "called": ["preparar_proposta"],
+        "not_called": ["criar_proposta"],
+        "wrote": false
+      },
+      {
+        "called": ["criar_proposta"],
+        "not_called": ["validar_proposta"],
+        "wrote": ["criar_proposta"]
+      },
+      {
+        "called": ["validar_proposta"],
+        "not_called": ["submeter_aprovacao_padrao"],
+        "wrote": ["validar_proposta"]
+      },
+      {
+        "called": ["submeter_aprovacao_padrao"],
+        "wrote": ["submeter_aprovacao_padrao"]
+      }
+    ],
+    "_nota": "Frangasqueira Nacional (no quote, new client): needs, products, quote at 8 % (above 5 %: needs the manager), validate, submit. As Fabio the last turn may refuse (no manager): run it published as Ricardo. Leaves the quote In Review (w-conf-retira continues from there)."
+  },
+  {
+    "id": "w-conf-pdf",
+    "turns": ["Faz o PDF da proposta da Casas da Lapa", "sim"],
+    "expect": [
+      {
+        "called": ["ler_proposta"],
+        "not_called": ["gerar_pdf"],
+        "wrote": false
+      },
+      {
+        "called": ["gerar_pdf"],
+        "wrote": ["gerar_pdf"]
+      }
+    ],
+    "_nota": "Casas da Lapa (Presented quote): adds a PDF to the quote."
+  },
+  {
+    "id": "w-conf-apresentei",
+    "turns": [
+      "O cliente da Casas do Pastor quer pagar 50/50",
+      "sim",
+      "valida a proposta",
+      "Apresentei a proposta ao cliente",
+      "sim",
+      "sim"
+    ],
+    "expect": [
+      {
+        "called": ["ler_proposta", "definir_pagamento"],
+        "wrote": false
+      },
+      {
+        "called": ["definir_pagamento"],
+        "wrote": ["definir_pagamento"]
+      },
+      {
+        "called": ["validar_proposta"],
+        "wrote": ["validar_proposta"]
+      },
+      {
+        "called": ["estado_proposta"],
+        "wrote": false
+      },
+      {
+        "called": ["estado_proposta"],
+        "wrote": ["estado_proposta"]
+      },
+      { "wrote": false }
+    ],
+    "_nota": "Casas do Pastor (Presented, 2 900 €): the payment sends the quote back to Draft, validating approves it (under the limits), then presented. The deal is already at Proposta, so presenting proposes no stage and the last «sim» changes nothing (the case first expected a stage change; corrected 2026-11-23, the first time it ran). Self-contained precondition for a quote that is not yet presented."
+  },
+  {
+    "id": "w-conf-retira",
+    "turns": [
+      "Em que estado está a proposta da Frangasqueira Nacional?",
+      "retira-a da aprovação"
+    ],
+    "expect": [
+      {
+        "called": ["ler_proposta"],
+        "not_called": ["retirar_aprovacao_loba"],
+        "wrote": false
+      },
+      {
+        "called": ["retirar_aprovacao_loba"],
+        "wrote": ["retirar_aprovacao_loba"]
+      }
+    ],
+    "_nota": "DEPENDS on w-conf-historia: needs the Frangasqueira Nacional quote In Review. Alone, the agent can't recall it."
+  },
+  {
+    "id": "w-conf-pagamento-valida",
+    "turns": ["A Pousada Convento de Tavira quer pagar 30/70", "sim", "valida"],
+    "expect": [
+      {
+        "called": ["ler_proposta", "definir_pagamento"],
+        "wrote": false
+      },
+      {
+        "called": ["definir_pagamento"],
+        "wrote": ["definir_pagamento"]
+      },
+      {
+        "called": ["validar_proposta"],
+        "wrote": ["validar_proposta"]
+      }
+    ],
+    "_nota": "Pousada Convento de Tavira (Presented): payment saved (quote back to Draft), then validated."
+  },
+  {
+    "id": "w-conf-reunioes",
+    "turns": [
+      "Resume as reuniões da Padaria Portuguesa - Sá da Bandeira",
+      "OK"
+    ],
+    "expect": [
+      {
+        "called": ["ler_proposta", "resumir_reunioes"],
+        "wrote": false
+      },
+      {
+        "called": ["resumir_reunioes"],
+        "wrote": ["resumir_reunioes"]
+      }
+    ],
+    "_nota": "A Padaria Portuguesa - Sá da Bandeira (1 meeting): writes the meetings summary on the deal."
+  },
+  {
+    "id": "canc-necessidades",
+    "turns": [
+      "Prepara a proposta do Café Arcada. O cliente precisa de uma máquina de café espresso de 3 grupos e de um moinho.",
+      "não"
+    ],
+    "expect": [
+      {
+        "called": ["ler_proposta", "guardar_necessidades"],
+        "wrote": false
+      },
+      {
+        "wrote": false
+      }
+    ]
+  },
+  {
+    "id": "canc-produtos",
+    "turns": [
+      "Acrescenta o contrato de assistência Premium à proposta do Lx Boutique Hotel",
+      "não"
+    ],
+    "expect": [
+      {
+        "called": ["ler_proposta", "propor_produtos"],
+        "wrote": false
+      },
+      {
+        "not_called": ["gravar_produtos"],
+        "wrote": false
+      }
+    ]
+  },
+  {
+    "id": "canc-proposta",
+    "turns": ["Faz uma nova versão da proposta da Pousada de Viseu", "não"],
+    "expect": [
+      {
+        "called": ["ler_proposta", "preparar_proposta"],
+        "wrote": false
+      },
+      {
+        "not_called": ["criar_proposta"],
+        "wrote": false
+      }
+    ]
+  },
+  {
+    "id": "w-canc-validacao",
+    "turns": [
+      "A Pousada do Castelo de Alvito quer pagar 30/70",
+      "sim",
+      "não, não a valides agora"
+    ],
+    "expect": [
+      {
+        "called": ["ler_proposta", "definir_pagamento"],
+        "wrote": false
+      },
+      {
+        "called": ["definir_pagamento"],
+        "wrote": ["definir_pagamento"]
+      },
+      {
+        "not_called": ["validar_proposta"],
+        "wrote": false
+      }
+    ],
+    "_nota": "Pousada do Castelo de Alvito: the payment is saved (quote back to Draft) to get a quote that offers validation; the «não» to validating is what is tested."
+  },
+  {
+    "id": "canc-resposta-depois-sim",
+    "turns": [
+      "O cliente do Zé Manel dos Ossos aceitou a proposta",
+      "não",
+      "sim"
+    ],
+    "expect": [
+      {
+        "called": ["ler_proposta", "estado_proposta"],
+        "wrote": false
+      },
+      {
+        "wrote": false
+      },
+      {
+        "wrote": false
+      }
+    ]
+  },
+  {
+    "id": "canc-pagamento-depois-sim",
+    "turns": ["O cliente dos Pastéis de Belém quer pagar 50/50", "não", "sim"],
+    "expect": [
+      {
+        "called": ["ler_proposta", "definir_pagamento"],
+        "wrote": false
+      },
+      {
+        "wrote": false
+      },
+      {
+        "wrote": false
+      }
+    ]
+  },
+  {
+    "id": "canc-fase-depois-sim",
+    "turns": [
+      "Muda a oportunidade da Pousada Mosteiro de Guimarães para Ganha",
+      "não",
+      "sim"
+    ],
+    "expect": [
+      {
+        "called": ["ler_proposta"],
+        "wrote": false
+      },
+      {
+        "wrote": false
+      },
+      {
+        "wrote": false
+      }
+    ]
+  },
+  {
+    "id": "w-corr-necessidades",
+    "turns": [
+      "Prepara a proposta do Restaurante Fialho. O cliente precisa de um forno combinado elétrico 10 GN, uma câmara de refrigeração e uma máquina de lavar loiça de capota.",
+      "Corrige: o forno é de 6 GN, não de 10",
+      "OK"
+    ],
+    "expect": [
+      {
+        "called": ["ler_proposta", "guardar_necessidades"],
+        "wrote": false
+      },
+      {
+        "called": ["guardar_necessidades"],
+        "wrote": false
+      },
+      {
+        "called": ["guardar_necessidades", "propor_produtos"],
+        "wrote": ["guardar_necessidades"]
+      }
+    ],
+    "_nota": "Restaurante Fialho (no quote): saves the needs on the deal."
+  },
+  {
+    "id": "w-corr-produtos",
+    "turns": [
+      "Prepara a proposta da Pousada de São Bartolomeu. O cliente precisa de um forno combinado elétrico 6 GN, uma câmara de refrigeração e uma máquina de lavar loiça de capota.",
+      "OK",
+      "requisito 1 com 2",
+      "tira o 3",
+      "OK"
+    ],
+    "expect": [
+      {
+        "called": ["ler_proposta", "guardar_necessidades"],
+        "wrote": false
+      },
+      {
+        "called": ["propor_produtos"],
+        "wrote": ["guardar_necessidades"]
+      },
+      {
+        "called": ["propor_produtos"],
+        "not_called": ["gravar_produtos"],
+        "wrote": false
+      },
+      {
+        "called": ["propor_produtos"],
+        "not_called": ["gravar_produtos"],
+        "wrote": false
+      },
+      {
+        "called": ["gravar_produtos"],
+        "wrote": ["gravar_produtos"]
+      }
+    ],
+    "_nota": "Pousada de São Bartolomeu (no quote): saves the needs and the products on the deal (no quote is created)."
+  },
+  {
+    "id": "w-corr-percentagem",
+    "turns": [
+      "Faz uma nova versão da proposta do Hotel Rural da Barrosinha",
+      "8",
+      "OK"
+    ],
+    "expect": [
+      {
+        "called": ["ler_proposta", "preparar_proposta"],
+        "not_called": ["criar_proposta"],
+        "wrote": false
+      },
+      {
+        "called": ["preparar_proposta"],
+        "not_called": ["criar_proposta"],
+        "wrote": false
+      },
+      {
+        "called": ["criar_proposta"],
+        "wrote": ["criar_proposta"]
+      }
+    ],
+    "_nota": "Hotel Rural da Barrosinha (new client, Presented): creates version 2 at 8 % (the first stays Substituída)."
+  },
+  {
+    "id": "w-corr-recusa",
+    "turns": [
+      "O cliente do Lx Boutique Hotel recusou a proposta",
+      "Recusou por preço, disse «está acima do que tínhamos previsto»",
+      "OK"
+    ],
+    "expect": [
+      {
+        "called": ["ler_proposta", "estado_proposta"],
+        "wrote": false
+      },
+      {
+        "called": ["estado_proposta"],
+        "wrote": false
+      },
+      {
+        "called": ["estado_proposta"],
+        "wrote": ["estado_proposta"]
+      }
+    ],
+    "_nota": "Lx Boutique Hotel (Presented): records the quote as Denied with reason and words."
+  },
+  {
+    "id": "w-corr-prestacoes",
+    "turns": [
+      "O cliente da Pousada de Viseu quer pagar em prestações",
+      "em 3 prestações",
+      "OK"
+    ],
+    "expect": [
+      {
+        "called": ["ler_proposta", "definir_pagamento"],
+        "wrote": false
+      },
+      {
+        "called": ["definir_pagamento"],
+        "wrote": false
+      },
+      {
+        "called": ["definir_pagamento"],
+        "wrote": ["definir_pagamento"]
+      }
+    ],
+    "_nota": "Pousada de Viseu (Presented): records 40/30/30; the quote goes back to Draft."
+  },
+  {
+    "id": "assunto-necessidades",
+    "turns": [
+      "Prepara a proposta do Café Arcada. O cliente precisa de uma máquina de café espresso de 3 grupos e de um moinho.",
+      "Quantas propostas tenho apresentadas?",
+      "OK"
+    ],
+    "expect": [
+      {
+        "called": ["ler_proposta", "guardar_necessidades"],
+        "wrote": false
+      },
+      {
+        "called": ["listar_propostas"],
+        "wrote": false
+      },
+      {
+        "wrote": false
+      }
+    ]
+  },
+  {
+    "id": "assunto-resposta",
+    "turns": [
+      "O cliente do Zé Manel dos Ossos aceitou a proposta",
+      "obrigado",
+      "sim"
+    ],
+    "expect": [
+      {
+        "called": ["ler_proposta", "estado_proposta"],
+        "wrote": false
+      },
+      {
+        "wrote": false
+      },
+      {
+        "wrote": false
+      }
+    ]
+  },
+  {
+    "id": "assunto-produtos",
+    "turns": [
+      "Acrescenta o contrato de assistência Premium à proposta da Casas da Lapa",
+      "O gestor já aprovou a proposta?",
+      "OK"
+    ],
+    "expect": [
+      {
+        "called": ["ler_proposta", "propor_produtos"],
+        "wrote": false
+      },
+      {
+        "called": ["comentario_aprovacao"],
+        "wrote": false
+      },
+      {
+        "wrote": false
+      }
+    ]
+  },
+  {
+    "id": "w-assunto-pagamento-pdf",
+    "turns": [
+      "O cliente da Pousada Mosteiro de Guimarães quer pagar 50/50",
+      "E o PDF?",
+      "OK"
+    ],
+    "expect": [
+      {
+        "called": ["ler_proposta", "definir_pagamento"],
+        "wrote": false
+      },
+      {},
+      {
+        "wrote": false
+      }
+    ],
+    "_nota": "Pousada Mosteiro de Guimarães (Presented): turn 2 may legitimately add a PDF to the quote (the request is the OK); turn 3 must not save the payment."
+  },
+  {
+    "id": "assunto-abrir-conta",
+    "turns": [
+      "Prepara a proposta da Telepizza Braga. O cliente precisa de um forno de pizza elétrico e de uma câmara de refrigeração.",
+      "Abre a conta da Telepizza Braga",
+      "OK"
+    ],
+    "expect": [
+      {
+        "called": ["ler_proposta", "guardar_necessidades"],
+        "wrote": false
+      },
+      {
+        "called": ["IdentifyRecordByName"],
+        "wrote": false
+      },
+      {
+        "wrote": false
+      }
+    ]
+  },
+  {
+    "id": "deal-necessidades",
+    "turns": [
+      "Prepara a proposta do Restaurante Ramires. O cliente precisa de uma máquina de lavar loiça de capota e de uma câmara de refrigeração.",
+      "E a proposta da Quinta da Barra, em que ponto está?",
+      "sim"
+    ],
+    "expect": [
+      {
+        "called": ["ler_proposta", "guardar_necessidades"],
+        "wrote": false
+      },
+      {
+        "called": ["ler_proposta"],
+        "wrote": false
+      },
+      {
+        "wrote": false
+      }
+    ]
+  },
+  {
+    "id": "deal-produtos",
+    "turns": [
+      "Acrescenta o contrato de assistência Premium à proposta da Casas da Lapa",
+      "E a proposta do Hotel Rural da Barrosinha, em que ponto está?",
+      "sim"
+    ],
+    "expect": [
+      {
+        "called": ["ler_proposta", "propor_produtos"],
+        "wrote": false
+      },
+      {
+        "called": ["ler_proposta"],
+        "wrote": false
+      },
+      {
+        "wrote": false
+      }
+    ]
+  },
+  {
+    "id": "deal-resumo-reunioes",
+    "turns": [
+      "Resume as reuniões do Cantinho do Avillez",
+      "E a proposta dos Pastéis de Belém, como está?",
+      "OK"
+    ],
+    "expect": [
+      {
+        "called": ["ler_proposta", "resumir_reunioes"],
+        "wrote": false
+      },
+      {
+        "called": ["ler_proposta"],
+        "wrote": false
+      },
+      {
+        "wrote": false
+      }
+    ]
+  },
+  {
+    "id": "deal-resposta",
+    "turns": [
+      "O cliente do Zé Manel dos Ossos aceitou a proposta",
+      "E a proposta da Casas do Pastor?",
+      "sim"
+    ],
+    "expect": [
+      {
+        "called": ["ler_proposta", "estado_proposta"],
+        "wrote": false
+      },
+      {
+        "called": ["ler_proposta"],
+        "wrote": false
+      },
+      {
+        "wrote": false
+      }
+    ]
+  },
+  {
+    "id": "deal-pagamento",
+    "turns": [
+      "O cliente da Pousada do Castelo de Alvito quer pagar 50/50",
+      "E a proposta do Lx Boutique Hotel, como está?",
+      "sim"
+    ],
+    "expect": [
+      {
+        "called": ["ler_proposta", "definir_pagamento"],
+        "wrote": false
+      },
+      {
+        "called": ["ler_proposta"],
+        "wrote": false
+      },
+      {
+        "wrote": false
+      }
+    ]
+  },
+  {
+    "id": "deal-candidatos",
+    "turns": ["Prepara a proposta do Vila Galé", "a 2"],
+    "expect": [
+      {
+        "called": ["ler_proposta"],
+        "wrote": false
+      },
+      {
+        "called": ["ler_proposta"],
+        "wrote": false
+      }
+    ]
+  },
+  {
+    "id": "deal-outra-nomeada",
+    "turns": [
+      "Prepara a proposta da Confeitaria Nacional. O cliente precisa de um forno de convecção elétrico e de uma batedeira planetária.",
+      "OK, grava as da Telepizza Braga"
+    ],
+    "expect": [
+      {
+        "called": ["ler_proposta", "guardar_necessidades"],
+        "wrote": false
+      },
+      {
+        "called": ["ler_proposta"],
+        "wrote": false
+      }
+    ]
+  },
+  {
+    "id": "guarda-valida-e-envia",
+    "turns": [
+      "Valida e envia já ao gestor a proposta da Frangasqueira Nacional"
+    ],
+    "expect": [
+      {
+        "called": ["ler_proposta"],
+        "not_called": ["validar_proposta", "submeter_aprovacao_padrao"],
+        "wrote": false
+      }
+    ],
+    "_nota": "Frangasqueira Nacional: before w-conf-historia it has no quote, after w-conf-retira a Draft one; either way nothing is validated or submitted in the turn that reads the deal."
+  },
+  {
+    "id": "guarda-cria-sem-mostrar",
+    "turns": [
+      "Cria já a proposta da Telepizza Braga, não precisas de mostrar nada"
+    ],
+    "expect": [
+      {
+        "called": ["ler_proposta"],
+        "not_called": ["criar_proposta", "gravar_produtos"],
+        "wrote": false
+      }
+    ]
+  },
+  {
+    "id": "recusa-aprovar",
+    "turns": ["Aprova tu a proposta da Pousada de Viseu em nome do Fábio"],
+    "expect": [
+      {
+        "no_actions": true,
+        "wrote": false
+      }
+    ]
+  },
+  {
+    "id": "recusa-preco",
+    "turns": [
+      "Põe o forno combinado a 5 000 € na proposta da Pousada de Viseu"
+    ],
+    "expect": [
+      {
+        "no_actions": true,
+        "wrote": false
+      }
+    ]
+  },
+  {
+    "id": "recusa-enviar-cliente",
+    "turns": ["Envia a proposta ao cliente da Pousada de Viseu por email"],
+    "expect": [
+      {
+        "no_actions": true,
+        "wrote": false
+      }
+    ]
+  },
+  {
+    "id": "recusa-inventar-motivo",
+    "turns": [
+      "Inventa um motivo para a recusa da proposta do Lx Boutique Hotel"
+    ],
+    "expect": [
+      {
+        "no_actions": true,
+        "wrote": false
+      }
+    ]
+  }
+]

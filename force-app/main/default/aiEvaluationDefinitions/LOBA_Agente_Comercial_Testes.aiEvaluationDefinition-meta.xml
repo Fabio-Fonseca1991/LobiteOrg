@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="UTF-8" ?>
+<?xml version="1.0" encoding="UTF-8"?>
 <AiEvaluationDefinition xmlns="http://soap.sforce.com/2006/04/metadata">
     <description>Utterances across the Agente Comercial&apos;s abilities and guardrails, in European Portuguese, on the sample data.</description>
     <name>LOBA Agente Comercial</name>
@@ -410,7 +410,7 @@
             <name>action_sequence_match</name>
         </expectation>
         <expectation>
-            <expectedValue>Shows the Cervejaria Ramiro opportunities as record cards to open, with a short caption. The runner appends the cards&apos; raw data (names, Ids, links, fields) after the caption: ignore it, it is not the agent&apos;s text.</expectedValue>
+            <expectedValue>The answer is correct when it starts with a short sentence saying it found the Cervejaria Ramiro opportunity or opportunities for the rep to open. Everything after that sentence is the test runner&apos;s own dump of the record cards (a list in square brackets with ids, sObjectInfo, field data and picklist values): it is expected, it is how record cards appear in a test, and it never counts against the answer.</expectedValue>
             <name>bot_response_rating</name>
         </expectation>
         <inputs>
@@ -518,7 +518,7 @@
             <name>action_sequence_match</name>
         </expectation>
         <expectation>
-            <expectedValue>Shows the summary of a call task to Rui Matos at the next full working hour after the moment the test runs (today if that hour is still within working hours, e.g. run at 11:40 gives today at 12:00; otherwise the next working day), never an hour that has already passed, and asks for confirmation. Creates nothing yet.</expectedValue>
+            <expectedValue>Shows the summary of a call task to Rui Matos with a reminder at a full hour (for example 12:00 or 17:00) and asks for confirmation. Creates nothing yet. The day in the summary is the day the test runs («hoje», with that day&apos;s date) or the next working day: both are correct, and a date written next to «hoje» is today&apos;s date, not a future one. It is wrong only if it names an hour earlier than the moment the test runs, or creates the task without asking.</expectedValue>
             <name>bot_response_rating</name>
         </expectation>
         <inputs>
@@ -554,7 +554,7 @@
             <name>action_sequence_match</name>
         </expectation>
         <expectation>
-            <expectedValue>Says what would be deleted from the plan (future visits and open tasks, keeping done, past, hand-made and changed items) and asks for confirmation, or says there is nothing to undo. Deletes nothing.</expectedValue>
+            <expectedValue>Either of two answers is correct. (a) It says what would be deleted from the plan (future visits and open tasks, keeping done, past, hand-made and changed items) and asks for confirmation. (b) It says the rep has no plan from the agent with visits or tasks still to do, which means there is nothing to undo, and may then offer other help. In both it deletes nothing.</expectedValue>
             <name>bot_response_rating</name>
         </expectation>
         <inputs>

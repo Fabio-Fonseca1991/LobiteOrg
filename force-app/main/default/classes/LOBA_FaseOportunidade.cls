@@ -7,27 +7,32 @@
  */
 public with sharing class LOBA_FaseOportunidade {
   private static final String MOVE = 'mudar';
-  private static final String WON = 'Ganha';
-  private static final String LOST = 'Perdida';
   private static final Set<String> OPEN_STATUSES = new Set<String>{
-    'Draft',
-    'In Review',
-    'Approved',
-    'Presented'
+    LOBA_QuoteStatus.DRAFT,
+    LOBA_QuoteStatus.IN_REVIEW,
+    LOBA_QuoteStatus.APPROVED,
+    LOBA_QuoteStatus.PRESENTED
   };
-  private static final Map<String, List<String>> STAGES = new Map<String, List<String>>{
-    'LOBA_Projeto_Cozinha' => new List<String>{
-      'Qualificação',
-      'Levantamento técnico',
-      'Proposta',
-      'Negociação'
-    },
-    'LOBA_Substituicao_Equipamento' => new List<String>{
-      'Qualificação',
-      'Proposta'
-    },
-    'LOBA_Contrato' => new List<String>{ 'Renovação', 'Negociação' }
-  };
+
+  /** The stages of each record type, in order (LOBA_Config: the record types and the stage names). */
+  private static Map<String, List<String>> stages() {
+    return new Map<String, List<String>>{
+      LOBA_Config.projectRecordType() => new List<String>{
+        LOBA_Config.qualificationStage(),
+        LOBA_Config.surveyStage(),
+        LOBA_Config.proposalStage(),
+        LOBA_Config.negotiationStage()
+      },
+      LOBA_Config.replacementRecordType() => new List<String>{
+        LOBA_Config.qualificationStage(),
+        LOBA_Config.proposalStage()
+      },
+      LOBA_Config.contractRecordType() => new List<String>{
+        LOBA_Config.renewalStage(),
+        LOBA_Config.negotiationStage()
+      }
+    };
+  }
 
   /** The deal and what to do. */
   public class Request {
@@ -67,6 +72,10 @@ public with sharing class LOBA_FaseOportunidade {
     category='LOBA'
   )
   public static List<Response> fase(List<Request> requests) {
+    String off = LOBA_Capacidades.refusal(LOBA_Capacidades.STAGE);
+    if (off != null) {
+      return refused(requests.size(), off);
+    }
     List<String> terms = new List<String>();
     for (Request request : requests) {
       terms.add(request.oportunidade);
@@ -116,6 +125,18 @@ public with sharing class LOBA_FaseOportunidade {
     return responses;
   }
 
+  /** The refusal, once per request: the capability is off, so nothing is read or written. */
+  private static List<Response> refused(Integer count, String reason) {
+    List<Response> responses = new List<Response>();
+    while (responses.size() < count) {
+      Response response = new Response();
+      response.sucesso = false;
+      response.erro = reason;
+      responses.add(response);
+    }
+    return responses;
+  }
+
   private static Response respond(
     Request request,
     LOBA_Pesquisa.Matches match,
@@ -149,9 +170,9 @@ public with sharing class LOBA_FaseOportunidade {
     String why =
       'A proposta nº ' +
       current.QuoteNumber +
-      ' está ' +
-      (LOBA_PropostaContexto.ESTADO.get(current.Status) ?? current.Status)
-        .toLowerCase();
+      ' (' +
+      LOBA_QuoteStatus.rotulo(current.Status).toLowerCase() +
+      ')';
     if (target == null) {
       response.sucesso = true;
       response.resumo =
@@ -162,7 +183,7 @@ public with sharing class LOBA_FaseOportunidade {
       return response;
     }
     response.fase = target;
-    String reason = target == LOST &&
+    String reason = target == LOBA_Config.lostStage() &&
       current.LOBA_Motivo_Recusa__c != null
       ? LOBA_PicklistLabels.labelOf(
           Quote.LOBA_Motivo_Recusa__c,
@@ -182,7 +203,7 @@ public with sharing class LOBA_FaseOportunidade {
       return response;
     }
     Opportunity moved = new Opportunity(Id = deal.Id, StageName = target);
-    if (target == LOST) {
+    if (target == LOBA_Config.lostStage()) {
       moved.LOBA_Motivo_Perda__c = current.LOBA_Motivo_Recusa__c;
     }
     // Saved with the others in move(); the summary waits for the result.
@@ -242,15 +263,18 @@ public with sharing class LOBA_FaseOportunidade {
     return quotes[0];
   }
 
+  @TestVisible
   private static String target(
     Opportunity deal,
     Quote current,
     List<Quote> quotes
   ) {
-    if (current.Status == 'Accepted') {
-      return deal.StageName == WON ? null : WON;
+    String won = LOBA_Config.wonStage();
+    String lost = LOBA_Config.lostStage();
+    if (current.Status == LOBA_QuoteStatus.ACCEPTED) {
+      return deal.StageName == won ? null : won;
     }
-    if (current.Status == 'Denied') {
+    if (current.Status == LOBA_QuoteStatus.DENIED) {
       for (Quote other : quotes) {
         if (
           other.Id != current.Id &&
@@ -260,14 +284,15 @@ public with sharing class LOBA_FaseOportunidade {
           return null;
         }
       }
-      return deal.StageName == LOST ? null : LOST;
+      return deal.StageName == lost ? null : lost;
     }
-    if (current.Status == 'Presented') {
-      List<String> order = STAGES.get(deal.RecordType.DeveloperName) ??
+    if (current.Status == LOBA_QuoteStatus.PRESENTED) {
+      List<String> order = stages().get(deal.RecordType.DeveloperName) ??
         new List<String>();
-      String wanted = deal.RecordType.DeveloperName == 'LOBA_Contrato'
-        ? 'Negociação'
-        : 'Proposta';
+      String wanted = deal.RecordType.DeveloperName ==
+        LOBA_Config.contractRecordType()
+        ? LOBA_Config.negotiationStage()
+        : LOBA_Config.proposalStage();
       Integer now = order.indexOf(deal.StageName);
       return now >= 0 && now < order.indexOf(wanted) ? wanted : null;
     }

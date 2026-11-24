@@ -108,6 +108,22 @@ private class LOBA_ListarOportunidadesTest {
   }
 
   @IsTest
+  static void shouldPutNearestFirst_WhenAskedForTheMostUrgent() {
+    LOBA_ListarOportunidades.Response response = listDeals(
+      'todas',
+      'urgência',
+      null
+    );
+
+    Assert.isNull(response.erro, 'Urgency is an order: ' + response.erro);
+    Assert.isTrue(
+      response.lista.split('\n')[1]
+        .startsWith('1. ' + LOBA_TestDataFactory.OPP_CONTROLO + ' · '),
+      response.lista
+    );
+  }
+
+  @IsTest
   static void shouldKeepDealsClosingThisQuarter_WhenAskedForTheQuarter() {
     Date quarterEnd = LOBA_ListarOportunidades.periodEnd(
       LOBA_ListarOportunidades.PERIOD_QUARTER,

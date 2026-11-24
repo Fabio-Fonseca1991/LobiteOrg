@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>LOBA_Estado_Credito__c</fullName>
+    <description
+  >Conta corrente · fórmula sobre a entidade legal (a conta-mãe quando existe), com os limites de LOBA_Regra_Proposta__mdt.Padrao: Bloqueado, Atenção ou OK; vazio sem dados. O Apex calcula o mesmo em LOBA_ContaCorrente.</description>
+    <externalId>false</externalId>
+    <formula
+  >IF(ISBLANK(ParentId),
+IF(ISBLANK(LOBA_Saldo_Atualizado_Em__c), "",
+  IF(OR(BLANKVALUE(LOBA_Dias_Atraso_Max__c, 0) &gt; $CustomMetadata.LOBA_Regra_Proposta__mdt.Padrao.LOBA_Credito_Dias_Bloqueio__c,
+        AND(NOT(ISBLANK(LOBA_Limite_Credito__c)), BLANKVALUE(LOBA_Saldo_Aberto__c, 0) &gt; LOBA_Limite_Credito__c)), "Bloqueado",
+    IF(OR(BLANKVALUE(LOBA_Valor_Vencido__c, 0) &gt; 0,
+          BLANKVALUE(LOBA_Dias_Atraso_Max__c, 0) &gt; $CustomMetadata.LOBA_Regra_Proposta__mdt.Padrao.LOBA_Credito_Dias_Atencao__c), "Atenção", "OK"))),
+IF(ISBLANK(Parent.LOBA_Saldo_Atualizado_Em__c), "",
+  IF(OR(BLANKVALUE(Parent.LOBA_Dias_Atraso_Max__c, 0) &gt; $CustomMetadata.LOBA_Regra_Proposta__mdt.Padrao.LOBA_Credito_Dias_Bloqueio__c,
+        AND(NOT(ISBLANK(Parent.LOBA_Limite_Credito__c)), BLANKVALUE(Parent.LOBA_Saldo_Aberto__c, 0) &gt; Parent.LOBA_Limite_Credito__c)), "Bloqueado",
+    IF(OR(BLANKVALUE(Parent.LOBA_Valor_Vencido__c, 0) &gt; 0,
+          BLANKVALUE(Parent.LOBA_Dias_Atraso_Max__c, 0) &gt; $CustomMetadata.LOBA_Regra_Proposta__mdt.Padrao.LOBA_Credito_Dias_Atencao__c), "Atenção", "OK"))))</formula>
+    <formulaTreatBlanksAs>BlankAsBlank</formulaTreatBlanksAs>
+    <inlineHelpText
+  >OK, Atenção (há valores vencidos) ou Bloqueado (atraso longo ou saldo acima do limite). Vazio: sem dados.</inlineHelpText>
+    <label>Estado de crédito</label>
+    <trackFeedHistory>false</trackFeedHistory>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Text</type>
+    <unique>false</unique>
+</CustomField>

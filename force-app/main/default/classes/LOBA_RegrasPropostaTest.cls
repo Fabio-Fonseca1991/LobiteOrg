@@ -27,4 +27,20 @@ private class LOBA_RegrasPropostaTest {
     Assert.areEqual(30, limits.validadeDias, 'Valid 30 days');
     Assert.areEqual(90, limits.avisoKwPct, 'Power warning at 90 %');
   }
+
+  @IsTest
+  static void shouldReadThePaymentAndCreditLimits() {
+    LOBA_RegrasProposta.Limites limits = LOBA_RegrasProposta.get();
+
+    Assert.areEqual('P30_70', limits.pagamentoPadrao, 'Standard: 30/70');
+    Assert.areEqual('P100', limits.pagamentoPequeno, 'Small quotes: 100 %');
+    Assert.areEqual(
+      5000,
+      limits.pagamentoLimitePequeno,
+      'Small is under 5 000 €'
+    );
+    Assert.areEqual(60, limits.prazoDiasAprovacao, 'Manager from 60 days');
+    Assert.areEqual(30, limits.creditoDiasAtencao, 'Atenção above 30 days');
+    Assert.areEqual(90, limits.creditoDiasBloqueio, 'Bloqueado above 90 days');
+  }
 }

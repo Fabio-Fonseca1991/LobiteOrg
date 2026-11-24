@@ -9,7 +9,7 @@
  */
 public without sharing class LOBA_ResumoPropostas {
   public static final Integer MAX_LINES = 10;
-  private static final String STATUS_DENIED = 'Denied';
+  private static final String STATUS_DENIED = LOBA_QuoteStatus.DENIED;
 
   /**
    * Recomputes the summaries of these deals and their establishments.

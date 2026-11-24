@@ -6,11 +6,16 @@
  * (LOBA_QuoteHandler: the quote went back to Draft) is named as such, followed by what the quote needs now. Read-only.
  */
 public with sharing class LOBA_ComentarioAprovacao {
-  private static final Map<String, String> DECISION = new Map<String, String>{
-    'Approved' => 'Aprovada',
-    'Rejected' => 'Rejeitada',
-    'Removed' => 'Retirada'
-  };
+  /** The manager's decisions as the history words them: an approved quote is said in the word of its status. */
+  private static Map<String, String> DECISION {
+    get {
+      return new Map<String, String>{
+        'Approved' => LOBA_QuoteStatus.rotulo(LOBA_QuoteStatus.APPROVED),
+        'Rejected' => 'Rejeitada',
+        'Removed' => 'Retirada'
+      };
+    }
+  }
 
   /** The quote. */
   public class Request {
@@ -46,6 +51,10 @@ public with sharing class LOBA_ComentarioAprovacao {
     category='LOBA'
   )
   public static List<Response> ler(List<Request> requests) {
+    String off = LOBA_Capacidades.refusal(LOBA_Capacidades.APPROVAL);
+    if (off != null) {
+      return refused(requests.size(), off);
+    }
     List<String> terms = new List<String>();
     for (Request request : requests) {
       terms.add(request.proposta);
@@ -77,12 +86,25 @@ public with sharing class LOBA_ComentarioAprovacao {
     return responses;
   }
 
+  /** The refusal, once per request: the capability is off, so nothing is read or written. */
+  private static List<Response> refused(Integer count, String reason) {
+    List<Response> responses = new List<Response>();
+    while (responses.size() < count) {
+      Response response = new Response();
+      response.sucesso = false;
+      response.erro = reason;
+      responses.add(response);
+    }
+    return responses;
+  }
+
   /** Each quote's latest approval, with its steps, in one query. */
   private static Map<Id, ProcessInstance> latestProcesses(Set<Id> quoteIds) {
     Map<Id, ProcessInstance> latest = new Map<Id, ProcessInstance>();
     if (quoteIds.isEmpty()) {
       return latest;
     }
+    // User mode: the rep reads the approval history of his own quotes with his own access, never more.
     for (ProcessInstance process : [
       SELECT
         Id,
@@ -96,6 +118,7 @@ public with sharing class LOBA_ComentarioAprovacao {
         )
       FROM ProcessInstance
       WHERE TargetObjectId IN :quoteIds
+      WITH USER_MODE
       ORDER BY CreatedDate DESC
     ]) {
       if (!latest.containsKey(process.TargetObjectId)) {
@@ -141,7 +164,7 @@ public with sharing class LOBA_ComentarioAprovacao {
   private static String withoutHistory(Quote q) {
     String quote = 'a proposta nº ' + q.QuoteNumber;
     if (q.LOBA_Aprovada__c == true) {
-      return 'Aprovada' +
+      return LOBA_QuoteStatus.rotulo(LOBA_QuoteStatus.APPROVED) +
         (q.LOBA_Aprovada_Em__c == null
           ? ''
           : ' a ' +

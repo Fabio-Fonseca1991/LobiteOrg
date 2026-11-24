@@ -10,6 +10,70 @@ private class LOBA_PropostaContextoTest {
   }
 
   @IsTest
+  static void shouldShowTheBalanceAndThePlanOfAProposal() {
+    Opportunity deal = [
+      SELECT Id
+      FROM Opportunity
+      WHERE Name = :LOBA_TestDataPropostas.OPP_RURAL
+    ];
+    PricebookEntry entry = [
+      SELECT Id, Pricebook2Id, UnitPrice
+      FROM PricebookEntry
+      WHERE Pricebook2Id = :Test.getStandardPricebookId()
+      LIMIT 1
+    ];
+    Quote withPlan = new Quote(
+      Name = 'Com plano',
+      OpportunityId = deal.Id,
+      Status = 'Draft',
+      Pricebook2Id = entry.Pricebook2Id
+    );
+    insert withPlan;
+    insert new QuoteLineItem(
+      QuoteId = withPlan.Id,
+      PricebookEntryId = entry.Id,
+      Quantity = 1,
+      UnitPrice = entry.UnitPrice
+    );
+
+    String text = LOBA_PropostaContexto.text(
+      LOBA_PropostaContexto.build(deal.Id, Date.today())
+    );
+
+    Assert.isTrue(
+      text.contains('\nCONTA CORRENTE sem dados de conta corrente\n'),
+      text
+    );
+    Assert.isTrue(text.contains(' · pagamento: Condição: '), text);
+    Assert.isTrue(text.contains(' | 1.ª '), 'The plan in one line: ' + text);
+  }
+
+  @IsTest
+  static void shouldCalculateThePlan_WhenTheQuoteStoresNone() {
+    Account client = new Account(Name = 'Cliente');
+    Quote presented = (Quote) JSON.deserialize(
+      '{"attributes":{"type":"Quote"},"TotalPrice":17800,"Status":"Presented","LOBA_Substituida__c":false}',
+      Quote.class
+    );
+    Quote denied = (Quote) JSON.deserialize(
+      '{"attributes":{"type":"Quote"},"TotalPrice":17800,"Status":"Denied","LOBA_Substituida__c":false}',
+      Quote.class
+    );
+
+    Assert.areEqual(
+      'pagamento: Condição: 30/70 (por omissão) · a 30 dias da data da fatura (valores com IVA a 23 %)' +
+        ' | 1.ª 30 % na adjudicação: 6 568,20 €' +
+        ' | 2.ª 70 % após a instalação e o arranque: 15 325,80 €',
+      LOBA_PropostaContexto.planPart(presented, client),
+      'A quote loaded before the plan existed'
+    );
+    Assert.isNull(
+      LOBA_PropostaContexto.planPart(denied, client),
+      'A denied quote has no plan to talk about'
+    );
+  }
+
+  @IsTest
   static void shouldSayWhetherADraftIsValidated_AndNeedsApproval() {
     Opportunity deal = [
       SELECT Id

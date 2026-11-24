@@ -207,6 +207,54 @@ private class LOBA_ResumoContaTest {
   }
 
   /** Hotel Teste joins Entidade Teste (a national chain that buys centrally) and closes in January, busiest in August. */
+  @IsTest
+  static void shouldSayNoBalanceData_InTheAccountSummary() {
+    LOBA_RiskRules.recordsOverride = LOBA_RiskTestData.riskRules();
+
+    String summary = ask(HOTEL).resumo;
+
+    Assert.isTrue(
+      summary.contains('\nCONTA CORRENTE sem dados de conta corrente\n'),
+      summary
+    );
+  }
+
+  @IsTest
+  static void shouldLeaveOutTheBalanceLine_WhenTheOrganisationHasNoCurrentAccount() {
+    LOBA_RiskRules.recordsOverride = LOBA_RiskTestData.riskRules();
+    LOBA_Config.setSwitch(LOBA_Capacidades.CURRENT_ACCOUNT, false);
+
+    String summary = ask(HOTEL).resumo;
+
+    Assert.isFalse(summary.contains('CONTA CORRENTE'), summary);
+    Assert.isTrue(summary.contains('\nREFERÊNCIA REGIONAL '), summary);
+  }
+
+  @IsTest
+  static void shouldShowTheOverdueAmount_InTheAccountSummary() {
+    LOBA_RiskRules.recordsOverride = LOBA_RiskTestData.riskRules();
+    update new Account(
+      Id = [SELECT Id FROM Account WHERE Name = :HOTEL]
+      .Id,
+      LOBA_Limite_Credito__c = 20000,
+      LOBA_Saldo_Aberto__c = 3200,
+      LOBA_Valor_Vencido__c = 3200,
+      LOBA_Dias_Atraso_Max__c = 75,
+      LOBA_Saldo_Atualizado_Em__c = Datetime.now()
+    );
+
+    String summary = ask(HOTEL).resumo;
+
+    Assert.isTrue(
+      summary.contains(
+        '\nCONTA CORRENTE ' +
+          HOTEL +
+          ': 3 200 € vencidos há 75 dias (Atenção) · saldo 3 200 € · crédito disponível 16 800 € de 20 000 €\n'
+      ),
+      summary
+    );
+  }
+
   private static void joinTheGroup() {
     Account entity = [SELECT Id FROM Account WHERE Name = :ENTITY];
     entity.LOBA_Gestao__c = 'Cadeia nacional';

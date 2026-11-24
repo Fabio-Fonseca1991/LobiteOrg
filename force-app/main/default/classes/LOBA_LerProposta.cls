@@ -69,10 +69,66 @@ public with sharing class LOBA_LerProposta {
     )
     public String etapa;
     @InvocableVariable(
+      label='Código da etapa'
+      description='O código neutro da etapa da proposta (1 a 7, 8A aceite, 8R recusada), que não muda com o texto da etapa; o agente compara-o em vez do texto'
+    )
+    public String etapaCodigo = '';
+    @InvocableVariable(
       label='Oportunidade'
       description='A oportunidade, que o painel mostra como cartão'
     )
     public Opportunity registo;
+    @InvocableVariable(
+      label='Capacidades'
+      description='As partes do processo de proposta que esta organização usa, separadas por «;». Uma que falte na lista está desligada e as ações dela recusam. Vem também quando a leitura falha'
+    )
+    public String capacidades = LOBA_Capacidades.active();
+    // One yes/no per capability that owns tools: Agent Script compares values, it cannot search the list above.
+    @InvocableVariable(
+      label='Usa necessidades'
+      description='Se esta organização confirma as necessidades antes dos produtos'
+    )
+    public Boolean usaNecessidades = LOBA_Capacidades.isOn(
+      LOBA_Capacidades.NEEDS
+    );
+    @InvocableVariable(
+      label='Usa produtos'
+      description='Se esta organização propõe e grava os produtos da proposta'
+    )
+    public Boolean usaProdutos = LOBA_Capacidades.isOn(
+      LOBA_Capacidades.PRODUCTS
+    );
+    @InvocableVariable(
+      label='Usa plano de pagamento'
+      description='Se esta organização define as condições de pagamento na proposta'
+    )
+    public Boolean usaPagamento = LOBA_Capacidades.isOn(
+      LOBA_Capacidades.PAYMENT
+    );
+    @InvocableVariable(
+      label='Usa aprovação'
+      description='Se esta organização envia propostas para aprovação do gestor'
+    )
+    public Boolean usaAprovacao = LOBA_Capacidades.isOn(
+      LOBA_Capacidades.APPROVAL
+    );
+    @InvocableVariable(
+      label='Usa PDF'
+      description='Se esta organização gera o PDF da proposta'
+    )
+    public Boolean usaPdf = LOBA_Capacidades.isOn(LOBA_Capacidades.PDF);
+    @InvocableVariable(
+      label='Usa resumo das reuniões'
+      description='Se esta organização grava o resumo das reuniões na oportunidade'
+    )
+    public Boolean usaResumoReunioes = LOBA_Capacidades.isOn(
+      LOBA_Capacidades.MEETINGS
+    );
+    @InvocableVariable(
+      label='Usa fase da oportunidade'
+      description='Se esta organização acompanha a fase da oportunidade com a proposta'
+    )
+    public Boolean usaFase = LOBA_Capacidades.isOn(LOBA_Capacidades.STAGE);
   }
 
   /**
@@ -223,7 +279,8 @@ public with sharing class LOBA_LerProposta {
     response.opportunityId = c.deal.Id;
     response.oportunidadeId = c.deal.Id;
     response.oportunidadeNome = c.deal.Name;
-    response.etapa = c.deal.LOBA_Etapa_Proposta__c;
+    response.etapaCodigo = LOBA_PropostaContexto.etapaCodigo(c.deal);
+    response.etapa = LOBA_EtapaProposta.label(response.etapaCodigo);
     response.contexto = LOBA_PropostaContexto.text(c);
     response.registo = c.deal;
     Quote current = LOBA_PropostaPesquisa.find(String.valueOf(c.deal.Id))

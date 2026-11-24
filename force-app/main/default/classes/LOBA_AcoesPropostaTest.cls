@@ -28,18 +28,16 @@ private class LOBA_AcoesPropostaTest {
     Assert.isFalse(small.precisaAprovacao, '17 800 €');
     Assert.isTrue(small.resumo.contains('podes apresentá-la'), small.resumo);
     Assert.isTrue(
-      small.resumo.contains(
-        'está em ' + LOBA_PropostaContexto.ESTADO.get('Approved')
-      ),
+      small.resumo.contains('está ' + LOBA_QuoteStatus.rotulo('Approved')),
       'Under the limits validating approves it, as the path then shows: ' +
       small.resumo
     );
     Assert.isTrue(big.precisaAprovacao, '53 400 €');
     Assert.isTrue(
-      big.resumo.endsWith(
-        'Precisa de aprovação do teu gestor antes de a apresentares.'
-      ),
-      'Says it, without asking what only the agent or the button does: ' +
+      big.resumo.contains(
+        'Precisa de aprovação do teu gestor antes de a apresentares.\nPagamento: '
+      ) && !big.resumo.contains('?'),
+      'Says it, then the payment plan, without asking what only the agent or the button does: ' +
       big.resumo
     );
     Assert.isTrue(read(bigQuote.Id).LOBA_Validada__c, 'Validated by the rep');
@@ -92,6 +90,23 @@ private class LOBA_AcoesPropostaTest {
       LOBA_ValidarProposta.ERROR_NOT_DRAFT,
       validate(presented.Id).erro,
       'Presented'
+    );
+  }
+
+  @IsTest
+  static void shouldEndTheValidationWithThePaymentPlan() {
+    User rep = rep(true);
+    LOBA_ValidarProposta.Response validated;
+    System.runAs(rep) {
+      validated = validate(newQuote(1).QuoteNumber);
+    }
+
+    Assert.isTrue(validated.sucesso, 'Erro: ' + validated.erro);
+    Assert.isTrue(
+      validated.resumo.contains(
+        '\nPagamento: Condição: 30/70 (por omissão) · a 30 dias da data da fatura'
+      ),
+      validated.resumo
     );
   }
 
@@ -478,6 +493,51 @@ private class LOBA_AcoesPropostaTest {
     );
     Assert.isTrue(recorded.sucesso, 'Erro: ' + recorded.erro);
     Assert.areEqual('8 · Recusada', recorded.etapa, 'The step it moves to');
+    Assert.areEqual('8R', recorded.etapaCodigo, 'And its neutral code');
+  }
+
+  @IsTest
+  static void shouldGiveTheStepTextAndCode_WhenPresentingAndAccepting() {
+    Quote small = newQuote(1);
+    update new Quote(Id = small.Id, LOBA_Validada__c = true);
+
+    LOBA_EstadoProposta.Response presented = state(
+      small.Id,
+      'apresentada',
+      null,
+      null
+    );
+    LOBA_EstadoProposta.Response accepted = state(
+      small.Id,
+      'aceitou',
+      null,
+      null
+    );
+
+    Assert.isTrue(presented.sucesso, 'Erro: ' + presented.erro);
+    Assert.areEqual('7 · Apresentada', presented.etapa, 'Presented text');
+    Assert.areEqual('7', presented.etapaCodigo, 'Presented code');
+    Assert.isTrue(accepted.sucesso, 'Erro: ' + accepted.erro);
+    Assert.areEqual('8 · Aceite', accepted.etapa, 'Accepted text');
+    Assert.areEqual('8A', accepted.etapaCodigo, 'Accepted code');
+  }
+
+  @IsTest
+  static void shouldReadTheStepText_FromConfiguration_AndKeepTheCode() {
+    LOBA_Config.setText('Passo_Proposta_7', 'Enviada ao cliente');
+    Quote small = newQuote(1);
+    update new Quote(Id = small.Id, LOBA_Validada__c = true);
+
+    LOBA_EstadoProposta.Response presented = state(
+      small.Id,
+      'apresentada',
+      null,
+      null
+    );
+
+    Assert.isTrue(presented.sucesso, 'Erro: ' + presented.erro);
+    Assert.areEqual('Enviada ao cliente', presented.etapa, 'Configured text');
+    Assert.areEqual('7', presented.etapaCodigo, 'The code does not change');
   }
 
   @IsTest

@@ -16,7 +16,7 @@
  * @example
  * String role = LOBA_Config.decisionMakerRole();
  * Integer days = LOBA_Config.integerOf('Emails_Janela_Dias', 30);
- * if (!LOBA_Config.isOn('Emails')) { ... }
+ * if (!LOBA_Config.isOn(LOBA_Capacidades.PDF)) { ... }
  */
 public with sharing class LOBA_Config {
   /** Contact role of the person who decides a deal. */
@@ -43,6 +43,36 @@ public with sharing class LOBA_Config {
   public static final String NEGOTIATION_STAGE = 'Etapa_Negociacao';
   /** Stage of a contract renewal. */
   public static final String RENEWAL_STAGE = 'Etapa_Renovacao';
+  /** Stage of a deal won. */
+  public static final String WON_STAGE = 'Etapa_Ganha';
+  /** Stage of a deal lost. */
+  public static final String LOST_STAGE = 'Etapa_Perdida';
+  /** Words (word=Status pairs) that name the answer the client gave a quote; the status word itself is always understood. */
+  public static final String ANSWER_WORDS = 'Palavras_Estado_Proposta';
+  /** The refusal reasons (Quote.LOBA_Motivo_Recusa__c values) the rep's words are read into, in the order they are tried. */
+  public static final String REFUSAL_REASONS = 'Motivos_Recusa';
+  /** Prefix of the key that holds the words of one refusal reason (Palavras_Motivo_<reason>, spaces as _). */
+  public static final String REASON_WORDS_PREFIX = 'Palavras_Motivo_';
+  /** Words (word=Status pairs) found inside a request to list proposals that name a status. */
+  public static final String STATUS_FILTER_WORDS = 'Palavras_Filtro_Estado';
+  /** Words that ask for every proposal. */
+  public static final String ALL_PROPOSALS_WORDS = 'Palavras_Todas_Propostas';
+  /** How many proposals a list shows when the rep doesn't say. */
+  public static final String LIST_LIMIT = 'Limite_Lista_Propostas';
+  /** The most proposals a list shows. */
+  public static final String LIST_MAX = 'Limite_Maximo_Lista_Propostas';
+  /** Number words (word=number pairs) the rep says a percentage in. */
+  public static final String NUMBER_WORDS = 'Numeros_Por_Extenso';
+  /** The word that follows a percentage said in words («oito por cento»). */
+  public static final String PERCENT_WORD = 'Palavra_Por_Cento';
+  /** The payment terms in days a quote may have, separated by ";" (the validation rule on Quote repeats them). */
+  public static final String PAYMENT_TERMS = 'Prazos_Pagamento_Dias';
+  /** The payment term in days a quote has when nobody says one (a number; Lobite: 30). */
+  public static final String DEFAULT_PAYMENT_TERM = 'Prazo_Pagamento_Por_Omissao';
+  /** The word that says «pay now» (term 0). */
+  public static final String CASH_WORD = 'Palavra_Pronto_Pagamento';
+  /** The word that follows the number of days of a payment term («60 dias»). */
+  public static final String DAYS_WORD = 'Palavra_Dias';
   /** Opportunity field that holds a deal's value. */
   public static final String VALUE_FIELD = 'Campo_Valor';
   /** Opportunity record types (DeveloperName) the agents work with. */
@@ -61,6 +91,10 @@ public with sharing class LOBA_Config {
   public static final String GROUP_RECORD_TYPE = 'Tipo_Conta_Grupo';
 
   private static final String SEPARATOR = ';';
+  /** A long value continues in <key>_2 … <key>_9. */
+  private static final Integer MAX_PARTS = 9;
+  private static final String ACCENTED = 'áàâãäéèêíìóòôõöúùüç';
+  private static final String UNACCENTED = 'aaaaaeeeiiooooouuuc';
 
   /** Replaces the Custom Metadata records in tests, which can't insert them. */
   @TestVisible
@@ -86,13 +120,14 @@ public with sharing class LOBA_Config {
   }
 
   /**
-   * A list of words, in the order written.
-   * @param key The record's DeveloperName
+   * A list of values, in the order written. The configured list REPLACES the default one: use it for lists of values
+   * (stages, record types, terms), and wordsOf for the words the rep says.
+   * @param key The record's DeveloperName; a long list continues in <key>_2, <key>_3 … (read in order)
    * @param fallback Lobite's values, used when the record is missing or blank
    * @return The configured values, trimmed and without blanks, or the fallback
    */
   public static List<String> listOf(String key, List<String> fallback) {
-    String raw = textOf(key, null);
+    String raw = joined(key);
     if (raw == null) {
       return new List<String>(fallback);
     }
@@ -103,6 +138,31 @@ public with sharing class LOBA_Config {
       }
     }
     return values.isEmpty() ? new List<String>(fallback) : values;
+  }
+
+  /**
+   * The words the rep says for something: the defaults plus the configured words; one that starts with "-" takes that
+   * word away («-caro»). A word already there (case and accents ignored) is not repeated. Continues in <key>_2 …
+   * @return A new list: the defaults in their order, then the added words in the order written
+   */
+  public static List<String> wordsOf(String key, List<String> fallback) {
+    List<String> words = new List<String>(fallback);
+    String raw = joined(key);
+    if (raw == null) {
+      return words;
+    }
+    for (String part : raw.split(SEPARATOR)) {
+      String word = part.trim();
+      if (String.isBlank(word)) {
+        continue;
+      }
+      if (word.startsWith('-')) {
+        removeFolded(words, word.substring(1));
+      } else if (indexOfFolded(words, word) < 0) {
+        words.add(word);
+      }
+    }
+    return words;
   }
 
   /**
@@ -266,6 +326,119 @@ public with sharing class LOBA_Config {
     return textOf(RENEWAL_STAGE, 'Renovação');
   }
 
+  /** The payment term in days a quote has when nobody says one (Lobite: 30). */
+  public static Integer defaultPaymentTerm() {
+    return integerOf(DEFAULT_PAYMENT_TERM, 30);
+  }
+
+  /** Stage of a deal won (Lobite: Ganha). */
+  public static String wonStage() {
+    return textOf(WON_STAGE, 'Ganha');
+  }
+
+  /** Stage of a deal lost (Lobite: Perdida). */
+  public static String lostStage() {
+    return textOf(LOST_STAGE, 'Perdida');
+  }
+
+  /**
+   * Words that mean something: "word=meaning" pairs separated by ";" (e.g. "oito=8;dez=10"), applied to the defaults:
+   * a pair adds a word or overrides the default one (case and accents ignored); "word=" takes it away; a pair without
+   * "=" or a word is dropped. Continues in <key>_2 …
+   * @return A new map: the defaults with the configured pairs applied
+   */
+  public static Map<String, String> mapOf(
+    String key,
+    Map<String, String> fallback
+  ) {
+    Map<String, String> pairs = new Map<String, String>(fallback);
+    String raw = joined(key);
+    if (raw == null) {
+      return pairs;
+    }
+    for (String part : raw.split(SEPARATOR)) {
+      Integer at = part.indexOf('=');
+      if (at < 1 || String.isBlank(part.left(at))) {
+        continue;
+      }
+      String word = part.left(at).trim();
+      String meaning = part.substring(at + 1).trim();
+      for (String known : new List<String>(pairs.keySet())) {
+        if (fold(known) == fold(word)) {
+          pairs.remove(known);
+        }
+      }
+      if (String.isNotBlank(meaning)) {
+        pairs.put(word, meaning);
+      }
+    }
+    return pairs;
+  }
+
+  /** A text as the rep's words are compared (as LOBA_Pesquisa.plain, which belongs to a later manifest). */
+  public static String fold(String text) {
+    String result = '';
+    for (
+      String letter : (text ?? '').toLowerCase().normalizeSpace().split('')
+    ) {
+      Integer at = ACCENTED.indexOf(letter);
+      result += at < 0 ||
+        letter == ''
+        ? letter
+        : UNACCENTED.substring(at, at + 1);
+    }
+    return result;
+  }
+
+  /** The text of <key>, <key>_2, <key>_3 … joined with ";" (stops at the first missing one); null without a record. */
+  public static String joined(String key) {
+    load();
+    String all = texts.get(key.toLowerCase());
+    for (Integer i = 2; i <= MAX_PARTS; i++) {
+      String more = texts.get((key + '_' + i).toLowerCase());
+      if (more == null) {
+        break;
+      }
+      all = all == null ? more : all + SEPARATOR + more;
+    }
+    return all;
+  }
+
+  /** The capabilities with a record (or a test's switch), in lower case: LOBA_ConfigVerificar checks their names. */
+  public static Set<String> switchKeys() {
+    load();
+    return new Set<String>(switches.keySet());
+  }
+
+  /** The configured keys, in lower case and continuation keys included, that start with a text. */
+  public static Set<String> keysStartingWith(String prefix) {
+    load();
+    Set<String> keys = new Set<String>();
+    for (String key : texts.keySet()) {
+      if (key.startsWith(prefix.toLowerCase())) {
+        keys.add(key);
+      }
+    }
+    return keys;
+  }
+
+  private static Integer indexOfFolded(List<String> words, String word) {
+    for (Integer i = 0; i < words.size(); i++) {
+      if (fold(words[i]) == fold(word)) {
+        return i;
+      }
+    }
+    return -1;
+  }
+
+  private static void removeFolded(List<String> words, String word) {
+    Integer at = indexOfFolded(words, word);
+    while (at >= 0) {
+      words.remove(at);
+      at = indexOfFolded(words, word);
+    }
+  }
+
   /** Sets a word or a list for the running test. */
   @TestVisible
   private static void setText(String key, String value) {
@@ -317,9 +490,7 @@ public with sharing class LOBA_Config {
       }
     }
     if (!testing) {
-      for (
-        LOBA_Capacidade__mdt row : LOBA_Capacidade__mdt.getAll().values()
-      ) {
+      for (LOBA_Capacidade__mdt row : LOBA_Capacidade__mdt.getAll().values()) {
         switches.put(row.DeveloperName.toLowerCase(), row.LOBA_Ativa__c);
       }
     }

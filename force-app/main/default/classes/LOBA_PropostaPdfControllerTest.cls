@@ -51,6 +51,72 @@ private class LOBA_PropostaPdfControllerTest {
   }
 
   @IsTest
+  static void shouldListTheInstalments_AddingUpToTheTotalWithVat() {
+    Quote proposal = ovenQuote();
+    update new Quote(
+      Id = proposal.Id,
+      LOBA_Condicao_Pagamento__c = 'P40_30_30'
+    );
+
+    LOBA_PropostaPdfController pdf = new LOBA_PropostaPdfController(
+      proposal.Id
+    );
+
+    Assert.areEqual('21 894,00 €', pdf.totalComIva, 'What the plan adds up to');
+    Assert.areEqual('3 prestações 40/30/30', pdf.condicaoPagamento);
+    Assert.areEqual('a 30 dias da data da fatura', pdf.prazoPagamento);
+    Assert.areEqual(3, pdf.plano.size(), 'Three instalments');
+    Assert.areEqual('1.ª', pdf.plano[0].parcela);
+    Assert.areEqual('na adjudicação', pdf.plano[0].momento);
+    Assert.areEqual('40 %', pdf.plano[0].pct);
+    Assert.areEqual('8 757,60 €', pdf.plano[0].valor);
+    Assert.areEqual('6 568,20 €', pdf.plano[1].valor);
+    Assert.areEqual('6 568,20 €', pdf.plano[2].valor);
+  }
+
+  @IsTest
+  static void shouldShowTheDefaultPlan_WhenNobodyChose() {
+    LOBA_PropostaPdfController pdf = new LOBA_PropostaPdfController(
+      ovenQuote().Id
+    );
+
+    Assert.areEqual('30/70', pdf.condicaoPagamento, 'The standard');
+    Assert.areEqual(2, pdf.plano.size(), 'Two instalments');
+    Assert.areEqual('6 568,20 €', pdf.plano[0].valor, '30 %');
+    Assert.areEqual('15 325,80 €', pdf.plano[1].valor, '70 %');
+  }
+
+  @IsTest
+  static void shouldListEveryMonthlyInstalment() {
+    update new Account(
+      Id = [
+        SELECT Id
+        FROM Account
+        WHERE Name = :LOBA_TestDataPropostas.ACCOUNT_RURAL
+      ]
+      .Id,
+      LOBA_Num_Quartos__c = 120
+    );
+    Quote proposal = ovenQuote();
+    update new Quote(
+      Id = proposal.Id,
+      LOBA_Condicao_Pagamento__c = 'Mensal_6',
+      LOBA_Prazo_Pagamento_Dias__c = 0
+    );
+
+    LOBA_PropostaPdfController pdf = new LOBA_PropostaPdfController(
+      proposal.Id
+    );
+
+    Assert.areEqual('a pronto pagamento', pdf.prazoPagamento);
+    Assert.areEqual(6, pdf.plano.size(), 'Every instalment has its row');
+    Assert.areEqual('na adjudicação', pdf.plano[0].momento);
+    Assert.areEqual('30 dias depois', pdf.plano[1].momento);
+    Assert.areEqual('—', pdf.plano[0].pct, 'Equal instalments: no share');
+    Assert.areEqual('3 649,00 €', pdf.plano[5].valor, 'A sixth of 21 894 €');
+  }
+
+  @IsTest
   static void shouldRefuse_WhenTheQuoteCannotBeRead() {
     Quote gone = quoteWithLines();
     delete gone;
@@ -197,6 +263,35 @@ private class LOBA_PropostaPdfControllerTest {
         )
       },
       AccessLevel.USER_MODE
+    );
+    return proposal;
+  }
+
+  /** One oven on the rural project: 17 800 €, 21 894,00 € with IVA. */
+  private static Quote ovenQuote() {
+    Opportunity deal = [
+      SELECT Id
+      FROM Opportunity
+      WHERE Name = :LOBA_TestDataPropostas.OPP_RURAL
+    ];
+    Quote proposal = new Quote(
+      Name = 'Teste PDF plano',
+      OpportunityId = deal.Id,
+      Pricebook2Id = Test.getStandardPricebookId(),
+      Status = 'Draft'
+    );
+    insert proposal;
+    PricebookEntry oven = [
+      SELECT Id, Product2Id, UnitPrice
+      FROM PricebookEntry
+      WHERE Product2.ProductCode = 'LOBA-CF-02'
+    ];
+    insert new QuoteLineItem(
+      QuoteId = proposal.Id,
+      PricebookEntryId = oven.Id,
+      Product2Id = oven.Product2Id,
+      Quantity = 1,
+      UnitPrice = oven.UnitPrice
     );
     return proposal;
   }

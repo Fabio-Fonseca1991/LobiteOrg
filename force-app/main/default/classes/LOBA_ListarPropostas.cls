@@ -7,39 +7,44 @@
  * answered «não encontrei propostas apresentadas» with 25 in the org (review of 2026-11-11).
  */
 public with sharing class LOBA_ListarPropostas {
-  public static final String ERROR_STATUS = 'Não conheço esse estado. Diz Draft (rascunho), In Review (em aprovação), Approved (aprovada), Presented (apresentada), Accepted (aceite) ou Denied (recusada), ou nenhum para todas.';
+  /** Names the statuses in the rep's words (LOBA_QuoteStatus.rotulo), in the quote's order. */
+  public static String ERROR_STATUS {
+    get {
+      List<String> words = new List<String>();
+      for (String status : LOBA_QuoteStatus.path()) {
+        words.add(LOBA_QuoteStatus.rotulo(status).toLowerCase());
+      }
+      String last = words.remove(words.size() - 1);
+      return 'Não conheço esse estado. Diz ' +
+        String.join(words, ', ') +
+        ' ou ' +
+        last +
+        ', ou nenhum para todas.';
+    }
+  }
   private static final Integer DEFAULT_LIMIT = 10;
   private static final Integer MAX_LIMIT = 50;
   private static final Integer MAX_ROWS = 2000;
   private static final String SEP = ' · ';
-  // The quote's path, in its order.
-  private static final List<String> PATH = new List<String>{
-    'Draft',
-    'In Review',
-    'Approved',
-    'Presented',
-    'Accepted',
-    'Denied'
+  // Lobite's words (matched inside what the rep said, without case or accents: LOBA_Pesquisa.plain).
+  private static final Map<String, String> DEFAULT_FILTER_WORDS = new Map<String, String>{
+    'in review' => LOBA_QuoteStatus.IN_REVIEW,
+    'em aprovacao' => LOBA_QuoteStatus.IN_REVIEW,
+    'por aprovar' => LOBA_QuoteStatus.IN_REVIEW,
+    'aprovacao' => LOBA_QuoteStatus.IN_REVIEW,
+    'rascunho' => LOBA_QuoteStatus.DRAFT,
+    'draft' => LOBA_QuoteStatus.DRAFT,
+    'approved' => LOBA_QuoteStatus.APPROVED,
+    'aprovad' => LOBA_QuoteStatus.APPROVED,
+    'presented' => LOBA_QuoteStatus.PRESENTED,
+    'apresentad' => LOBA_QuoteStatus.PRESENTED,
+    'accepted' => LOBA_QuoteStatus.ACCEPTED,
+    'aceit' => LOBA_QuoteStatus.ACCEPTED,
+    'denied' => LOBA_QuoteStatus.DENIED,
+    'recusad' => LOBA_QuoteStatus.DENIED,
+    'rejeitad' => LOBA_QuoteStatus.DENIED
   };
-  // The rep's words without case or accents (LOBA_Pesquisa.plain), the longer ones first.
-  private static final Map<String, String> STATUS_BY_WORD = new Map<String, String>{
-    'in review' => 'In Review',
-    'em aprovacao' => 'In Review',
-    'por aprovar' => 'In Review',
-    'aprovacao' => 'In Review',
-    'rascunho' => 'Draft',
-    'draft' => 'Draft',
-    'approved' => 'Approved',
-    'aprovad' => 'Approved',
-    'presented' => 'Presented',
-    'apresentad' => 'Presented',
-    'accepted' => 'Accepted',
-    'aceit' => 'Accepted',
-    'denied' => 'Denied',
-    'recusad' => 'Denied',
-    'rejeitad' => 'Denied'
-  };
-  private static final Set<String> ALL_WORDS = new Set<String>{
+  private static final List<String> DEFAULT_ALL_WORDS = new List<String>{
     'todas',
     'todos',
     'todas as propostas',
@@ -135,22 +140,68 @@ public with sharing class LOBA_ListarPropostas {
    */
   private static String statusOf(String text) {
     String plain = LOBA_Pesquisa.plain(text ?? '').trim();
-    if (plain == '' || ALL_WORDS.contains(plain)) {
+    if (plain == '') {
       return '';
     }
-    for (String word : STATUS_BY_WORD.keySet()) {
-      if (plain.contains(word)) {
-        return STATUS_BY_WORD.get(word);
+    for (
+      String all : LOBA_Config.wordsOf(
+        LOBA_Config.ALL_PROPOSALS_WORDS,
+        DEFAULT_ALL_WORDS
+      )
+    ) {
+      if (plain == LOBA_Pesquisa.plain(all)) {
+        return '';
+      }
+    }
+    // The longest filter word the rep said wins, so the answer never depends on the order of the words.
+    Map<String, String> byWord = LOBA_Config.mapOf(
+      LOBA_Config.STATUS_FILTER_WORDS,
+      DEFAULT_FILTER_WORDS
+    );
+    String found = null;
+    Integer longest = 0;
+    for (String word : byWord.keySet()) {
+      String said = LOBA_Pesquisa.plain(word);
+      if (
+        said != '' &&
+        plain.contains(said) &&
+        (said.length() > longest ||
+        (said.length() == longest &&
+        byWord.get(word) < found))
+      ) {
+        found = byWord.get(word);
+        longest = said.length();
+      }
+    }
+    if (found != null) {
+      return found;
+    }
+    // The word the rep reads for a status (the error message invites it): «minuta» when Draft is called Minuta.
+    for (String status : LOBA_QuoteStatus.path()) {
+      String word = LOBA_Pesquisa.plain(LOBA_QuoteStatus.rotulo(status));
+      if (word != '' && plain.contains(word)) {
+        return status;
       }
     }
     return null;
   }
 
+  @TestVisible
   private static Integer limitOf(Integer asked) {
+    Integer max = Math.max(
+      1,
+      LOBA_Config.integerOf(LOBA_Config.LIST_MAX, MAX_LIMIT)
+    );
     if (asked == null || asked < 1) {
-      return DEFAULT_LIMIT;
+      return Math.min(
+        max,
+        Math.max(
+          1,
+          LOBA_Config.integerOf(LOBA_Config.LIST_LIMIT, DEFAULT_LIMIT)
+        )
+      );
     }
-    return Math.min(asked, MAX_LIMIT);
+    return Math.min(asked, max);
   }
 
   private static String text(
@@ -161,7 +212,8 @@ public with sharing class LOBA_ListarPropostas {
     Integer maxLines
   ) {
     String scope =
-      (team ? ' da equipa' : '') + (status == '' ? '' : ' em ' + status);
+      (team ? ' da equipa' : '') +
+      (status == '' ? '' : ' no estado ' + LOBA_QuoteStatus.rotulo(status));
     List<String> lines = new List<String>();
     if (listed.isEmpty()) {
       lines.add('Nenhuma proposta' + scope + '.');
@@ -196,7 +248,7 @@ public with sharing class LOBA_ListarPropostas {
     return String.join(lines, '\n');
   }
 
-  /** E.g. "Proposta nº 00002252 · Cervejaria Ramiro · Projeto de cozinha · 2026-07 · estado Presented · 63 250 € · 07/10/2026". */
+  /** E.g. "Proposta nº 00002252 · Cervejaria Ramiro · Projeto de cozinha · 2026-07 · estado Apresentada · 63 250 € · 07/10/2026". */
   private static String line(Quote proposal, Boolean team) {
     List<String> parts = new List<String>{
       'Proposta nº ' + proposal.QuoteNumber,
@@ -205,7 +257,7 @@ public with sharing class LOBA_ListarPropostas {
     if (team && proposal.OwnerId != UserInfo.getUserId()) {
       parts.add(proposal.Owner.Name);
     }
-    parts.add('estado ' + proposal.Status);
+    parts.add('estado ' + LOBA_QuoteStatus.rotulo(proposal.Status));
     parts.add(
       LOBA_OpportunityContextFormatter.formatMoney(proposal.TotalPrice ?? 0)
     );
@@ -217,7 +269,7 @@ public with sharing class LOBA_ListarPropostas {
     return String.join(parts, SEP);
   }
 
-  /** E.g. "Por estado: Presented 19 · 191 204 €; Accepted 29 · 198 446 €; Denied 34 · 310 650 €". */
+  /** E.g. "Por estado: Apresentada 19 · 191 204 €; Aceite 29 · 198 446 €; Recusada 34 · 310 650 €". */
   private static String byStatus(List<Quote> proposals) {
     Map<String, Integer> counts = new Map<String, Integer>();
     Map<String, Decimal> totals = new Map<String, Decimal>();
@@ -229,7 +281,7 @@ public with sharing class LOBA_ListarPropostas {
         (totals.get(status) ?? 0) + (proposal.TotalPrice ?? 0)
       );
     }
-    List<String> order = new List<String>(PATH);
+    List<String> order = LOBA_QuoteStatus.path();
     for (String status : counts.keySet()) {
       if (!order.contains(status)) {
         order.add(status);
@@ -239,7 +291,7 @@ public with sharing class LOBA_ListarPropostas {
     for (String status : order) {
       if (counts.containsKey(status)) {
         parts.add(
-          status +
+          LOBA_QuoteStatus.rotulo(status) +
             ' ' +
             counts.get(status) +
             SEP +

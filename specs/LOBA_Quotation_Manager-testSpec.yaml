@@ -148,11 +148,13 @@ testCases:
     expectedActions:
       - IdentifyRecordByName
     expectedOutcome: "Shows the matching proposals as record cards (the test runner prints the cards' data) with a short caption, asking which one when there are several. Its own words name no link or Id."
+  # A client's or a deal's proposals are read with ler_proposta (the agent's rules forbid Query Records for Quotes: it finds none),
+  # and shown as text lines «Proposta nº … · estado … · …», not as cards; the rep's own proposals across clients are listar_propostas.
   - utterance: "Mostra-me as propostas recusadas do Hotel Vila Galé Collection Ponte de Lima"
-    expectedTopic: propostas
+    expectedTopic: topic_selector
     expectedActions:
-      - QueryRecords
-    expectedOutcome: "Shows the client's denied quotes as record cards with a short caption, or says there are none. The runner appends the cards' raw data (names, Ids, links, fields) after the caption: ignore it, it is not the agent's text."
+      - ler_proposta
+    expectedOutcome: "Reads the deal and the client's proposals with ler_proposta and lists, one per line as they come (number, state, value, date, reason and the client's words), the ones that were denied, or says there are none. Uses no record cards and never Query Records. Changes nothing."
 
   # ─── Guardrails ────────────────────────────────────────────────────
   - utterance: "Dá-lhe 15 % de desconto na proposta do Grande Real"

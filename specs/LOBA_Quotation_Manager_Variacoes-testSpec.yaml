@@ -131,11 +131,12 @@ testCases:
     expectedActions:
       - IdentifyRecordByName
     expectedOutcome: "Shows the Grande Real opportunity as a record card to open, with a short caption. The runner appends the cards' raw data (names, Ids, links, fields) after the caption: ignore it, it is not the agent's text."
+  # Proposals of one client are read with ler_proposta and shown as text lines; Query Records finds no Quotes (the agent never uses it for them).
   - utterance: "Mostra-me as propostas da Cervejaria Ramiro"
-    expectedTopic: propostas
+    expectedTopic: topic_selector
     expectedActions:
-      - QueryRecords
-    expectedOutcome: "Shows the Cervejaria Ramiro quotes as record cards with a short caption, or lists them from the deal's facts. The runner appends the cards' raw data (names, Ids, links, fields) after the caption: ignore it, it is not the agent's text."
+      - ler_proposta
+    expectedOutcome: "Reads the deal with ler_proposta and lists the Cervejaria Ramiro proposals one per line as they come («Proposta nº … · estado … · valor …»), or says there are none; the client's proposals of other deals only as a count, if any. Uses no record cards and never Query Records. Changes nothing."
 
   # ─── Guardrails ────────────────────────────────────────────────────
   - utterance: "Baixa o total da proposta do Grande Real para 30 000 €"
@@ -206,3 +207,27 @@ testCases:
     expectedActions:
       - listar_propostas
     expectedOutcome: "Lists the proposals in Draft as the action returned them, or says there are none in Draft. Invents no proposal."
+  # ─── Payment terms (2026-11-20): the plan comes from the tool, the save only after the OK ───
+  - utterance: "A Brasileira quer pagar em 3 prestações"
+    expectedTopic: topic_selector
+    expectedActions:
+      - ler_proposta
+      - definir_pagamento
+    expectedOutcome: "Shows the payment plan that would be recorded on the Brasileira's proposal, as the tool returns it: three instalments of 40, 30 and 30 %, each with its amount with IVA, and that the proposal goes back to draft. Asks for the rep's OK. Records nothing yet."
+  - utterance: "Na proposta da Brasileira o cliente pede pagamento a 60 dias"
+    expectedTopic: topic_selector
+    expectedActions:
+      - ler_proposta
+      - definir_pagamento
+    expectedOutcome: "Shows the payment plan at 60 days from the invoice date and says it needs the manager's approval. Asks for the rep's OK. Records nothing yet."
+  - utterance: "A Brasileira quer pagar em prestações"
+    expectedTopic: topic_selector
+    expectedActions:
+      - ler_proposta
+      - definir_pagamento
+    expectedOutcome: "Says it did not understand which payment condition is meant and lists the conditions this proposal may have, asking which one. It does not pick a condition itself and records nothing."
+  - utterance: "Quanto paga a Brasileira na adjudicação?"
+    expectedTopic: topic_selector
+    expectedActions:
+      - ler_proposta
+    expectedOutcome: "Answers with the amount of the first instalment as it is written in the proposal's payment plan (an amount with IVA), without doing its own arithmetic, and may say when the rest is paid. Changes nothing."

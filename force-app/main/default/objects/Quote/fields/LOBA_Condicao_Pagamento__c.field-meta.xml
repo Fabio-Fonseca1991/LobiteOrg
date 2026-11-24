@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>LOBA_Condicao_Pagamento__c</fullName>
+    <description
+  >Passo 7 · Como o cliente paga. Vazio: aplica-se a condição por omissão para o total, o potencial e o crédito do cliente. Os valores são os registos de LOBA_Condicao_Pagamento__mdt.</description>
+    <externalId>false</externalId>
+    <inlineHelpText
+  >Vazio: a condição por omissão para este cliente e este total.</inlineHelpText>
+    <label>Condição de pagamento</label>
+    <required>false</required>
+    <trackHistory>false</trackHistory>
+    <type>Picklist</type>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>P30_70</fullName>
+                <default>false</default>
+                <label>30/70</label>
+            </value>
+            <value>
+                <fullName>P50_50</fullName>
+                <default>false</default>
+                <label>50/50</label>
+            </value>
+            <value>
+                <fullName>P100</fullName>
+                <default>false</default>
+                <label>100 % na adjudicação</label>
+            </value>
+            <value>
+                <fullName>P40_30_30</fullName>
+                <default>false</default>
+                <label>3 prestações 40/30/30</label>
+            </value>
+            <value>
+                <fullName>Mensal_6</fullName>
+                <default>false</default>
+                <label>Mensal 6x</label>
+            </value>
+            <value>
+                <fullName>Mensal_12</fullName>
+                <default>false</default>
+                <label>Mensal 12x</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+</CustomField>

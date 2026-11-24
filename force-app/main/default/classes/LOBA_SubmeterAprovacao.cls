@@ -10,13 +10,19 @@ public with sharing class LOBA_SubmeterAprovacao {
   public static final String ERROR_NOT_NEEDED = 'Esta proposta não precisa de aprovação: podes apresentá-la.';
   public static final String ERROR_PENDING = 'Já está em aprovação.';
   public static final String ERROR_NO_MANAGER = 'Não tens gestor definido: fala com o administrador.';
-  public static final String ERROR_NOT_DRAFT = 'Só se submete uma proposta em Rascunho.';
+  public static String ERROR_NOT_DRAFT {
+    get {
+      return 'Só se submete uma proposta em ' +
+        LOBA_QuoteStatus.rotulo(DRAFT) +
+        '.';
+    }
+  }
   public static final String ERROR_NOT_PENDING = 'A proposta não está em aprovação.';
   public static final String ERROR_RECALL = 'Não foi possível retirar a proposta da aprovação: só quem a submeteu a pode retirar; o gestor pode rejeitá-la.';
   public static final String ERROR_SUBMIT = 'O processo de aprovação não aceitou a proposta: fala com o administrador.';
-  private static final String DRAFT = 'Draft';
-  private static final String IN_REVIEW = 'In Review';
-  private static final String APPROVED = 'Approved';
+  private static final String DRAFT = LOBA_QuoteStatus.DRAFT;
+  private static final String IN_REVIEW = LOBA_QuoteStatus.IN_REVIEW;
+  private static final String APPROVED = LOBA_QuoteStatus.APPROVED;
   private static final String RECALL = 'retirar';
 
   /** The quote and what to do. */
@@ -52,6 +58,10 @@ public with sharing class LOBA_SubmeterAprovacao {
     category='LOBA'
   )
   public static List<Response> submeter(List<Request> requests) {
+    String off = LOBA_Capacidades.refusal(LOBA_Capacidades.APPROVAL);
+    if (off != null) {
+      return refused(requests.size(), off);
+    }
     List<String> terms = new List<String>();
     for (Request request : requests) {
       terms.add(request.proposta);
@@ -79,6 +89,18 @@ public with sharing class LOBA_SubmeterAprovacao {
     return responses;
   }
 
+  /** The refusal, once per request: the capability is off, so nothing is read or written. */
+  private static List<Response> refused(Integer count, String reason) {
+    List<Response> responses = new List<Response>();
+    while (responses.size() < count) {
+      Response response = new Response();
+      response.sucesso = false;
+      response.erro = reason;
+      responses.add(response);
+    }
+    return responses;
+  }
+
   /**
    * Why the current user may not submit this quote for approval: the rule the approval process can't check (it can't
    * read the limits). The Quotation Manager offers the standard Submit for Approval action only when this is null.
@@ -86,6 +108,11 @@ public with sharing class LOBA_SubmeterAprovacao {
    * @return The reason in pt-PT, or null when it may be submitted
    */
   public static String motivoParaNaoSubmeter(Quote q) {
+    // Without approval in this organisation (LOBA_Capacidades) nothing is submitted, whatever the quote needs.
+    String off = LOBA_Capacidades.refusal(LOBA_Capacidades.APPROVAL);
+    if (off != null) {
+      return off;
+    }
     if (q.Status == IN_REVIEW) {
       return ERROR_PENDING;
     }
@@ -175,10 +202,12 @@ public with sharing class LOBA_SubmeterAprovacao {
     }
     Map<Id, Id> pendingByQuote = new Map<Id, Id>();
     if (!inReview.isEmpty()) {
+      // User mode: the rep takes back only an approval he can see.
       for (ProcessInstanceWorkitem item : [
         SELECT Id, ProcessInstance.TargetObjectId
         FROM ProcessInstanceWorkitem
         WHERE ProcessInstance.TargetObjectId IN :inReview
+        WITH USER_MODE
       ]) {
         pendingByQuote.put(item.ProcessInstance.TargetObjectId, item.Id);
       }
@@ -218,7 +247,9 @@ public with sharing class LOBA_SubmeterAprovacao {
         response.resumo =
           'Proposta nº ' +
           quotes.get(at[k]).QuoteNumber +
-          ' retirada da aprovação: volta a Rascunho, por validar.';
+          ' retirada da aprovação: volta a ' +
+          LOBA_QuoteStatus.rotulo(DRAFT) +
+          ', por validar.';
       } else {
         response.erro = ERROR_RECALL;
       }

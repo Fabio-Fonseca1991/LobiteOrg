@@ -382,5 +382,33 @@
         ]
       }
     ]
+  },
+  {
+    "id": "lista-urgentes",
+    "turns": [
+      "Quais são as minhas oportunidades abertas?",
+      "Quais são as mais urgentes?",
+      "E por valor?"
+    ],
+    "expect": [
+      {
+        "route": "oportunidades",
+        "called": [
+          "listar_oportunidades"
+        ]
+      },
+      {
+        "route": "oportunidades",
+        "called": [
+          "listar_oportunidades"
+        ]
+      },
+      {
+        "route": "oportunidades",
+        "called": [
+          "listar_oportunidades"
+        ]
+      }
+    ]
   }
 ]
