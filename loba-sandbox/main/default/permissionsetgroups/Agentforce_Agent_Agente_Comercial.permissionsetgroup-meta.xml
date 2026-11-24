@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<PermissionSetGroup xmlns="http://soap.sforce.com/2006/04/metadata">
+    <description
+  >Tudo o que um comercial precisa para usar o Assistente Comercial: o lugar Agentforce e as ações, a configuração e os campos do assistente. O acesso ao agente (LOBA_Assistente_Comercial_Agente) junta-se depois de o agente ser publicado.</description>
+    <hasActivationRequired>false</hasActivationRequired>
+    <label>Agentforce Agent Agente Comercial</label>
+    <permissionSets>LOBA_Assistente_Comercial</permissionSets>
+    <permissionSets>force__CopilotSalesforceUser</permissionSets>
+    <status>Updated</status>
+</PermissionSetGroup>
