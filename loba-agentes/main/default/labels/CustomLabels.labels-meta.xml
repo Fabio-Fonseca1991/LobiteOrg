@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<CustomLabels xmlns="http://soap.sforce.com/2006/04/metadata">
+    <labels>
+        <fullName>LOBA_PR_Geral_NegocioFechado</fullName>
+        <language>pt_PT</language>
+        <protected>false</protected>
+        <shortDescription
+    >Recusa de escrita num negócio fechado</shortDescription>
+        <value>O negócio «{0}» está fechado ({1}): já não se altera.</value>
+    </labels>
+    <labels>
+        <fullName>LOBA_PR_Geral_UmaDeCadaVez</fullName>
+        <language>pt_PT</language>
+        <protected>false</protected>
+        <shortDescription
+    >Resposta a um segundo pedido na mesma chamada</shortDescription>
+        <value>Uma de cada vez: esta ação trata um pedido por chamada.</value>
+    </labels>
+</CustomLabels>
