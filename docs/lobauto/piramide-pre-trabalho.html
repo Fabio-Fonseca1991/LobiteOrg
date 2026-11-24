@@ -1,0 +1,462 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Before we start: the pre-work pyramid</title>
+    <style>
+      @page {
+        size: A4 landscape;
+        margin: 7mm 11mm;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+      }
+      body {
+        font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+        color: #16263a;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-end;
+        border-bottom: 0.6mm solid #12355b;
+        padding-bottom: 2.4mm;
+        margin-bottom: 3mm;
+      }
+      h1 {
+        font-size: 19pt;
+        margin: 0;
+        letter-spacing: -0.2pt;
+        color: #12355b;
+      }
+      .sub {
+        font-size: 9.2pt;
+        color: #44566b;
+        margin-top: 1mm;
+      }
+      .legend {
+        font-size: 8.2pt;
+        color: #44566b;
+        text-align: right;
+        line-height: 1.75;
+        white-space: nowrap;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: 95.5mm 1fr;
+        grid-template-rows: repeat(6, 26mm);
+        column-gap: 5mm;
+      }
+      .pyr {
+        grid-column: 1;
+        grid-row: 1 / span 6;
+        width: 95.5mm;
+        height: 156mm;
+      }
+      .row {
+        grid-column: 2;
+        border-top: 0.25mm solid #c9d4df;
+        padding: 1.5mm 0 0 0;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+      }
+      .row.first {
+        border-top: none;
+      }
+      .row h2 {
+        font-size: 8.6pt;
+        text-transform: uppercase;
+        letter-spacing: 0.7pt;
+        margin: 0 0 0.7mm 0;
+        color: #12355b;
+      }
+      .row h2 span {
+        font-weight: 400;
+        text-transform: none;
+        letter-spacing: 0;
+        color: #5a6b7e;
+      }
+      ul {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+      }
+      li {
+        font-size: 8.3pt;
+        line-height: 1.36;
+        display: flex;
+        align-items: baseline;
+        gap: 1.6mm;
+        white-space: nowrap;
+      }
+      .n {
+        color: #5a6b7e;
+        width: 5.5mm;
+        flex: none;
+        font-variant-numeric: tabular-nums;
+      }
+      .dot {
+        flex: none;
+        width: 2.3mm;
+        height: 2.3mm;
+        border-radius: 50%;
+        border: 0.35mm solid #12355b;
+        position: relative;
+        top: 0.2mm;
+      }
+      .dot.b {
+        background: #12355b;
+      }
+      .t {
+        flex: 1;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .who {
+        flex: none;
+        font-size: 7.2pt;
+        padding: 0 1.8mm;
+        border-radius: 3mm;
+        line-height: 1.5;
+        min-width: 13mm;
+        text-align: center;
+      }
+      .f {
+        background: #fbe7c6;
+        color: #7a4a00;
+      }
+      .c {
+        background: #dbeaf6;
+        color: #12355b;
+      }
+      .fc {
+        background: #e6e9ee;
+        color: #2f3d4e;
+      }
+      .start p {
+        font-size: 9.2pt;
+        margin: 0;
+        line-height: 1.4;
+      }
+      .start strong {
+        color: #9a5a00;
+      }
+      footer {
+        margin-top: 2.6mm;
+        border-top: 0.25mm solid #c9d4df;
+        padding-top: 1.8mm;
+        font-size: 8pt;
+        color: #44566b;
+        display: flex;
+        justify-content: space-between;
+        gap: 6mm;
+      }
+      footer b {
+        color: #12355b;
+      }
+      code {
+        font-family: Consolas, "Courier New", monospace;
+        font-size: 7.9pt;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div>
+        <h1>Before we start: the pre-work pyramid</h1>
+        <div class="sub">
+          Migrating Agente Comercial and Quotation Manager to Lobauto &middot;
+          24 November 2026 &middot; Built from the base up: a layer starts only
+          when the one below is done.
+        </div>
+      </div>
+      <div class="legend">
+        <span class="dot b" style="display: inline-block"></span> must be done
+        before work starts &nbsp;&nbsp;
+        <span class="dot" style="display: inline-block"></span> can run
+        alongside the work<br />
+        <span class="who f" style="display: inline-block">Fábio</span>
+        <span class="who c" style="display: inline-block">Claude</span>
+        <span class="who fc" style="display: inline-block">Both</span>
+        &nbsp;who does the step
+      </div>
+    </header>
+
+    <div class="grid">
+      <svg
+        class="pyr"
+        viewBox="0 0 368 600"
+        preserveAspectRatio="none"
+        aria-hidden="true"
+      >
+        <!-- half-width at y is 184 * y / 600 -->
+        <polygon points="184,4 153.9,98 214.1,98" fill="#f2a541" />
+        <polygon
+          points="152.7,102 215.3,102 244.7,198 123.3,198"
+          fill="#9cc9e3"
+        />
+        <polygon
+          points="122.1,202 245.9,202 275.3,298 92.7,298"
+          fill="#5ba4cf"
+        />
+        <polygon points="91.4,302 276.6,302 306,398 62,398" fill="#2e7fb8" />
+        <polygon
+          points="60.7,402 307.3,402 336.7,498 31.3,498"
+          fill="#1f5a8a"
+        />
+        <polygon points="30.1,502 337.9,502 367.4,598 0.6,598" fill="#12355b" />
+        <g
+          font-family="Segoe UI, Arial, sans-serif"
+          text-anchor="middle"
+          font-weight="700"
+        >
+          <text x="184" y="80" font-size="13" fill="#4a2c00">START</text>
+          <text x="184" y="146" font-size="26" fill="#12355b">5</text>
+          <text x="184" y="170" font-size="14.5" fill="#12355b">Workspace</text>
+          <text x="184" y="246" font-size="26" fill="#0e2a47">4</text>
+          <text x="184" y="270" font-size="14.5" fill="#0e2a47">
+            Access and people
+          </text>
+          <text x="184" y="346" font-size="26" fill="#ffffff">3</text>
+          <text x="184" y="370" font-size="14.5" fill="#ffffff">
+            One source of truth
+          </text>
+          <text x="184" y="446" font-size="26" fill="#ffffff">2</text>
+          <text x="184" y="470" font-size="14.5" fill="#ffffff">
+            Safety net
+          </text>
+          <text x="184" y="546" font-size="26" fill="#ffffff">1</text>
+          <text x="184" y="570" font-size="14.5" fill="#ffffff">
+            Decisions and OKs
+          </text>
+        </g>
+      </svg>
+
+      <div class="row first start" style="grid-row: 1">
+        <h2>Start work</h2>
+        <p>
+          <strong>Phase 1 begins:</strong> build the package contents in
+          <code>loba-agentes/</code>, then deploy them to Lobauto, add Lobauto's
+          own layer and publish the two agents.<br />
+          Reached only when every filled step below is done: 15 of the 21 steps.
+        </p>
+      </div>
+
+      <div class="row" style="grid-row: 2">
+        <h2>
+          5 &middot; Workspace
+          <span>&mdash; a clean place to build, pointed at the right org</span>
+        </h2>
+        <ul>
+          <li>
+            <span class="n">5.1</span><span class="dot b"></span
+            ><span class="t"
+              >Create the branch <code>produto/pacote-agentes</code> from the
+              merged <code>main</code>, in its own folder</span
+            ><span class="who c">Claude</span>
+          </li>
+          <li>
+            <span class="n">5.2</span><span class="dot b"></span
+            ><span class="t"
+              >Add the package directory <code>loba-agentes/</code> to the
+              project file</span
+            ><span class="who c">Claude</span>
+          </li>
+          <li>
+            <span class="n">5.3</span><span class="dot b"></span
+            ><span class="t"
+              >Add the scripts <code>validate:lobauto</code> and
+              <code>deploy:lobauto</code>, with the Lobauto org written in</span
+            ><span class="who c">Claude</span>
+          </li>
+          <li>
+            <span class="n">5.4</span><span class="dot b"></span
+            ><span class="t"
+              >Create a branch in the LOBAUTO repo for Lobauto's own layer
+              (config, permissions, agent scripts)</span
+            ><span class="who c">Claude</span>
+          </li>
+          <li>
+            <span class="n">5.5</span><span class="dot"></span
+            ><span class="t"
+              >Write the smoke-check questions with real Lobauto record
+              names</span
+            ><span class="who c">Claude</span>
+          </li>
+        </ul>
+      </div>
+
+      <div class="row" style="grid-row: 3">
+        <h2>
+          4 &middot; Access and people
+          <span>&mdash; the logins and permissions the work needs</span>
+        </h2>
+        <ul>
+          <li>
+            <span class="n">4.1</span><span class="dot b"></span
+            ><span class="t"
+              >Confirm the command-line login to Lobauto still works (password
+              was reset today); log in again if not</span
+            ><span class="who fc">Both</span>
+          </li>
+          <li>
+            <span class="n">4.2</span><span class="dot"></span
+            ><span class="t"
+              >Give Ricardo the <b>Prompt Template User</b> permission set
+              (email drafts and record summaries need it)</span
+            ><span class="who f">Fábio</span>
+          </li>
+          <li>
+            <span class="n">4.3</span><span class="dot"></span
+            ><span class="t"
+              >Set Ricardo's manager to Fábio (needed later, for
+              approvals)</span
+            ><span class="who f">Fábio</span>
+          </li>
+          <li>
+            <span class="n">4.4</span><span class="dot"></span
+            ><span class="t"
+              >Optional: API access for Ricardo, so the check as the rep can run
+              from the command line</span
+            ><span class="who f">Fábio</span>
+          </li>
+        </ul>
+      </div>
+
+      <div class="row" style="grid-row: 4">
+        <h2>
+          3 &middot; One source of truth
+          <span>&mdash; <code>main</code> becomes what Lobite really runs</span>
+        </h2>
+        <ul>
+          <li>
+            <span class="n">3.1</span><span class="dot b"></span
+            ><span class="t"
+              >Discard the 274 loose files in the main folder (their copies are
+              on the backup branch)</span
+            ><span class="who c">Claude</span>
+          </li>
+          <li>
+            <span class="n">3.2</span><span class="dot b"></span
+            ><span class="t"
+              >Merge <code>passo7/qm-router</code> into <code>main</code>:
+              Agente Comercial v30 and Quotation Manager v33</span
+            ><span class="who fc">Both</span>
+          </li>
+          <li>
+            <span class="n">3.3</span><span class="dot b"></span
+            ><span class="t"
+              >Merge <code>loba/clone-propostas</code> and
+              <code>fix/loba-fase1</code> into <code>main</code> (the guide and
+              the router-shaped clone)</span
+            ><span class="who fc">Both</span>
+          </li>
+          <li>
+            <span class="n">3.4</span><span class="dot"></span
+            ><span class="t"
+              >Push <code>passo7/qm-v34</code> and open its pull request; it
+              stays open until v34 is published</span
+            ><span class="who c">Claude</span>
+          </li>
+          <li>
+            <span class="n">3.5</span><span class="dot"></span
+            ><span class="t"
+              >Pull <code>main</code> and correct the outdated lines in
+              <code>CLAUDE.md</code> (live versions, Lobauto as target)</span
+            ><span class="who c">Claude</span>
+          </li>
+        </ul>
+      </div>
+
+      <div class="row" style="grid-row: 5">
+        <h2>
+          2 &middot; Safety net
+          <span>&mdash; a way back before anything changes</span>
+        </h2>
+        <ul>
+          <li>
+            <span class="n">2.1</span><span class="dot b"></span
+            ><span class="t"
+              >Push the backup branch
+              <code>retrieve/org-2026-11-23</code> (today it exists only on this
+              computer)</span
+            ><span class="who c">Claude</span>
+          </li>
+          <li>
+            <span class="n">2.2</span><span class="dot b"></span
+            ><span class="t"
+              >Tag <code>main</code> as <code>pre-lobauto</code>, a point to
+              return to</span
+            ><span class="who c">Claude</span>
+          </li>
+          <li>
+            <span class="n">2.3</span><span class="dot b"></span
+            ><span class="t"
+              >Save a copy of Lobauto's current
+              <code>Assistente_Comercial</code> and note that version 1 is the
+              active one</span
+            ><span class="who c">Claude</span>
+          </li>
+          <li>
+            <span class="n">2.4</span><span class="dot b"></span
+            ><span class="t"
+              >Write the rollback down: one command reactivates version 1;
+              everything added to Lobauto is new and removable</span
+            ><span class="who c">Claude</span>
+          </li>
+        </ul>
+      </div>
+
+      <div class="row" style="grid-row: 6">
+        <h2>
+          1 &middot; Decisions and OKs
+          <span>&mdash; nothing moves without these</span>
+        </h2>
+        <ul>
+          <li>
+            <span class="n">1.1</span><span class="dot b"></span
+            ><span class="t"
+              >Agree what "done today" means and a cut time; after it, the old
+              agent stays active and we finish next day</span
+            ><span class="who f">Fábio</span>
+          </li>
+          <li>
+            <span class="n">1.2</span><span class="dot b"></span
+            ><span class="t"
+              >Give the OKs by name: push, discard, merge, retrieve, deploy to
+              Lobauto, publish, package</span
+            ><span class="who f">Fábio</span>
+          </li>
+          <li>
+            <span class="n">1.3</span><span class="dot b"></span
+            ><span class="t"
+              >Agree that nothing from this work is deployed or published to
+              Lobite before 27 November</span
+            ><span class="who f">Fábio</span>
+          </li>
+        </ul>
+      </div>
+    </div>
+
+    <footer>
+      <div>
+        <b>Already decided:</b> merge first &middot; the kitchen-free
+        <code>LOBA_AC</code> line is the product core &middot; unlocked package,
+        no namespace &middot; deploy today, install the package over it &middot;
+        ours becomes version 2 of <code>Assistente_Comercial</code>
+      </div>
+      <div>
+        <b>Rule for every step:</b> Lobauto commands always name the org; Lobite
+        is the default.
+      </div>
+    </footer>
+  </body>
+</html>

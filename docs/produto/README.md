@@ -1,0 +1,73 @@
+# LOBA Agentes · the product
+
+**LOBA Agentes** is a set of Salesforce code and settings that lets one pair of Agentforce agents (a sales assistant and a read-only proposals assistant) run in any client org. The code is the same for every client; each client's own words (stage names, record types, the decision-maker's role) live in configuration records. It was built from Lobite's two agents. On 2026-11-24 its contents were deployed to a second org, Lobauto, and the two agents were published there, inactive (see "State on 2026-11-24").
+
+Terms used here. **Package**: a versioned bundle of Salesforce metadata that can be installed in an org. **Unlocked package, no namespace**: the type chosen; the components keep their plain `LOBA_` names. **Dev Hub**: the org that owns the package and its versions (here a free Developer Edition, CLI alias `LobaDevHub`). **Agent Script**: the `.agent` text file that defines an agent. **CMDT**: Custom Metadata Type, a table whose rows are metadata and deploy like code.
+
+## The three layers
+
+| Layer                             | What it is                                                                                                                                                                                            | Where it lives                                                                                       | How it reaches an org                                                                            |
+| --------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| 1. Product package "LOBA Agentes" | Apex classes `LOBA_AC_*` (sales assistant) and `LOBA_PR_*` (read-only proposals) with their tests; the CMDT `LOBA_Config_Org__mdt`; three neutral fields; four permission sets; one custom permission | This repo, directory `loba-agentes/`, package id `0Hoak0000007pIjCAI` (alias in `sfdx-project.json`) | Installed as a package version, or (until a released version exists) deployed from the directory |
+| 2. Client layer                   | The `LOBA_Config_Org` records, the client's own permission sets (field access the rep lacks, access to the agents)                                                                                    | The client's own repo, never in the package                                                          | `sf project deploy start --manifest ...` from the client repo                                    |
+| 3. Agent scripts                  | The two `.agent` files, with the client's vocabulary and the client's own actions as extra tools                                                                                                      | The client's own repo                                                                                | `sf agent publish authoring-bundle`, per org                                                     |
+
+Why the scripts are not in the package: Salesforce's packaging guide says "You can't create packageable agent templates from agents that use Agent Script as their blueprint". So the script is source, published org by org. Details of the packaging choice are in `pacote.md`.
+
+## What is in version 0.1.0
+
+### Sales assistant (`LOBA_AC_*`)
+
+| Capability                                                                                             | Action class                                     | Needs                                                                        |
+| ------------------------------------------------------------------------------------------------------ | ------------------------------------------------ | ---------------------------------------------------------------------------- |
+| Greeting by first name and the moment (day, holidays)                                                  | `LOBA_AC_UtilizadorAtual`                        | Business Hours (key `Horario_Empresa`, or the org default)                   |
+| Open deals by period, ordered by value, close date or probability; per-stage totals, weighted forecast | `LOBA_AC_ListarOportunidades`                    | Stage names, record types, value field (see `configuracao.md`)               |
+| One deal's summary: stage, value, next step, decision-maker, last contact, proposal, what is missing   | `LOBA_AC_ResumoNegocio`                          | The decision-maker role value                                                |
+| Client emails still to answer, ranked by urgency and importance                                        | `LOBA_AC_EmailsPorResponder`                     | Enhanced Email (saved as `EmailMessage`); Account type for "existing client" |
+| Week status: tasks, meetings and emails done, missed, to do                                            | `LOBA_AC_EstadoSemana`                           | Field `Activity.LOBA_Resultado__c`; the rep can read `Event.Location`        |
+| Record the result of an ended meeting; move what was missed after the rep's yes                        | `LOBA_AC_RegistarResultado`, `LOBA_AC_Reagendar` | Same field                                                                   |
+| Tasks, meetings and logs from the rep's words, after a preview and a confirmation                      | `LOBA_AC_CriarTarefa`                            | Rep can create Tasks and Events                                              |
+
+### Proposals assistant (`LOBA_PR_*`, read-only)
+
+| Capability                                                       | Action class                 | Needs                                                         |
+| ---------------------------------------------------------------- | ---------------------------- | ------------------------------------------------------------- |
+| List proposals, all or by the org's own status words             | `LOBA_PR_ConsultarPropostas` | Quotes; optional extra Quote fields (`Campos_Extra_Proposta`) |
+| Read one proposal; with `soAprovacao`, only its approval history | `LOBA_PR_VerProposta`        | Quotes; approval history if the org uses approvals            |
+
+A request to create or change a proposal gets one sentence saying it is done in Salesforce for now.
+
+## What is not in it yet
+
+Later phases, not built: quote building, discount, approval, presenting, PDF and stage changes on the client's own process; risk, probability and the rich deal analysis (an optional pack with a field map); account summary, signals, pitch and role-play and the week planner (to become rule rows in configuration); moving Lobite itself onto the package after its demo of 27 November 2026. Configuration cannot add any of these (see `configuracao.md`, last sections).
+
+## State on 2026-11-24
+
+| Item                             | State                                                                                                                                                                                                                                                                                        |
+| -------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Package version                  | 0.1.0.1 (`04tak000000xN73AAE`), **beta** (not promoted). Created with coverage 93 %, coverage check passed                                                                                                                                                                                   |
+| Clean-org test                   | Deployed to an empty scratch org: 278 tests passed, lowest class coverage 79 %                                                                                                                                                                                                               |
+| Install over deployed components | Installing 0.1.0.1 into a scratch org that already had the same components deployed unpackaged succeeded and adopted them (all 64 `LOBA_` classes became `installedEditable`)                                                                                                                |
+| Not done                         | Promoting a version (permanent for that version number); installing in Lobauto (a beta version may not install in a Developer Edition org; a promoted one is assumed necessary, unverified)                                                                                                  |
+| Lobauto                          | Package contents deployed (75 of 75 components); client config deployed; both agents published **inactive** (`Assistente_Comercial` version 2, `Gestor_de_Propostas` version 1). **Activation and the try-out as the rep are pending (Fábio).** Details: `../lobauto/migracao-2026-11-24.md` |
+
+## Index of the other docs
+
+| Doc                                         | Read it to                                                                                                                                                                                                                                              |
+| ------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `instalar-num-cliente.md`                   | Install the product in a client org, step by step, with the traps found so far                                                                                                                                                                          |
+| `configuracao.md`                           | Set the client's words: every key, its default, how to check it                                                                                                                                                                                         |
+| `pacote.md`                                 | Build, version, promote and install the package; why unlocked and why no namespace                                                                                                                                                                      |
+| `notas-de-versao.md`                        | See what each package version contains                                                                                                                                                                                                                  |
+| `../lobauto/migracao-2026-11-24.md`         | Follow the first client migration, with what remains open                                                                                                                                                                                               |
+| `../loba-sandbox/adaptar-a-novo-cliente.md` | Older, longer guide (2026-11-18, written before the package existed; its "today's state" is out of date). **Still the reference for the discovery checklist (section 2) and the never-deploy list (section 7.11).** For the rest, prefer the docs above |
+
+In the client repo (`LOBAUTO-agentes`): `docs/agentes-loba/configuracao.md`, `assistente-comercial-v2.md`, `gestor-de-propostas.md`.
+
+## Next
+
+1. Fábio activates the two agents in Lobauto and tries them as the rep; rollback is `sf agent activate --api-name Assistente_Comercial --version 1 --target-org LobautoOrg`.
+2. Promote a version and test the install in Lobauto.
+3. Later phases above, starting with quote building on the client's own process.
+4. Guided "plug and play" pipeline: discover the org read-only, propose the mapping, the owner confirms, generate the client layer, validate, publish inactive, the owner activates. Discovery, generation and validation would be scripts; the mapping and the agent's wording would be AI steps with human review. Idea only, nothing built.
+5. Move Lobite itself onto the package after 27 November 2026.

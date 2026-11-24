@@ -19,6 +19,15 @@ Work is shared between this VS Code setup and a **Claude project ("Lobite")** wh
 - Decisions made in either place should land in `docs/` (or this file) so the other side sees them.
 - Don't rewrite history on `main`; open PRs.
 
+## Live now (2026-11-24) — read this before the history below
+
+The bullets under "Current state" are a dated history; where an older bullet names an agent version as live, this block wins.
+
+- **Lobite (the demo org, frozen until the delivery of 27 November 2026):** Agente Comercial **v30** and Quotation Manager **v33** are active. `main` holds exactly that source since 2026-11-24 (PRs #50–#52). Quotation Manager v34 (the approval bell) is built on `passo7/qm-v34`, open as PR #48, not deployed or published.
+- **The agents are now a product package, "LOBA Agentes"** (Fábio, 2026-11-24): an unlocked package with no namespace, built from the package directory `loba-agentes/` (the kitchen-free `LOBA_AC_*` sales assistant, the read-only proposal classes `LOBA_PR_VerProposta` / `LOBA_PR_ConsultarPropostas` / `LOBA_PR_PropostaLeitura` / `LOBA_PR_HistoricoAprovacao`, the `LOBA_Config_Org__mdt` type, three neutral fields, the engine permission sets). The Dev Hub that owns it is a separate Developer Edition org (CLI alias `LobaDevHub`). Each client keeps its own layer outside the package, in its own repo: configuration records, its permission sets and the agent scripts, which are published per org. Start at `docs/produto/README.md`. Branch `produto/pacote-agentes`.
+- **Lobauto is the first client** (Fábio's other org, a Mercedes-Benz dealer CRM; CLI alias `LobautoOrg`; its repo is `LOBAUTO`, branch `agentes/loba-produto`): the package contents and Lobauto's config layer are deployed, and both agents were published **inactive** on 2026-11-24: `Assistente_Comercial` version 2 (ours, replacing Lobauto's own version 1 under the same name so its Lead buttons keep working) and the new read-only `Gestor_de_Propostas`. Check `BotVersion` in the org for what is active. Record: `docs/lobauto/migracao-2026-11-24.md`.
+- **LOBA's sandbox `agentsdev`** cannot publish employee agents (no Flex Credits), so nothing of ours runs there.
+
 ## Current state (2026-10-28)
 
 - The repo is a **raw `sf project retrieve`** of a Developer Edition org (API 67.0, ~4.9k files under `force-app/main/default`): standard objects, layouts, profiles, settings. Only ~100 files are ours. **Never deploy `force-app` wholesale**; use `npm run validate:passo1` / `npm run deploy:passo1` (manifest + layout assignments).
@@ -115,6 +124,9 @@ Avoid: voice channels, Data Cloud, extra agents beyond the two. Testing Center a
 ## Working rules
 
 - Don't deploy to or change the org without Fábio's say-so; build metadata in source, validate, open a PR.
+- **Name the org in every command for a client org** (`--target-org LobautoOrg`): the `passoN`, `config` and `demo` scripts carry no org and hit the default one, so never run them for a client. The product's scripts are `npm run validate:lobauto` / `deploy:lobauto` (the package directory only, additive). On this machine `sf` runs from PowerShell, not Git Bash.
+- **Product code (`loba-agentes/`) stays client-neutral:** no client's field, stage or record name in a class or test; a client's own words go in `LOBA_Config_Org` records. Its tests must pass in an empty scratch org, which is what the package build runs (`sf package version create --package "LOBA Agentes" --code-coverage`); a client org's own validation rules make them fail there and that is expected.
+- **Never deploy into a client org** triggers, validation rules, flows, approval processes, standard value sets, layouts, record pages or settings; only the package's `LOBA_` components and the client's own configuration layer.
 - Keep scope tight: anything not in the kept lists above needs Fábio's approval.
 - Validation error messages short and clear, in Portuguese.
 - Commands: `npm run validate:passoN` / `npm run deploy:passoN` for N = 1–7 (never `-d force-app`; from Passo 4 on they run their Apex tests), `npm run data:passo1` / `data:passo2` / `data:passo3` (rebuild sample data), `npm run demo:reset` (rebuild Passo 3 for today, reload it and run the risk batch; `docs/demo.md`), `npm run test:agentes` (the agent suites, repeated), `npm test` (LWC Jest), `npm run lint`, `npm run prettier`, `sf project retrieve start --metadata …` for single components.
