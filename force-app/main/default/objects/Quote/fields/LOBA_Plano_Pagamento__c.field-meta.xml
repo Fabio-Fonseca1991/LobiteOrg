@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>LOBA_Plano_Pagamento__c</fullName>
+    <description
+  >Passo 7 · Escrito pelo Apex (LOBA_PagamentoQuote): as parcelas com IVA e, se for o caso, porque precisa do gestor.</description>
+    <inlineHelpText
+  >Calculado a partir da condição, do prazo e do total.</inlineHelpText>
+    <label>Plano de pagamento</label>
+    <length>2000</length>
+    <trackHistory>false</trackHistory>
+    <type>LongTextArea</type>
+    <visibleLines>6</visibleLines>
+</CustomField>

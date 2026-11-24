@@ -3,11 +3,10 @@
     <fullName>LOBA_Duvidas__c</fullName>
     <description
   >Saída da análise de riscos do Quotation Manager (Fase 4).</description>
-    <externalId>false</externalId>
     <inlineHelpText>Dúvidas a esclarecer com o cliente.</inlineHelpText>
     <label>Dúvidas</label>
     <length>32768</length>
-    <visibleLines>6</visibleLines>
-    <required>false</required>
+    <trackHistory>false</trackHistory>
     <type>LongTextArea</type>
+    <visibleLines>6</visibleLines>
 </CustomField>

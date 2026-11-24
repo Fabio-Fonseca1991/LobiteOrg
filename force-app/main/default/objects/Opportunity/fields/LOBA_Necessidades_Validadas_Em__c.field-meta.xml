@@ -3,12 +3,11 @@
     <fullName>LOBA_Necessidades_Validadas_Em__c</fullName>
     <description
   >Assistente LOBA · Gravado com as necessidades validadas. Usado pela fórmula da etapa.</description>
-    <externalId>false</externalId>
     <inlineHelpText
   >Quando o comercial confirmou as necessidades.</inlineHelpText>
     <label>Necessidades validadas em</label>
     <required>false</required>
     <trackFeedHistory>false</trackFeedHistory>
-    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
     <type>DateTime</type>
 </CustomField>

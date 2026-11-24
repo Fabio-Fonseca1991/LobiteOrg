@@ -3,11 +3,9 @@
     <fullName>LOBA_Compras_Centralizadas__c</fullName>
     <defaultValue>false</defaultValue>
     <description>Entidade · Identidade e registo</description>
-    <externalId>false</externalId>
     <inlineHelpText
   >Marcar se o decisor está na conta-mãe e não no estabelecimento.</inlineHelpText>
     <label>Compras centralizadas</label>
     <trackFeedHistory>false</trackFeedHistory>
-    <trackHistory>false</trackHistory>
     <type>Checkbox</type>
 </CustomField>

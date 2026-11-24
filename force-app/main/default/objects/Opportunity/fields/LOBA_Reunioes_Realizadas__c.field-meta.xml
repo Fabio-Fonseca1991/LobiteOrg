@@ -7,7 +7,9 @@
     <label>Reuniões realizadas</label>
     <precision>4</precision>
     <required>false</required>
-    <trackHistory>false</trackHistory>
     <scale>0</scale>
+    <trackFeedHistory>false</trackFeedHistory>
+    <trackTrending>false</trackTrending>
     <type>Number</type>
+    <unique>false</unique>
 </CustomField>

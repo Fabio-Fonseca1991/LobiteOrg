@@ -4,7 +4,6 @@
     <deleteConstraint>SetNull</deleteConstraint>
     <description
   >Passo 7 · O químico oferecido, um por unidade, com este equipamento Premium numa substituição para um cliente.</description>
-    <externalId>false</externalId>
     <inlineHelpText
   >Químico que a LOBA oferece com este equipamento Premium a um cliente que substitui equipamento.</inlineHelpText>
     <label>Químico de oferta</label>

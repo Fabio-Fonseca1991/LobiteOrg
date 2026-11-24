@@ -3,13 +3,12 @@
     <fullName>LOBA_Tipo_Servico__c</fullName>
     <description
   >Projeto · Que serviços a cozinha suporta. Só os prompts o leem.</description>
-    <externalId>false</externalId>
     <inlineHelpText
   >Que serviços a cozinha vai fazer. Define que equipamento faz sentido.</inlineHelpText>
     <label>Tipo de serviço</label>
     <required>false</required>
     <trackFeedHistory>false</trackFeedHistory>
-    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
     <type>MultiselectPicklist</type>
     <valueSet>
         <restricted>true</restricted>

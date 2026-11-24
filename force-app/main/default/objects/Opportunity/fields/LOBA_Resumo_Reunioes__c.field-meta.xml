@@ -3,10 +3,10 @@
     <fullName>LOBA_Resumo_Reunioes__c</fullName>
     <description
   >Passo 7 · Resumo das notas das reuniões, gerado pelo agente a pedido do comercial; não é um registo de factos.</description>
-    <externalId>false</externalId>
     <label>Resumo das reuniões</label>
     <length>32768</length>
-    <trackHistory>false</trackHistory>
-    <visibleLines>6</visibleLines>
+    <trackFeedHistory>false</trackFeedHistory>
+    <trackTrending>false</trackTrending>
     <type>LongTextArea</type>
+    <visibleLines>6</visibleLines>
 </CustomField>

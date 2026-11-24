@@ -4,6 +4,7 @@
     <description
   >Passo 7 · Data de resposta da proposta recusada mais recente.</description>
     <label>Última recusa</label>
+    <summarizedField>Quote.LOBA_Data_Resposta__c</summarizedField>
     <summaryFilterItems>
         <field>Quote.Status</field>
         <operation>equals</operation>
@@ -16,6 +17,6 @@
     </summaryFilterItems>
     <summaryForeignKey>Quote.OpportunityId</summaryForeignKey>
     <summaryOperation>max</summaryOperation>
-    <summarizedField>Quote.LOBA_Data_Resposta__c</summarizedField>
+    <trackTrending>false</trackTrending>
     <type>Summary</type>
 </CustomField>

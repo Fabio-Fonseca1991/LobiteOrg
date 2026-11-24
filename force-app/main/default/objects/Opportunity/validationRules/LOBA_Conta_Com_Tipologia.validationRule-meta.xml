@@ -4,9 +4,8 @@
     <active>true</active>
     <description
   >Estabelecimento sem tipologia não tem oportunidades. Oportunidades na Entidade (ex.: contrato-quadro de grupo) são permitidas.</description>
-    <errorConditionFormula
-  >AND(
-  Account.RecordType.DeveloperName = "LOBA_Estabelecimento",
+    <errorConditionFormula>AND(
+  Account.RecordType.DeveloperName = &quot;LOBA_Estabelecimento&quot;,
   ISBLANK(TEXT(Account.LOBA_Tipo_Estabelecimento__c))
 )</errorConditionFormula>
     <errorMessage

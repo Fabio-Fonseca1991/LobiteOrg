@@ -3,13 +3,12 @@
     <fullName>LOBA_Energia__c</fullName>
     <description
   >Projeto, Substituição · Energia disponível para confeção. Elétrica = sem gás na cozinha.</description>
-    <externalId>false</externalId>
     <inlineHelpText
   >Elétrica quer dizer que não há gás na cozinha: o equipamento a gás fica de fora.</inlineHelpText>
     <label>Energia</label>
     <required>false</required>
     <trackFeedHistory>false</trackFeedHistory>
-    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
     <type>Picklist</type>
     <valueSet>
         <restricted>true</restricted>

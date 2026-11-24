@@ -2,13 +2,11 @@
 <CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
     <fullName>LOBA_Apoio_Financeiro__c</fullName>
     <description>Entidade · Cozinha e sinais de compra</description>
-    <externalId>false</externalId>
     <inlineHelpText
   >Investimento com financiamento tem prazo e orçamento.</inlineHelpText>
     <label>Apoio financeiro em curso</label>
     <required>false</required>
     <trackFeedHistory>false</trackFeedHistory>
-    <trackHistory>false</trackHistory>
     <type>Picklist</type>
     <valueSet>
         <restricted>true</restricted>

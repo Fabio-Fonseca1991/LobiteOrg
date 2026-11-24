@@ -5,15 +5,13 @@
   >Estabelecimento · Geolocalização · fórmula; atualizar as coordenadas se o armazém mudar</description>
     <externalId>false</externalId>
     <formula
-  >DISTANCE(BillingAddress, GEOLOCATION(38.7223, -9.1393), "km")</formula>
-    <formulaTreatBlanksAs>BlankAsBlank</formulaTreatBlanksAs>
+  >DISTANCE(BillingAddress, GEOLOCATION(38.7223, -9.1393), &quot;km&quot;)</formula>
     <inlineHelpText
   >Distância em linha reta ao armazém (Lisboa). Precisa das coordenadas da morada de faturação.</inlineHelpText>
     <label>Distância ao armazém (km)</label>
     <precision>18</precision>
+    <required>false</required>
     <scale>1</scale>
-    <trackFeedHistory>false</trackFeedHistory>
-    <trackHistory>false</trackHistory>
-    <trackTrending>false</trackTrending>
     <type>Number</type>
+    <unique>false</unique>
 </CustomField>

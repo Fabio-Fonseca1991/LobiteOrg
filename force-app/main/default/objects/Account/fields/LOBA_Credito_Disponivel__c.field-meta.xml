@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>LOBA_Credito_Disponivel__c</fullName>
+    <description
+  >Conta corrente · fórmula. Limite de crédito menos o saldo em aberto da entidade legal (a conta-mãe quando existe).</description>
+    <formula>IF(ISBLANK(ParentId),
+IF(ISBLANK(LOBA_Limite_Credito__c), NULL, LOBA_Limite_Credito__c - BLANKVALUE(LOBA_Saldo_Aberto__c, 0)),
+IF(ISBLANK(Parent.LOBA_Limite_Credito__c), NULL, Parent.LOBA_Limite_Credito__c - BLANKVALUE(Parent.LOBA_Saldo_Aberto__c, 0)))</formula>
+    <inlineHelpText
+  >Limite de crédito menos o saldo em aberto da entidade que paga.</inlineHelpText>
+    <label>Crédito disponível</label>
+    <precision>18</precision>
+    <required>false</required>
+    <scale>2</scale>
+    <type>Currency</type>
+</CustomField>
