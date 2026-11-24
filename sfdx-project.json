@@ -5,8 +5,8 @@
       "default": true
     },
     {
-      "versionName": "ver 0.1",
-      "versionNumber": "0.1.0.NEXT",
+      "versionName": "ver 0.2",
+      "versionNumber": "0.2.0.NEXT",
       "path": "loba-agentes",
       "default": false,
       "package": "LOBA Agentes",
@@ -27,6 +27,7 @@
   "sourceApiVersion": "67.0",
   "packageAliases": {
     "LOBA Agentes": "0Hoak0000007pIjCAI",
-    "LOBA Agentes@0.1.0-1": "04tak000000xN73AAE"
+    "LOBA Agentes@0.1.0-1": "04tak000000xN73AAE",
+    "LOBA Agentes@0.1.0-2": "04tak000000xNBtAAM"
   }
 }

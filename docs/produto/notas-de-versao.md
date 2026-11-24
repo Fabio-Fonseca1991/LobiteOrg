@@ -2,9 +2,9 @@
 
 Newest first.
 
-## 0.1.0 (beta build 0.1.0.1, 2026-11-24)
+## 0.1.0 (released 2026-11-24, build 0.1.0.2)
 
-Subscriber version `04tak000000xN73AAE`, alias `LOBA Agentes@0.1.0-1`. Not promoted yet: it installs in scratch orgs and sandboxes; a production-type org (including Developer Edition) needs a promoted version (assumed, to confirm).
+Subscriber version `04tak000000xNBtAAM`, alias `LOBA Agentes@0.1.0-2`, built from the committed source and promoted on 2026-11-24. First install: Lobauto, the same day, over the contents deployed earlier. Build 0.1.0.1 (`04tak000000xN73AAE`) was the first beta and stays one.
 
 ### Contains
 
@@ -34,7 +34,7 @@ Subscriber version `04tak000000xN73AAE`, alias `LOBA Agentes@0.1.0-1`. Not promo
 
 ### Known limits
 
-- Beta: not promoted, not yet installed in a client org.
+- Read-only for proposals: a request to create or change one is answered with one sentence.
 - No quote building, discount, approval, PDF, risk or probability.
 - The tests expect a clean org; in an org with its own validation rules they can fail (Lobauto: 151 of 224 pass).
 
