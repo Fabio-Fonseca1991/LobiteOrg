@@ -7,8 +7,7 @@
     <label>Propostas recusadas</label>
     <precision>5</precision>
     <required>false</required>
+    <trackHistory>false</trackHistory>
     <scale>0</scale>
-    <trackFeedHistory>false</trackFeedHistory>
     <type>Number</type>
-    <unique>false</unique>
 </CustomField>

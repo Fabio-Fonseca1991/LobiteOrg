@@ -3,12 +3,11 @@
     <fullName>LOBA_Duracao_Contrato_Anos__c</fullName>
     <description
   >Contrato · Passo 7: contratos de 2 ou 3 anos têm 5 % de desconto; a quantidade da linha é o número de anos.</description>
+    <externalId>false</externalId>
     <inlineHelpText>Duração do contrato proposto.</inlineHelpText>
     <label>Duração do contrato (anos)</label>
     <required>false</required>
-    <trackFeedHistory>false</trackFeedHistory>
-    <trackTrending>false</trackTrending>
-    <type>Picklist</type>
+    <trackHistory>false</trackHistory>
     <valueSet>
         <restricted>true</restricted>
         <valueSetDefinition>
@@ -30,4 +29,5 @@
             </value>
         </valueSetDefinition>
     </valueSet>
+    <type>Picklist</type>
 </CustomField>

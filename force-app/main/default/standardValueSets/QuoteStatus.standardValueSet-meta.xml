@@ -8,6 +8,13 @@
         <allowEmail>true</allowEmail>
     </standardValue>
     <standardValue>
+        <fullName>Needs Review</fullName>
+        <default>false</default>
+        <label>Needs Review</label>
+        <allowEmail>true</allowEmail>
+        <isActive>false</isActive>
+    </standardValue>
+    <standardValue>
         <fullName>In Review</fullName>
         <default>false</default>
         <label>In Review</label>
@@ -18,6 +25,13 @@
         <default>false</default>
         <label>Approved</label>
         <allowEmail>true</allowEmail>
+    </standardValue>
+    <standardValue>
+        <fullName>Rejected</fullName>
+        <default>false</default>
+        <label>Rejected</label>
+        <allowEmail>true</allowEmail>
+        <isActive>false</isActive>
     </standardValue>
     <standardValue>
         <fullName>Presented</fullName>

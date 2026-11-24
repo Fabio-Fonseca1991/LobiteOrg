@@ -1,26 +1,23 @@
-<?xml version="1.0" encoding="UTF-8" ?>
+<?xml version="1.0" encoding="UTF-8"?>
 <ForecastingSettings xmlns="http://soap.sforce.com/2006/04/metadata">
     <defaultToPersonalCurrency>false</defaultToPersonalCurrency>
     <enableForecasts>false</enableForecasts>
     <forecastingCategoryMappings>
-        <forecastingItemCategoryApiName
-    >commitonly</forecastingItemCategoryApiName>
+        <forecastingItemCategoryApiName>commitonly</forecastingItemCategoryApiName>
         <weightedSourceCategories>
             <sourceCategoryApiName>commit</sourceCategoryApiName>
             <weight>1.0</weight>
         </weightedSourceCategories>
     </forecastingCategoryMappings>
     <forecastingCategoryMappings>
-        <forecastingItemCategoryApiName
-    >closedonly</forecastingItemCategoryApiName>
+        <forecastingItemCategoryApiName>closedonly</forecastingItemCategoryApiName>
         <weightedSourceCategories>
             <sourceCategoryApiName>closed</sourceCategoryApiName>
             <weight>1.0</weight>
         </weightedSourceCategories>
     </forecastingCategoryMappings>
     <forecastingCategoryMappings>
-        <forecastingItemCategoryApiName
-    >openpipeline</forecastingItemCategoryApiName>
+        <forecastingItemCategoryApiName>openpipeline</forecastingItemCategoryApiName>
         <weightedSourceCategories>
             <sourceCategoryApiName>pipeline</sourceCategoryApiName>
             <weight>1.0</weight>
@@ -35,16 +32,14 @@
         </weightedSourceCategories>
     </forecastingCategoryMappings>
     <forecastingCategoryMappings>
-        <forecastingItemCategoryApiName
-    >omittedonly</forecastingItemCategoryApiName>
+        <forecastingItemCategoryApiName>omittedonly</forecastingItemCategoryApiName>
         <weightedSourceCategories>
             <sourceCategoryApiName>omitted</sourceCategoryApiName>
             <weight>1.0</weight>
         </weightedSourceCategories>
     </forecastingCategoryMappings>
     <forecastingCategoryMappings>
-        <forecastingItemCategoryApiName
-    >bestcaseforecast</forecastingItemCategoryApiName>
+        <forecastingItemCategoryApiName>bestcaseforecast</forecastingItemCategoryApiName>
         <weightedSourceCategories>
             <sourceCategoryApiName>closed</sourceCategoryApiName>
             <weight>1.0</weight>
@@ -59,24 +54,21 @@
         </weightedSourceCategories>
     </forecastingCategoryMappings>
     <forecastingCategoryMappings>
-        <forecastingItemCategoryApiName
-    >pipelineonly</forecastingItemCategoryApiName>
+        <forecastingItemCategoryApiName>pipelineonly</forecastingItemCategoryApiName>
         <weightedSourceCategories>
             <sourceCategoryApiName>pipeline</sourceCategoryApiName>
             <weight>1.0</weight>
         </weightedSourceCategories>
     </forecastingCategoryMappings>
     <forecastingCategoryMappings>
-        <forecastingItemCategoryApiName
-    >customcategory</forecastingItemCategoryApiName>
+        <forecastingItemCategoryApiName>customcategory</forecastingItemCategoryApiName>
         <weightedSourceCategories>
             <sourceCategoryApiName>custom category</sourceCategoryApiName>
             <weight>1.0</weight>
         </weightedSourceCategories>
     </forecastingCategoryMappings>
     <forecastingCategoryMappings>
-        <forecastingItemCategoryApiName
-    >commitforecast</forecastingItemCategoryApiName>
+        <forecastingItemCategoryApiName>commitforecast</forecastingItemCategoryApiName>
         <weightedSourceCategories>
             <sourceCategoryApiName>closed</sourceCategoryApiName>
             <weight>1.0</weight>
@@ -87,8 +79,7 @@
         </weightedSourceCategories>
     </forecastingCategoryMappings>
     <forecastingCategoryMappings>
-        <forecastingItemCategoryApiName
-    >bestcaseonly</forecastingItemCategoryApiName>
+        <forecastingItemCategoryApiName>bestcaseonly</forecastingItemCategoryApiName>
         <weightedSourceCategories>
             <sourceCategoryApiName>best case</sourceCategoryApiName>
             <weight>1.0</weight>
@@ -252,10 +243,6 @@
             <label>Fiscal Period</label>
         </opportunityListFieldsLabelMappings>
         <opportunityListFieldsLabelMappings>
-            <field>OPPORTUNITY.RECORDTYPE</field>
-            <label>Opportunity Record Type</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
             <field>OPPORTUNITY.LAST_ACTIVITY</field>
             <label>Last Activity</label>
         </opportunityListFieldsLabelMappings>
@@ -268,152 +255,24 @@
             <label>Last Modified Date</label>
         </opportunityListFieldsLabelMappings>
         <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003gy5pY</field>
-            <label>Área da cozinha (m²)</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003gy5pZ</field>
-            <label>Concorrente</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
             <field>00Nbm00003aY8NY</field>
             <label>Current Generator(s)</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003gy5pa</field>
-            <label>Data de abertura</label>
         </opportunityListFieldsLabelMappings>
         <opportunityListFieldsLabelMappings>
             <field>00Nbm00003aY8NZ</field>
             <label>Delivery/Installation Status</label>
         </opportunityListFieldsLabelMappings>
         <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003m8Ih9</field>
-            <label>Duração do contrato (anos)</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003gy5pb</field>
-            <label>Energia</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003gy5pc</field>
-            <label>Equipamento a substituir</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003gy5q5</field>
-            <label>Etapa da proposta</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003gy5pd</field>
-            <label>Família do equipamento</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003gy5pe</field>
-            <label>Fim do contrato atual</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
             <field>00Nbm00003aY8Na</field>
             <label>Main Competitor(s)</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003gy5pf</field>
-            <label>Motivo de perda</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003gy5pm</field>
-            <label>Motivos do risco</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003gy5ph</field>
-            <label>Necessidades validadas</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003gy5pg</field>
-            <label>Necessidades validadas em</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003gy5pn</field>
-            <label>Nível de risco</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003gy5pi</field>
-            <label>Orçamento indicado</label>
         </opportunityListFieldsLabelMappings>
         <opportunityListFieldsLabelMappings>
             <field>00Nbm00003aY8Nb</field>
             <label>Order Number</label>
         </opportunityListFieldsLabelMappings>
         <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003gy5pj</field>
-            <label>Potência elétrica disponível (kW)</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003m8IhQ</field>
-            <label>Propostas recusadas</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003m8IhA</field>
-            <label>Próxima reunião</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003gy5pl</field>
-            <label>Refeições por dia previstas</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003m8IhB</field>
-            <label>Resumo das recusas</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003m8IhD</field>
-            <label>Resumo das reuniões</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003m8IhC</field>
-            <label>Resumo das reuniões em</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003m8IhE</field>
-            <label>Reuniões realizadas</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003gy5po</field>
-            <label>Score de risco</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003gy5pk</field>
-            <label>Texto do RFP</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003gy5pp</field>
-            <label>Tipo de contrato</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003gy5pq</field>
-            <label>Tipo de serviço</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
             <field>00Nbm00003aY8Nc</field>
             <label>Tracking Number</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003m8IhR</field>
-            <label>Última recusa</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003gy5pr</field>
-            <label>Último alerta</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003m8IhF</field>
-            <label>Último contacto</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003m8IhS</field>
-            <label>Valor recusado</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>PARTNER.NAME</field>
-            <label>Partner Account</label>
         </opportunityListFieldsLabelMappings>
         <opportunityListFieldsLabelMappings>
             <field>OPPORTUNITY.LAST_STAGE_CHANGE</field>
@@ -460,47 +319,14 @@
             <field>OPPORTUNITY.FISCAL_YEAR</field>
             <field>OPPORTUNITY.FISCAL_QUARTER</field>
             <field>OPPORTUNITY.FISCAL_PERIOD</field>
-            <field>OPPORTUNITY.RECORDTYPE</field>
             <field>OPPORTUNITY.LAST_ACTIVITY</field>
             <field>OPPORTUNITY.CREATED_DATE</field>
             <field>OPPORTUNITY.LAST_UPDATE</field>
-            <field>00Nbm00003gy5pY</field>
-            <field>00Nbm00003gy5pZ</field>
             <field>00Nbm00003aY8NY</field>
-            <field>00Nbm00003gy5pa</field>
             <field>00Nbm00003aY8NZ</field>
-            <field>00Nbm00003m8Ih9</field>
-            <field>00Nbm00003gy5pb</field>
-            <field>00Nbm00003gy5pc</field>
-            <field>00Nbm00003gy5q5</field>
-            <field>00Nbm00003gy5pd</field>
-            <field>00Nbm00003gy5pe</field>
             <field>00Nbm00003aY8Na</field>
-            <field>00Nbm00003gy5pf</field>
-            <field>00Nbm00003gy5pm</field>
-            <field>00Nbm00003gy5ph</field>
-            <field>00Nbm00003gy5pg</field>
-            <field>00Nbm00003gy5pn</field>
-            <field>00Nbm00003gy5pi</field>
             <field>00Nbm00003aY8Nb</field>
-            <field>00Nbm00003gy5pj</field>
-            <field>00Nbm00003m8IhQ</field>
-            <field>00Nbm00003m8IhA</field>
-            <field>00Nbm00003gy5pl</field>
-            <field>00Nbm00003m8IhB</field>
-            <field>00Nbm00003m8IhD</field>
-            <field>00Nbm00003m8IhC</field>
-            <field>00Nbm00003m8IhE</field>
-            <field>00Nbm00003gy5po</field>
-            <field>00Nbm00003gy5pk</field>
-            <field>00Nbm00003gy5pp</field>
-            <field>00Nbm00003gy5pq</field>
             <field>00Nbm00003aY8Nc</field>
-            <field>00Nbm00003m8IhR</field>
-            <field>00Nbm00003gy5pr</field>
-            <field>00Nbm00003m8IhF</field>
-            <field>00Nbm00003m8IhS</field>
-            <field>PARTNER.NAME</field>
             <field>OPPORTUNITY.LAST_STAGE_CHANGE</field>
             <field>OPPORTUNITY.PUSH_COUNT</field>
         </opportunityListFieldsUnselectedSettings>
@@ -660,10 +486,6 @@
             <label>Fiscal Period</label>
         </opportunityListFieldsLabelMappings>
         <opportunityListFieldsLabelMappings>
-            <field>OPPORTUNITY.RECORDTYPE</field>
-            <label>Opportunity Record Type</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
             <field>OPPORTUNITY.LAST_ACTIVITY</field>
             <label>Last Activity</label>
         </opportunityListFieldsLabelMappings>
@@ -676,152 +498,24 @@
             <label>Last Modified Date</label>
         </opportunityListFieldsLabelMappings>
         <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003gy5pY</field>
-            <label>Área da cozinha (m²)</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003gy5pZ</field>
-            <label>Concorrente</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
             <field>00Nbm00003aY8NY</field>
             <label>Current Generator(s)</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003gy5pa</field>
-            <label>Data de abertura</label>
         </opportunityListFieldsLabelMappings>
         <opportunityListFieldsLabelMappings>
             <field>00Nbm00003aY8NZ</field>
             <label>Delivery/Installation Status</label>
         </opportunityListFieldsLabelMappings>
         <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003m8Ih9</field>
-            <label>Duração do contrato (anos)</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003gy5pb</field>
-            <label>Energia</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003gy5pc</field>
-            <label>Equipamento a substituir</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003gy5q5</field>
-            <label>Etapa da proposta</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003gy5pd</field>
-            <label>Família do equipamento</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003gy5pe</field>
-            <label>Fim do contrato atual</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
             <field>00Nbm00003aY8Na</field>
             <label>Main Competitor(s)</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003gy5pf</field>
-            <label>Motivo de perda</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003gy5pm</field>
-            <label>Motivos do risco</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003gy5ph</field>
-            <label>Necessidades validadas</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003gy5pg</field>
-            <label>Necessidades validadas em</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003gy5pn</field>
-            <label>Nível de risco</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003gy5pi</field>
-            <label>Orçamento indicado</label>
         </opportunityListFieldsLabelMappings>
         <opportunityListFieldsLabelMappings>
             <field>00Nbm00003aY8Nb</field>
             <label>Order Number</label>
         </opportunityListFieldsLabelMappings>
         <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003gy5pj</field>
-            <label>Potência elétrica disponível (kW)</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003m8IhQ</field>
-            <label>Propostas recusadas</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003m8IhA</field>
-            <label>Próxima reunião</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003gy5pl</field>
-            <label>Refeições por dia previstas</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003m8IhB</field>
-            <label>Resumo das recusas</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003m8IhD</field>
-            <label>Resumo das reuniões</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003m8IhC</field>
-            <label>Resumo das reuniões em</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003m8IhE</field>
-            <label>Reuniões realizadas</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003gy5po</field>
-            <label>Score de risco</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003gy5pk</field>
-            <label>Texto do RFP</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003gy5pp</field>
-            <label>Tipo de contrato</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003gy5pq</field>
-            <label>Tipo de serviço</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
             <field>00Nbm00003aY8Nc</field>
             <label>Tracking Number</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003m8IhR</field>
-            <label>Última recusa</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003gy5pr</field>
-            <label>Último alerta</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003m8IhF</field>
-            <label>Último contacto</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003m8IhS</field>
-            <label>Valor recusado</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>PARTNER.NAME</field>
-            <label>Partner Account</label>
         </opportunityListFieldsLabelMappings>
         <opportunityListFieldsLabelMappings>
             <field>OPPORTUNITY.LAST_STAGE_CHANGE</field>
@@ -868,47 +562,14 @@
             <field>OPPORTUNITY.FISCAL_YEAR</field>
             <field>OPPORTUNITY.FISCAL_QUARTER</field>
             <field>OPPORTUNITY.FISCAL_PERIOD</field>
-            <field>OPPORTUNITY.RECORDTYPE</field>
             <field>OPPORTUNITY.LAST_ACTIVITY</field>
             <field>OPPORTUNITY.CREATED_DATE</field>
             <field>OPPORTUNITY.LAST_UPDATE</field>
-            <field>00Nbm00003gy5pY</field>
-            <field>00Nbm00003gy5pZ</field>
             <field>00Nbm00003aY8NY</field>
-            <field>00Nbm00003gy5pa</field>
             <field>00Nbm00003aY8NZ</field>
-            <field>00Nbm00003m8Ih9</field>
-            <field>00Nbm00003gy5pb</field>
-            <field>00Nbm00003gy5pc</field>
-            <field>00Nbm00003gy5q5</field>
-            <field>00Nbm00003gy5pd</field>
-            <field>00Nbm00003gy5pe</field>
             <field>00Nbm00003aY8Na</field>
-            <field>00Nbm00003gy5pf</field>
-            <field>00Nbm00003gy5pm</field>
-            <field>00Nbm00003gy5ph</field>
-            <field>00Nbm00003gy5pg</field>
-            <field>00Nbm00003gy5pn</field>
-            <field>00Nbm00003gy5pi</field>
             <field>00Nbm00003aY8Nb</field>
-            <field>00Nbm00003gy5pj</field>
-            <field>00Nbm00003m8IhQ</field>
-            <field>00Nbm00003m8IhA</field>
-            <field>00Nbm00003gy5pl</field>
-            <field>00Nbm00003m8IhB</field>
-            <field>00Nbm00003m8IhD</field>
-            <field>00Nbm00003m8IhC</field>
-            <field>00Nbm00003m8IhE</field>
-            <field>00Nbm00003gy5po</field>
-            <field>00Nbm00003gy5pk</field>
-            <field>00Nbm00003gy5pp</field>
-            <field>00Nbm00003gy5pq</field>
             <field>00Nbm00003aY8Nc</field>
-            <field>00Nbm00003m8IhR</field>
-            <field>00Nbm00003gy5pr</field>
-            <field>00Nbm00003m8IhF</field>
-            <field>00Nbm00003m8IhS</field>
-            <field>PARTNER.NAME</field>
             <field>OPPORTUNITY.LAST_STAGE_CHANGE</field>
             <field>OPPORTUNITY.PUSH_COUNT</field>
         </opportunityListFieldsUnselectedSettings>
@@ -1072,10 +733,6 @@
             <label>Fiscal Period</label>
         </opportunityListFieldsLabelMappings>
         <opportunityListFieldsLabelMappings>
-            <field>OPPORTUNITY.RECORDTYPE</field>
-            <label>Opportunity Record Type</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
             <field>OPPORTUNITY.LAST_ACTIVITY</field>
             <label>Last Activity</label>
         </opportunityListFieldsLabelMappings>
@@ -1088,152 +745,24 @@
             <label>Last Modified Date</label>
         </opportunityListFieldsLabelMappings>
         <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003gy5pY</field>
-            <label>Área da cozinha (m²)</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003gy5pZ</field>
-            <label>Concorrente</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
             <field>00Nbm00003aY8NY</field>
             <label>Current Generator(s)</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003gy5pa</field>
-            <label>Data de abertura</label>
         </opportunityListFieldsLabelMappings>
         <opportunityListFieldsLabelMappings>
             <field>00Nbm00003aY8NZ</field>
             <label>Delivery/Installation Status</label>
         </opportunityListFieldsLabelMappings>
         <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003m8Ih9</field>
-            <label>Duração do contrato (anos)</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003gy5pb</field>
-            <label>Energia</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003gy5pc</field>
-            <label>Equipamento a substituir</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003gy5q5</field>
-            <label>Etapa da proposta</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003gy5pd</field>
-            <label>Família do equipamento</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003gy5pe</field>
-            <label>Fim do contrato atual</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
             <field>00Nbm00003aY8Na</field>
             <label>Main Competitor(s)</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003gy5pf</field>
-            <label>Motivo de perda</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003gy5pm</field>
-            <label>Motivos do risco</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003gy5ph</field>
-            <label>Necessidades validadas</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003gy5pg</field>
-            <label>Necessidades validadas em</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003gy5pn</field>
-            <label>Nível de risco</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003gy5pi</field>
-            <label>Orçamento indicado</label>
         </opportunityListFieldsLabelMappings>
         <opportunityListFieldsLabelMappings>
             <field>00Nbm00003aY8Nb</field>
             <label>Order Number</label>
         </opportunityListFieldsLabelMappings>
         <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003gy5pj</field>
-            <label>Potência elétrica disponível (kW)</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003m8IhQ</field>
-            <label>Propostas recusadas</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003m8IhA</field>
-            <label>Próxima reunião</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003gy5pl</field>
-            <label>Refeições por dia previstas</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003m8IhB</field>
-            <label>Resumo das recusas</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003m8IhD</field>
-            <label>Resumo das reuniões</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003m8IhC</field>
-            <label>Resumo das reuniões em</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003m8IhE</field>
-            <label>Reuniões realizadas</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003gy5po</field>
-            <label>Score de risco</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003gy5pk</field>
-            <label>Texto do RFP</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003gy5pp</field>
-            <label>Tipo de contrato</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003gy5pq</field>
-            <label>Tipo de serviço</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
             <field>00Nbm00003aY8Nc</field>
             <label>Tracking Number</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003m8IhR</field>
-            <label>Última recusa</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003gy5pr</field>
-            <label>Último alerta</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003m8IhF</field>
-            <label>Último contacto</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003m8IhS</field>
-            <label>Valor recusado</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>PARTNER.NAME</field>
-            <label>Partner Account</label>
         </opportunityListFieldsLabelMappings>
         <opportunityListFieldsLabelMappings>
             <field>OPPORTUNITY.LAST_STAGE_CHANGE</field>
@@ -1281,47 +810,14 @@
             <field>OPPORTUNITY.FISCAL_YEAR</field>
             <field>OPPORTUNITY.FISCAL_QUARTER</field>
             <field>OPPORTUNITY.FISCAL_PERIOD</field>
-            <field>OPPORTUNITY.RECORDTYPE</field>
             <field>OPPORTUNITY.LAST_ACTIVITY</field>
             <field>OPPORTUNITY.CREATED_DATE</field>
             <field>OPPORTUNITY.LAST_UPDATE</field>
-            <field>00Nbm00003gy5pY</field>
-            <field>00Nbm00003gy5pZ</field>
             <field>00Nbm00003aY8NY</field>
-            <field>00Nbm00003gy5pa</field>
             <field>00Nbm00003aY8NZ</field>
-            <field>00Nbm00003m8Ih9</field>
-            <field>00Nbm00003gy5pb</field>
-            <field>00Nbm00003gy5pc</field>
-            <field>00Nbm00003gy5q5</field>
-            <field>00Nbm00003gy5pd</field>
-            <field>00Nbm00003gy5pe</field>
             <field>00Nbm00003aY8Na</field>
-            <field>00Nbm00003gy5pf</field>
-            <field>00Nbm00003gy5pm</field>
-            <field>00Nbm00003gy5ph</field>
-            <field>00Nbm00003gy5pg</field>
-            <field>00Nbm00003gy5pn</field>
-            <field>00Nbm00003gy5pi</field>
             <field>00Nbm00003aY8Nb</field>
-            <field>00Nbm00003gy5pj</field>
-            <field>00Nbm00003m8IhQ</field>
-            <field>00Nbm00003m8IhA</field>
-            <field>00Nbm00003gy5pl</field>
-            <field>00Nbm00003m8IhB</field>
-            <field>00Nbm00003m8IhD</field>
-            <field>00Nbm00003m8IhC</field>
-            <field>00Nbm00003m8IhE</field>
-            <field>00Nbm00003gy5po</field>
-            <field>00Nbm00003gy5pk</field>
-            <field>00Nbm00003gy5pp</field>
-            <field>00Nbm00003gy5pq</field>
             <field>00Nbm00003aY8Nc</field>
-            <field>00Nbm00003m8IhR</field>
-            <field>00Nbm00003gy5pr</field>
-            <field>00Nbm00003m8IhF</field>
-            <field>00Nbm00003m8IhS</field>
-            <field>PARTNER.NAME</field>
             <field>OPPORTUNITY.LAST_STAGE_CHANGE</field>
             <field>OPPORTUNITY.PUSH_COUNT</field>
         </opportunityListFieldsUnselectedSettings>
@@ -1481,10 +977,6 @@
             <label>Fiscal Period</label>
         </opportunityListFieldsLabelMappings>
         <opportunityListFieldsLabelMappings>
-            <field>OPPORTUNITY.RECORDTYPE</field>
-            <label>Opportunity Record Type</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
             <field>OPPORTUNITY.LAST_ACTIVITY</field>
             <label>Last Activity</label>
         </opportunityListFieldsLabelMappings>
@@ -1497,152 +989,24 @@
             <label>Last Modified Date</label>
         </opportunityListFieldsLabelMappings>
         <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003gy5pY</field>
-            <label>Área da cozinha (m²)</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003gy5pZ</field>
-            <label>Concorrente</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
             <field>00Nbm00003aY8NY</field>
             <label>Current Generator(s)</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003gy5pa</field>
-            <label>Data de abertura</label>
         </opportunityListFieldsLabelMappings>
         <opportunityListFieldsLabelMappings>
             <field>00Nbm00003aY8NZ</field>
             <label>Delivery/Installation Status</label>
         </opportunityListFieldsLabelMappings>
         <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003m8Ih9</field>
-            <label>Duração do contrato (anos)</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003gy5pb</field>
-            <label>Energia</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003gy5pc</field>
-            <label>Equipamento a substituir</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003gy5q5</field>
-            <label>Etapa da proposta</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003gy5pd</field>
-            <label>Família do equipamento</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003gy5pe</field>
-            <label>Fim do contrato atual</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
             <field>00Nbm00003aY8Na</field>
             <label>Main Competitor(s)</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003gy5pf</field>
-            <label>Motivo de perda</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003gy5pm</field>
-            <label>Motivos do risco</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003gy5ph</field>
-            <label>Necessidades validadas</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003gy5pg</field>
-            <label>Necessidades validadas em</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003gy5pn</field>
-            <label>Nível de risco</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003gy5pi</field>
-            <label>Orçamento indicado</label>
         </opportunityListFieldsLabelMappings>
         <opportunityListFieldsLabelMappings>
             <field>00Nbm00003aY8Nb</field>
             <label>Order Number</label>
         </opportunityListFieldsLabelMappings>
         <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003gy5pj</field>
-            <label>Potência elétrica disponível (kW)</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003m8IhQ</field>
-            <label>Propostas recusadas</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003m8IhA</field>
-            <label>Próxima reunião</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003gy5pl</field>
-            <label>Refeições por dia previstas</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003m8IhB</field>
-            <label>Resumo das recusas</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003m8IhD</field>
-            <label>Resumo das reuniões</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003m8IhC</field>
-            <label>Resumo das reuniões em</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003m8IhE</field>
-            <label>Reuniões realizadas</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003gy5po</field>
-            <label>Score de risco</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003gy5pk</field>
-            <label>Texto do RFP</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003gy5pp</field>
-            <label>Tipo de contrato</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003gy5pq</field>
-            <label>Tipo de serviço</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
             <field>00Nbm00003aY8Nc</field>
             <label>Tracking Number</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003m8IhR</field>
-            <label>Última recusa</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003gy5pr</field>
-            <label>Último alerta</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003m8IhF</field>
-            <label>Último contacto</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003m8IhS</field>
-            <label>Valor recusado</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>PARTNER.NAME</field>
-            <label>Partner Account</label>
         </opportunityListFieldsLabelMappings>
         <opportunityListFieldsLabelMappings>
             <field>OPPORTUNITY.LAST_STAGE_CHANGE</field>
@@ -1689,47 +1053,14 @@
             <field>OPPORTUNITY.FISCAL_YEAR</field>
             <field>OPPORTUNITY.FISCAL_QUARTER</field>
             <field>OPPORTUNITY.FISCAL_PERIOD</field>
-            <field>OPPORTUNITY.RECORDTYPE</field>
             <field>OPPORTUNITY.LAST_ACTIVITY</field>
             <field>OPPORTUNITY.CREATED_DATE</field>
             <field>OPPORTUNITY.LAST_UPDATE</field>
-            <field>00Nbm00003gy5pY</field>
-            <field>00Nbm00003gy5pZ</field>
             <field>00Nbm00003aY8NY</field>
-            <field>00Nbm00003gy5pa</field>
             <field>00Nbm00003aY8NZ</field>
-            <field>00Nbm00003m8Ih9</field>
-            <field>00Nbm00003gy5pb</field>
-            <field>00Nbm00003gy5pc</field>
-            <field>00Nbm00003gy5q5</field>
-            <field>00Nbm00003gy5pd</field>
-            <field>00Nbm00003gy5pe</field>
             <field>00Nbm00003aY8Na</field>
-            <field>00Nbm00003gy5pf</field>
-            <field>00Nbm00003gy5pm</field>
-            <field>00Nbm00003gy5ph</field>
-            <field>00Nbm00003gy5pg</field>
-            <field>00Nbm00003gy5pn</field>
-            <field>00Nbm00003gy5pi</field>
             <field>00Nbm00003aY8Nb</field>
-            <field>00Nbm00003gy5pj</field>
-            <field>00Nbm00003m8IhQ</field>
-            <field>00Nbm00003m8IhA</field>
-            <field>00Nbm00003gy5pl</field>
-            <field>00Nbm00003m8IhB</field>
-            <field>00Nbm00003m8IhD</field>
-            <field>00Nbm00003m8IhC</field>
-            <field>00Nbm00003m8IhE</field>
-            <field>00Nbm00003gy5po</field>
-            <field>00Nbm00003gy5pk</field>
-            <field>00Nbm00003gy5pp</field>
-            <field>00Nbm00003gy5pq</field>
             <field>00Nbm00003aY8Nc</field>
-            <field>00Nbm00003m8IhR</field>
-            <field>00Nbm00003gy5pr</field>
-            <field>00Nbm00003m8IhF</field>
-            <field>00Nbm00003m8IhS</field>
-            <field>PARTNER.NAME</field>
             <field>OPPORTUNITY.LAST_STAGE_CHANGE</field>
             <field>OPPORTUNITY.PUSH_COUNT</field>
         </opportunityListFieldsUnselectedSettings>
@@ -1893,10 +1224,6 @@
             <label>Fiscal Period</label>
         </opportunityListFieldsLabelMappings>
         <opportunityListFieldsLabelMappings>
-            <field>OPPORTUNITY.RECORDTYPE</field>
-            <label>Opportunity Record Type</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
             <field>OPPORTUNITY.LAST_ACTIVITY</field>
             <label>Last Activity</label>
         </opportunityListFieldsLabelMappings>
@@ -1909,152 +1236,24 @@
             <label>Last Modified Date</label>
         </opportunityListFieldsLabelMappings>
         <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003gy5pY</field>
-            <label>Área da cozinha (m²)</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003gy5pZ</field>
-            <label>Concorrente</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
             <field>00Nbm00003aY8NY</field>
             <label>Current Generator(s)</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003gy5pa</field>
-            <label>Data de abertura</label>
         </opportunityListFieldsLabelMappings>
         <opportunityListFieldsLabelMappings>
             <field>00Nbm00003aY8NZ</field>
             <label>Delivery/Installation Status</label>
         </opportunityListFieldsLabelMappings>
         <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003m8Ih9</field>
-            <label>Duração do contrato (anos)</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003gy5pb</field>
-            <label>Energia</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003gy5pc</field>
-            <label>Equipamento a substituir</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003gy5q5</field>
-            <label>Etapa da proposta</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003gy5pd</field>
-            <label>Família do equipamento</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003gy5pe</field>
-            <label>Fim do contrato atual</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
             <field>00Nbm00003aY8Na</field>
             <label>Main Competitor(s)</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003gy5pf</field>
-            <label>Motivo de perda</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003gy5pm</field>
-            <label>Motivos do risco</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003gy5ph</field>
-            <label>Necessidades validadas</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003gy5pg</field>
-            <label>Necessidades validadas em</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003gy5pn</field>
-            <label>Nível de risco</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003gy5pi</field>
-            <label>Orçamento indicado</label>
         </opportunityListFieldsLabelMappings>
         <opportunityListFieldsLabelMappings>
             <field>00Nbm00003aY8Nb</field>
             <label>Order Number</label>
         </opportunityListFieldsLabelMappings>
         <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003gy5pj</field>
-            <label>Potência elétrica disponível (kW)</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003m8IhQ</field>
-            <label>Propostas recusadas</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003m8IhA</field>
-            <label>Próxima reunião</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003gy5pl</field>
-            <label>Refeições por dia previstas</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003m8IhB</field>
-            <label>Resumo das recusas</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003m8IhD</field>
-            <label>Resumo das reuniões</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003m8IhC</field>
-            <label>Resumo das reuniões em</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003m8IhE</field>
-            <label>Reuniões realizadas</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003gy5po</field>
-            <label>Score de risco</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003gy5pk</field>
-            <label>Texto do RFP</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003gy5pp</field>
-            <label>Tipo de contrato</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003gy5pq</field>
-            <label>Tipo de serviço</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
             <field>00Nbm00003aY8Nc</field>
             <label>Tracking Number</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003m8IhR</field>
-            <label>Última recusa</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003gy5pr</field>
-            <label>Último alerta</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003m8IhF</field>
-            <label>Último contacto</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003m8IhS</field>
-            <label>Valor recusado</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>PARTNER.NAME</field>
-            <label>Partner Account</label>
         </opportunityListFieldsLabelMappings>
         <opportunityListFieldsLabelMappings>
             <field>OPPORTUNITY.LAST_STAGE_CHANGE</field>
@@ -2102,47 +1301,14 @@
             <field>OPPORTUNITY.FISCAL_YEAR</field>
             <field>OPPORTUNITY.FISCAL_QUARTER</field>
             <field>OPPORTUNITY.FISCAL_PERIOD</field>
-            <field>OPPORTUNITY.RECORDTYPE</field>
             <field>OPPORTUNITY.LAST_ACTIVITY</field>
             <field>OPPORTUNITY.CREATED_DATE</field>
             <field>OPPORTUNITY.LAST_UPDATE</field>
-            <field>00Nbm00003gy5pY</field>
-            <field>00Nbm00003gy5pZ</field>
             <field>00Nbm00003aY8NY</field>
-            <field>00Nbm00003gy5pa</field>
             <field>00Nbm00003aY8NZ</field>
-            <field>00Nbm00003m8Ih9</field>
-            <field>00Nbm00003gy5pb</field>
-            <field>00Nbm00003gy5pc</field>
-            <field>00Nbm00003gy5q5</field>
-            <field>00Nbm00003gy5pd</field>
-            <field>00Nbm00003gy5pe</field>
             <field>00Nbm00003aY8Na</field>
-            <field>00Nbm00003gy5pf</field>
-            <field>00Nbm00003gy5pm</field>
-            <field>00Nbm00003gy5ph</field>
-            <field>00Nbm00003gy5pg</field>
-            <field>00Nbm00003gy5pn</field>
-            <field>00Nbm00003gy5pi</field>
             <field>00Nbm00003aY8Nb</field>
-            <field>00Nbm00003gy5pj</field>
-            <field>00Nbm00003m8IhQ</field>
-            <field>00Nbm00003m8IhA</field>
-            <field>00Nbm00003gy5pl</field>
-            <field>00Nbm00003m8IhB</field>
-            <field>00Nbm00003m8IhD</field>
-            <field>00Nbm00003m8IhC</field>
-            <field>00Nbm00003m8IhE</field>
-            <field>00Nbm00003gy5po</field>
-            <field>00Nbm00003gy5pk</field>
-            <field>00Nbm00003gy5pp</field>
-            <field>00Nbm00003gy5pq</field>
             <field>00Nbm00003aY8Nc</field>
-            <field>00Nbm00003m8IhR</field>
-            <field>00Nbm00003gy5pr</field>
-            <field>00Nbm00003m8IhF</field>
-            <field>00Nbm00003m8IhS</field>
-            <field>PARTNER.NAME</field>
             <field>OPPORTUNITY.LAST_STAGE_CHANGE</field>
             <field>OPPORTUNITY.PUSH_COUNT</field>
         </opportunityListFieldsUnselectedSettings>
@@ -2302,10 +1468,6 @@
             <label>Fiscal Period</label>
         </opportunityListFieldsLabelMappings>
         <opportunityListFieldsLabelMappings>
-            <field>OPPORTUNITY.RECORDTYPE</field>
-            <label>Opportunity Record Type</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
             <field>OPPORTUNITY.LAST_ACTIVITY</field>
             <label>Last Activity</label>
         </opportunityListFieldsLabelMappings>
@@ -2318,152 +1480,24 @@
             <label>Last Modified Date</label>
         </opportunityListFieldsLabelMappings>
         <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003gy5pY</field>
-            <label>Área da cozinha (m²)</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003gy5pZ</field>
-            <label>Concorrente</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
             <field>00Nbm00003aY8NY</field>
             <label>Current Generator(s)</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003gy5pa</field>
-            <label>Data de abertura</label>
         </opportunityListFieldsLabelMappings>
         <opportunityListFieldsLabelMappings>
             <field>00Nbm00003aY8NZ</field>
             <label>Delivery/Installation Status</label>
         </opportunityListFieldsLabelMappings>
         <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003m8Ih9</field>
-            <label>Duração do contrato (anos)</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003gy5pb</field>
-            <label>Energia</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003gy5pc</field>
-            <label>Equipamento a substituir</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003gy5q5</field>
-            <label>Etapa da proposta</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003gy5pd</field>
-            <label>Família do equipamento</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003gy5pe</field>
-            <label>Fim do contrato atual</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
             <field>00Nbm00003aY8Na</field>
             <label>Main Competitor(s)</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003gy5pf</field>
-            <label>Motivo de perda</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003gy5pm</field>
-            <label>Motivos do risco</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003gy5ph</field>
-            <label>Necessidades validadas</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003gy5pg</field>
-            <label>Necessidades validadas em</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003gy5pn</field>
-            <label>Nível de risco</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003gy5pi</field>
-            <label>Orçamento indicado</label>
         </opportunityListFieldsLabelMappings>
         <opportunityListFieldsLabelMappings>
             <field>00Nbm00003aY8Nb</field>
             <label>Order Number</label>
         </opportunityListFieldsLabelMappings>
         <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003gy5pj</field>
-            <label>Potência elétrica disponível (kW)</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003m8IhQ</field>
-            <label>Propostas recusadas</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003m8IhA</field>
-            <label>Próxima reunião</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003gy5pl</field>
-            <label>Refeições por dia previstas</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003m8IhB</field>
-            <label>Resumo das recusas</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003m8IhD</field>
-            <label>Resumo das reuniões</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003m8IhC</field>
-            <label>Resumo das reuniões em</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003m8IhE</field>
-            <label>Reuniões realizadas</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003gy5po</field>
-            <label>Score de risco</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003gy5pk</field>
-            <label>Texto do RFP</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003gy5pp</field>
-            <label>Tipo de contrato</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003gy5pq</field>
-            <label>Tipo de serviço</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
             <field>00Nbm00003aY8Nc</field>
             <label>Tracking Number</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003m8IhR</field>
-            <label>Última recusa</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003gy5pr</field>
-            <label>Último alerta</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003m8IhF</field>
-            <label>Último contacto</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003m8IhS</field>
-            <label>Valor recusado</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>PARTNER.NAME</field>
-            <label>Partner Account</label>
         </opportunityListFieldsLabelMappings>
         <opportunityListFieldsLabelMappings>
             <field>OPPORTUNITY.LAST_STAGE_CHANGE</field>
@@ -2510,47 +1544,14 @@
             <field>OPPORTUNITY.FISCAL_YEAR</field>
             <field>OPPORTUNITY.FISCAL_QUARTER</field>
             <field>OPPORTUNITY.FISCAL_PERIOD</field>
-            <field>OPPORTUNITY.RECORDTYPE</field>
             <field>OPPORTUNITY.LAST_ACTIVITY</field>
             <field>OPPORTUNITY.CREATED_DATE</field>
             <field>OPPORTUNITY.LAST_UPDATE</field>
-            <field>00Nbm00003gy5pY</field>
-            <field>00Nbm00003gy5pZ</field>
             <field>00Nbm00003aY8NY</field>
-            <field>00Nbm00003gy5pa</field>
             <field>00Nbm00003aY8NZ</field>
-            <field>00Nbm00003m8Ih9</field>
-            <field>00Nbm00003gy5pb</field>
-            <field>00Nbm00003gy5pc</field>
-            <field>00Nbm00003gy5q5</field>
-            <field>00Nbm00003gy5pd</field>
-            <field>00Nbm00003gy5pe</field>
             <field>00Nbm00003aY8Na</field>
-            <field>00Nbm00003gy5pf</field>
-            <field>00Nbm00003gy5pm</field>
-            <field>00Nbm00003gy5ph</field>
-            <field>00Nbm00003gy5pg</field>
-            <field>00Nbm00003gy5pn</field>
-            <field>00Nbm00003gy5pi</field>
             <field>00Nbm00003aY8Nb</field>
-            <field>00Nbm00003gy5pj</field>
-            <field>00Nbm00003m8IhQ</field>
-            <field>00Nbm00003m8IhA</field>
-            <field>00Nbm00003gy5pl</field>
-            <field>00Nbm00003m8IhB</field>
-            <field>00Nbm00003m8IhD</field>
-            <field>00Nbm00003m8IhC</field>
-            <field>00Nbm00003m8IhE</field>
-            <field>00Nbm00003gy5po</field>
-            <field>00Nbm00003gy5pk</field>
-            <field>00Nbm00003gy5pp</field>
-            <field>00Nbm00003gy5pq</field>
             <field>00Nbm00003aY8Nc</field>
-            <field>00Nbm00003m8IhR</field>
-            <field>00Nbm00003gy5pr</field>
-            <field>00Nbm00003m8IhF</field>
-            <field>00Nbm00003m8IhS</field>
-            <field>PARTNER.NAME</field>
             <field>OPPORTUNITY.LAST_STAGE_CHANGE</field>
             <field>OPPORTUNITY.PUSH_COUNT</field>
         </opportunityListFieldsUnselectedSettings>
@@ -2714,10 +1715,6 @@
             <label>Fiscal Period</label>
         </opportunityListFieldsLabelMappings>
         <opportunityListFieldsLabelMappings>
-            <field>OPPORTUNITY.RECORDTYPE</field>
-            <label>Opportunity Record Type</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
             <field>OPPORTUNITY.LAST_ACTIVITY</field>
             <label>Last Activity</label>
         </opportunityListFieldsLabelMappings>
@@ -2730,152 +1727,24 @@
             <label>Last Modified Date</label>
         </opportunityListFieldsLabelMappings>
         <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003gy5pY</field>
-            <label>Área da cozinha (m²)</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003gy5pZ</field>
-            <label>Concorrente</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
             <field>00Nbm00003aY8NY</field>
             <label>Current Generator(s)</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003gy5pa</field>
-            <label>Data de abertura</label>
         </opportunityListFieldsLabelMappings>
         <opportunityListFieldsLabelMappings>
             <field>00Nbm00003aY8NZ</field>
             <label>Delivery/Installation Status</label>
         </opportunityListFieldsLabelMappings>
         <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003m8Ih9</field>
-            <label>Duração do contrato (anos)</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003gy5pb</field>
-            <label>Energia</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003gy5pc</field>
-            <label>Equipamento a substituir</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003gy5q5</field>
-            <label>Etapa da proposta</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003gy5pd</field>
-            <label>Família do equipamento</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003gy5pe</field>
-            <label>Fim do contrato atual</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
             <field>00Nbm00003aY8Na</field>
             <label>Main Competitor(s)</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003gy5pf</field>
-            <label>Motivo de perda</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003gy5pm</field>
-            <label>Motivos do risco</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003gy5ph</field>
-            <label>Necessidades validadas</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003gy5pg</field>
-            <label>Necessidades validadas em</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003gy5pn</field>
-            <label>Nível de risco</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003gy5pi</field>
-            <label>Orçamento indicado</label>
         </opportunityListFieldsLabelMappings>
         <opportunityListFieldsLabelMappings>
             <field>00Nbm00003aY8Nb</field>
             <label>Order Number</label>
         </opportunityListFieldsLabelMappings>
         <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003gy5pj</field>
-            <label>Potência elétrica disponível (kW)</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003m8IhQ</field>
-            <label>Propostas recusadas</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003m8IhA</field>
-            <label>Próxima reunião</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003gy5pl</field>
-            <label>Refeições por dia previstas</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003m8IhB</field>
-            <label>Resumo das recusas</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003m8IhD</field>
-            <label>Resumo das reuniões</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003m8IhC</field>
-            <label>Resumo das reuniões em</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003m8IhE</field>
-            <label>Reuniões realizadas</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003gy5po</field>
-            <label>Score de risco</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003gy5pk</field>
-            <label>Texto do RFP</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003gy5pp</field>
-            <label>Tipo de contrato</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003gy5pq</field>
-            <label>Tipo de serviço</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
             <field>00Nbm00003aY8Nc</field>
             <label>Tracking Number</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003m8IhR</field>
-            <label>Última recusa</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003gy5pr</field>
-            <label>Último alerta</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003m8IhF</field>
-            <label>Último contacto</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003m8IhS</field>
-            <label>Valor recusado</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>PARTNER.NAME</field>
-            <label>Partner Account</label>
         </opportunityListFieldsLabelMappings>
         <opportunityListFieldsLabelMappings>
             <field>OPPORTUNITY.LAST_STAGE_CHANGE</field>
@@ -2923,47 +1792,14 @@
             <field>OPPORTUNITY.FISCAL_YEAR</field>
             <field>OPPORTUNITY.FISCAL_QUARTER</field>
             <field>OPPORTUNITY.FISCAL_PERIOD</field>
-            <field>OPPORTUNITY.RECORDTYPE</field>
             <field>OPPORTUNITY.LAST_ACTIVITY</field>
             <field>OPPORTUNITY.CREATED_DATE</field>
             <field>OPPORTUNITY.LAST_UPDATE</field>
-            <field>00Nbm00003gy5pY</field>
-            <field>00Nbm00003gy5pZ</field>
             <field>00Nbm00003aY8NY</field>
-            <field>00Nbm00003gy5pa</field>
             <field>00Nbm00003aY8NZ</field>
-            <field>00Nbm00003m8Ih9</field>
-            <field>00Nbm00003gy5pb</field>
-            <field>00Nbm00003gy5pc</field>
-            <field>00Nbm00003gy5q5</field>
-            <field>00Nbm00003gy5pd</field>
-            <field>00Nbm00003gy5pe</field>
             <field>00Nbm00003aY8Na</field>
-            <field>00Nbm00003gy5pf</field>
-            <field>00Nbm00003gy5pm</field>
-            <field>00Nbm00003gy5ph</field>
-            <field>00Nbm00003gy5pg</field>
-            <field>00Nbm00003gy5pn</field>
-            <field>00Nbm00003gy5pi</field>
             <field>00Nbm00003aY8Nb</field>
-            <field>00Nbm00003gy5pj</field>
-            <field>00Nbm00003m8IhQ</field>
-            <field>00Nbm00003m8IhA</field>
-            <field>00Nbm00003gy5pl</field>
-            <field>00Nbm00003m8IhB</field>
-            <field>00Nbm00003m8IhD</field>
-            <field>00Nbm00003m8IhC</field>
-            <field>00Nbm00003m8IhE</field>
-            <field>00Nbm00003gy5po</field>
-            <field>00Nbm00003gy5pk</field>
-            <field>00Nbm00003gy5pp</field>
-            <field>00Nbm00003gy5pq</field>
             <field>00Nbm00003aY8Nc</field>
-            <field>00Nbm00003m8IhR</field>
-            <field>00Nbm00003gy5pr</field>
-            <field>00Nbm00003m8IhF</field>
-            <field>00Nbm00003m8IhS</field>
-            <field>PARTNER.NAME</field>
             <field>OPPORTUNITY.LAST_STAGE_CHANGE</field>
             <field>OPPORTUNITY.PUSH_COUNT</field>
         </opportunityListFieldsUnselectedSettings>
@@ -3123,10 +1959,6 @@
             <label>Fiscal Period</label>
         </opportunityListFieldsLabelMappings>
         <opportunityListFieldsLabelMappings>
-            <field>OPPORTUNITY.RECORDTYPE</field>
-            <label>Opportunity Record Type</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
             <field>OPPORTUNITY.LAST_ACTIVITY</field>
             <label>Last Activity</label>
         </opportunityListFieldsLabelMappings>
@@ -3139,152 +1971,24 @@
             <label>Last Modified Date</label>
         </opportunityListFieldsLabelMappings>
         <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003gy5pY</field>
-            <label>Área da cozinha (m²)</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003gy5pZ</field>
-            <label>Concorrente</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
             <field>00Nbm00003aY8NY</field>
             <label>Current Generator(s)</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003gy5pa</field>
-            <label>Data de abertura</label>
         </opportunityListFieldsLabelMappings>
         <opportunityListFieldsLabelMappings>
             <field>00Nbm00003aY8NZ</field>
             <label>Delivery/Installation Status</label>
         </opportunityListFieldsLabelMappings>
         <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003m8Ih9</field>
-            <label>Duração do contrato (anos)</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003gy5pb</field>
-            <label>Energia</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003gy5pc</field>
-            <label>Equipamento a substituir</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003gy5q5</field>
-            <label>Etapa da proposta</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003gy5pd</field>
-            <label>Família do equipamento</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003gy5pe</field>
-            <label>Fim do contrato atual</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
             <field>00Nbm00003aY8Na</field>
             <label>Main Competitor(s)</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003gy5pf</field>
-            <label>Motivo de perda</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003gy5pm</field>
-            <label>Motivos do risco</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003gy5ph</field>
-            <label>Necessidades validadas</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003gy5pg</field>
-            <label>Necessidades validadas em</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003gy5pn</field>
-            <label>Nível de risco</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003gy5pi</field>
-            <label>Orçamento indicado</label>
         </opportunityListFieldsLabelMappings>
         <opportunityListFieldsLabelMappings>
             <field>00Nbm00003aY8Nb</field>
             <label>Order Number</label>
         </opportunityListFieldsLabelMappings>
         <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003gy5pj</field>
-            <label>Potência elétrica disponível (kW)</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003m8IhQ</field>
-            <label>Propostas recusadas</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003m8IhA</field>
-            <label>Próxima reunião</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003gy5pl</field>
-            <label>Refeições por dia previstas</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003m8IhB</field>
-            <label>Resumo das recusas</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003m8IhD</field>
-            <label>Resumo das reuniões</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003m8IhC</field>
-            <label>Resumo das reuniões em</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003m8IhE</field>
-            <label>Reuniões realizadas</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003gy5po</field>
-            <label>Score de risco</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003gy5pk</field>
-            <label>Texto do RFP</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003gy5pp</field>
-            <label>Tipo de contrato</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003gy5pq</field>
-            <label>Tipo de serviço</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
             <field>00Nbm00003aY8Nc</field>
             <label>Tracking Number</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003m8IhR</field>
-            <label>Última recusa</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003gy5pr</field>
-            <label>Último alerta</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003m8IhF</field>
-            <label>Último contacto</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003m8IhS</field>
-            <label>Valor recusado</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>PARTNER.NAME</field>
-            <label>Partner Account</label>
         </opportunityListFieldsLabelMappings>
         <opportunityListFieldsLabelMappings>
             <field>OPPORTUNITY.LAST_STAGE_CHANGE</field>
@@ -3331,47 +2035,14 @@
             <field>OPPORTUNITY.FISCAL_YEAR</field>
             <field>OPPORTUNITY.FISCAL_QUARTER</field>
             <field>OPPORTUNITY.FISCAL_PERIOD</field>
-            <field>OPPORTUNITY.RECORDTYPE</field>
             <field>OPPORTUNITY.LAST_ACTIVITY</field>
             <field>OPPORTUNITY.CREATED_DATE</field>
             <field>OPPORTUNITY.LAST_UPDATE</field>
-            <field>00Nbm00003gy5pY</field>
-            <field>00Nbm00003gy5pZ</field>
             <field>00Nbm00003aY8NY</field>
-            <field>00Nbm00003gy5pa</field>
             <field>00Nbm00003aY8NZ</field>
-            <field>00Nbm00003m8Ih9</field>
-            <field>00Nbm00003gy5pb</field>
-            <field>00Nbm00003gy5pc</field>
-            <field>00Nbm00003gy5q5</field>
-            <field>00Nbm00003gy5pd</field>
-            <field>00Nbm00003gy5pe</field>
             <field>00Nbm00003aY8Na</field>
-            <field>00Nbm00003gy5pf</field>
-            <field>00Nbm00003gy5pm</field>
-            <field>00Nbm00003gy5ph</field>
-            <field>00Nbm00003gy5pg</field>
-            <field>00Nbm00003gy5pn</field>
-            <field>00Nbm00003gy5pi</field>
             <field>00Nbm00003aY8Nb</field>
-            <field>00Nbm00003gy5pj</field>
-            <field>00Nbm00003m8IhQ</field>
-            <field>00Nbm00003m8IhA</field>
-            <field>00Nbm00003gy5pl</field>
-            <field>00Nbm00003m8IhB</field>
-            <field>00Nbm00003m8IhD</field>
-            <field>00Nbm00003m8IhC</field>
-            <field>00Nbm00003m8IhE</field>
-            <field>00Nbm00003gy5po</field>
-            <field>00Nbm00003gy5pk</field>
-            <field>00Nbm00003gy5pp</field>
-            <field>00Nbm00003gy5pq</field>
             <field>00Nbm00003aY8Nc</field>
-            <field>00Nbm00003m8IhR</field>
-            <field>00Nbm00003gy5pr</field>
-            <field>00Nbm00003m8IhF</field>
-            <field>00Nbm00003m8IhS</field>
-            <field>PARTNER.NAME</field>
             <field>OPPORTUNITY.LAST_STAGE_CHANGE</field>
             <field>OPPORTUNITY.PUSH_COUNT</field>
         </opportunityListFieldsUnselectedSettings>
@@ -3535,10 +2206,6 @@
             <label>Fiscal Period</label>
         </opportunityListFieldsLabelMappings>
         <opportunityListFieldsLabelMappings>
-            <field>OPPORTUNITY.RECORDTYPE</field>
-            <label>Opportunity Record Type</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
             <field>OPPORTUNITY.LAST_ACTIVITY</field>
             <label>Last Activity</label>
         </opportunityListFieldsLabelMappings>
@@ -3551,152 +2218,24 @@
             <label>Last Modified Date</label>
         </opportunityListFieldsLabelMappings>
         <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003gy5pY</field>
-            <label>Área da cozinha (m²)</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003gy5pZ</field>
-            <label>Concorrente</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
             <field>00Nbm00003aY8NY</field>
             <label>Current Generator(s)</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003gy5pa</field>
-            <label>Data de abertura</label>
         </opportunityListFieldsLabelMappings>
         <opportunityListFieldsLabelMappings>
             <field>00Nbm00003aY8NZ</field>
             <label>Delivery/Installation Status</label>
         </opportunityListFieldsLabelMappings>
         <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003m8Ih9</field>
-            <label>Duração do contrato (anos)</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003gy5pb</field>
-            <label>Energia</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003gy5pc</field>
-            <label>Equipamento a substituir</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003gy5q5</field>
-            <label>Etapa da proposta</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003gy5pd</field>
-            <label>Família do equipamento</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003gy5pe</field>
-            <label>Fim do contrato atual</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
             <field>00Nbm00003aY8Na</field>
             <label>Main Competitor(s)</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003gy5pf</field>
-            <label>Motivo de perda</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003gy5pm</field>
-            <label>Motivos do risco</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003gy5ph</field>
-            <label>Necessidades validadas</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003gy5pg</field>
-            <label>Necessidades validadas em</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003gy5pn</field>
-            <label>Nível de risco</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003gy5pi</field>
-            <label>Orçamento indicado</label>
         </opportunityListFieldsLabelMappings>
         <opportunityListFieldsLabelMappings>
             <field>00Nbm00003aY8Nb</field>
             <label>Order Number</label>
         </opportunityListFieldsLabelMappings>
         <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003gy5pj</field>
-            <label>Potência elétrica disponível (kW)</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003m8IhQ</field>
-            <label>Propostas recusadas</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003m8IhA</field>
-            <label>Próxima reunião</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003gy5pl</field>
-            <label>Refeições por dia previstas</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003m8IhB</field>
-            <label>Resumo das recusas</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003m8IhD</field>
-            <label>Resumo das reuniões</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003m8IhC</field>
-            <label>Resumo das reuniões em</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003m8IhE</field>
-            <label>Reuniões realizadas</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003gy5po</field>
-            <label>Score de risco</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003gy5pk</field>
-            <label>Texto do RFP</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003gy5pp</field>
-            <label>Tipo de contrato</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003gy5pq</field>
-            <label>Tipo de serviço</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
             <field>00Nbm00003aY8Nc</field>
             <label>Tracking Number</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003m8IhR</field>
-            <label>Última recusa</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003gy5pr</field>
-            <label>Último alerta</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003m8IhF</field>
-            <label>Último contacto</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003m8IhS</field>
-            <label>Valor recusado</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>PARTNER.NAME</field>
-            <label>Partner Account</label>
         </opportunityListFieldsLabelMappings>
         <opportunityListFieldsLabelMappings>
             <field>OPPORTUNITY.LAST_STAGE_CHANGE</field>
@@ -3744,47 +2283,14 @@
             <field>OPPORTUNITY.FISCAL_YEAR</field>
             <field>OPPORTUNITY.FISCAL_QUARTER</field>
             <field>OPPORTUNITY.FISCAL_PERIOD</field>
-            <field>OPPORTUNITY.RECORDTYPE</field>
             <field>OPPORTUNITY.LAST_ACTIVITY</field>
             <field>OPPORTUNITY.CREATED_DATE</field>
             <field>OPPORTUNITY.LAST_UPDATE</field>
-            <field>00Nbm00003gy5pY</field>
-            <field>00Nbm00003gy5pZ</field>
             <field>00Nbm00003aY8NY</field>
-            <field>00Nbm00003gy5pa</field>
             <field>00Nbm00003aY8NZ</field>
-            <field>00Nbm00003m8Ih9</field>
-            <field>00Nbm00003gy5pb</field>
-            <field>00Nbm00003gy5pc</field>
-            <field>00Nbm00003gy5q5</field>
-            <field>00Nbm00003gy5pd</field>
-            <field>00Nbm00003gy5pe</field>
             <field>00Nbm00003aY8Na</field>
-            <field>00Nbm00003gy5pf</field>
-            <field>00Nbm00003gy5pm</field>
-            <field>00Nbm00003gy5ph</field>
-            <field>00Nbm00003gy5pg</field>
-            <field>00Nbm00003gy5pn</field>
-            <field>00Nbm00003gy5pi</field>
             <field>00Nbm00003aY8Nb</field>
-            <field>00Nbm00003gy5pj</field>
-            <field>00Nbm00003m8IhQ</field>
-            <field>00Nbm00003m8IhA</field>
-            <field>00Nbm00003gy5pl</field>
-            <field>00Nbm00003m8IhB</field>
-            <field>00Nbm00003m8IhD</field>
-            <field>00Nbm00003m8IhC</field>
-            <field>00Nbm00003m8IhE</field>
-            <field>00Nbm00003gy5po</field>
-            <field>00Nbm00003gy5pk</field>
-            <field>00Nbm00003gy5pp</field>
-            <field>00Nbm00003gy5pq</field>
             <field>00Nbm00003aY8Nc</field>
-            <field>00Nbm00003m8IhR</field>
-            <field>00Nbm00003gy5pr</field>
-            <field>00Nbm00003m8IhF</field>
-            <field>00Nbm00003m8IhS</field>
-            <field>PARTNER.NAME</field>
             <field>OPPORTUNITY.LAST_STAGE_CHANGE</field>
             <field>OPPORTUNITY.PUSH_COUNT</field>
         </opportunityListFieldsUnselectedSettings>
@@ -3944,10 +2450,6 @@
             <label>Fiscal Period</label>
         </opportunityListFieldsLabelMappings>
         <opportunityListFieldsLabelMappings>
-            <field>OPPORTUNITY.RECORDTYPE</field>
-            <label>Opportunity Record Type</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
             <field>OPPORTUNITY.LAST_ACTIVITY</field>
             <label>Last Activity</label>
         </opportunityListFieldsLabelMappings>
@@ -3960,152 +2462,24 @@
             <label>Last Modified Date</label>
         </opportunityListFieldsLabelMappings>
         <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003gy5pY</field>
-            <label>Área da cozinha (m²)</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003gy5pZ</field>
-            <label>Concorrente</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
             <field>00Nbm00003aY8NY</field>
             <label>Current Generator(s)</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003gy5pa</field>
-            <label>Data de abertura</label>
         </opportunityListFieldsLabelMappings>
         <opportunityListFieldsLabelMappings>
             <field>00Nbm00003aY8NZ</field>
             <label>Delivery/Installation Status</label>
         </opportunityListFieldsLabelMappings>
         <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003m8Ih9</field>
-            <label>Duração do contrato (anos)</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003gy5pb</field>
-            <label>Energia</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003gy5pc</field>
-            <label>Equipamento a substituir</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003gy5q5</field>
-            <label>Etapa da proposta</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003gy5pd</field>
-            <label>Família do equipamento</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003gy5pe</field>
-            <label>Fim do contrato atual</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
             <field>00Nbm00003aY8Na</field>
             <label>Main Competitor(s)</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003gy5pf</field>
-            <label>Motivo de perda</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003gy5pm</field>
-            <label>Motivos do risco</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003gy5ph</field>
-            <label>Necessidades validadas</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003gy5pg</field>
-            <label>Necessidades validadas em</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003gy5pn</field>
-            <label>Nível de risco</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003gy5pi</field>
-            <label>Orçamento indicado</label>
         </opportunityListFieldsLabelMappings>
         <opportunityListFieldsLabelMappings>
             <field>00Nbm00003aY8Nb</field>
             <label>Order Number</label>
         </opportunityListFieldsLabelMappings>
         <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003gy5pj</field>
-            <label>Potência elétrica disponível (kW)</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003m8IhQ</field>
-            <label>Propostas recusadas</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003m8IhA</field>
-            <label>Próxima reunião</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003gy5pl</field>
-            <label>Refeições por dia previstas</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003m8IhB</field>
-            <label>Resumo das recusas</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003m8IhD</field>
-            <label>Resumo das reuniões</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003m8IhC</field>
-            <label>Resumo das reuniões em</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003m8IhE</field>
-            <label>Reuniões realizadas</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003gy5po</field>
-            <label>Score de risco</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003gy5pk</field>
-            <label>Texto do RFP</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003gy5pp</field>
-            <label>Tipo de contrato</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003gy5pq</field>
-            <label>Tipo de serviço</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
             <field>00Nbm00003aY8Nc</field>
             <label>Tracking Number</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003m8IhR</field>
-            <label>Última recusa</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003gy5pr</field>
-            <label>Último alerta</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003m8IhF</field>
-            <label>Último contacto</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003m8IhS</field>
-            <label>Valor recusado</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>PARTNER.NAME</field>
-            <label>Partner Account</label>
         </opportunityListFieldsLabelMappings>
         <opportunityListFieldsLabelMappings>
             <field>OPPORTUNITY.LAST_STAGE_CHANGE</field>
@@ -4152,47 +2526,14 @@
             <field>OPPORTUNITY.FISCAL_YEAR</field>
             <field>OPPORTUNITY.FISCAL_QUARTER</field>
             <field>OPPORTUNITY.FISCAL_PERIOD</field>
-            <field>OPPORTUNITY.RECORDTYPE</field>
             <field>OPPORTUNITY.LAST_ACTIVITY</field>
             <field>OPPORTUNITY.CREATED_DATE</field>
             <field>OPPORTUNITY.LAST_UPDATE</field>
-            <field>00Nbm00003gy5pY</field>
-            <field>00Nbm00003gy5pZ</field>
             <field>00Nbm00003aY8NY</field>
-            <field>00Nbm00003gy5pa</field>
             <field>00Nbm00003aY8NZ</field>
-            <field>00Nbm00003m8Ih9</field>
-            <field>00Nbm00003gy5pb</field>
-            <field>00Nbm00003gy5pc</field>
-            <field>00Nbm00003gy5q5</field>
-            <field>00Nbm00003gy5pd</field>
-            <field>00Nbm00003gy5pe</field>
             <field>00Nbm00003aY8Na</field>
-            <field>00Nbm00003gy5pf</field>
-            <field>00Nbm00003gy5pm</field>
-            <field>00Nbm00003gy5ph</field>
-            <field>00Nbm00003gy5pg</field>
-            <field>00Nbm00003gy5pn</field>
-            <field>00Nbm00003gy5pi</field>
             <field>00Nbm00003aY8Nb</field>
-            <field>00Nbm00003gy5pj</field>
-            <field>00Nbm00003m8IhQ</field>
-            <field>00Nbm00003m8IhA</field>
-            <field>00Nbm00003gy5pl</field>
-            <field>00Nbm00003m8IhB</field>
-            <field>00Nbm00003m8IhD</field>
-            <field>00Nbm00003m8IhC</field>
-            <field>00Nbm00003m8IhE</field>
-            <field>00Nbm00003gy5po</field>
-            <field>00Nbm00003gy5pk</field>
-            <field>00Nbm00003gy5pp</field>
-            <field>00Nbm00003gy5pq</field>
             <field>00Nbm00003aY8Nc</field>
-            <field>00Nbm00003m8IhR</field>
-            <field>00Nbm00003gy5pr</field>
-            <field>00Nbm00003m8IhF</field>
-            <field>00Nbm00003m8IhS</field>
-            <field>PARTNER.NAME</field>
             <field>OPPORTUNITY.LAST_STAGE_CHANGE</field>
             <field>OPPORTUNITY.PUSH_COUNT</field>
         </opportunityListFieldsUnselectedSettings>
@@ -4356,10 +2697,6 @@
             <label>Fiscal Period</label>
         </opportunityListFieldsLabelMappings>
         <opportunityListFieldsLabelMappings>
-            <field>OPPORTUNITY.RECORDTYPE</field>
-            <label>Opportunity Record Type</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
             <field>OPPORTUNITY.LAST_ACTIVITY</field>
             <label>Last Activity</label>
         </opportunityListFieldsLabelMappings>
@@ -4372,152 +2709,24 @@
             <label>Last Modified Date</label>
         </opportunityListFieldsLabelMappings>
         <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003gy5pY</field>
-            <label>Área da cozinha (m²)</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003gy5pZ</field>
-            <label>Concorrente</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
             <field>00Nbm00003aY8NY</field>
             <label>Current Generator(s)</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003gy5pa</field>
-            <label>Data de abertura</label>
         </opportunityListFieldsLabelMappings>
         <opportunityListFieldsLabelMappings>
             <field>00Nbm00003aY8NZ</field>
             <label>Delivery/Installation Status</label>
         </opportunityListFieldsLabelMappings>
         <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003m8Ih9</field>
-            <label>Duração do contrato (anos)</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003gy5pb</field>
-            <label>Energia</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003gy5pc</field>
-            <label>Equipamento a substituir</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003gy5q5</field>
-            <label>Etapa da proposta</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003gy5pd</field>
-            <label>Família do equipamento</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003gy5pe</field>
-            <label>Fim do contrato atual</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
             <field>00Nbm00003aY8Na</field>
             <label>Main Competitor(s)</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003gy5pf</field>
-            <label>Motivo de perda</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003gy5pm</field>
-            <label>Motivos do risco</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003gy5ph</field>
-            <label>Necessidades validadas</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003gy5pg</field>
-            <label>Necessidades validadas em</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003gy5pn</field>
-            <label>Nível de risco</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003gy5pi</field>
-            <label>Orçamento indicado</label>
         </opportunityListFieldsLabelMappings>
         <opportunityListFieldsLabelMappings>
             <field>00Nbm00003aY8Nb</field>
             <label>Order Number</label>
         </opportunityListFieldsLabelMappings>
         <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003gy5pj</field>
-            <label>Potência elétrica disponível (kW)</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003m8IhQ</field>
-            <label>Propostas recusadas</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003m8IhA</field>
-            <label>Próxima reunião</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003gy5pl</field>
-            <label>Refeições por dia previstas</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003m8IhB</field>
-            <label>Resumo das recusas</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003m8IhD</field>
-            <label>Resumo das reuniões</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003m8IhC</field>
-            <label>Resumo das reuniões em</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003m8IhE</field>
-            <label>Reuniões realizadas</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003gy5po</field>
-            <label>Score de risco</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003gy5pk</field>
-            <label>Texto do RFP</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003gy5pp</field>
-            <label>Tipo de contrato</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003gy5pq</field>
-            <label>Tipo de serviço</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
             <field>00Nbm00003aY8Nc</field>
             <label>Tracking Number</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003m8IhR</field>
-            <label>Última recusa</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003gy5pr</field>
-            <label>Último alerta</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003m8IhF</field>
-            <label>Último contacto</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003m8IhS</field>
-            <label>Valor recusado</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>PARTNER.NAME</field>
-            <label>Partner Account</label>
         </opportunityListFieldsLabelMappings>
         <opportunityListFieldsLabelMappings>
             <field>OPPORTUNITY.LAST_STAGE_CHANGE</field>
@@ -4565,47 +2774,14 @@
             <field>OPPORTUNITY.FISCAL_YEAR</field>
             <field>OPPORTUNITY.FISCAL_QUARTER</field>
             <field>OPPORTUNITY.FISCAL_PERIOD</field>
-            <field>OPPORTUNITY.RECORDTYPE</field>
             <field>OPPORTUNITY.LAST_ACTIVITY</field>
             <field>OPPORTUNITY.CREATED_DATE</field>
             <field>OPPORTUNITY.LAST_UPDATE</field>
-            <field>00Nbm00003gy5pY</field>
-            <field>00Nbm00003gy5pZ</field>
             <field>00Nbm00003aY8NY</field>
-            <field>00Nbm00003gy5pa</field>
             <field>00Nbm00003aY8NZ</field>
-            <field>00Nbm00003m8Ih9</field>
-            <field>00Nbm00003gy5pb</field>
-            <field>00Nbm00003gy5pc</field>
-            <field>00Nbm00003gy5q5</field>
-            <field>00Nbm00003gy5pd</field>
-            <field>00Nbm00003gy5pe</field>
             <field>00Nbm00003aY8Na</field>
-            <field>00Nbm00003gy5pf</field>
-            <field>00Nbm00003gy5pm</field>
-            <field>00Nbm00003gy5ph</field>
-            <field>00Nbm00003gy5pg</field>
-            <field>00Nbm00003gy5pn</field>
-            <field>00Nbm00003gy5pi</field>
             <field>00Nbm00003aY8Nb</field>
-            <field>00Nbm00003gy5pj</field>
-            <field>00Nbm00003m8IhQ</field>
-            <field>00Nbm00003m8IhA</field>
-            <field>00Nbm00003gy5pl</field>
-            <field>00Nbm00003m8IhB</field>
-            <field>00Nbm00003m8IhD</field>
-            <field>00Nbm00003m8IhC</field>
-            <field>00Nbm00003m8IhE</field>
-            <field>00Nbm00003gy5po</field>
-            <field>00Nbm00003gy5pk</field>
-            <field>00Nbm00003gy5pp</field>
-            <field>00Nbm00003gy5pq</field>
             <field>00Nbm00003aY8Nc</field>
-            <field>00Nbm00003m8IhR</field>
-            <field>00Nbm00003gy5pr</field>
-            <field>00Nbm00003m8IhF</field>
-            <field>00Nbm00003m8IhS</field>
-            <field>PARTNER.NAME</field>
             <field>OPPORTUNITY.LAST_STAGE_CHANGE</field>
             <field>OPPORTUNITY.PUSH_COUNT</field>
         </opportunityListFieldsUnselectedSettings>
@@ -4765,10 +2941,6 @@
             <label>Fiscal Period</label>
         </opportunityListFieldsLabelMappings>
         <opportunityListFieldsLabelMappings>
-            <field>OPPORTUNITY.RECORDTYPE</field>
-            <label>Opportunity Record Type</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
             <field>OPPORTUNITY.LAST_ACTIVITY</field>
             <label>Last Activity</label>
         </opportunityListFieldsLabelMappings>
@@ -4781,152 +2953,24 @@
             <label>Last Modified Date</label>
         </opportunityListFieldsLabelMappings>
         <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003gy5pY</field>
-            <label>Área da cozinha (m²)</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003gy5pZ</field>
-            <label>Concorrente</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
             <field>00Nbm00003aY8NY</field>
             <label>Current Generator(s)</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003gy5pa</field>
-            <label>Data de abertura</label>
         </opportunityListFieldsLabelMappings>
         <opportunityListFieldsLabelMappings>
             <field>00Nbm00003aY8NZ</field>
             <label>Delivery/Installation Status</label>
         </opportunityListFieldsLabelMappings>
         <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003m8Ih9</field>
-            <label>Duração do contrato (anos)</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003gy5pb</field>
-            <label>Energia</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003gy5pc</field>
-            <label>Equipamento a substituir</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003gy5q5</field>
-            <label>Etapa da proposta</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003gy5pd</field>
-            <label>Família do equipamento</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003gy5pe</field>
-            <label>Fim do contrato atual</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
             <field>00Nbm00003aY8Na</field>
             <label>Main Competitor(s)</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003gy5pf</field>
-            <label>Motivo de perda</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003gy5pm</field>
-            <label>Motivos do risco</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003gy5ph</field>
-            <label>Necessidades validadas</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003gy5pg</field>
-            <label>Necessidades validadas em</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003gy5pn</field>
-            <label>Nível de risco</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003gy5pi</field>
-            <label>Orçamento indicado</label>
         </opportunityListFieldsLabelMappings>
         <opportunityListFieldsLabelMappings>
             <field>00Nbm00003aY8Nb</field>
             <label>Order Number</label>
         </opportunityListFieldsLabelMappings>
         <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003gy5pj</field>
-            <label>Potência elétrica disponível (kW)</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003m8IhQ</field>
-            <label>Propostas recusadas</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003m8IhA</field>
-            <label>Próxima reunião</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003gy5pl</field>
-            <label>Refeições por dia previstas</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003m8IhB</field>
-            <label>Resumo das recusas</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003m8IhD</field>
-            <label>Resumo das reuniões</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003m8IhC</field>
-            <label>Resumo das reuniões em</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003m8IhE</field>
-            <label>Reuniões realizadas</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003gy5po</field>
-            <label>Score de risco</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003gy5pk</field>
-            <label>Texto do RFP</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003gy5pp</field>
-            <label>Tipo de contrato</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003gy5pq</field>
-            <label>Tipo de serviço</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
             <field>00Nbm00003aY8Nc</field>
             <label>Tracking Number</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003m8IhR</field>
-            <label>Última recusa</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003gy5pr</field>
-            <label>Último alerta</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003m8IhF</field>
-            <label>Último contacto</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00Nbm00003m8IhS</field>
-            <label>Valor recusado</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>PARTNER.NAME</field>
-            <label>Partner Account</label>
         </opportunityListFieldsLabelMappings>
         <opportunityListFieldsLabelMappings>
             <field>OPPORTUNITY.LAST_STAGE_CHANGE</field>
@@ -4973,47 +3017,14 @@
             <field>OPPORTUNITY.FISCAL_YEAR</field>
             <field>OPPORTUNITY.FISCAL_QUARTER</field>
             <field>OPPORTUNITY.FISCAL_PERIOD</field>
-            <field>OPPORTUNITY.RECORDTYPE</field>
             <field>OPPORTUNITY.LAST_ACTIVITY</field>
             <field>OPPORTUNITY.CREATED_DATE</field>
             <field>OPPORTUNITY.LAST_UPDATE</field>
-            <field>00Nbm00003gy5pY</field>
-            <field>00Nbm00003gy5pZ</field>
             <field>00Nbm00003aY8NY</field>
-            <field>00Nbm00003gy5pa</field>
             <field>00Nbm00003aY8NZ</field>
-            <field>00Nbm00003m8Ih9</field>
-            <field>00Nbm00003gy5pb</field>
-            <field>00Nbm00003gy5pc</field>
-            <field>00Nbm00003gy5q5</field>
-            <field>00Nbm00003gy5pd</field>
-            <field>00Nbm00003gy5pe</field>
             <field>00Nbm00003aY8Na</field>
-            <field>00Nbm00003gy5pf</field>
-            <field>00Nbm00003gy5pm</field>
-            <field>00Nbm00003gy5ph</field>
-            <field>00Nbm00003gy5pg</field>
-            <field>00Nbm00003gy5pn</field>
-            <field>00Nbm00003gy5pi</field>
             <field>00Nbm00003aY8Nb</field>
-            <field>00Nbm00003gy5pj</field>
-            <field>00Nbm00003m8IhQ</field>
-            <field>00Nbm00003m8IhA</field>
-            <field>00Nbm00003gy5pl</field>
-            <field>00Nbm00003m8IhB</field>
-            <field>00Nbm00003m8IhD</field>
-            <field>00Nbm00003m8IhC</field>
-            <field>00Nbm00003m8IhE</field>
-            <field>00Nbm00003gy5po</field>
-            <field>00Nbm00003gy5pk</field>
-            <field>00Nbm00003gy5pp</field>
-            <field>00Nbm00003gy5pq</field>
             <field>00Nbm00003aY8Nc</field>
-            <field>00Nbm00003m8IhR</field>
-            <field>00Nbm00003gy5pr</field>
-            <field>00Nbm00003m8IhF</field>
-            <field>00Nbm00003m8IhS</field>
-            <field>PARTNER.NAME</field>
             <field>OPPORTUNITY.LAST_STAGE_CHANGE</field>
             <field>OPPORTUNITY.PUSH_COUNT</field>
         </opportunityListFieldsUnselectedSettings>

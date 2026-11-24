@@ -3,10 +3,11 @@
     <fullName>LOBA_Riscos__c</fullName>
     <description
   >Saída da análise de riscos do Quotation Manager (Fase 4).</description>
+    <externalId>false</externalId>
     <inlineHelpText>Riscos encontrados pelo agente.</inlineHelpText>
     <label>Riscos</label>
     <length>32768</length>
-    <trackHistory>false</trackHistory>
-    <type>LongTextArea</type>
     <visibleLines>6</visibleLines>
+    <required>false</required>
+    <type>LongTextArea</type>
 </CustomField>

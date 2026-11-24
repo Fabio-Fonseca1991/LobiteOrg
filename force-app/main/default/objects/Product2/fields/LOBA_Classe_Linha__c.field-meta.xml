@@ -3,6 +3,7 @@
     <fullName>LOBA_Classe_Linha__c</fullName>
     <description
   >Passo 7 · Decide que linhas da proposta levam desconto: Equipamento (ou Contrato num negócio de Contrato). Serviços e consumíveis nunca.</description>
+    <externalId>false</externalId>
     <inlineHelpText
   >Tipo de linha numa proposta: equipamento, contrato, consumível ou serviço.</inlineHelpText>
     <label>Classe da linha</label>

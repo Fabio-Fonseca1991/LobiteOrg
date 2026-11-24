@@ -4,32 +4,33 @@
     <description
   >Perfil · fórmula; vazio se o tipo não estiver preenchido</description>
     <externalId>false</externalId>
-    <formula>IF(ISBLANK(TEXT(LOBA_Tipo_Estabelecimento__c)), &quot;&quot;,
+    <formula>IF(ISBLANK(TEXT(LOBA_Tipo_Estabelecimento__c)), "",
 CASE(TEXT(LOBA_Tipo_Estabelecimento__c),
-     &quot;Turismo no espaco rural&quot;, &quot;Turismo no espaço rural&quot;,
-     &quot;AL Moradia&quot;, &quot;AL moradia&quot;,
-     &quot;AL Apartamento&quot;, &quot;AL apartamento&quot;,
-     &quot;Cafe&quot;, &quot;Café&quot;,
+     "Turismo no espaco rural", "Turismo no espaço rural",
+     "AL Moradia", "AL moradia",
+     "AL Apartamento", "AL apartamento",
+     "Cafe", "Café",
      TEXT(LOBA_Tipo_Estabelecimento__c))
 &amp; CASE(TEXT(LOBA_Classificacao__c),
-       &quot;4 estrelas&quot;, &quot; · 4 estrelas&quot;,
-       &quot;5 estrelas&quot;, &quot; · 5 estrelas&quot;, &quot;&quot;)
-&amp; IF(ISBLANK(ParentId), &quot; · independente&quot;, &quot; · grupo&quot;)
+       "4 estrelas", " · 4 estrelas",
+       "5 estrelas", " · 5 estrelas", "")
+&amp; IF(ISBLANK(ParentId), " · independente", " · grupo")
 &amp; CASE(TEXT(LOBA_Sazonalidade__c),
-       &quot;Todo o ano&quot;, &quot; · todo o ano&quot;,
-       &quot;Epoca alta marcada&quot;, &quot; · sazonal&quot;,
-       &quot;Fecha parte do ano&quot;, &quot; · sazonal&quot;, &quot;&quot;)
-&amp; IF(ISBLANK(TEXT(LOBA_Regiao__c)), &quot;&quot;,
+       "Todo o ano", " · todo o ano",
+       "Epoca alta marcada", " · sazonal",
+       "Fecha parte do ano", " · sazonal", "")
+&amp; IF(ISBLANK(TEXT(LOBA_Regiao__c)), "",
      CASE(TEXT(LOBA_Regiao__c),
-          &quot;Peninsula de Setubal&quot;, &quot; · Península de Setúbal&quot;,
-          &quot;RA Acores&quot;, &quot; · Açores&quot;,
-          &quot;RA Madeira&quot;, &quot; · Madeira&quot;,
-          &quot; · &quot; &amp; TEXT(LOBA_Regiao__c))))</formula>
+          "Peninsula de Setubal", " · Península de Setúbal",
+          "RA Acores", " · Açores",
+          "RA Madeira", " · Madeira",
+          " · " &amp; TEXT(LOBA_Regiao__c))))</formula>
     <formulaTreatBlanksAs>BlankAsZero</formulaTreatBlanksAs>
     <inlineHelpText
   >Resumo do estabelecimento. É a primeira linha que os agentes leem.</inlineHelpText>
     <label>Perfil</label>
-    <required>false</required>
+    <trackFeedHistory>false</trackFeedHistory>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
     <type>Text</type>
-    <unique>false</unique>
 </CustomField>

@@ -5,14 +5,16 @@
   >Entidade · Dimensão · fórmula. Num estabelecimento de um grupo usa os colaboradores da conta-mãe.</description>
     <externalId>false</externalId>
     <formula
-  >IF(ISBLANK(IF(ISBLANK(ParentId), NumberOfEmployees, BLANKVALUE(Parent.NumberOfEmployees, NumberOfEmployees))), &quot;&quot;,
-IF(IF(ISBLANK(ParentId), NumberOfEmployees, BLANKVALUE(Parent.NumberOfEmployees, NumberOfEmployees)) &lt; 10, &quot;Micro&quot;,
-IF(IF(ISBLANK(ParentId), NumberOfEmployees, BLANKVALUE(Parent.NumberOfEmployees, NumberOfEmployees)) &lt; 50, &quot;Pequena&quot;,
-IF(IF(ISBLANK(ParentId), NumberOfEmployees, BLANKVALUE(Parent.NumberOfEmployees, NumberOfEmployees)) &lt; 250, &quot;Média&quot;, &quot;Grande&quot;))))</formula>
+  >IF(ISBLANK(IF(ISBLANK(ParentId), NumberOfEmployees, BLANKVALUE(Parent.NumberOfEmployees, NumberOfEmployees))), "",
+IF(IF(ISBLANK(ParentId), NumberOfEmployees, BLANKVALUE(Parent.NumberOfEmployees, NumberOfEmployees)) &lt; 10, "Micro",
+IF(IF(ISBLANK(ParentId), NumberOfEmployees, BLANKVALUE(Parent.NumberOfEmployees, NumberOfEmployees)) &lt; 50, "Pequena",
+IF(IF(ISBLANK(ParentId), NumberOfEmployees, BLANKVALUE(Parent.NumberOfEmployees, NumberOfEmployees)) &lt; 250, "Média", "Grande"))))</formula>
+    <formulaTreatBlanksAs>BlankAsBlank</formulaTreatBlanksAs>
     <inlineHelpText
   >Calculada a partir do nº de colaboradores da entidade que decide: a conta-mãe quando existe (Recomendação 2003/361/CE).</inlineHelpText>
     <label>Classe de dimensão (UE)</label>
-    <required>false</required>
+    <trackFeedHistory>false</trackFeedHistory>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
     <type>Text</type>
-    <unique>false</unique>
 </CustomField>

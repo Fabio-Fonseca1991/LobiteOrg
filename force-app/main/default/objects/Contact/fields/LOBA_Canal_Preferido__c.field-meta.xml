@@ -2,11 +2,13 @@
 <CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
     <fullName>LOBA_Canal_Preferido__c</fullName>
     <description>Próximo passo e alerta: por onde contactar.</description>
+    <externalId>false</externalId>
     <inlineHelpText
   >Por onde esta pessoa prefere ser contactada.</inlineHelpText>
     <label>Canal preferido</label>
     <required>false</required>
     <trackFeedHistory>false</trackFeedHistory>
+    <trackHistory>false</trackHistory>
     <type>Picklist</type>
     <valueSet>
         <restricted>true</restricted>

@@ -6,13 +6,13 @@
   >Projeto ou Substituição em Proposta ou depois precisa do orçamento, para o risco de total acima do orçamento.</description>
     <errorConditionFormula>AND(
   OR(
-    RecordType.DeveloperName = &quot;LOBA_Projeto_Cozinha&quot;,
-    RecordType.DeveloperName = &quot;LOBA_Substituicao_Equipamento&quot;
+    RecordType.DeveloperName = "LOBA_Projeto_Cozinha",
+    RecordType.DeveloperName = "LOBA_Substituicao_Equipamento"
   ),
   OR(
-    ISPICKVAL(StageName, &quot;Proposta&quot;),
-    ISPICKVAL(StageName, &quot;Negociação&quot;),
-    ISPICKVAL(StageName, &quot;Ganha&quot;)
+    ISPICKVAL(StageName, "Proposta"),
+    ISPICKVAL(StageName, "Negociação"),
+    ISPICKVAL(StageName, "Ganha")
   ),
   ISBLANK(LOBA_Orcamento_Indicado__c)
 )</errorConditionFormula>

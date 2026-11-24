@@ -3,9 +3,9 @@
     <fullName>LOBA_Proxima_Reuniao__c</fullName>
     <description
   >Passo 7 · Próxima reunião marcada. Escrito por trigger.</description>
+    <externalId>false</externalId>
     <label>Próxima reunião</label>
     <required>false</required>
-    <trackFeedHistory>false</trackFeedHistory>
-    <trackTrending>false</trackTrending>
+    <trackHistory>false</trackHistory>
     <type>Date</type>
 </CustomField>

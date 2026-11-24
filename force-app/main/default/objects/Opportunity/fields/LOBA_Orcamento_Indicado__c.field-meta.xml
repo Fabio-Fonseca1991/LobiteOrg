@@ -3,13 +3,15 @@
     <fullName>LOBA_Orcamento_Indicado__c</fullName>
     <description
   >Projeto, Substituição · Orçamento que o cliente indicou.</description>
+    <externalId>false</externalId>
     <inlineHelpText
   >O valor que o cliente diz que pode investir. Risco de total acima do orçamento.</inlineHelpText>
     <label>Orçamento indicado</label>
     <precision>16</precision>
-    <required>false</required>
     <scale>2</scale>
-    <trackFeedHistory>false</trackFeedHistory>
     <trackTrending>false</trackTrending>
+    <required>false</required>
+    <trackFeedHistory>false</trackFeedHistory>
+    <trackHistory>false</trackHistory>
     <type>Currency</type>
 </CustomField>

@@ -3,6 +3,7 @@
     <fullName>LOBA_Data_Resposta__c</fullName>
     <description
   >Passo 7 · Escrita pelo trigger quando a proposta passa a Accepted ou Denied.</description>
+    <externalId>false</externalId>
     <inlineHelpText>Dia em que o cliente aceitou ou recusou.</inlineHelpText>
     <label>Data de resposta</label>
     <required>false</required>

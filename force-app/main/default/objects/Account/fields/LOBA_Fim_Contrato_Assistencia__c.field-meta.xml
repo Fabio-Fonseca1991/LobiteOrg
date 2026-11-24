@@ -2,10 +2,12 @@
 <CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
     <fullName>LOBA_Fim_Contrato_Assistencia__c</fullName>
     <description>Estabelecimento · Cozinha e sinais de compra</description>
+    <externalId>false</externalId>
     <inlineHelpText
   >Renovações e risco de equipamento sem assistência.</inlineHelpText>
     <label>Fim do contrato de assistência</label>
     <required>false</required>
     <trackFeedHistory>false</trackFeedHistory>
+    <trackHistory>false</trackHistory>
     <type>Date</type>
 </CustomField>

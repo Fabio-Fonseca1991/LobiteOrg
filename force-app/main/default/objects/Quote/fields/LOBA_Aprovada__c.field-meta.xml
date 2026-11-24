@@ -1,12 +1,13 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
     <fullName>LOBA_Aprovada__c</fullName>
-    <defaultValue>false</defaultValue>
     <description
   >Passo 7 · Escrita pelo processo de aprovação LOBA_Aprovacao_Proposta; limpa quando a proposta muda depois de aprovada.</description>
+    <externalId>false</externalId>
     <inlineHelpText
   >O gestor do comercial aprovou esta proposta.</inlineHelpText>
     <label>Aprovada pelo gestor</label>
+    <defaultValue>false</defaultValue>
     <trackHistory>false</trackHistory>
     <type>Checkbox</type>
 </CustomField>

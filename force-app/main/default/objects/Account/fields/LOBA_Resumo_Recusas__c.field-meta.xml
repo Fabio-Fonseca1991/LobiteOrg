@@ -3,9 +3,10 @@
     <fullName>LOBA_Resumo_Recusas__c</fullName>
     <description
   >Estabelecimento · Passo 7 · Uma linha por proposta recusada do cliente, a mais recente primeiro. Escrito pelo trigger da Quote.</description>
+    <externalId>false</externalId>
     <label>Resumo das recusas</label>
     <length>32768</length>
-    <trackFeedHistory>false</trackFeedHistory>
-    <type>LongTextArea</type>
+    <trackHistory>false</trackHistory>
     <visibleLines>5</visibleLines>
+    <type>LongTextArea</type>
 </CustomField>

@@ -3,12 +3,13 @@
     <fullName>LOBA_Risco_Nivel__c</fullName>
     <description
   >Assistente LOBA · Escrito pelo batch de risco (Fase 2). Alto &gt;= 60, Médio 30-59, Baixo &lt; 30.</description>
+    <externalId>false</externalId>
     <inlineHelpText
   >Calculado todos os dias pelas regras de risco.</inlineHelpText>
     <label>Nível de risco</label>
     <required>false</required>
     <trackFeedHistory>false</trackFeedHistory>
-    <trackTrending>false</trackTrending>
+    <trackHistory>false</trackHistory>
     <type>Picklist</type>
     <valueSet>
         <restricted>true</restricted>

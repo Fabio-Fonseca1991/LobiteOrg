@@ -2,11 +2,13 @@
 <CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
     <fullName>LOBA_Classificacao__c</fullName>
     <description>Estabelecimento · Identidade e registo</description>
+    <externalId>false</externalId>
     <inlineHelpText
   >Estrelas atribuídas. Define a gama de equipamento e a exigência de serviço.</inlineHelpText>
     <label>Classificação</label>
     <required>false</required>
     <trackFeedHistory>false</trackFeedHistory>
+    <trackHistory>false</trackHistory>
     <type>Picklist</type>
     <valueSet>
         <restricted>true</restricted>

@@ -3,10 +3,11 @@
     <fullName>LOBA_Desconto_Pct__c</fullName>
     <description
   >Passo 7 · Percentagem aplicada pela regra às linhas da sua classe.</description>
+    <externalId>false</externalId>
     <label>Desconto da regra</label>
     <precision>3</precision>
     <required>false</required>
-    <scale>0</scale>
     <trackHistory>false</trackHistory>
+    <scale>0</scale>
     <type>Percent</type>
 </CustomField>

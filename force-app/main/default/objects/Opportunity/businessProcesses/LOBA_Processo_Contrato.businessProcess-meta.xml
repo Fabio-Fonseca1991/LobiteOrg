@@ -4,7 +4,7 @@
     <description>Fases de Contrato.</description>
     <isActive>true</isActive>
     <values>
-        <fullName>Ganha</fullName>
+        <fullName>Renovação</fullName>
         <default>false</default>
     </values>
     <values>
@@ -12,11 +12,11 @@
         <default>false</default>
     </values>
     <values>
-        <fullName>Perdida</fullName>
+        <fullName>Ganha</fullName>
         <default>false</default>
     </values>
     <values>
-        <fullName>Renovação</fullName>
+        <fullName>Perdida</fullName>
         <default>false</default>
     </values>
 </BusinessProcess>

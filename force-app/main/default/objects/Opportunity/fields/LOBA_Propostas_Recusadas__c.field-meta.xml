@@ -16,6 +16,5 @@
     </summaryFilterItems>
     <summaryForeignKey>Quote.OpportunityId</summaryForeignKey>
     <summaryOperation>count</summaryOperation>
-    <trackTrending>false</trackTrending>
     <type>Summary</type>
 </CustomField>

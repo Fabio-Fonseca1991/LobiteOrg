@@ -5,7 +5,7 @@
     <description
   >O agente escolhe o playbook de renovação pelo tipo de contrato.</description>
     <errorConditionFormula>AND(
-  RecordType.DeveloperName = &quot;LOBA_Contrato&quot;,
+  RecordType.DeveloperName = "LOBA_Contrato",
   ISBLANK(TEXT(LOBA_Tipo_Contrato__c))
 )</errorConditionFormula>
     <errorDisplayField>LOBA_Tipo_Contrato__c</errorDisplayField>

@@ -3,11 +3,12 @@
     <fullName>LOBA_Ultimo_Alerta__c</fullName>
     <description
   >Assistente LOBA · Escrito pelo Flow de alertas. Evita alertas repetidos.</description>
+    <externalId>false</externalId>
     <inlineHelpText
   >Quando foi enviado o último alerta de risco.</inlineHelpText>
     <label>Último alerta</label>
     <required>false</required>
     <trackFeedHistory>false</trackFeedHistory>
-    <trackTrending>false</trackTrending>
+    <trackHistory>false</trackHistory>
     <type>DateTime</type>
 </CustomField>
