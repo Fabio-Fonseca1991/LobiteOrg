@@ -252,7 +252,12 @@ public with sharing class LOBA_PR_Resultado {
         )
       );
     }
-    if (proposal.precisaAprovacao == true) {
+    // «Needs approval» is only news while the proposal can still change: once it is in approval, presented or
+    // answered, the org's field is still true and the sentence would contradict «foi aprovada».
+    if (
+      proposal.precisaAprovacao == true &&
+      LOBA_AC_Config.editableStatuses().contains(proposal.estado)
+    ) {
       sentences.add(
         String.format(
           System.Label.LOBA_PR_Resultado_PrecisaAprovacao,

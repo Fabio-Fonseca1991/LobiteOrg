@@ -59,6 +59,40 @@ private class LOBA_PR_ResultadoCamposTest {
   }
 
   @IsTest
+  static void shouldNotSayItNeedsApproval_WhenTheProposalCanNoLongerChange() {
+    // Seen in the first client org: right after an approval the report said «foi aprovada» and «precisa de aprovação».
+    LOBA_AC_Config.overrides.put(
+      LOBA_AC_Config.QUOTE_NEEDS_APPROVAL_FIELD,
+      'IsSyncing'
+    );
+    Opportunity deal = deal();
+    LOBA_PR_Resultado.Foto antes = LOBA_PR_Resultado.fotografar(deal.Id);
+    Quote proposal = LOBA_PR_TestData.createQuote(deal.Id, 'Ja apresentada');
+    update new Pricebook2(Id = Test.getStandardPricebookId(), IsActive = true);
+    deal.SyncedQuoteId = proposal.Id;
+    update deal;
+    proposal.Status = LOBA_AC_Config.get(LOBA_AC_Config.QUOTE_STATUS_PRESENTED);
+    update proposal;
+    String quoteNumber = quote(proposal.Id).QuoteNumber;
+
+    List<String> report = LOBA_PR_Resultado.relatar(
+      antes,
+      LOBA_PR_Resultado.fotografar(deal.Id),
+      proposal.Id
+    );
+
+    Assert.isFalse(
+      report.contains(
+        String.format(
+          System.Label.LOBA_PR_Resultado_PrecisaAprovacao,
+          new List<String>{ quoteNumber }
+        )
+      ),
+      String.join(report, ' | ')
+    );
+  }
+
+  @IsTest
   static void shouldNotReportThem_WhenTheOptionalFieldsAreNotConfigured() {
     Opportunity deal = deal();
     LOBA_PR_Resultado.Foto antes = LOBA_PR_Resultado.fotografar(deal.Id);
