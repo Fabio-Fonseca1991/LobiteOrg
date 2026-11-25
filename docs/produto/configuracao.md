@@ -86,7 +86,12 @@ The two defaults that depend on other keys follow them: set `Estado_Proposta_Ras
 
 ### Switches
 
-A switch key is **on** when its value is `sim`, `s`, `true`, `1` or `yes`, ignoring case and accents (`Sim`, `SIM`, `Yes`). Blank, any other word and a missing record are **off**. `LOBA_AC_Config.isOn(key)` reads it. Today `Previsao_Com_Ensaio` is the only switch.
+A switch key is **on** when its value is `sim`, `s`, `true`, `1` or `yes`, ignoring case and accents (`Sim`, `SIM`, `Yes`). Blank, any other word and a missing record are **off**. `LOBA_AC_Config.isOn(key)` reads it. There are two switches today:
+
+| Key                   | What it turns on                                                                                                                                                                                    | Example |
+| --------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------- |
+| `Previsao_Com_Ensaio` | Rehearsal: a review makes the update inside a savepoint, reads the real total or the org's refusal, and rolls back. Read the checklist in `adaptar-a-um-cliente.md` before turning it on            | `Sim`   |
+| `Resumo_Em_Lista`     | Multi-line answers of the proposal actions are written as a list, one item per line starting with a hyphen. For an agent panel that joins plain lines into one paragraph (seen in the first client) | `Sim`   |
 
 Never turn rehearsal on in an org whose quote automation publishes platform events immediately, or sends emails or creates records outside the database: a rolled-back update would still fire them.
 

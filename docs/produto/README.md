@@ -79,6 +79,8 @@ Underneath: the token (`LOBA_PR_Pedido`), the org's own error wording (`LOBA_PR_
 | `instalar-num-cliente.md`                   | Install the product in a client org, step by step, with the traps found so far                                                                                                                                                                          |
 | `configuracao.md`                           | Set the client's words: every key, its default, how to check it                                                                                                                                                                                         |
 | `pacote.md`                                 | Build, version, promote and install the package; why unlocked and why no namespace                                                                                                                                                                      |
+| `adaptar-a-um-cliente.md`                   | Fit the proposals agent to a client's own quote process: the questionnaire, the settings, the values file, generating the agent script, the checks                                                                                                      |
+| `modelos/agente-propostas.agent`            | The neutral agent script every client starts from, with `modelos/agente-propostas.valores.json` (example values). A client's script is generated from them by `scripts/produto/gerar_agente.py`, never edited by hand                                   |
 | `propostas-escrita.md`                      | Understand the design of the proposals agent's writing side, the mechanisms proven in a scratch org and the foundation classes                                                                                                                          |
 | `propostas-acoes.md`                        | Know each write action: what it takes, returns and refuses, and which settings decide it                                                                                                                                                                |
 | `traduzir.md`                               | Translate the agents' sentences (Custom Labels), and what cannot be translated                                                                                                                                                                          |
@@ -88,6 +90,16 @@ Underneath: the token (`LOBA_PR_Pedido`), the org's own error wording (`LOBA_PR_
 | `../loba-sandbox/adaptar-a-novo-cliente.md` | Older, longer guide (2026-11-18, written before the package existed; its "today's state" is out of date). **Still the reference for the discovery checklist (section 2) and the never-deploy list (section 7.11).** For the rest, prefer the docs above |
 
 In the client repo (`LOBAUTO-agentes`): `docs/agentes-loba/configuracao.md`, `assistente-comercial-v2.md`, `gestor-de-propostas.md`.
+
+## The tools in `scripts/produto/`
+
+| Script             | What it does                                                                                                                                                                                                                                                                                                        |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `propor_config.py` | Reads a client's org (read-only) and writes a first draft of its settings: a report with what it found and every guess marked REVER, and a record only for the keys the org answers exactly (the won and lost stages, the lookup to Asset on a deal's line); a match by a field's name is never written as a record |
+| `gerar_agente.py`  | Writes a client's agent script from the template and the client's values file; `--check` tells whether the script in the repo is still what they generate. The yes key is built from one list of phrases                                                                                                            |
+| `rotulos.py`       | Adds a Custom Label, or checks the labels against the classes that use them (`traduzir.md`)                                                                                                                                                                                                                         |
+
+Each has `--selftest` (no org needed), except `rotulos.py`, whose `check` is its test.
 
 ## Next
 

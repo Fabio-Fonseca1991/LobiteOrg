@@ -52,6 +52,27 @@ A scratch org cannot show what a client's own org does: its approval process, it
 
 It is run only with the owner's explicit approval for that org. The class and its results are kept in the client's repo, not here, because they name that client's own fields and rules; the product repo keeps only what the run taught about the platform, in `propostas-escrita.md`.
 
+## The conversation checks
+
+Apex tests cannot show what the model does with an action's answer, which route the router takes, or whether a save happened in the right turn. Those are checked by scripted conversations, in the client's org, on that client's test deals.
+
+| Tool                                                                                   | What it checks                                                                                                                                                                                                                                                                                                                        | Needs an org |
+| -------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------ |
+| `specs/conversas/lint_agent.py <file.agent>`                                           | The script's safety rules, read from the text: no tool saves a review, every save is bound to the yes key and the turn after its review, the same action is defined the same way in every area, no route description quotes words. It does **not** catch a negative list in a route description («Não inclui …»): avoid those by hand | No           |
+| `scripts/produto/gerar_agente.py … --check`                                            | The script in the client's repo is what the template and the values generate                                                                                                                                                                                                                                                          | No           |
+| `specs/conversas/run.py <cases.json> <out.json> --live --org <alias> --bundle <agent>` | The draft, as the logged-in user, with real actions: per turn the route, the actions, the writes and the reply                                                                                                                                                                                                                        | Yes          |
+| The same with `--published --org <rep alias>`                                          | The published, active agent as a rep: formatting, record cards, the rep's field access, approval and PDF steps                                                                                                                                                                                                                        | Yes          |
+
+How to run them so they mean something:
+
+1. Cases live in the client's repo: single turns (every route and every refusal), conversations that must not save (a «não», a thanks, a correction, another subject, a late yes), conversations that save (one per story). The first client's files are the worked example.
+2. Conversations that save run on test deals created by a script, one story at a time. Read every reply, then read the records in Salesforce: the pass mark only says which actions ran.
+3. Run in one or two streams. Several hundred conversations in an hour blocked a live agent for ten minutes.
+4. A case that depends on a record's state (a proposal waiting for approval) is run only after checking that state: a scripted «sim» approves whatever the agent offers.
+5. Rebuild the test deals between rounds and clean them at the end; the cleanup script must put back what the client's automation moved (stock, orders, contracts).
+
+Each tool with a `--selftest` (`run.py`, `gerar_agente.py`, `propor_config.py`) checks itself without an org.
+
 ## State on 2026-11-25
 
-Package and fixtures together, one class at a time: 1036 tests pass, 95 % coverage (run `707RK0000Bab2UZ`). The asset action (`LOBA_PR_AtivosNegocio`, `LOBA_PR_AtivosNegocioLeitura`) reaches 85 % and 87 % from the package tests alone and 96 % with the fixture test `LOBA_Fixture_AtivosTest`, because an empty org has no lookup to Asset on its deal lines. The successful approval calls of `LOBA_PR_AprovacaoPlataforma` likewise run only against the fixture approval process.
+Package and fixtures together, one class at a time: 1 052 tests pass, 95 % coverage (run `707RK0000BafYKd`, the afternoon of 2026-11-25; 1 036 that morning, run `707RK0000Bab2UZ`). The asset action (`LOBA_PR_AtivosNegocio`, `LOBA_PR_AtivosNegocioLeitura`) reaches 85 % and 87 % from the package tests alone and 96 % with the fixture test `LOBA_Fixture_AtivosTest`, because an empty org has no lookup to Asset on its deal lines. The successful approval calls of `LOBA_PR_AprovacaoPlataforma` likewise run only against the fixture approval process.

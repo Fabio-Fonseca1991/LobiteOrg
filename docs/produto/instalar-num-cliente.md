@@ -107,6 +107,8 @@ sf project deploy start --manifest manifest/agentes-loba.xml --target-org <clien
 
 Agent scripts (`.agent` files) are **source, not package content**. Salesforce's packaging guide says "You can't create packageable agent templates from agents that use Agent Script as their blueprint". Each client project keeps its own scripts and publishes them with `sf agent publish authoring-bundle`. That command looks for the bundle in the project's **default package directory** only, so the scripts live in the client's own project.
 
+**The proposals agent is generated, not written.** Its script comes from the product's template (`docs/produto/modelos/agente-propostas.agent`) and the client's values file, through `scripts/produto/gerar_agente.py`; `adaptar-a-um-cliente.md` has the steps. The sales assistant has no template yet: derive it from the starting points below.
+
 Starting points:
 
 | Script                                   | Where                                                                                                                                                                                                |

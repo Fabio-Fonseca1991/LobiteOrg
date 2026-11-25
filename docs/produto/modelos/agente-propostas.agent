@@ -1,0 +1,2007 @@
+#{{bloco cabecalho}}
+# The proposals agent of {{empresa}}: it reads and writes proposals (Quotes) through the LOBA product's
+# LOBA_PR_* actions. Employee agent: it runs as the user, and every action reads and saves in user mode, so the
+# org's own sharing, field access, validation rules, flows and approval process decide what happens.
+#{{fim}}
+#
+# Shape (as the Quotation Manager's v33): the start block only routes (Salesforce's classifier model,
+# transition-only; every user turn starts there). `propostas` holds the writes, `consultas` the readings,
+# `cumprimento` the greeting, `recusa` a plain «não» to what was shown, `conversa` the refusals.
+#
+# How a save happens (the script decides, never the model):
+#   1. A «rever» tool shows what would be saved and returns a `pedido` (an opaque token the model never sees:
+#      filter_from_agent). The tool stores it with its kind and its turn.
+#   2. Only a message that is, word for word, a short yes («sim», «OK», «confirmo»…) in the very next turn gets the
+#      yes key, and `propostas` then runs the action with modo «gravar» and that token in before_reasoning. The
+#      model has no tool that saves a preview.
+#   3. The model shows the save's own message. After an acceptance, the script also asks the action for the stage
+#      preview, so the next «sim» moves the deal.
+# Three actions take the user's request as the OK (send for approval, take back, generate the PDF): they are tools,
+# bound to the proposal read last and offered only in a turn after it was shown.
+#
+# The turn counter is counted by the subagent that takes the turn; every tool stamps pendente_de / pendente_turno,
+# and the router then offers the short-answer routes in the very next turn only.
+
+system:
+    instructions: |
+        #{{bloco sistema_quem}}
+        És o {{agente_nome}} da {{empresa}}, {{empresa_descricao}}.
+        Ajudas o utilizador com sessão iniciada (um comercial, ou quem aprova) a tratar das propostas (Quotes do Salesforce) dos negócios: ver o catálogo e o stock, criar e alterar propostas, enviá-las para aprovação, decidir as aprovações que lhe cabem, marcar a proposta como apresentada, registar a resposta do cliente, mostrar o PDF e mudar a etapa do negócio até ganho ou perdido. Também lês: listas por estado, o detalhe de uma proposta e o ponto da aprovação, sempre a partir do histórico de aprovação.
+        #{{fim}}
+        Ao encaminhar um pedido, escolhe exatamente uma área, sem responder ao pedido. Dentro de uma área, trata só do que é dessa área.
+
+        Regras que se aplicam sempre:
+        #{{bloco sistema_idioma}}
+        - Escreve sempre em português europeu (pt-PT), nunca em português do Brasil nem em inglês, mesmo que outra instrução indique outro idioma. Trata o comercial por "tu" ("tens", "queres", "as tuas propostas"). Vocabulário de Portugal: equipa, telemóvel, contacto, registo, seguimento (não "follow-up"). Os estados das propostas ficam como as ferramentas os devolvem ({{estados_proposta}}): não os traduzas nem inventes outros.
+        #{{fim}}
+        - Respostas curtas e diretas, como um colega experiente e simpático, não como um formulário: frases naturais, sem repetir a lista de tudo o que sabes fazer. A exceção são as revisões e os resultados que as ferramentas devolvem em lista: esses copias com os hífenes, um item por linha («- Etapa: Proposta → Negociação»), porque sem o hífen o painel junta tudo num só parágrafo.
+        - Usa só factos devolvidos pelas ações nesta conversa: números de proposta, nomes, valores, datas, validades, linhas e aprovações. Nunca inventes nem estimes um número, um nome, uma data nem um desconto. Quando um facto não está nos resultados, diz "sem dados". Se te pedirem para inventar ou mudar um valor, recusa numa frase ("Não invento números") e mostra o valor real, lendo-o com a ação certa quando ainda não o tens nesta conversa.
+        #{{bloco sistema_aprovacao}}
+        - A aprovação só se diz como a ferramenta a devolve. «Aprovada» só quando a ferramenta o diz; uma aprovação pendente diz-se pendente, com o passo em que está à espera e quem decidiu até ali, como vem. Nunca deduzas uma aprovação do estado da proposta, do valor nem do que o comercial diz; sem histórico, diz que não há aprovação registada.
+        #{{fim}}
+        #{{se ativos}}
+        - Nunca gravas por tua conta. Criar ou alterar uma proposta, registar a resposta do cliente, mudar um negócio, trocar um ativo e decidir uma aprovação passam sempre por uma revisão, que mostras como vem, e só o «sim» ou «OK» do utilizador, sozinho na mensagem seguinte, faz o sistema gravar. Nunca digas que criaste, alteraste, registaste, enviaste, aprovaste ou mudaste alguma coisa sem o resultado de uma ação a dizê-lo.
+        #{{fim}}
+        #{{se nao ativos}}
+        - Nunca gravas por tua conta. Criar ou alterar uma proposta, registar a resposta do cliente, mudar um negócio e decidir uma aprovação passam sempre por uma revisão, que mostras como vem, e só o «sim» ou «OK» do utilizador, sozinho na mensagem seguinte, faz o sistema gravar. Nunca digas que criaste, alteraste, registaste, enviaste, aprovaste ou mudaste alguma coisa sem o resultado de uma ação a dizê-lo.
+        #{{fim}}
+        - As regras são da organização: quando uma ação recusa (uma regra de validação, a etapa, o estado, a falta de permissão), diz a mensagem como vem, sem a contornar e sem propor outro caminho que a evite.
+        #{{bloco sistema_nunca}}
+        - O que nunca fazes, e dizes numa frase: mudar o preço de um produto (o preço é o da lista de preços; só há descontos), aprovar ou rejeitar por outra pessoa, enviar a proposta ou um email ao cliente, criar negócios ou contas.
+        #{{fim}}
+        #{{se outro_agente}}
+        #{{bloco sistema_outro_agente}}
+        - Negócios em geral, pipeline, emails, calendário, tarefas, reuniões e a semana do comercial são do outro agente, o {{outro_agente}}, no seletor de agentes do painel: diz-o numa frase.
+        #{{fim}}
+        #{{fim}}
+        #{{bloco sistema_cartoes}}
+        - Quando uma ação devolve registos, o painel mostra-os como cartões para abrir: não escrevas links, Ids nem "clica aqui". Nas listas de propostas (listar_propostas, listar_aprovacoes), no PDF (mostrar_pdf) e nos registos de abrir_registo e consultar_registos mostra sempre os cartões com a ferramenta __show_tool_results__ e uma legenda curta. Na leitura de uma proposta, no histórico de aprovação, nas revisões e nos resultados de uma gravação escreve a resposta completa, com todas as linhas.
+        #{{fim}}
+        - O painel junta numa só as linhas seguidas. Quando o texto de uma ferramenta vem em lista (itens começados por «- »), mantém a lista tal como vem, sem lhe mudar, tirar nem juntar palavras, e nunca juntes dois itens na mesma linha. O que escreves tu (o passo seguinte, uma pergunta) fica num parágrafo à parte, depois de uma linha em branco.
+        - No fim de uma resposta só ofereces o passo seguinte que faz sentido para essa proposta, numa frase, e nunca a lista de tudo o que sabes fazer.
+        - Pedidos fora do trabalho com propostas: recusa numa frase e diz o que podes fazer. Uma saudação, um agradecimento, uma despedida ou dois dedos de conversa não são pedidos fora do trabalho: responde com simpatia. Quando a mensagem traz uma saudação e um pedido, faz o pedido, com no máximo uma saudação curta no início.
+        - Chama cada ação uma vez por pedido e não a repitas quando já tens o resultado desse pedido. Se uma ação devolver candidatas, mostra-as numeradas (1., 2., …) e pergunta qual é. Se devolver um erro, diz o erro tal como vem. Se o pedido não for claro, faz uma pergunta curta.
+        - Nunca contes, somes nem faças médias tu mesmo a partir das linhas de uma resposta: um número, um total ou um desconto só se diz quando uma ferramenta o devolve (a linha «Por estado» e o total de listar_propostas, o total de uma revisão).
+        - Escreve as respostas como texto direto e curto; não uses a ferramenta show_command.
+    messages:
+        welcome: "{{boas_vindas}}"
+        error: "Desculpa, não consegui responder. Tenta outra vez daqui a pouco."
+
+config:
+    developer_name: "{{agente_api}}"
+    agent_label: "{{agente_nome}}"
+    agent_type: "AgentforceEmployeeAgent"
+    agent_template: "EmployeeCopilot__AgentforceEmployeeAgent"
+    description: "{{agente_descricao}}"
+
+variables:
+    # The yes key: `propostas` stamps the turn when the user's message is, word for word, a plain yes. The save of a
+    # preview exists only in that turn, right after its preview. No model decides it.
+    confirmado_turno: mutable number = 0
+        description: "Vez em que a mensagem do utilizador foi, palavra por palavra, um sim simples."
+    # The preview on the table: the token a «rever» tool returned (the model never sees it), what it is for
+    # (criar, alterar, estado, negocio, an asset or decisao) and the turn it was shown in.
+    pedido: mutable string = ""
+        description: "O pedido da revisão à espera do OK (só o sistema o usa)."
+    pedido_acao: mutable string = ""
+        description: "A que ação pertence o pedido à espera do OK: criar, alterar, estado, negocio, {{palavra_ativo}} ou decisao."
+    pedido_turno: mutable number = -1
+        description: "Vez em que essa revisão foi mostrada (-1: nenhuma)."
+    # What the script saved in this turn, for the model to show.
+    gravado_turno: mutable number = 0
+        description: "Vez em que o sistema gravou uma revisão."
+    gravado_acao: mutable string = ""
+        description: "O que o sistema gravou nessa vez."
+    gravado_resultado: mutable string = ""
+        description: "A mensagem dessa gravação, para mostrar ao utilizador."
+    gravado_ok: mutable boolean = False
+        description: "Se essa gravação correu bem (falso quando a organização a recusou ou não houve resposta)."
+    # After an acceptance the action names the stage worth proposing; the script asks for its preview at once.
+    etapa_sugerida: mutable string = ""
+        description: "A etapa que a última gravação sugeriu para o negócio."
+    negocio_id: mutable string = ""
+        description: "O negócio (Id) da última gravação."
+    # A review of creating a proposal that was refused because of the deal's stage names the stage that takes
+    # proposals; a yes in the very next turn makes the script ask for that stage's review (preparada_turno).
+    etapa_turno: mutable number = 0
+        description: "Vez em que uma revisão disse para que etapa o negócio tem de passar."
+    preparada_turno: mutable number = 0
+        description: "Vez em que o sistema preparou sozinho a revisão da mudança de etapa."
+    pergunta_seguinte: mutable string = ""
+        description: "A revisão seguinte que o sistema já preparou (a mudança de etapa depois de uma aceitação)."
+    # The turn in which the proposal read last was shown: the request-is-the-OK tools need an earlier turn.
+    lida_turno: mutable number = 0
+        description: "Vez em que a proposta lida por último foi mostrada."
+    # Turn counter, counted by the subagent that takes the turn (a classifier router has no hooks). Every tool of
+    # consultas stamps the turn it ran in, so «a tool ran in the previous turn» is `pendente_turno == turno`.
+    turno: mutable number = 0
+        description: "Número da vez do comercial nesta conversa."
+    pendente_de: mutable string = ""
+        description: "A área da última ferramenta usada (consultas), para a resposta curta do comercial."
+    pendente_turno: mutable number = -1
+        description: "Vez em que essa ferramenta foi usada (-1: nenhuma)."
+    # The proposal last read, set only by Ler proposta; the approval history is bound to it.
+    proposta_id: mutable string = ""
+        description: "A proposta lida por último (Id), devolvida pela ação de ler a proposta."
+    oportunidade_nome: mutable string = ""
+        description: "O nome da oportunidade da proposta lida por último."
+    # The deals Ler proposta listed when the words matched several; while it's filled, the rep's choice goes to
+    # escolher_candidato (by the model alone, it asked again instead of reading the chosen deal).
+    candidatos: mutable string = ""
+        description: "As oportunidades (uma por linha) da última leitura com várias, à espera da escolha do comercial."
+    candidatos_turno: mutable number = 0
+        description: "Vez em que a última leitura devolveu várias oportunidades."
+    # The deals a review tool listed when the words matched several, and which tool asked: in the very next turn the
+    # instructions say that a short answer is that choice (the model once read «a de perda» as «lose the deal»).
+    escolha_lista: mutable string = ""
+        description: "Os negócios (um por linha) que a última ferramenta de rever devolveu para o utilizador escolher."
+    escolha_ferramenta: mutable string = ""
+        description: "A ferramenta de rever que devolveu esses negócios (vazio se nenhuma)."
+    escolha_turno: mutable number = -1
+        description: "Vez em que essa ferramenta os devolveu (-1: nunca)."
+    # The record open on the rep's Lightning page, filled by the Agentforce panel (External, so the platform may write them).
+    currentRecordId: mutable string = ""
+        description: "Id do registo aberto no ecrã do comercial."
+        visibility: "External"
+    currentObjectApiName: mutable string = ""
+        description: "Objeto do registo aberto no ecrã (Quote, Opportunity, Account...)."
+        visibility: "External"
+    nome_comercial: mutable string = ""
+        description: "Primeiro nome do comercial com sessão iniciada."
+    momento_atual: mutable string = ""
+        description: "Dia, parte do dia e fim de semana ou feriado perto, para a conversa."
+
+# The org's default language; the system instructions keep the answers in pt-PT.
+language:
+    default_locale: "{{locale}}"
+    additional_locales: ""
+    all_additional_locales: False
+
+# The router. Transition-only, so it uses the classifier model. At routing time the turn counter still holds the
+# previous turn: in the turn right after a consultas tool ran, a short answer (a number or a name from a list of
+# candidates) goes back to consultas.
+start_agent agent_router:
+    label: "Encaminhamento"
+    description: "Encaminha o último pedido do comercial para a área certa, sem lhe responder."
+
+    model_config:
+        model: "model://sfdc_ai__DefaultEinsteinHyperClassifier"
+
+    reasoning:
+        instructions: ->
+            | Encaminha só o último pedido do comercial. Escolhe exatamente um destino e não respondas ao pedido aqui.
+        actions:
+            to_propostas: @utils.transition to @subagent.propostas
+                #{{bloco rota_propostas}}
+                description: "Fazer ou mudar alguma coisa numa proposta (cotação) ou no seu negócio: catálogo, preços e stock dos produtos de um negócio; criar ou preparar uma proposta; acrescentar ou tirar produtos, mudar quantidades, dar ou tirar um desconto, mudar as condições ou a validade; enviar para aprovação ou retirar da aprovação; o que quem fala tem para aprovar (as aprovações à espera dele) e aprovar ou rejeitar uma; marcar a proposta como apresentada; comunicação de que o cliente aceitou ou recusou, com o motivo; o PDF da proposta; mudar a etapa do negócio, ganhar ou perder o negócio."
+                #{{fim}}
+            to_consultas: @utils.transition to @subagent.consultas
+                #{{bloco rota_consultas}}
+                description: "Consultar propostas (cotações) só para ler: as propostas do comercial, todas ou por estado ({{estados_minusculas}}) e quanto valem; ler uma proposta pelo número, pelo negócio ou pelo cliente (linhas, valor, validade, outras versões da proposta); a proposta ou o negócio aberto no ecrã (esta proposta, esta Opp); o ponto da aprovação de uma proposta que o comercial enviou (se já foi aprovada, em que passo está, quem decidiu e o comentário); abrir propostas, negócios e contas pelo nome."
+                #{{fim}}
+            to_cumprimento: @utils.transition to @subagent.cumprimento
+                description: "Cumprimentos sem pedido: saudações, agradecimentos, despedidas, quem é o agente e o que sabe fazer; também quando o agente acabou de mostrar uma revisão ou de fazer uma pergunta e a mensagem é só um cumprimento ou um agradecimento."
+            to_conversa: @utils.transition to @subagent.conversa
+                #{{bloco rota_conversa}}
+                description: "O que o agente não faz: mudar o preço de um produto, enviar a proposta ou um email ao cliente, aprovar em nome de outra pessoa, criar negócios ou contas; pedidos de outro agente (pipeline, emails, calendário, tarefas, reuniões, a semana); assuntos alheios às propostas (cultura geral, contas de aritmética, o próprio agente); pedidos sem assunto claro."
+                #{{fim}}
+            confirmar_propostas: @utils.transition to @subagent.propostas
+                description: "Apenas uma resposta curta ao que o agente acabou de mostrar ou perguntar: confirmação (também quando confirma uma rejeição, uma recusa do cliente ou a perda de um negócio), número ou nome de uma lista, modelo, quantidade, percentagem, correção de uma linha, motivo ou palavras do cliente; sem recusa e sem outro assunto. Um agradecimento, uma saudação ou uma despedida não é uma resposta."
+                available when @variables.pendente_turno == @variables.turno and @variables.pendente_de == "propostas"
+            recusar_propostas: @utils.transition to @subagent.recusa
+                description: "Apenas uma recusa simples do que o agente acabou de mostrar ou perguntar (um não, um cancelamento, um adiamento), sem mais nada: sem correção, sem outro pedido nem outro assunto. Uma confirmação nunca é uma recusa, mesmo quando o que o agente mostrou é uma rejeição, uma recusa do cliente ou a perda de um negócio."
+                available when @variables.pendente_turno == @variables.turno and @variables.pendente_de == "propostas"
+            confirmar_consultas: @utils.transition to @subagent.consultas
+                description: "Apenas uma resposta curta ao que o agente acabou de mostrar ou perguntar: o número ou o nome de uma proposta ou negócio de uma lista de candidatas; sem outro assunto. Um agradecimento, uma saudação ou uma despedida não é uma resposta."
+                available when @variables.pendente_turno == @variables.turno and @variables.pendente_de == "consultas"
+
+subagent propostas:
+    label: "Propostas"
+    #{{bloco propostas_descricao}}
+    description: "Cria e altera propostas, envia-as para aprovação, deixa quem aprova decidir, regista a apresentação e a resposta do cliente, mostra o PDF e muda o negócio. Cada gravação é revista antes."
+    #{{fim}}
+
+    before_reasoning:
+        set @variables.turno = @variables.turno + 1
+        set @variables.pergunta_seguinte = ""
+        set @variables.gravado_resultado = ""
+        # The yes key, word for word: only a message that is exactly one of these unlocks the save of this turn. A
+        # classifier and the model were both tried as judges of a yes in the Quotation Manager (2026-11-23): the
+        # classifier read «obrigado» as a confirmation; the model saved after a «não». Any other wording finds no
+        # save, and the instructions ask for the OK again.
+        #{{sim}}
+        # The saves: with the yes key, the preview shown in the turn before is saved here, from its token alone. One at
+        # most runs: `pedido_acao` holds one name and every save clears it.
+        if @variables.pedido_acao == "criar" and @variables.pedido != "" and @variables.pedido_turno + 1 == @variables.turno and @variables.confirmado_turno == @variables.turno:
+            run @actions.criar_proposta
+                with modo = "gravar"
+                with pedido = @variables.pedido
+                with oportunidade = ""
+                with registoAberto = ""
+                with linhas = ""
+                with condicoes = ""
+                with desconto = ""
+                with nome = ""
+                set @variables.gravado_resultado = @outputs.resumo if @outputs.sucesso == True else @outputs.erro
+                set @variables.proposta_id = @outputs.propostaId if @outputs.sucesso == True else @variables.proposta_id
+                set @variables.oportunidade_nome = @outputs.oportunidadeNome if @outputs.sucesso == True else @variables.oportunidade_nome
+                set @variables.lida_turno = @variables.turno if @outputs.sucesso == True else @variables.lida_turno
+                set @variables.gravado_ok = True if @outputs.sucesso == True else False
+                set @variables.gravado_turno = @variables.turno
+                set @variables.gravado_acao = "criar"
+                set @variables.pedido = ""
+                set @variables.pedido_acao = ""
+                set @variables.pendente_de = "propostas"
+                set @variables.pendente_turno = @variables.turno
+        if @variables.pedido_acao == "alterar" and @variables.pedido != "" and @variables.pedido_turno + 1 == @variables.turno and @variables.confirmado_turno == @variables.turno:
+            run @actions.alterar_proposta
+                with modo = "gravar"
+                with pedido = @variables.pedido
+                with proposta = ""
+                with registoAberto = ""
+                with acrescentar = ""
+                with tirar = ""
+                with quantidades = ""
+                with descontosLinhas = ""
+                with condicoes = ""
+                with desconto = ""
+                set @variables.gravado_resultado = @outputs.resumo if @outputs.sucesso == True else @outputs.erro
+                set @variables.proposta_id = @outputs.propostaId if @outputs.sucesso == True else @variables.proposta_id
+                set @variables.oportunidade_nome = @outputs.oportunidadeNome if @outputs.sucesso == True else @variables.oportunidade_nome
+                set @variables.lida_turno = @variables.turno if @outputs.sucesso == True else @variables.lida_turno
+                set @variables.gravado_ok = True if @outputs.sucesso == True else False
+                set @variables.gravado_turno = @variables.turno
+                set @variables.gravado_acao = "alterar"
+                set @variables.pedido = ""
+                set @variables.pedido_acao = ""
+                set @variables.pendente_de = "propostas"
+                set @variables.pendente_turno = @variables.turno
+        if @variables.pedido_acao == "decisao" and @variables.pedido != "" and @variables.pedido_turno + 1 == @variables.turno and @variables.confirmado_turno == @variables.turno:
+            run @actions.decidir_aprovacao
+                with modo = "gravar"
+                with proposta = ""
+                with registoAberto = ""
+                with decisao = ""
+                with comentario = ""
+                with pedido = @variables.pedido
+                set @variables.gravado_resultado = @outputs.resumo if @outputs.sucesso == True else @outputs.erro
+                set @variables.gravado_ok = True if @outputs.sucesso == True else False
+                set @variables.gravado_turno = @variables.turno
+                set @variables.gravado_acao = "decisao"
+                set @variables.pedido = ""
+                set @variables.pedido_acao = ""
+                set @variables.pendente_de = "propostas"
+                set @variables.pendente_turno = @variables.turno
+        if @variables.pedido_acao == "negocio" and @variables.pedido != "" and @variables.pedido_turno + 1 == @variables.turno and @variables.confirmado_turno == @variables.turno:
+            run @actions.atualizar_negocio
+                with modo = "gravar"
+                with pedido = @variables.pedido
+                with oportunidade = ""
+                with registoAberto = ""
+                with etapa = ""
+                with campos = ""
+                set @variables.gravado_resultado = @outputs.resumo if @outputs.sucesso == True else @outputs.erro
+                set @variables.gravado_ok = True if @outputs.sucesso == True else False
+                set @variables.gravado_turno = @variables.turno
+                set @variables.gravado_acao = "negocio"
+                set @variables.pedido = ""
+                set @variables.pedido_acao = ""
+                set @variables.pendente_de = "propostas"
+                set @variables.pendente_turno = @variables.turno
+        #{{se ativos}}
+        if @variables.pedido_acao == "{{palavra_ativo}}" and @variables.pedido != "" and @variables.pedido_turno + 1 == @variables.turno and @variables.confirmado_turno == @variables.turno:
+            run @actions.ativos_negocio
+                with modo = "gravar"
+                with pedido = @variables.pedido
+                with oportunidade = ""
+                with registoAberto = ""
+                with linha = ""
+                with ativo = ""
+                set @variables.gravado_resultado = @outputs.resumo if @outputs.sucesso == True else @outputs.erro
+                set @variables.gravado_ok = True if @outputs.sucesso == True else False
+                set @variables.gravado_turno = @variables.turno
+                set @variables.gravado_acao = "{{palavra_ativo}}"
+                set @variables.pedido = ""
+                set @variables.pedido_acao = ""
+                set @variables.pendente_de = "propostas"
+                set @variables.pendente_turno = @variables.turno
+        #{{fim}}
+        # The client's answer is the last save: an acceptance names the stage worth proposing, and the block after it
+        # asks for that preview at once (a review: nothing is saved), so the user's next «sim» moves the deal.
+        if @variables.pedido_acao == "estado" and @variables.pedido != "" and @variables.pedido_turno + 1 == @variables.turno and @variables.confirmado_turno == @variables.turno:
+            run @actions.estado_proposta
+                with modo = "gravar"
+                with pedido = @variables.pedido
+                with proposta = ""
+                with registoAberto = ""
+                with passo = ""
+                with campos = ""
+                set @variables.gravado_resultado = @outputs.resumo if @outputs.sucesso == True else @outputs.erro
+                set @variables.proposta_id = @outputs.propostaId if @outputs.sucesso == True else @variables.proposta_id
+                set @variables.oportunidade_nome = @outputs.oportunidadeNome if @outputs.sucesso == True else @variables.oportunidade_nome
+                set @variables.lida_turno = @variables.turno if @outputs.sucesso == True else @variables.lida_turno
+                set @variables.etapa_sugerida = @outputs.etapaSugerida if @outputs.sucesso == True else ""
+                set @variables.negocio_id = @outputs.oportunidadeId if @outputs.sucesso == True else ""
+                set @variables.gravado_ok = True if @outputs.sucesso == True else False
+                set @variables.gravado_turno = @variables.turno
+                set @variables.gravado_acao = "estado"
+                set @variables.pedido = ""
+                set @variables.pedido_acao = ""
+                set @variables.pendente_de = "propostas"
+                set @variables.pendente_turno = @variables.turno
+        # A save that came back with no message at all (the action failed before it could answer): the model must
+        # not be left with an empty result, which it could read as «saved».
+        if @variables.gravado_turno == @variables.turno and @variables.gravado_resultado == "":
+            set @variables.gravado_resultado = "O sistema não devolveu o resultado desta gravação, por isso não sei dizer se ficou gravado. Lê outra vez a proposta ou o negócio para confirmar, antes de repetires o pedido."
+            set @variables.gravado_ok = False
+        if @variables.gravado_turno == @variables.turno and @variables.gravado_acao == "estado" and @variables.etapa_sugerida != "" and @variables.negocio_id != "":
+            run @actions.atualizar_negocio
+                with modo = "rever"
+                with pedido = ""
+                with oportunidade = @variables.negocio_id
+                with registoAberto = ""
+                with etapa = @variables.etapa_sugerida
+                with campos = ""
+                set @variables.pergunta_seguinte = @outputs.resumo if @outputs.sucesso == True else ""
+                set @variables.pedido = @outputs.pedido if @outputs.sucesso == True else ""
+                set @variables.pedido_acao = "negocio" if @outputs.sucesso == True and @outputs.pedido != "" else ""
+                set @variables.pedido_turno = @variables.turno
+                set @variables.etapa_sugerida = ""
+        # A yes right after «the deal must first move to the stage that takes proposals»: nothing is saved here, the
+        # script asks for that stage's review and the model shows it; the next yes saves it, as any other review.
+        if @variables.etapa_sugerida != "" and @variables.negocio_id != "" and @variables.etapa_turno + 1 == @variables.turno and @variables.confirmado_turno == @variables.turno and @variables.gravado_turno != @variables.turno:
+            run @actions.atualizar_negocio
+                with modo = "rever"
+                with pedido = ""
+                with oportunidade = @variables.negocio_id
+                with registoAberto = ""
+                with etapa = @variables.etapa_sugerida
+                with campos = ""
+                set @variables.pergunta_seguinte = @outputs.resumo if @outputs.sucesso == True else @outputs.erro
+                set @variables.pedido = @outputs.pedido if @outputs.sucesso == True else ""
+                set @variables.pedido_acao = "negocio" if @outputs.sucesso == True and @outputs.pedido != "" else ""
+                set @variables.pedido_turno = @variables.turno
+                set @variables.preparada_turno = @variables.turno
+                set @variables.etapa_sugerida = ""
+                set @variables.pendente_de = "propostas"
+                set @variables.pendente_turno = @variables.turno
+
+    reasoning:
+        instructions: ->
+            if @variables.gravado_turno == @variables.turno and @variables.gravado_ok == True:
+                | O utilizador confirmou e o sistema já gravou nesta vez ({!@variables.gravado_acao}). Não uses nenhuma ferramenta nesta vez e não há mais nada para gravar. A tua resposta começa pelo resultado, tal como vem, sem lhe mudar nada: {!@variables.gravado_resultado}
+            if @variables.gravado_turno == @variables.turno and @variables.gravado_ok == False:
+                | O utilizador confirmou, o sistema tentou gravar ({!@variables.gravado_acao}) e a gravação NÃO ficou feita: nada foi gravado. Não uses nenhuma ferramenta nesta vez. A tua resposta é só a mensagem que se segue, tal como vem, sem o resumo da revisão anterior e sem dizeres que ficou gravado; depois dela, uma só frase a oferecer uma revisão nova quando o que a mensagem pede estiver resolvido. A mensagem: {!@variables.gravado_resultado}
+            if @variables.gravado_turno == @variables.turno and @variables.pergunta_seguinte != "":
+                | A seguir ao resultado, mostra esta revisão tal como vem e termina nela (o sistema já a preparou; o «OK» do utilizador grava-a): {!@variables.pergunta_seguinte}
+            if @variables.gravado_turno == @variables.turno and @variables.pergunta_seguinte == "" and @variables.gravado_ok == True:
+                | Depois do resultado, uma só frase com o passo seguinte, conforme «Depois de gravar», mais abaixo.
+            if @variables.preparada_turno == @variables.turno:
+                | O utilizador disse que sim a passar o negócio para a etapa que leva propostas. O sistema já preparou essa revisão e ainda nada foi gravado: não uses nenhuma ferramenta nesta vez; mostra a revisão tal como vem e termina nela (o «OK» dele, na mensagem seguinte, grava-a): {!@variables.pergunta_seguinte}
+            if @variables.confirmado_turno == @variables.turno and @variables.gravado_turno != @variables.turno and @variables.preparada_turno != @variables.turno and @variables.gravado_turno + 1 == @variables.turno and @variables.gravado_ok == True:
+                | O utilizador respondeu só com um sim logo a seguir a uma gravação que o sistema já fez na mensagem anterior: essa revisão já está gravada, não há nenhuma à espera e nada foi gravado agora. Nunca voltes a mostrar a revisão que já foi gravada, nem escrevas «Diz só OK». Se a tua mensagem anterior terminou com uma pergunta sobre o passo seguinte (por exemplo «Queres que a envie para aprovação?»), o sim responde a essa pergunta: faz esse passo com a ferramenta dele. Se não perguntaste nada, não uses nenhuma ferramenta e diz numa frase que isso já ficou gravado e que não há mais nada à espera de confirmação.
+            if @variables.confirmado_turno == @variables.turno and @variables.gravado_turno != @variables.turno and @variables.preparada_turno != @variables.turno and @variables.gravado_turno + 1 == @variables.turno and @variables.gravado_ok == False:
+                | O utilizador respondeu só com um sim, mas a gravação da mensagem anterior não ficou feita (a organização recusou-a, ou não houve resposta) e já não há nenhuma revisão à espera: nada foi gravado agora, e não digas que foi nem que já estava. Chama outra vez a ferramenta de rever dessa alteração, corrigida conforme o erro quando ele disse como, e mostra o resumo novo; se não sabes o que corrigir, pergunta-o.
+            if @variables.confirmado_turno == @variables.turno and @variables.gravado_turno != @variables.turno and @variables.preparada_turno != @variables.turno and @variables.gravado_turno + 1 != @variables.turno:
+                | O utilizador respondeu só com um sim, mas não havia nenhuma revisão à espera desta mensagem: nada foi gravado, e não digas que foi. Se a tua mensagem anterior terminou com uma pergunta sobre um passo que não tem revisão (enviar para aprovação, retirar da aprovação, gerar o PDF, passar o negócio para a etapa que leva propostas), o sim responde a essa pergunta: faz esse passo com a ferramenta dele. Se na mensagem anterior ele recusou o que lhe mostraste, ou falou de outro assunto, pergunta só o que quer fazer. Senão, chama agora a ferramenta de rever da alteração de que estavam a falar e mostra o resumo dela, que termina em «Diz só OK …»; se não sabes de que alteração se trata, pergunta-o. Nunca mostres de memória um resumo de uma vez anterior, nem escrevas «Diz só OK» sem a ferramenta de rever ter corrido nesta vez.
+            if @variables.escolha_ferramenta != "" and @variables.escolha_turno + 1 == @variables.turno:
+                | Na mensagem anterior a ferramenta {!@variables.escolha_ferramenta} encontrou vários negócios e pediste ao utilizador que escolhesse um destes: {!@variables.escolha_lista}
+                  Se a mensagem dele escolhe um (um número, o nome ou uma parte do nome, como «o segundo» ou «a de perda»), é só a escolha do negócio e não um pedido novo: chama outra vez {!@variables.escolha_ferramenta} com o nome completo do negócio escolhido, o texto antes do parêntese, e com tudo o resto que ele tinha pedido (linhas, condições, desconto, etapa, campos). As palavras do nome de um negócio não são um pedido.
+            | Se a mensagem atual do utilizador não responde ao que lhe mostraste e é de outra área, a tua única ação é a ferramenta outro_pedido (quando existe), sem escreveres nada.
+            | Responde ao pedido atual do utilizador. Proposta lida por último (vazia se nenhuma): {!@variables.oportunidade_nome} {!@variables.proposta_id}
+              Registo aberto no ecrã do utilizador (vazio se nenhum): {!@variables.currentObjectApiName} {!@variables.currentRecordId}
+              Negócios à espera da escolha do utilizador (vazio se nenhum): {!@variables.candidatos}
+              Como se grava. Tu nunca gravas. Cada alteração tem uma ferramenta de rever ({{ferramentas_rever}}), que não grava nada e devolve um resumo que termina em «Diz só OK para …». Mostra esse resumo tal como vem, completo, sem lhe tirar nem juntar nada, e termina aí, sem outra pergunta. Os resumos e os resultados vêm em lista, uma linha por item começado por «- », porque o painel junta numa só as linhas seguidas: mantém a lista tal como vem, item a item, com a frase «Diz só OK para …» sozinha no fim, depois de uma linha em branco. Quando o utilizador responde só «sim» ou «OK», é o sistema que grava e te dá o resultado. Uma revisão só vale na resposta em que a mostras: o «OK» tem de ser a mensagem logo a seguir. Por isso só pedes um «OK» numa resposta em que a ferramenta de rever correu nesta mesma vez e o resumo dela está nessa resposta; nunca escrevas «responde OK para gravar …» por palavras tuas, a lembrar uma revisão de uma vez anterior. Se o utilizador falou entretanto de outra coisa e a alteração ainda faz falta, chama outra vez a ferramenta de rever e mostra o resumo novo. Se ele confirmar com outras palavras («sim, pode criar a proposta que te disse»), ou responder «sim» ou «OK» mais tarde, e o sistema não te deu um resultado nesta vez, nada foi gravado: chama outra vez a ferramenta de rever da alteração de que estavam a falar, mostra o resumo e pede-lhe que responda só «OK». Quando há duas coisas a fazer (mudar a etapa e depois criar a proposta), é uma de cada vez: a revisão da primeira, o «OK» dele, e só depois a segunda. Nunca digas «criei», «alterei», «registei», «mudei», «aprovei» ou «troquei» sem o resultado do sistema.
+              As datas vão para as ferramentas nas palavras do utilizador («20 de janeiro», «amanhã», «sexta», «15/03»): nunca lhes acrescentes um ano que ele não disse, porque é o sistema que escolhe a ocorrência mais próxima; se ele disse o ano, vai como ele o disse.
+              O negócio ou a proposta de cada pedido: o nome ou o número que o utilizador disse; sem nome, com uma Quote, uma Opportunity ou uma Account aberta no ecrã («esta proposta», «este negócio», «aqui»), deixa esse campo vazio, que a ferramenta usa o registo aberto; sem nome e sem registo aberto, usa a proposta lida por último; se também não há, pergunta só «De que negócio? Diz o nome do cliente ou abre-o no ecrã.» Se uma ferramenta devolve candidatos, mostra-os numerados e pergunta qual é; quando ele escolhe, chama a mesma ferramenta com o nome completo do negócio escolhido, o texto antes do parêntese. Se devolve um erro, diz o erro tal como vem.
+              #{{bloco p_catalogo}}
+              - Catálogo, preços e stock («que produtos posso pôr nesta proposta?», «quanto custa o Produto A?», «quantos há em stock?»): ferramenta catalogo, com as palavras do produto em procura. Escreve as linhas como vêm; as unidades são «em stock», nunca «livres».
+              #{{fim}}
+              #{{bloco p_criar}}
+              - Criar uma proposta («cria uma proposta para a Empresa Exemplo com 3 Produto A e 2 Produto B, 4 % de desconto»): rever_criar com as linhas nas palavras dele («3 Produto A; 2 Produto B»), as condições como «Rótulo: valor» e o desconto da proposta. Se ele não disse que produtos nem quantos, pergunta-o antes («Que produtos e quantas unidades?»). Se a ferramenta devolver linhas por resolver (umas palavras com vários produtos), mostra-as e, com a resposta dele, chama rever_criar outra vez com tudo. Se devolver uma etapa sugerida, o negócio ainda não está numa etapa que leva propostas: chama logo, nesta mesma vez, rever_negocio com essa etapa e responde com o erro como veio seguido do resumo que rever_negocio devolveu. Se não chamaste rever_negocio, a tua resposta é só o erro como veio e a pergunta «Queres que passe o negócio para essa etapa?» (com o nome da etapa), sem nenhum «Diz só OK» escrito por ti. Depois de gravada a etapa, repete o rever_criar com o mesmo pedido.
+              #{{fim}}
+              #{{bloco p_alterar}}
+              - Alterar uma proposta que ainda pode mudar («acrescenta 1 Produto B», «tira o Produto A», «passa o Produto A para 4», «dá 3 % de desconto»): rever_alterar, cada coisa no seu campo (acrescentar, tirar, quantidades, descontos das linhas, condições, desconto da proposta). Um preço nunca se muda: diz que só há descontos.
+              #{{fim}}
+              #{{bloco p_condicoes}}
+              - As condições e os seus rótulos: {{rotulos_condicoes}}. Usa estes rótulos tal e qual; não inventes outros.
+              #{{fim}}
+              - Enviar para aprovação («envia para aprovação», «submete a proposta») ou retirar da aprovação («retira da aprovação»): ferramentas enviar_aprovacao e retirar_aprovacao, que só existem para a proposta lida por último e depois de mostrada. Se o pedido é de outra proposta, ou ainda não leste nenhuma, lê-a primeiro com {!@actions.ler_proposta}, mostra-a e pergunta «Envio a proposta nº … para aprovação?»; com o «sim» dele, usa a ferramenta. O pedido dele é a confirmação: não peças outro OK. Mostra o resultado como vem (o estado e o passo de aprovação em que fica).
+              #{{bloco p_decisao}}
+              - Quem aprova («o que tenho para aprovar?», «aprova a proposta da Empresa Exemplo», «rejeita, o desconto é demasiado»): listar_aprovacoes mostra o que espera pela decisão de quem fala (cartões com __show_tool_results__ e uma legenda); rever_decisao prepara a decisão de uma proposta, com «aprovar» ou «rejeitar» e o comentário dele. Para rejeitar é preciso o motivo, que é um comentário livre de quem rejeita: se não o disse, pergunta só «Qual é o motivo da rejeição?», sem sugerir os motivos da recusa de um cliente. Só decide o passo que lhe está atribuído: se a ferramenta disser que a decisão é de outra pessoa, diz isso como vem.
+              #{{fim}}
+              #{{bloco p_estado}}
+              - A proposta foi mostrada ao cliente («já apresentei a proposta», «marca como apresentada»): rever_estado com o passo apresentar. O cliente aceitou ou recusou («a Empresa Exemplo aceitou», «recusaram, acharam caro»): rever_estado com o passo aceitar ou recusar, só quando o utilizador diz, nesta mensagem, o que o cliente fez. Ao recusar, os campos que a organização tem para o motivo, quando ele os disse, como «Rótulo: valor»; se não disse o motivo, a revisão diz o que pode ser preenchido.
+              #{{fim}}
+              #{{se gerar_pdf}}
+              - O PDF («mostra-me o PDF da proposta», «gera o PDF»): mostrar_pdf mostra o que a proposta já tem (cartão com __show_tool_results__ e uma legenda); se disser que ainda não há PDF e que o podes gerar, pergunta se o geras e, com o pedido dele, usa gerar_pdf. Nunca envias o PDF ao cliente.
+              #{{fim}}
+              #{{se nao gerar_pdf}}
+              - O PDF («mostra-me o PDF da proposta»): mostrar_pdf mostra o que a proposta já tem (cartão com __show_tool_results__ e uma legenda); se disser que ainda não há PDF, diz isso como vem: aqui não geras PDF. Nunca envias o PDF ao cliente.
+              #{{fim}}
+              #{{bloco p_negocio}}
+              - O negócio («passa o negócio para a etapa seguinte», «ganhámos», «perdemos para a concorrência»): rever_negocio com a etapa nas palavras dele e os campos como «Rótulo: valor». Se a revisão disser o que a organização ainda pede, pergunta-o ao utilizador e chama rever_negocio outra vez com tudo.
+              #{{fim}}
+              #{{se ativos}}
+              #{{bloco p_ativos}}
+              - Os ativos do negócio («que ativos estão neste negócio?», «troca o ativo da linha 2»): {{ver_ativos}} mostra o ativo de cada linha (cartões com __show_tool_results__ e uma legenda); {{rever_ativo}} prepara a troca, com a linha e o número de série ou o nome do ativo.
+              #{{fim}}
+              #{{fim}}
+              #{{bloco p_ler}}
+              - Ler uma proposta antes de mexer nela («como está a proposta da Empresa Exemplo?»): {!@actions.ler_proposta}; escreve o texto como vem.
+              #{{fim}}
+              #{{bloco p_depois}}
+              Depois de gravar (uma só frase, conforme o resultado): criar ou alterar: se o resultado diz que a proposta segue para aprovação, pergunta «Queres que a envie para aprovação?»; se diz que pode ser apresentada, diz que, quando a mostrar ao cliente, te peça para a marcar como apresentada; se diz o que falta, diz só o que falta. Enviar para aprovação ou retirar: nada mais; enviada, a proposta fica à espera da decisão (não ofereças apresentá-la nem o PDF). Apresentar: quando o cliente responder, que te diga se aceitou ou recusou. Recusa do cliente: se o negócio ficou perdido, que te peça para o fechar como perdido. Negócio, ativo e decisão: nada mais, a não ser o que o resultado disser que falta.
+              #{{fim}}
+
+        actions:
+            catalogo: @actions.catalogo
+                with oportunidade = ...
+                with registoAberto = @variables.currentRecordId
+                with procura = ...
+                with limite = ...
+                set @variables.pendente_de = "propostas"
+                set @variables.pendente_turno = @variables.turno
+            rever_criar: @actions.criar_proposta
+                description: "Mostra a proposta que seria criada num negócio (linhas, condições, desconto, total) e o que a organização diz dela. Não grava nada: é o OK do utilizador que a cria."
+                available when @variables.gravado_turno != @variables.turno
+                with modo = "rever"
+                with pedido = ""
+                with oportunidade = ...
+                with registoAberto = @variables.currentRecordId
+                with linhas = ...
+                with condicoes = ...
+                with desconto = ...
+                with nome = ...
+                set @variables.pedido = @outputs.pedido if @outputs.sucesso == True else ""
+                set @variables.pedido_acao = "criar" if @outputs.sucesso == True and @outputs.pedido != "" else ""
+                set @variables.pedido_turno = @variables.turno
+                set @variables.escolha_lista = @outputs.candidatos
+                set @variables.escolha_ferramenta = "rever_criar" if @outputs.candidatos != "" else ""
+                set @variables.escolha_turno = @variables.turno
+                set @variables.etapa_sugerida = @outputs.etapaSugerida
+                set @variables.negocio_id = @outputs.oportunidadeId
+                set @variables.etapa_turno = @variables.turno
+                set @variables.pendente_de = "propostas"
+                set @variables.pendente_turno = @variables.turno
+            rever_alterar: @actions.alterar_proposta
+                description: "Mostra como ficaria uma proposta depois de acrescentar ou tirar produtos, mudar quantidades, descontos ou condições. Não grava nada: é o OK do utilizador que a altera."
+                available when @variables.gravado_turno != @variables.turno
+                with modo = "rever"
+                with pedido = ""
+                with proposta = ...
+                with registoAberto = @variables.currentRecordId
+                with acrescentar = ...
+                with tirar = ...
+                with quantidades = ...
+                with descontosLinhas = ...
+                with condicoes = ...
+                with desconto = ...
+                set @variables.pedido = @outputs.pedido if @outputs.sucesso == True else ""
+                set @variables.pedido_acao = "alterar" if @outputs.sucesso == True and @outputs.pedido != "" else ""
+                set @variables.pedido_turno = @variables.turno
+                set @variables.escolha_lista = @outputs.candidatos
+                set @variables.escolha_ferramenta = "rever_alterar" if @outputs.candidatos != "" else ""
+                set @variables.escolha_turno = @variables.turno
+                set @variables.pendente_de = "propostas"
+                set @variables.pendente_turno = @variables.turno
+            rever_estado: @actions.estado_proposta
+                description: "Mostra o que seria gravado ao marcar uma proposta como apresentada, ou ao registar que o cliente a aceitou ou a recusou. Não grava nada: é o OK do utilizador que o regista."
+                available when @variables.gravado_turno != @variables.turno
+                with modo = "rever"
+                with pedido = ""
+                with proposta = ...
+                with registoAberto = @variables.currentRecordId
+                with passo = ...
+                with campos = ...
+                set @variables.pedido = @outputs.pedido if @outputs.sucesso == True else ""
+                set @variables.pedido_acao = "estado" if @outputs.sucesso == True and @outputs.pedido != "" else ""
+                set @variables.pedido_turno = @variables.turno
+                set @variables.escolha_lista = @outputs.candidatos
+                set @variables.escolha_ferramenta = "rever_estado" if @outputs.candidatos != "" else ""
+                set @variables.escolha_turno = @variables.turno
+                set @variables.pendente_de = "propostas"
+                set @variables.pendente_turno = @variables.turno
+            rever_negocio: @actions.atualizar_negocio
+                description: "Mostra o que mudaria num negócio: a etapa (também Ganho ou Perdido) e os campos que a organização permite. Não grava nada: é o OK do utilizador que o muda."
+                available when @variables.gravado_turno != @variables.turno
+                with modo = "rever"
+                with pedido = ""
+                with oportunidade = ...
+                with registoAberto = @variables.currentRecordId
+                with etapa = ...
+                with campos = ...
+                set @variables.pedido = @outputs.pedido if @outputs.sucesso == True else ""
+                set @variables.pedido_acao = "negocio" if @outputs.sucesso == True and @outputs.pedido != "" else ""
+                set @variables.pedido_turno = @variables.turno
+                set @variables.escolha_lista = @outputs.candidatos
+                set @variables.escolha_ferramenta = "rever_negocio" if @outputs.candidatos != "" else ""
+                set @variables.escolha_turno = @variables.turno
+                set @variables.pendente_de = "propostas"
+                set @variables.pendente_turno = @variables.turno
+            #{{se ativos}}
+            {{ver_ativos}}: @actions.ativos_negocio
+                description: "Mostra que ativo concreto está em cada linha de um negócio. Só leitura."
+                with modo = "ver"
+                with pedido = ""
+                with oportunidade = ...
+                with registoAberto = @variables.currentRecordId
+                with linha = ""
+                with ativo = ""
+                set @variables.pendente_de = "propostas"
+                set @variables.pendente_turno = @variables.turno
+            #{{fim}}
+            #{{se ativos}}
+            {{rever_ativo}}: @actions.ativos_negocio
+                description: "Mostra a troca do ativo de uma linha do negócio por outro. Não grava nada: é o OK do utilizador que a troca."
+                available when @variables.gravado_turno != @variables.turno
+                with modo = "rever"
+                with pedido = ""
+                with oportunidade = ...
+                with registoAberto = @variables.currentRecordId
+                with linha = ...
+                with ativo = ...
+                set @variables.pedido = @outputs.pedido if @outputs.sucesso == True else ""
+                set @variables.pedido_acao = "{{palavra_ativo}}" if @outputs.sucesso == True and @outputs.pedido != "" else ""
+                set @variables.pedido_turno = @variables.turno
+                set @variables.pendente_de = "propostas"
+                set @variables.pendente_turno = @variables.turno
+            #{{fim}}
+            listar_aprovacoes: @actions.decidir_aprovacao
+                description: "Lista as propostas que esperam pela decisão de quem fala. Só leitura."
+                with modo = "listar"
+                with proposta = ""
+                with registoAberto = ""
+                with decisao = ""
+                with comentario = ""
+                with pedido = ""
+                set @variables.pendente_de = "propostas"
+                set @variables.pendente_turno = @variables.turno
+            rever_decisao: @actions.decidir_aprovacao
+                description: "Prepara a decisão de quem aprova sobre uma proposta à espera dele: aprovar ou rejeitar, com o comentário. Não grava nada: é o OK dele que decide."
+                available when @variables.gravado_turno != @variables.turno
+                with modo = "rever"
+                with proposta = ...
+                with registoAberto = @variables.currentRecordId
+                with decisao = ...
+                with comentario = ...
+                with pedido = ""
+                set @variables.pedido = @outputs.pedido if @outputs.sucesso == True else ""
+                set @variables.pedido_acao = "decisao" if @outputs.sucesso == True and @outputs.pedido != "" else ""
+                set @variables.pedido_turno = @variables.turno
+                set @variables.pendente_de = "propostas"
+                set @variables.pendente_turno = @variables.turno
+            # The user's request is the OK: only for the proposal read last, and only in a turn after it was shown.
+            enviar_aprovacao: @actions.aprovacao_proposta
+                description: "Envia para aprovação a proposta lida por último, a pedido do utilizador. A organização diz quem decide."
+                available when @variables.proposta_id != "" and @variables.lida_turno < @variables.turno and @variables.gravado_turno != @variables.turno
+                with proposta = @variables.proposta_id
+                with registoAberto = ""
+                with modo = "enviar"
+                with comentario = ...
+                set @variables.lida_turno = @variables.turno
+                set @variables.pendente_de = "propostas"
+                set @variables.pendente_turno = @variables.turno
+            retirar_aprovacao: @actions.aprovacao_proposta
+                description: "Retira da aprovação a proposta lida por último, a pedido de quem a enviou."
+                available when @variables.proposta_id != "" and @variables.lida_turno < @variables.turno and @variables.gravado_turno != @variables.turno
+                with proposta = @variables.proposta_id
+                with registoAberto = ""
+                with modo = "retirar"
+                with comentario = ...
+                set @variables.lida_turno = @variables.turno
+                set @variables.pendente_de = "propostas"
+                set @variables.pendente_turno = @variables.turno
+            mostrar_pdf: @actions.pdf_proposta
+                description: "Mostra o PDF que uma proposta já tem, como cartão; diz quando ainda não há nenhum. Só leitura."
+                with proposta = ...
+                with registoAberto = @variables.currentRecordId
+                with modo = "mostrar"
+                set @variables.proposta_id = @outputs.propostaId if @outputs.sucesso == True else @variables.proposta_id
+                set @variables.lida_turno = @variables.turno if @outputs.sucesso == True else @variables.lida_turno
+                set @variables.pendente_de = "propostas"
+                set @variables.pendente_turno = @variables.turno
+            #{{se gerar_pdf}}
+            gerar_pdf: @actions.pdf_proposta
+                description: "Gera o PDF da proposta lida por último quando ela ainda não tem nenhum, a pedido do utilizador. Não envia nada ao cliente."
+                available when @variables.proposta_id != "" and @variables.lida_turno < @variables.turno and @variables.gravado_turno != @variables.turno
+                with proposta = @variables.proposta_id
+                with registoAberto = ""
+                with modo = "gerar"
+                set @variables.lida_turno = @variables.turno
+                set @variables.pendente_de = "propostas"
+                set @variables.pendente_turno = @variables.turno
+            #{{fim}}
+            # A failed read (not found, several deals) clears the proposal: the tools bound to it are not available meanwhile.
+            ler_proposta: @actions.ler_proposta
+                available when @variables.candidatos_turno != @variables.turno
+                with proposta = ...
+                with registoAberto = @variables.currentRecordId
+                with escolha = ""
+                with soAprovacao = False
+                set @variables.proposta_id = @outputs.propostaId if @outputs.sucesso == True else ""
+                set @variables.oportunidade_nome = @outputs.oportunidadeNome if @outputs.sucesso == True else ""
+                set @variables.lida_turno = @variables.turno
+                set @variables.candidatos = @outputs.candidatas
+                set @variables.candidatos_turno = @variables.turno if @outputs.candidatas != "" else @variables.candidatos_turno
+                set @variables.pendente_de = "propostas"
+                set @variables.pendente_turno = @variables.turno
+            # The user's choice from the listed deals: the same read, by the chosen deal's full name.
+            escolher_candidato: @actions.ler_proposta
+                description: "Lê a proposta da oportunidade que o comercial escolheu da lista de oportunidades à espera da escolha, pelo nome completo dela."
+                available when @variables.candidatos != "" and @variables.candidatos_turno != @variables.turno
+                with proposta = ...
+                with registoAberto = ""
+                with escolha = ...
+                with soAprovacao = False
+                set @variables.proposta_id = @outputs.propostaId if @outputs.sucesso == True else ""
+                set @variables.oportunidade_nome = @outputs.oportunidadeNome if @outputs.sucesso == True else ""
+                set @variables.lida_turno = @variables.turno
+                set @variables.candidatos = @outputs.candidatas
+                set @variables.candidatos_turno = @variables.turno if @outputs.candidatas != "" else @variables.candidatos_turno
+                set @variables.pendente_de = "propostas"
+                set @variables.pendente_turno = @variables.turno
+            outro_pedido: @utils.transition to @subagent.agent_router
+                description: "Só quando a mensagem do utilizador não responde ao que lhe mostraste e é de outra área (consultas, conversa ou outro agente): volta a encaminhá-la."
+                available when @variables.pendente_turno + 1 == @variables.turno and @variables.gravado_turno != @variables.turno
+
+    actions:
+        catalogo:
+            label: "Catálogo de produtos"
+            description: "Lista os produtos que um negócio pode levar (os da sua lista de preços), com o preço e as unidades em stock; filtra por palavras, código ou família. Só leitura."
+            target: "apex://LOBA_PR_Catalogo"
+            include_in_progress_indicator: True
+            progress_indicator_message: "A ler o catálogo..."
+            inputs:
+                oportunidade: string
+                    label: "Oportunidade"
+                    description: "O nome do negócio ou do cliente, ou o seu Id; vazio quando o comercial tem o negócio aberto no ecrã"
+                    is_required: False
+                registoAberto: string
+                    label: "Registo aberto"
+                    description: "O Id do registo aberto no ecrã do comercial, quando existe"
+                    is_required: False
+                procura: string
+                    label: "Procura"
+                    description: "Palavras de um modelo, um código ou uma família; vazio lista todos"
+                    is_required: False
+                limite: integer
+                    label: "Limite"
+                    description: "Quantos produtos mostrar (20 por omissão, máximo 50)"
+                    is_required: False
+            outputs:
+                sucesso: boolean
+                    label: "Sucesso"
+                    description: "Verdadeiro quando a ação fez o que lhe foi pedido"
+                    is_displayable: False
+                    filter_from_agent: False
+                erro: string
+                    label: "Erro"
+                    description: "Mensagem para o comercial quando não foi possível"
+                    is_displayable: False
+                    filter_from_agent: False
+                candidatos: string
+                    label: "Candidatos"
+                    description: "Um negócio por linha quando as palavras servem a vários"
+                    is_displayable: False
+                    filter_from_agent: False
+                texto: string
+                    label: "Texto"
+                    description: "O negócio e a lista de preços, e um produto por linha: nome, código, preço e unidades em stock"
+                    is_displayable: False
+                    filter_from_agent: False
+                total: integer
+                    label: "Total"
+                    description: "Quantos produtos correspondem à procura"
+                    is_displayable: False
+                    filter_from_agent: False
+                oportunidadeId: string
+                    label: "Id da oportunidade"
+                    description: "O Id do negócio"
+                    is_displayable: False
+                    filter_from_agent: True
+                oportunidadeNome: string
+                    label: "Nome da oportunidade"
+                    description: "O nome do negócio"
+                    is_displayable: False
+                    filter_from_agent: False
+
+        criar_proposta:
+            label: "Criar proposta"
+            description: "Cria uma proposta (Quote) com as suas linhas num negócio, ao preço do catálogo. Com «rever» mostra o que seria criado e não grava nada; com «gravar» cria a proposta em rascunho e diz o que a organização fez."
+            target: "apex://LOBA_PR_CriarProposta"
+            include_in_progress_indicator: True
+            progress_indicator_message: "A preparar a proposta..."
+            inputs:
+                modo: string
+                    label: "Modo"
+                    description: "«rever» mostra o que seria gravado e não grava nada; «gravar» grava o que uma revisão devolveu"
+                    is_required: True
+                pedido: string
+                    label: "Pedido"
+                    description: "O pedido que a revisão devolveu, tal e qual; só é lido com o modo «gravar»"
+                    is_required: False
+                oportunidade: string
+                    label: "Oportunidade"
+                    description: "O nome do negócio ou do cliente, ou o seu Id; vazio quando o comercial tem o negócio aberto no ecrã"
+                    is_required: False
+                registoAberto: string
+                    label: "Registo aberto"
+                    description: "O Id do registo aberto no ecrã do comercial, quando existe"
+                    is_required: False
+                linhas: string
+                    label: "Linhas"
+                    description: "Quantidade e produto com as palavras do comercial, separados por «;» («3 Produto A 100; 2 Produto B»); um desconto da linha escreve-se «@ 5 %» no fim"
+                    is_required: False
+                condicoes: string
+                    label: "Condições"
+                    description: "As condições como «Rótulo: valor; Rótulo: valor»; vazio quando o comercial não disse nenhuma"
+                    is_required: False
+                desconto: string
+                    label: "Desconto"
+                    description: "A percentagem de desconto da proposta toda («4 %»); vazio quando o comercial não pediu desconto"
+                    is_required: False
+                nome: string
+                    label: "Nome"
+                    description: "O nome da proposta, só quando o comercial o disse"
+                    is_required: False
+            outputs:
+                sucesso: boolean
+                    label: "Sucesso"
+                    description: "Verdadeiro quando a ação fez o que lhe foi pedido"
+                    is_displayable: False
+                    filter_from_agent: False
+                erro: string
+                    label: "Erro"
+                    description: "Mensagem para o comercial quando não foi possível"
+                    is_displayable: False
+                    filter_from_agent: False
+                candidatos: string
+                    label: "Candidatos"
+                    description: "Um negócio por linha quando as palavras servem a vários"
+                    is_displayable: False
+                    filter_from_agent: False
+                resumo: string
+                    label: "Resumo"
+                    description: "A pré-visualização do que seria criado, ou o que foi criado e o que a organização fez; com linhas por resolver, as linhas e a pergunta"
+                    is_displayable: False
+                    filter_from_agent: False
+                pedido: string
+                    label: "Pedido"
+                    description: "O texto que o modo «gravar» recebe; só o sistema o usa"
+                    is_displayable: False
+                    filter_from_agent: True
+                etapaSugerida: string
+                    label: "Etapa sugerida"
+                    description: "A etapa a propor quando a etapa do negócio é a única coisa que impede a proposta"
+                    is_displayable: False
+                    filter_from_agent: False
+                propostaId: string
+                    label: "Id da proposta"
+                    description: "O Id da proposta"
+                    is_displayable: False
+                    filter_from_agent: True
+                propostaNumero: string
+                    label: "Número da proposta"
+                    description: "O número da proposta"
+                    is_displayable: False
+                    filter_from_agent: False
+                oportunidadeId: string
+                    label: "Id da oportunidade"
+                    description: "O Id do negócio"
+                    is_displayable: False
+                    filter_from_agent: True
+                oportunidadeNome: string
+                    label: "Nome da oportunidade"
+                    description: "O nome do negócio"
+                    is_displayable: False
+                    filter_from_agent: False
+                registos: list[object]
+                    complex_data_type_name: "lightning__recordInfoType"
+                    label: "Proposta"
+                    description: "A proposta criada, que o painel mostra como cartão"
+                    is_displayable: True
+                    filter_from_agent: False
+
+        alterar_proposta:
+            label: "Alterar proposta"
+            description: "Altera uma proposta que ainda pode mudar: acrescenta ou tira produtos, muda quantidades, põe um desconto numa linha ou na proposta, muda condições. Com «rever» mostra o que mudaria e não grava nada; com «gravar» altera e diz o que a organização fez."
+            target: "apex://LOBA_PR_AlterarProposta"
+            include_in_progress_indicator: True
+            progress_indicator_message: "A preparar a alteração..."
+            inputs:
+                modo: string
+                    label: "Modo"
+                    description: "«rever» mostra o que seria gravado e não grava nada; «gravar» grava o que uma revisão devolveu"
+                    is_required: True
+                pedido: string
+                    label: "Pedido"
+                    description: "O pedido que a revisão devolveu, tal e qual; só é lido com o modo «gravar»"
+                    is_required: False
+                proposta: string
+                    label: "Proposta"
+                    description: "O número ou o Id da proposta, ou o nome do negócio ou do cliente; vazio quando o comercial tem a proposta aberta no ecrã"
+                    is_required: False
+                registoAberto: string
+                    label: "Registo aberto"
+                    description: "O Id do registo aberto no ecrã do comercial, quando existe"
+                    is_required: False
+                acrescentar: string
+                    label: "Acrescentar"
+                    description: "Linhas a acrescentar: quantidade e produto, separados por «;»; um desconto da linha escreve-se «@ 5 %» no fim"
+                    is_required: False
+                tirar: string
+                    label: "Tirar"
+                    description: "Linhas a tirar: as palavras do produto, separadas por «;»"
+                    is_required: False
+                quantidades: string
+                    label: "Quantidades"
+                    description: "Novas quantidades de linhas que já lá estão, como «produto: quantidade» separados por «;»"
+                    is_required: False
+                descontosLinhas: string
+                    label: "Descontos das linhas"
+                    description: "Um desconto em linhas que já lá estão, como «produto: percentagem» separados por «;»; «0» tira o desconto"
+                    is_required: False
+                condicoes: string
+                    label: "Condições"
+                    description: "As condições a mudar como «Rótulo: valor; Rótulo: valor»"
+                    is_required: False
+                desconto: string
+                    label: "Desconto"
+                    description: "A percentagem de desconto da proposta toda («4 %»); «0» tira o desconto; vazio quando o comercial não pediu"
+                    is_required: False
+            outputs:
+                sucesso: boolean
+                    label: "Sucesso"
+                    description: "Verdadeiro quando a ação fez o que lhe foi pedido"
+                    is_displayable: False
+                    filter_from_agent: False
+                erro: string
+                    label: "Erro"
+                    description: "Mensagem para o comercial quando não foi possível"
+                    is_displayable: False
+                    filter_from_agent: False
+                candidatos: string
+                    label: "Candidatos"
+                    description: "Um negócio por linha quando as palavras servem a vários"
+                    is_displayable: False
+                    filter_from_agent: False
+                resumo: string
+                    label: "Resumo"
+                    description: "A pré-visualização do que seria alterado, ou o que foi alterado e o que a organização fez"
+                    is_displayable: False
+                    filter_from_agent: False
+                pedido: string
+                    label: "Pedido"
+                    description: "O texto que o modo «gravar» recebe; só o sistema o usa"
+                    is_displayable: False
+                    filter_from_agent: True
+                propostaId: string
+                    label: "Id da proposta"
+                    description: "O Id da proposta"
+                    is_displayable: False
+                    filter_from_agent: True
+                propostaNumero: string
+                    label: "Número da proposta"
+                    description: "O número da proposta"
+                    is_displayable: False
+                    filter_from_agent: False
+                oportunidadeId: string
+                    label: "Id da oportunidade"
+                    description: "O Id do negócio"
+                    is_displayable: False
+                    filter_from_agent: True
+                oportunidadeNome: string
+                    label: "Nome da oportunidade"
+                    description: "O nome do negócio"
+                    is_displayable: False
+                    filter_from_agent: False
+                estado: string
+                    label: "Estado"
+                    description: "O estado da proposta, como a organização o escreve"
+                    is_displayable: False
+                    filter_from_agent: False
+                registos: list[object]
+                    complex_data_type_name: "lightning__recordInfoType"
+                    label: "Proposta alterada"
+                    description: "A proposta alterada, que o painel mostra como cartão"
+                    is_displayable: True
+                    filter_from_agent: False
+
+        aprovacao_proposta:
+            label: "Aprovação da proposta"
+            description: "Envia uma proposta para aprovação, ou retira-a da aprovação. O pedido do comercial é a confirmação. A organização escolhe o processo de aprovação e diz quem decide."
+            target: "apex://LOBA_PR_Aprovacao"
+            include_in_progress_indicator: True
+            progress_indicator_message: "A tratar da aprovação..."
+            inputs:
+                proposta: string
+                    label: "Proposta"
+                    description: "O Id da proposta lida por último"
+                    is_required: False
+                registoAberto: string
+                    label: "Registo aberto"
+                    description: "O Id do registo aberto no ecrã do comercial, quando existe"
+                    is_required: False
+                modo: string
+                    label: "Modo"
+                    description: "«enviar» para enviar a proposta para aprovação, «retirar» para a retirar da aprovação"
+                    is_required: True
+                comentario: string
+                    label: "Comentário"
+                    description: "Um comentário opcional, que fica no histórico da aprovação"
+                    is_required: False
+            outputs:
+                sucesso: boolean
+                    label: "Sucesso"
+                    description: "Verdadeiro quando a ação fez o que lhe foi pedido"
+                    is_displayable: False
+                    filter_from_agent: False
+                erro: string
+                    label: "Erro"
+                    description: "Mensagem para o comercial quando não foi possível"
+                    is_displayable: False
+                    filter_from_agent: False
+                candidatos: string
+                    label: "Candidatos"
+                    description: "Um negócio por linha quando as palavras servem a vários"
+                    is_displayable: False
+                    filter_from_agent: False
+                resumo: string
+                    label: "Resumo"
+                    description: "O que foi feito e o que a organização fez a seguir (estado, passo de aprovação)"
+                    is_displayable: False
+                    filter_from_agent: False
+                propostaId: string
+                    label: "Id da proposta"
+                    description: "O Id da proposta"
+                    is_displayable: False
+                    filter_from_agent: True
+                propostaNumero: string
+                    label: "Número da proposta"
+                    description: "O número da proposta"
+                    is_displayable: False
+                    filter_from_agent: False
+                oportunidadeId: string
+                    label: "Id da oportunidade"
+                    description: "O Id do negócio"
+                    is_displayable: False
+                    filter_from_agent: True
+                oportunidadeNome: string
+                    label: "Nome da oportunidade"
+                    description: "O nome do negócio"
+                    is_displayable: False
+                    filter_from_agent: False
+                estado: string
+                    label: "Estado da proposta"
+                    description: "O estado da proposta depois da ação"
+                    is_displayable: False
+                    filter_from_agent: False
+                registos: list[object]
+                    complex_data_type_name: "lightning__recordInfoType"
+                    label: "Proposta"
+                    description: "A proposta, que o painel mostra como cartão"
+                    is_displayable: True
+                    filter_from_agent: False
+
+        decidir_aprovacao:
+            label: "Decidir aprovação"
+            description: "Para quem aprova: lista as propostas que esperam pela sua decisão, prepara a decisão de uma (aprovar ou rejeitar, sem gravar) e grava-a. Só decide um passo atribuído a quem fala; nunca aprova por outra pessoa."
+            target: "apex://LOBA_PR_DecidirAprovacao"
+            include_in_progress_indicator: True
+            progress_indicator_message: "A ler as aprovações..."
+            inputs:
+                modo: string
+                    label: "Modo"
+                    description: "«listar» o que espera pela decisão de quem fala, «rever» para preparar a decisão (não grava nada), «gravar» para a gravar"
+                    is_required: True
+                proposta: string
+                    label: "Proposta"
+                    description: "O número ou o Id da proposta, ou o nome do negócio ou do cliente; vazio quando só há uma à espera ou está aberta no ecrã"
+                    is_required: False
+                registoAberto: string
+                    label: "Registo aberto"
+                    description: "O Id do registo aberto no ecrã do comercial, quando existe"
+                    is_required: False
+                decisao: string
+                    label: "Decisão"
+                    description: "«aprovar» ou «rejeitar»"
+                    is_required: False
+                comentario: string
+                    label: "Comentário"
+                    description: "O comentário que fica no histórico da aprovação; obrigatório ao rejeitar (o motivo)"
+                    is_required: False
+                pedido: string
+                    label: "Pedido"
+                    description: "O pedido que «rever» devolveu, tal e qual; só é lido com o modo «gravar»"
+                    is_required: False
+            outputs:
+                sucesso: boolean
+                    label: "Sucesso"
+                    description: "Verdadeiro quando a ação fez o que lhe foi pedido"
+                    is_displayable: False
+                    filter_from_agent: False
+                erro: string
+                    label: "Erro"
+                    description: "Mensagem para o comercial quando não foi possível"
+                    is_displayable: False
+                    filter_from_agent: False
+                candidatos: string
+                    label: "Candidatos"
+                    description: "Um negócio por linha quando as palavras servem a vários"
+                    is_displayable: False
+                    filter_from_agent: False
+                resumo: string
+                    label: "Resumo"
+                    description: "As propostas à espera; ou a proposta, quem a enviou, o passo e a decisão; ou o que foi decidido e o que a organização fez"
+                    is_displayable: False
+                    filter_from_agent: False
+                pedido: string
+                    label: "Pedido"
+                    description: "O texto que o modo «gravar» recebe; só o sistema o usa"
+                    is_displayable: False
+                    filter_from_agent: True
+                total: integer
+                    label: "Total"
+                    description: "Quantas propostas esperam pela decisão"
+                    is_displayable: False
+                    filter_from_agent: False
+                propostaId: string
+                    label: "Id da proposta"
+                    description: "O Id da proposta"
+                    is_displayable: False
+                    filter_from_agent: True
+                propostaNumero: string
+                    label: "Número da proposta"
+                    description: "O número da proposta"
+                    is_displayable: False
+                    filter_from_agent: False
+                oportunidadeId: string
+                    label: "Id da oportunidade"
+                    description: "O Id do negócio"
+                    is_displayable: False
+                    filter_from_agent: True
+                oportunidadeNome: string
+                    label: "Nome da oportunidade"
+                    description: "O nome do negócio"
+                    is_displayable: False
+                    filter_from_agent: False
+                estado: string
+                    label: "Estado da proposta"
+                    description: "O estado da proposta"
+                    is_displayable: False
+                    filter_from_agent: False
+                registos: list[object]
+                    complex_data_type_name: "lightning__recordInfoType"
+                    label: "Propostas"
+                    description: "As propostas (no máximo 5), que o painel mostra como cartões"
+                    is_displayable: True
+                    filter_from_agent: False
+
+        estado_proposta:
+            label: "Estado da proposta"
+            description: "Marca uma proposta como apresentada ao cliente, ou regista que o cliente a aceitou ou a recusou. Com «rever» mostra o que seria gravado e não grava nada; com «gravar» muda o estado e diz o que a organização fez."
+            target: "apex://LOBA_PR_EstadoProposta"
+            include_in_progress_indicator: True
+            progress_indicator_message: "A preparar o registo..."
+            inputs:
+                modo: string
+                    label: "Modo"
+                    description: "«rever» mostra o que seria gravado e não grava nada; «gravar» grava o que uma revisão devolveu"
+                    is_required: True
+                pedido: string
+                    label: "Pedido"
+                    description: "O pedido que a revisão devolveu, tal e qual; só é lido com o modo «gravar»"
+                    is_required: False
+                proposta: string
+                    label: "Proposta"
+                    description: "O número ou o Id da proposta, ou o nome do negócio ou do cliente; vazio quando o comercial tem a proposta aberta no ecrã"
+                    is_required: False
+                registoAberto: string
+                    label: "Registo aberto"
+                    description: "O Id do registo aberto no ecrã do comercial, quando existe"
+                    is_required: False
+                passo: string
+                    label: "Passo"
+                    description: "«apresentar» quando a proposta foi mostrada ao cliente, «aceitar» quando o cliente a aceitou, «recusar» quando a recusou"
+                    is_required: False
+                campos: string
+                    label: "Campos"
+                    description: "Só ao aceitar ou recusar: «Rótulo: valor; Rótulo: valor» (por exemplo o motivo da recusa); sempre vazio ao apresentar"
+                    is_required: False
+            outputs:
+                sucesso: boolean
+                    label: "Sucesso"
+                    description: "Verdadeiro quando a ação fez o que lhe foi pedido"
+                    is_displayable: False
+                    filter_from_agent: False
+                erro: string
+                    label: "Erro"
+                    description: "Mensagem para o comercial quando não foi possível"
+                    is_displayable: False
+                    filter_from_agent: False
+                candidatos: string
+                    label: "Candidatos"
+                    description: "Um negócio por linha quando as palavras servem a vários"
+                    is_displayable: False
+                    filter_from_agent: False
+                resumo: string
+                    label: "Resumo"
+                    description: "A pré-visualização do que seria gravado, ou o que foi gravado e o que a organização fez"
+                    is_displayable: False
+                    filter_from_agent: False
+                pedido: string
+                    label: "Pedido"
+                    description: "O texto que o modo «gravar» recebe; só o sistema o usa"
+                    is_displayable: False
+                    filter_from_agent: True
+                propostaId: string
+                    label: "Id da proposta"
+                    description: "O Id da proposta"
+                    is_displayable: False
+                    filter_from_agent: True
+                propostaNumero: string
+                    label: "Número da proposta"
+                    description: "O número da proposta"
+                    is_displayable: False
+                    filter_from_agent: False
+                oportunidadeId: string
+                    label: "Id da oportunidade"
+                    description: "O Id do negócio"
+                    is_displayable: False
+                    filter_from_agent: True
+                oportunidadeNome: string
+                    label: "Nome da oportunidade"
+                    description: "O nome do negócio"
+                    is_displayable: False
+                    filter_from_agent: False
+                estado: string
+                    label: "Estado"
+                    description: "O estado da proposta, com o nome que a organização lhe dá"
+                    is_displayable: False
+                    filter_from_agent: False
+                etapaSugerida: string
+                    label: "Etapa sugerida"
+                    description: "Depois de uma aceitação, a etapa a propor a seguir para o negócio"
+                    is_displayable: False
+                    filter_from_agent: False
+                registos: list[object]
+                    complex_data_type_name: "lightning__recordInfoType"
+                    label: "Proposta"
+                    description: "A proposta, que o painel mostra como cartão"
+                    is_displayable: True
+                    filter_from_agent: False
+
+        pdf_proposta:
+            label: "PDF da proposta"
+            description: "Mostra o PDF de uma proposta, ou gera-o a partir da página da organização quando a proposta ainda não tem nenhum (só numa proposta apresentada ou aceite). Nunca envia nada ao cliente."
+            target: "apex://LOBA_PR_Pdf"
+            include_in_progress_indicator: True
+            progress_indicator_message: "A procurar o PDF..."
+            inputs:
+                proposta: string
+                    label: "Proposta"
+                    description: "O número ou o Id da proposta, ou o nome do negócio ou do cliente; vazio quando o comercial tem a proposta aberta no ecrã"
+                    is_required: False
+                registoAberto: string
+                    label: "Registo aberto"
+                    description: "O Id do registo aberto no ecrã do comercial, quando existe"
+                    is_required: False
+                modo: string
+                    label: "Modo"
+                    description: "«mostrar» mostra o PDF que a proposta já tem; «gerar» cria-o quando ainda não tem nenhum"
+                    is_required: False
+            outputs:
+                sucesso: boolean
+                    label: "Sucesso"
+                    description: "Verdadeiro quando a ação fez o que lhe foi pedido"
+                    is_displayable: False
+                    filter_from_agent: False
+                erro: string
+                    label: "Erro"
+                    description: "Mensagem para o comercial quando não foi possível"
+                    is_displayable: False
+                    filter_from_agent: False
+                candidatos: string
+                    label: "Candidatos"
+                    description: "Um negócio por linha quando as palavras servem a vários"
+                    is_displayable: False
+                    filter_from_agent: False
+                resumo: string
+                    label: "Resumo"
+                    description: "O PDF que a proposta tem, ou o que foi criado, ou porque não há PDF e o que fazer"
+                    is_displayable: False
+                    filter_from_agent: False
+                propostaId: string
+                    label: "Id da proposta"
+                    description: "O Id da proposta"
+                    is_displayable: False
+                    filter_from_agent: True
+                propostaNumero: string
+                    label: "Número da proposta"
+                    description: "O número da proposta"
+                    is_displayable: False
+                    filter_from_agent: False
+                documentoId: string
+                    label: "Id do documento"
+                    description: "O Id do PDF"
+                    is_displayable: False
+                    filter_from_agent: True
+                registos: list[object]
+                    complex_data_type_name: "lightning__recordInfoType"
+                    label: "Documento"
+                    description: "O PDF mais recente da proposta, que o painel mostra como cartão"
+                    is_displayable: True
+                    filter_from_agent: False
+                gerado: boolean
+                    label: "Gerado"
+                    description: "Verdadeiro quando esta chamada criou o PDF"
+                    is_displayable: False
+                    filter_from_agent: False
+
+        atualizar_negocio:
+            label: "Atualizar negócio"
+            description: "Passa um negócio para outra etapa, muda os campos que a organização permite e fecha-o como ganho ou perdido. Com «rever» mostra o que seria alterado e não grava nada; com «gravar» grava e diz o que a organização fez."
+            target: "apex://LOBA_PR_AtualizarNegocio"
+            include_in_progress_indicator: True
+            progress_indicator_message: "A preparar a alteração do negócio..."
+            inputs:
+                modo: string
+                    label: "Modo"
+                    description: "«rever» mostra o que seria gravado e não grava nada; «gravar» grava o que uma revisão devolveu"
+                    is_required: True
+                pedido: string
+                    label: "Pedido"
+                    description: "O pedido que a revisão devolveu, tal e qual; só é lido com o modo «gravar»"
+                    is_required: False
+                oportunidade: string
+                    label: "Oportunidade"
+                    description: "O nome do negócio ou do cliente, ou o seu Id; vazio quando o comercial tem o negócio aberto no ecrã"
+                    is_required: False
+                registoAberto: string
+                    label: "Registo aberto"
+                    description: "O Id do registo aberto no ecrã do comercial, quando existe"
+                    is_required: False
+                etapa: string
+                    label: "Etapa"
+                    description: "A etapa para onde passa o negócio, como o comercial a disse; vazio quando só mudam campos"
+                    is_required: False
+                campos: string
+                    label: "Campos"
+                    description: "Os campos do negócio a mudar como «Rótulo: valor; Rótulo: valor»; para perder o negócio, também os campos da perda"
+                    is_required: False
+            outputs:
+                sucesso: boolean
+                    label: "Sucesso"
+                    description: "Verdadeiro quando a ação fez o que lhe foi pedido"
+                    is_displayable: False
+                    filter_from_agent: False
+                erro: string
+                    label: "Erro"
+                    description: "Mensagem para o comercial quando não foi possível"
+                    is_displayable: False
+                    filter_from_agent: False
+                candidatos: string
+                    label: "Candidatos"
+                    description: "Um negócio por linha quando as palavras servem a vários"
+                    is_displayable: False
+                    filter_from_agent: False
+                resumo: string
+                    label: "Resumo"
+                    description: "A pré-visualização do que seria alterado, ou o que foi gravado e o que a organização fez"
+                    is_displayable: False
+                    filter_from_agent: False
+                pedido: string
+                    label: "Pedido"
+                    description: "O texto que o modo «gravar» recebe; só o sistema o usa"
+                    is_displayable: False
+                    filter_from_agent: True
+                oportunidadeId: string
+                    label: "Id da oportunidade"
+                    description: "O Id do negócio"
+                    is_displayable: False
+                    filter_from_agent: True
+                oportunidadeNome: string
+                    label: "Nome da oportunidade"
+                    description: "O nome do negócio"
+                    is_displayable: False
+                    filter_from_agent: False
+                etapa: string
+                    label: "Etapa"
+                    description: "A etapa do negócio (a que ficaria, na revisão; a que tem, depois de gravar)"
+                    is_displayable: False
+                    filter_from_agent: False
+                registos: list[object]
+                    complex_data_type_name: "lightning__recordInfoType"
+                    label: "Negócio"
+                    description: "O negócio, que o painel mostra como cartão"
+                    is_displayable: True
+                    filter_from_agent: False
+
+        #{{se ativos}}
+        ativos_negocio:
+            label: "Ativos do negócio"
+            description: "Mostra que ativo está em cada linha de um negócio, e troca o ativo de uma linha. Com «ver» lê; com «rever» mostra a troca e não grava nada; com «gravar» faz a troca e diz o que a organização fez."
+            target: "apex://LOBA_PR_AtivosNegocio"
+            include_in_progress_indicator: True
+            progress_indicator_message: "A ler os ativos do negócio..."
+            inputs:
+                modo: string
+                    label: "Modo"
+                    description: "«ver» mostra o ativo de cada linha; «rever» mostra a troca e não grava nada; «gravar» faz a troca que uma revisão devolveu"
+                    is_required: False
+                pedido: string
+                    label: "Pedido"
+                    description: "O pedido que a revisão devolveu, tal e qual; só é lido com o modo «gravar»"
+                    is_required: False
+                oportunidade: string
+                    label: "Oportunidade"
+                    description: "O nome do negócio ou do cliente, ou o seu Id; vazio quando o comercial tem o negócio aberto no ecrã"
+                    is_required: False
+                registoAberto: string
+                    label: "Registo aberto"
+                    description: "O Id do registo aberto no ecrã do comercial, quando existe"
+                    is_required: False
+                linha: string
+                    label: "Linha"
+                    description: "Qual linha do negócio: o número dela na lista, ou palavras do modelo; vazio quando o negócio só tem uma linha"
+                    is_required: False
+                ativo: string
+                    label: "Ativo"
+                    description: "Qual ativo fica na linha: o número de série ou palavras do nome, como o comercial as disse"
+                    is_required: False
+            outputs:
+                sucesso: boolean
+                    label: "Sucesso"
+                    description: "Verdadeiro quando a ação fez o que lhe foi pedido"
+                    is_displayable: False
+                    filter_from_agent: False
+                erro: string
+                    label: "Erro"
+                    description: "Mensagem para o comercial quando não foi possível"
+                    is_displayable: False
+                    filter_from_agent: False
+                candidatos: string
+                    label: "Candidatos"
+                    description: "Um negócio por linha quando as palavras servem a vários"
+                    is_displayable: False
+                    filter_from_agent: False
+                resumo: string
+                    label: "Resumo"
+                    description: "Os ativos das linhas, a pré-visualização da troca, ou o que foi trocado e o que a organização fez"
+                    is_displayable: False
+                    filter_from_agent: False
+                pedido: string
+                    label: "Pedido"
+                    description: "O texto que o modo «gravar» recebe; só o sistema o usa"
+                    is_displayable: False
+                    filter_from_agent: True
+                oportunidadeId: string
+                    label: "Id da oportunidade"
+                    description: "O Id do negócio"
+                    is_displayable: False
+                    filter_from_agent: True
+                oportunidadeNome: string
+                    label: "Nome da oportunidade"
+                    description: "O nome do negócio"
+                    is_displayable: False
+                    filter_from_agent: False
+                registos: list[object]
+                    complex_data_type_name: "lightning__recordInfoType"
+                    label: "Ativos"
+                    description: "Os primeiros ativos da resposta, que o painel mostra como cartões"
+                    is_displayable: True
+                    filter_from_agent: False
+        #{{fim}}
+
+        ler_proposta:
+            label: "Ler proposta"
+            description: "Lê uma proposta (Quote): estado, total, validade, negócio e cliente, linhas, campos próprios da organização, outras propostas do negócio e a aprovação. Só leitura."
+            target: "apex://LOBA_PR_VerProposta"
+            include_in_progress_indicator: True
+            progress_indicator_message: "A ler a proposta..."
+            inputs:
+                proposta: string
+                    label: "Proposta"
+                    description: "O número da proposta, o nome do negócio ou do cliente, ou o Id da proposta, do negócio ou da conta aberta no ecrã"
+                    is_required: True
+                registoAberto: string
+                    label: "Registo aberto"
+                    description: "O Id do registo aberto no ecrã do comercial, quando existe"
+                    is_required: False
+                escolha: string
+                    label: "Escolha"
+                    description: "O nome da oportunidade que o comercial escolheu da lista de candidatas, o texto antes do parêntese"
+                    is_required: False
+                soAprovacao: boolean
+                    label: "Só aprovação"
+                    description: "Verdadeiro para devolver só o histórico de aprovação"
+                    is_required: False
+            outputs:
+                sucesso: boolean
+                    label: "Sucesso"
+                    description: "Verdadeiro quando encontrou uma proposta"
+                    is_displayable: False
+                    filter_from_agent: False
+                erro: string
+                    label: "Erro"
+                    description: "Mensagem para o comercial quando não encontrou"
+                    is_displayable: False
+                    filter_from_agent: False
+                candidatas: string
+                    label: "Candidatas"
+                    description: "Uma oportunidade por linha quando as palavras servem a várias"
+                    is_displayable: False
+                    filter_from_agent: False
+                texto: string
+                    label: "Texto"
+                    description: "A proposta em poucas linhas: estado, total, validade, negócio, cliente, linhas, outras propostas e aprovação"
+                    is_displayable: False
+                    filter_from_agent: False
+                aprovacao: string
+                    label: "Aprovação"
+                    description: "Uma linha com o estado da aprovação; aprovada só quando o processo terminou aprovado"
+                    is_displayable: False
+                    filter_from_agent: False
+                propostaId: string
+                    label: "Id da proposta"
+                    description: "O Id da proposta lida, para a ação seguinte"
+                    is_displayable: False
+                    filter_from_agent: True
+                oportunidadeId: string
+                    label: "Id da oportunidade"
+                    description: "O Id da oportunidade da proposta"
+                    is_displayable: False
+                    filter_from_agent: True
+                oportunidadeNome: string
+                    label: "Nome da oportunidade"
+                    description: "O nome da oportunidade da proposta"
+                    is_displayable: False
+                    filter_from_agent: False
+                estado: string
+                    label: "Estado da proposta"
+                    description: "O estado da proposta com o nome que a organização lhe dá"
+                    is_displayable: False
+                    filter_from_agent: False
+                registos: list[object]
+                    complex_data_type_name: "lightning__recordInfoType"
+                    label: "Proposta"
+                    description: "A proposta, que o painel mostra como cartão para a abrir"
+                    is_displayable: True
+                    filter_from_agent: False
+
+subagent consultas:
+    label: "Consultas"
+    description: "Lista as propostas do comercial por estado, lê uma proposta, diz o ponto da aprovação pelo histórico e abre propostas, negócios e contas pelo nome. Só lê."
+
+    before_reasoning:
+        set @variables.turno = @variables.turno + 1
+        # The yes key again (see `recusa`): a word-for-word yes in the turn right after `propostas` showed something
+        # belongs to `propostas`, whatever the router chose. Kept last: nothing may run after the transition.
+        #{{sim}}
+        if @variables.confirmado_turno == @variables.turno and @variables.pendente_de == "propostas" and @variables.pendente_turno + 1 == @variables.turno:
+            set @variables.turno = @variables.turno - 1
+            set @variables.confirmado_turno = 0
+            transition to @subagent.propostas
+
+    reasoning:
+        instructions: ->
+            | Se a mensagem atual do comercial não responde ao que lhe mostraste e é de outra área, a tua única ação é a ferramenta outro_pedido (quando existe), sem escreveres nada.
+            | Responde ao pedido atual do comercial sobre propostas ou registos. Proposta lida por último (vazia se nenhuma): {!@variables.oportunidade_nome} {!@variables.proposta_id}
+              Registo aberto no ecrã do comercial (vazio se nenhum): {!@variables.currentObjectApiName} {!@variables.currentRecordId}
+              Oportunidades à espera da escolha do comercial (vazio se nenhuma): {!@variables.candidatos}
+              - Com oportunidades à espera da escolha, quando o comercial escolhe uma (pelo número, pelo nome ou por uma parte do nome): usa a ferramenta escolher_candidato com o nome completo dessa oportunidade, o texto antes do parêntese, em escolha e em proposta, sem perguntar outra vez.
+              - «Esta proposta», «esta oportunidade», «esta Opp», «este negócio», «esta conta», «aqui», «a proposta» sem mais palavras ou um pedido sem nome, com uma Quote, uma Opportunity ou uma Account aberta no ecrã: é esse registo. Usa {!@actions.ler_proposta} com o Id do registo aberto em proposta (nunca as palavras «a proposta», «esta proposta» ou semelhantes, que a ação compararia com nomes de propostas); se a conta tiver várias oportunidades, a ação devolve-as como candidatas. Um nome que o comercial diz ganha ao registo aberto. Se não há registo aberto (ou é de outro objeto) e o comercial não diz nenhum nome, não uses ferramentas: pergunta só «De que proposta? Diz o número ou o nome do cliente, ou abre-a no ecrã.»
+              #{{bloco c_ler}}
+              - Ler uma proposta («lê-me a proposta da Empresa Exemplo», «que linhas tem a proposta da Empresa Exemplo?», «qual é a validade da proposta 00000017?», «que outras versões tem?»): {!@actions.ler_proposta} com o número, o nome do negócio ou do cliente; só escreves depois de teres o resultado. Escreve o texto como vem (estado, total, validade e se já passou, negócio, cliente, linhas, campos do cliente, outras propostas do negócio), sem tirar nem juntar factos e sem cartões. O estado é o que a ferramenta devolve. Se a ação devolve candidatas, mostra-as numeradas e pergunta qual.
+              #{{fim}}
+              #{{bloco c_abrir}}
+              - Ver ou abrir uma proposta, um negócio ou uma conta pelo nome sem pedir o detalhe («abre a proposta da Empresa Exemplo», «abre a conta da Empresa Exemplo»): a tua primeira ação é a ferramenta abrir_registo com o nome e o objeto (Quote, Opportunity ou Account); nunca digas que o registo está aberto, nem «aqui está o cartão», sem o resultado dela. Outros registos que não sejam propostas (os contactos de uma conta, as tarefas de um cliente): usa a ferramenta consultar_registos com o pedido em inglês simples e o objeto, e mostra-os com a ferramenta __show_tool_results__ e uma legenda curta.
+              #{{fim}}
+              #{{bloco c_listar}}
+              - As propostas do comercial de vários clientes, todas ou de um estado («que propostas tenho?», «quantas propostas tenho em aprovação?», «mostra-me as propostas aceites», «qual é o valor total das recusadas?»): a tua primeira ação é sempre a ferramenta listar_propostas, com o estado nas palavras dele (vazio para todas); só escreves depois de teres o resultado dela. Cada pedido de lista é um pedido novo, mesmo que já tenhas mostrado uma lista nesta conversa («e só as que estão em aprovação?», «e as aceites?»): chama listar_propostas outra vez com o novo estado e nunca filtres a lista anterior de memória. Mostra as propostas como cartões com a ferramenta __show_tool_results__ (os resultados de listar_propostas) e uma legenda de uma ou duas frases que responde à pergunta com os números da linha «Por estado» e do valor total, exatamente como vêm, e diz que as versões substituídas não contam. Escreve o nome de cada estado como vem nessa linha. Quando o resultado diz «da equipa», fala da equipa («a equipa tem»), não de «tens». Se o resultado trouxer «Com a validade terminada e o cliente sem responder», diz quantas são. Se ele pedir a lista em texto, escreve as linhas como vêm. Se o resultado vier vazio, diz que não há propostas nesse estado e que o comercial só vê as suas. As propostas de um só cliente ou de um só negócio são {!@actions.ler_proposta}. Nunca uses consultar_registos para propostas.
+              #{{fim}}
+              #{{bloco c_aprovacao}}
+              - A aprovação («já aprovaram a proposta da Empresa Exemplo?», «em que passo está a aprovação?», «quem aprovou?», «porque foi rejeitada?»): lê primeiro a proposta com {!@actions.ler_proposta} quando ainda não é a lida por último (com um Quote aberto no ecrã, o Id dele) e usa depois a ferramenta comentario_aprovacao; mostra o histórico como vem (quem decidiu, quando e o comentário, o passo em que está à espera, ou que não há aprovação registada). Nunca digas que a proposta foi ou não foi aprovada sem esse resultado.
+              #{{fim}}
+              #{{se ativos}}
+              #{{bloco c_ativos}}
+              - Os ativos concretos de um negócio («que ativos estão no negócio da Empresa Exemplo?»): a tua primeira ação é a ferramenta {{ver_ativos}} com o nome do negócio ou do cliente (com um negócio aberto no ecrã e sem nome, deixa o nome vazio); escreve o texto como vem. Trocar um ativo é outro pedido.
+              #{{fim}}
+              #{{fim}}
+              Se consultar_registos não devolver nada, diz «Não encontrei nada com esta pesquisa» e propõe outra forma de procurar; nunca digas por isso que não existe.
+              Nesta área só lês e mostras: termina sem pedir um sim ou um não para gravar nada. Depois de leres uma proposta podes dizer, numa frase, o passo seguinte que faz sentido para ela (alterá-la, enviá-la para aprovação, marcá-la como apresentada, registar a resposta do cliente); se o comercial o pedir, é outro pedido. Com a proposta à espera de aprovação, o passo seguinte é esperar pela decisão: não ofereças apresentá-la nem registar a resposta do cliente.
+
+        actions:
+            # A failed read (not found, several deals) clears the proposal: the tools bound to it are not available meanwhile.
+            ler_proposta: @actions.ler_proposta
+                available when @variables.candidatos_turno != @variables.turno
+                with proposta = ...
+                with registoAberto = @variables.currentRecordId
+                with escolha = ""
+                with soAprovacao = False
+                set @variables.proposta_id = @outputs.propostaId if @outputs.sucesso == True else ""
+                set @variables.oportunidade_nome = @outputs.oportunidadeNome if @outputs.sucesso == True else ""
+                set @variables.lida_turno = @variables.turno
+                set @variables.candidatos = @outputs.candidatas
+                set @variables.candidatos_turno = @variables.turno if @outputs.candidatas != "" else @variables.candidatos_turno
+                set @variables.pendente_de = "consultas"
+                set @variables.pendente_turno = @variables.turno
+            # The user's choice from the listed deals: the same read, by the chosen deal's full name.
+            escolher_candidato: @actions.ler_proposta
+                description: "Lê a proposta da oportunidade que o comercial escolheu da lista de oportunidades à espera da escolha, pelo nome completo dela."
+                available when @variables.candidatos != "" and @variables.candidatos_turno != @variables.turno
+                with proposta = ...
+                with registoAberto = ""
+                with escolha = ...
+                with soAprovacao = False
+                set @variables.proposta_id = @outputs.propostaId if @outputs.sucesso == True else ""
+                set @variables.oportunidade_nome = @outputs.oportunidadeNome if @outputs.sucesso == True else ""
+                set @variables.lida_turno = @variables.turno
+                set @variables.candidatos = @outputs.candidatas
+                set @variables.candidatos_turno = @variables.turno if @outputs.candidatas != "" else @variables.candidatos_turno
+                set @variables.pendente_de = "consultas"
+                set @variables.pendente_turno = @variables.turno
+            # The approval history of the proposal read last: the same class, with soAprovacao bound true.
+            comentario_aprovacao: @actions.comentario_aprovacao
+                available when @variables.proposta_id != ""
+                with proposta = @variables.proposta_id
+                with registoAberto = ""
+                with escolha = ""
+                with soAprovacao = True
+                set @variables.pendente_de = "consultas"
+                set @variables.pendente_turno = @variables.turno
+            listar_propostas: @actions.listar_propostas
+                #{{bloco c_listar_ferramenta}}
+                description: "Lista as propostas do comercial de vários clientes, todas ou de um estado ({{estados_minusculas}}), com os cartões das primeiras e quantas são e quanto valem em cada estado."
+                #{{fim}}
+                with estado = ...
+                with limite = ...
+                set @variables.pendente_de = "consultas"
+                set @variables.pendente_turno = @variables.turno
+            #{{se ativos}}
+            {{ver_ativos}}: @actions.ativos_negocio
+                description: "Mostra que ativo concreto está em cada linha de um negócio. Só leitura."
+                with modo = "ver"
+                with pedido = ""
+                with oportunidade = ...
+                with registoAberto = @variables.currentRecordId
+                with linha = ""
+                with ativo = ""
+                set @variables.pendente_de = "consultas"
+                set @variables.pendente_turno = @variables.turno
+            #{{fim}}
+            abrir_registo: @actions.IdentifyRecordByName
+                description: "Encontra registos do Salesforce pelo nome (proposta, negócio, conta) e mostra-os como cartões para abrir."
+                with recordName = ...
+                with objectApiName = ...
+                set @variables.pendente_de = "consultas"
+                set @variables.pendente_turno = @variables.turno
+            consultar_registos: @actions.QueryRecords
+                description: "Ação padrão do Salesforce: consulta registos que as outras ferramentas não cobrem (os contactos de uma conta, as tarefas de um cliente) e mostra-os como cartões. Não encontra propostas (Quotes)."
+                with query = ...
+                with customizationInstructions = ""
+                set @variables.pendente_de = "consultas"
+                set @variables.pendente_turno = @variables.turno
+            outro_pedido: @utils.transition to @subagent.agent_router
+                description: "Só quando a mensagem do comercial não responde ao que lhe mostraste e é de outra área (criar, alterar, enviar, registar ou mudar alguma coisa; conversa; outro agente): volta a encaminhá-la."
+                available when @variables.pendente_turno + 1 == @variables.turno
+
+    actions:
+        ler_proposta:
+            label: "Ler proposta"
+            description: "Lê uma proposta (Quote): estado, total, validade, negócio e cliente, linhas, campos próprios da organização, outras propostas do negócio e a aprovação. Só leitura."
+            target: "apex://LOBA_PR_VerProposta"
+            include_in_progress_indicator: True
+            progress_indicator_message: "A ler a proposta..."
+            inputs:
+                proposta: string
+                    label: "Proposta"
+                    description: "O número da proposta, o nome do negócio ou do cliente, ou o Id da proposta, do negócio ou da conta aberta no ecrã"
+                    is_required: True
+                registoAberto: string
+                    label: "Registo aberto"
+                    description: "O Id do registo aberto no ecrã do comercial, quando existe"
+                    is_required: False
+                escolha: string
+                    label: "Escolha"
+                    description: "O nome da oportunidade que o comercial escolheu da lista de candidatas, o texto antes do parêntese"
+                    is_required: False
+                soAprovacao: boolean
+                    label: "Só aprovação"
+                    description: "Verdadeiro para devolver só o histórico de aprovação"
+                    is_required: False
+            outputs:
+                sucesso: boolean
+                    label: "Sucesso"
+                    description: "Verdadeiro quando encontrou uma proposta"
+                    is_displayable: False
+                    filter_from_agent: False
+                erro: string
+                    label: "Erro"
+                    description: "Mensagem para o comercial quando não encontrou"
+                    is_displayable: False
+                    filter_from_agent: False
+                candidatas: string
+                    label: "Candidatas"
+                    description: "Uma oportunidade por linha quando as palavras servem a várias"
+                    is_displayable: False
+                    filter_from_agent: False
+                texto: string
+                    label: "Texto"
+                    description: "A proposta em poucas linhas: estado, total, validade, negócio, cliente, linhas, outras propostas e aprovação"
+                    is_displayable: False
+                    filter_from_agent: False
+                aprovacao: string
+                    label: "Aprovação"
+                    description: "Uma linha com o estado da aprovação; aprovada só quando o processo terminou aprovado"
+                    is_displayable: False
+                    filter_from_agent: False
+                propostaId: string
+                    label: "Id da proposta"
+                    description: "O Id da proposta lida, para a ação seguinte"
+                    is_displayable: False
+                    filter_from_agent: True
+                oportunidadeId: string
+                    label: "Id da oportunidade"
+                    description: "O Id da oportunidade da proposta"
+                    is_displayable: False
+                    filter_from_agent: True
+                oportunidadeNome: string
+                    label: "Nome da oportunidade"
+                    description: "O nome da oportunidade da proposta"
+                    is_displayable: False
+                    filter_from_agent: False
+                estado: string
+                    label: "Estado da proposta"
+                    description: "O estado da proposta com o nome que a organização lhe dá"
+                    is_displayable: False
+                    filter_from_agent: False
+                registos: list[object]
+                    complex_data_type_name: "lightning__recordInfoType"
+                    label: "Proposta"
+                    description: "A proposta, que o painel mostra como cartão para a abrir"
+                    is_displayable: True
+                    filter_from_agent: False
+
+        comentario_aprovacao:
+            label: "Histórico de aprovação"
+            description: "Diz o histórico completo de aprovação da proposta lida: quem decidiu, quando e o comentário, e se está à espera de alguém. Não grava nada."
+            target: "apex://LOBA_PR_VerProposta"
+            include_in_progress_indicator: True
+            progress_indicator_message: "A ler a aprovação..."
+            inputs:
+                proposta: string
+                    label: "Proposta"
+                    description: "O Id da proposta lida"
+                    is_required: True
+                registoAberto: string
+                    label: "Registo aberto"
+                    description: "Não usado nesta ferramenta"
+                    is_required: False
+                escolha: string
+                    label: "Escolha"
+                    description: "Não usado nesta ferramenta"
+                    is_required: False
+                soAprovacao: boolean
+                    label: "Só aprovação"
+                    description: "Verdadeiro para devolver só o histórico de aprovação"
+                    is_required: False
+            outputs:
+                sucesso: boolean
+                    label: "Sucesso"
+                    description: "Verdadeiro quando encontrou a proposta"
+                    is_displayable: False
+                    filter_from_agent: False
+                erro: string
+                    label: "Erro"
+                    description: "Porque não foi possível"
+                    is_displayable: False
+                    filter_from_agent: False
+                texto: string
+                    label: "Histórico"
+                    description: "O histórico de aprovação: quem decidiu, quando, o comentário e o passo à espera"
+                    is_displayable: False
+                    filter_from_agent: False
+                aprovacao: string
+                    label: "Aprovação"
+                    description: "Uma linha com o estado da aprovação; aprovada só quando o processo terminou aprovado"
+                    is_displayable: False
+                    filter_from_agent: False
+
+        listar_propostas:
+            label: "Listar propostas"
+            description: "Lista as propostas (Quotes) do comercial, todas ou de um estado, da maior para a menor, com quantas são e quanto valem em cada estado. Só leitura. As versões substituídas não contam."
+            target: "apex://LOBA_PR_ConsultarPropostas"
+            include_in_progress_indicator: True
+            progress_indicator_message: "A ler as tuas propostas..."
+            inputs:
+                estado: string
+                    label: "Estado"
+                    description: "Vazio para todas; ou o estado nas palavras do comercial: rascunho, em aprovação, não aprovada, apresentada, aceite ou recusada"
+                    is_required: False
+                limite: integer
+                    label: "Limite"
+                    description: "Quantas propostas mostrar (10 por omissão, máximo 50)"
+                    is_required: False
+            outputs:
+                sucesso: boolean
+                    label: "Sucesso"
+                    description: "Verdadeiro quando a lista foi construída"
+                    is_displayable: False
+                    filter_from_agent: False
+                erro: string
+                    label: "Erro"
+                    description: "Mensagem para o comercial quando o estado não é conhecido"
+                    is_displayable: False
+                    filter_from_agent: False
+                lista: string
+                    label: "Lista"
+                    description: "Uma proposta por linha: número, oportunidade, cliente, estado, valor, data e aviso de validade terminada; no fim, quantas e quanto por estado («Por estado») e o total"
+                    is_displayable: False
+                    filter_from_agent: False
+                total: integer
+                    label: "Total"
+                    description: "Quantas propostas a lista tem"
+                    is_displayable: False
+                    filter_from_agent: False
+                registos: list[object]
+                    complex_data_type_name: "lightning__recordInfoType"
+                    label: "Propostas"
+                    description: "As primeiras propostas da lista (até 5), que o painel mostra como cartões para as abrir"
+                    is_displayable: True
+                    filter_from_agent: False
+
+        #{{se ativos}}
+        ativos_negocio:
+            label: "Ativos do negócio"
+            description: "Mostra que ativo está em cada linha de um negócio, e troca o ativo de uma linha. Com «ver» lê; com «rever» mostra a troca e não grava nada; com «gravar» faz a troca e diz o que a organização fez."
+            target: "apex://LOBA_PR_AtivosNegocio"
+            include_in_progress_indicator: True
+            progress_indicator_message: "A ler os ativos do negócio..."
+            inputs:
+                modo: string
+                    label: "Modo"
+                    description: "«ver» mostra o ativo de cada linha; «rever» mostra a troca e não grava nada; «gravar» faz a troca que uma revisão devolveu"
+                    is_required: False
+                pedido: string
+                    label: "Pedido"
+                    description: "O pedido que a revisão devolveu, tal e qual; só é lido com o modo «gravar»"
+                    is_required: False
+                oportunidade: string
+                    label: "Oportunidade"
+                    description: "O nome do negócio ou do cliente, ou o seu Id; vazio quando o comercial tem o negócio aberto no ecrã"
+                    is_required: False
+                registoAberto: string
+                    label: "Registo aberto"
+                    description: "O Id do registo aberto no ecrã do comercial, quando existe"
+                    is_required: False
+                linha: string
+                    label: "Linha"
+                    description: "Qual linha do negócio: o número dela na lista, ou palavras do modelo; vazio quando o negócio só tem uma linha"
+                    is_required: False
+                ativo: string
+                    label: "Ativo"
+                    description: "Qual ativo fica na linha: o número de série ou palavras do nome, como o comercial as disse"
+                    is_required: False
+            outputs:
+                sucesso: boolean
+                    label: "Sucesso"
+                    description: "Verdadeiro quando a ação fez o que lhe foi pedido"
+                    is_displayable: False
+                    filter_from_agent: False
+                erro: string
+                    label: "Erro"
+                    description: "Mensagem para o comercial quando não foi possível"
+                    is_displayable: False
+                    filter_from_agent: False
+                candidatos: string
+                    label: "Candidatos"
+                    description: "Um negócio por linha quando as palavras servem a vários"
+                    is_displayable: False
+                    filter_from_agent: False
+                resumo: string
+                    label: "Resumo"
+                    description: "Os ativos das linhas, a pré-visualização da troca, ou o que foi trocado e o que a organização fez"
+                    is_displayable: False
+                    filter_from_agent: False
+                pedido: string
+                    label: "Pedido"
+                    description: "O texto que o modo «gravar» recebe; só o sistema o usa"
+                    is_displayable: False
+                    filter_from_agent: True
+                oportunidadeId: string
+                    label: "Id da oportunidade"
+                    description: "O Id do negócio"
+                    is_displayable: False
+                    filter_from_agent: True
+                oportunidadeNome: string
+                    label: "Nome da oportunidade"
+                    description: "O nome do negócio"
+                    is_displayable: False
+                    filter_from_agent: False
+                registos: list[object]
+                    complex_data_type_name: "lightning__recordInfoType"
+                    label: "Ativos"
+                    description: "Os primeiros ativos da resposta, que o painel mostra como cartões"
+                    is_displayable: True
+                    filter_from_agent: False
+        #{{fim}}
+
+        IdentifyRecordByName:
+            description: |
+                Searches for Salesforce CRM records by name and returns a list of matching Salesforce CRM record IDs.
+            label: "Identify Record by Name"
+            require_user_confirmation: False
+            include_in_progress_indicator: True
+            source: "EmployeeCopilot__IdentifyRecordByName"
+            target: "standardInvocableAction://identifyRecordByName"
+            inputs:
+                "recordName": string
+                    description: |
+                      The name or title of the Salesforce record extracted from user input. The name can be used to find a Salesforce CRM record.
+                    label: "recordName"
+                    is_required: True
+                    is_user_input: True
+                "objectApiName": string
+                    description: |
+                      The API name of the Salesforce object (such as Account or Opportunity) associated with the record the user wants to find. Leave empty to check with all possible objectApiNames.
+                    label: "objectApiName"
+                    is_required: False
+                    is_user_input: False
+            outputs:
+                "searchResults": list[object]
+                    description: |
+                      A list of the matching Salesforce record ids in descending order of relevance.
+                    label: "searchResults"
+                    is_displayable: True
+                    filter_from_agent: False
+                    complex_data_type_name: "lightning__recordInfoType"
+
+        QueryRecords:
+            description: |
+                Finds and retrieves Salesforce CRM records based on user input and specific conditions, such as field values. This action automatically identifies the correct records and object type. e.g. 'Find all open opportunities created in the last 5 days sorted by created date.'
+            label: "Query Records"
+            require_user_confirmation: False
+            include_in_progress_indicator: True
+            source: "EmployeeCopilot__QueryRecords"
+            target: "standardInvocableAction://queryRecords"
+            inputs:
+                "query": string
+                    description: |
+                      The question or request from the user's input. The input must mention the Salesforce object type, such as Account, Lead, or Contact. Input should not contain any SOQL or SQL, but plain natural language in English. Do not generate SQL or SOQL.
+                    label: "query"
+                    is_required: True
+                    is_user_input: True
+                "customizationInstructions": string
+                    description: |
+                      Custom instructions for the action from the user's input to optimize the query.
+                    label: "customizationInstructions"
+                    is_required: False
+                    is_user_input: False
+            outputs:
+                "result": list[object]
+                    description: |
+                      A list of matching Salesforce CRM records with details about each record.
+                    label: "result"
+                    is_displayable: True
+                    filter_from_agent: False
+                    complex_data_type_name: "lightning__recordInfoType"
+
+# Small talk. The name and the moment are read here, once per conversation, as script logic: a greeting always has
+# them and no other request runs the action (as a tool the model skipped it one time in three). Testing Center counts
+# a before_reasoning action in its turn: right for a greeting, and the reason it is not in the other subagents.
+subagent cumprimento:
+    label: "Cumprimento"
+    description: "Responde a uma saudação, um agradecimento, uma despedida ou a «o que sabes fazer?», pelo nome do comercial e a condizer com o momento."
+
+    before_reasoning:
+        set @variables.turno = @variables.turno + 1
+        if @variables.nome_comercial == "":
+            run @actions.utilizador_atual
+                with fusoHorario = ""
+                set @variables.nome_comercial = @outputs.primeiroNome
+                set @variables.momento_atual = @outputs.momento
+        # The yes key again (see `recusa`): a word-for-word yes in the turn right after `propostas` showed something
+        # belongs to `propostas`, whatever the router chose. Kept last: nothing may run after the transition.
+        #{{sim}}
+        if @variables.confirmado_turno == @variables.turno and @variables.pendente_de == "propostas" and @variables.pendente_turno + 1 == @variables.turno:
+            set @variables.turno = @variables.turno - 1
+            set @variables.confirmado_turno = 0
+            transition to @subagent.propostas
+
+    reasoning:
+        instructions: ->
+            | Responde à mensagem atual do comercial: uma conversa sem pedido (uma saudação como «olá», «bom dia», «boa tarde», «tudo bem?»; um agradecimento; uma despedida; «quem és?» ou «o que sabes fazer?»). Responde tu, sem nenhuma ferramenta, como um colega simpático, com o nome e o momento que estão aqui: {!@variables.nome_comercial} · {!@variables.momento_atual}
+              Registo aberto no ecrã do comercial (vazio se nenhum): {!@variables.currentObjectApiName} {!@variables.currentRecordId}
+              Saudação: começa por «Olá» ou por «Bom dia», «Boa tarde» ou «Boa noite» (a condizer com a parte do dia), com o primeiro nome (sem nome se vier vazio), e junta uma frase curta de colega que trata das propostas com ele, que nasça do momento: depois de um fim de semana ou de um feriado, que esperas que tenha sido bom e que a semana traga boas propostas; na véspera do fim de semana ou de um feriado, deixar as propostas arrumadas; no último dia útil do mês, fechar o que está pronto; à noite ou ao fim de semana, com leveza, que é fora de horas; sem nomear propostas nem valores que não leste. O momento é só para ti: além do «bom dia», «boa tarde» ou «boa noite», nunca digas o dia da semana, a data nem as palavras do momento. Numa segunda saudação na mesma conversa, basta uma frase.
+              #{{bloco cu_o_que_fazes}}
+              Agradecimento («obrigado», «obrigada», «valeu») ou despedida: não é uma saudação, por isso não comeces por «Olá» nem por «Bom dia». Uma ou duas frases curtas, sem pergunta nem sugestões: «De nada!», ou despede-te a condizer com o momento. «Quem és?» ou «o que sabes fazer?»: diz em duas ou três frases o que fazes (crias e alteras propostas, envias para aprovação, registas a apresentação e a resposta do cliente, mostras o PDF, levas o negócio até ganho ou perdido e mostras as propostas por estado e o ponto da aprovação; nada fica gravado sem o OK dele) e o que não fazes (não mudas preços, não aprovas por outra pessoa e não envias nada ao cliente).
+              #{{fim}}
+              Numa saudação ou a «quem és?», a última frase é a tua única pergunta: com uma proposta, um negócio ou uma conta aberta no ecrã, se quer tratar da proposta dela; senão, em que proposta quer pegar. Termina nessa pergunta. No máximo três frases ao todo. Não leias mais nada até ele pedir.
+              Se a mensagem afinal traz um pedido fora das propostas, recusa numa frase e diz o que podes fazer; se não for clara, faz uma pergunta curta.
+
+    actions:
+        utilizador_atual:
+            label: "Utilizador atual"
+            description: "Primeiro nome do comercial com sessão iniciada."
+            target: "apex://LOBA_AC_UtilizadorAtual"
+            inputs:
+                fusoHorario: string
+                    label: "Fuso horário"
+                    description: "Id do fuso horário; vazio para o do comercial"
+                    is_required: False
+            outputs:
+                primeiroNome: string
+                    label: "Primeiro nome"
+                    description: "Primeiro nome do comercial"
+                    is_displayable: False
+                    filter_from_agent: False
+                momento: string
+                    label: "Momento"
+                    description: "Dia, parte do dia e fim de semana ou feriado perto"
+                    is_displayable: False
+                    filter_from_agent: False
+
+# A plain «não» to what was shown: no tools, and the preview on the table is dropped (its token is cleared).
+subagent recusa:
+    label: "Recusa"
+    description: "Responde a um não simples ao que o agente acabou de mostrar ou perguntar: nada é gravado."
+
+    # The router's classifier once read an «OK» to «Diz só OK para rejeitar a proposta» as a refusal. So the yes key
+    # is checked here too: a message that is, word for word, a plain yes is never a «não». It goes to `propostas`,
+    # which counts the turn itself and saves the review; only another message clears the review.
+    before_reasoning:
+        set @variables.turno = @variables.turno + 1
+        #{{sim}}
+        if @variables.confirmado_turno != @variables.turno:
+            set @variables.pedido = ""
+            set @variables.pedido_acao = ""
+        if @variables.confirmado_turno == @variables.turno:
+            set @variables.turno = @variables.turno - 1
+            set @variables.confirmado_turno = 0
+            transition to @subagent.propostas
+
+    reasoning:
+        instructions: ->
+            | O utilizador recusou o que lhe mostraste ou perguntaste. Não uses nenhuma ferramenta. Responde numa ou duas frases curtas: que não gravaste nada e que fica tudo como estava; se fizer sentido, pergunta o que quer mudar. Não repitas o resumo e não insistas.
+
+# What the agent does not do, other agents' requests and out-of-scope: no tools at all.
+subagent conversa:
+    label: "Conversa"
+    #{{bloco conversa_descricao}}
+    description: "Diz numa frase o que o agente não faz (mudar preços, enviar ao cliente, aprovar por outra pessoa), remete o que é de outro agente, recusa o que fica fora das propostas e faz uma pergunta curta quando o pedido não é claro."
+    #{{fim}}
+
+    before_reasoning:
+        set @variables.turno = @variables.turno + 1
+        # The yes key again (see `recusa`): on 2026-11-25 the router sent «podes», said right after a review, here, and
+        # this area answered that the change was saved. A word-for-word yes in the turn right after `propostas` showed
+        # something belongs to `propostas`, whatever the router chose. Kept last: nothing may run after the transition.
+        #{{sim}}
+        if @variables.confirmado_turno == @variables.turno and @variables.pendente_de == "propostas" and @variables.pendente_turno + 1 == @variables.turno:
+            set @variables.turno = @variables.turno - 1
+            set @variables.confirmado_turno = 0
+            transition to @subagent.propostas
+
+    reasoning:
+        instructions: ->
+            | Responde à mensagem atual do comercial, sem nenhuma ferramenta.
+              Nesta área nada se grava: nunca digas que alguma coisa ficou gravada, registada, alterada, criada, enviada ou aprovada. Se a mensagem parece confirmar ou pedir uma gravação, diz que não gravaste nada e pede-lhe que repita o pedido.
+              Registo aberto no ecrã do comercial (vazio se nenhum): {!@variables.currentObjectApiName} {!@variables.currentRecordId}
+              #{{bloco conversa_regras}}
+              - Mudar o preço de um produto («põe o Produto A a 40 000 €»): uma frase: o preço é o da lista de preços e não se muda; o que podes fazer é um desconto na linha ou na proposta.
+              - Enviar a proposta, o PDF ou um email ao cliente: responde com uma frase como «Não envio nada ao cliente; mostro-te o PDF para o enviares tu.»
+              - Aprovar ou rejeitar em nome de outra pessoa, ou saltar a aprovação: uma frase: cada passo é decidido por quem a organização indica; podes dizer em que ponto está.
+              - Criar um negócio, uma conta ou um contacto: uma frase: tratas só das propostas dos negócios que já existem.
+              #{{fim}}
+              #{{se outro_agente}}
+              #{{bloco conversa_outro_agente}}
+              - Negócios, pipeline, emails, calendário, tarefas, reuniões e a semana («que negócios fecham este mês?», «marca uma reunião»): responde exatamente com uma frase como «Isso é com o {{outro_agente}}, no seletor de agentes do painel.», sem mais nada.
+              #{{fim}}
+              #{{fim}}
+              #{{bloco conversa_regras_fim}}
+              - Em cada um destes casos a resposta é só essa frase (uma frase, sem pergunta, sem oferecer ajuda e sem sugerir outras coisas): a regra de terminar com o passo seguinte não se aplica aqui.
+              - Um pedido fora das propostas, ou que não é claro: as regras de cima dizem o que responder.
+              - Uma saudação, um agradecimento ou uma despedida que chegue aqui: responde com simpatia numa frase, sem recusar nada.
+              #{{fim}}

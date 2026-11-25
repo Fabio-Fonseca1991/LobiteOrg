@@ -2,6 +2,44 @@
 
 Newest first.
 
+## 0.2.0 (not released yet; the source is deployed in Lobauto and checked there)
+
+The proposals agent now writes. Built on 2026-11-24 and 25 and fitted to its first client the same days. Until the version is built and promoted, a client gets this source by deploying the directory (`npm run deploy:lobauto` is the worked example).
+
+### New
+
+| Part                         | Items                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| ---------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Write actions                | `LOBA_PR_Catalogo` (price book with stock), `LOBA_PR_CriarProposta`, `LOBA_PR_AlterarProposta`, `LOBA_PR_Aprovacao` (send, take back), `LOBA_PR_DecidirAprovacao` (the approver lists and decides), `LOBA_PR_EstadoProposta` (presented, accepted, refused with its reason), `LOBA_PR_Pdf`, `LOBA_PR_AtualizarNegocio` (stage and deal fields, won, lost), `LOBA_PR_AtivosNegocio` (the asset of each deal line, swap one). Each one: `propostas-acoes.md` |
+| One contract for every save  | A review returns a summary and a token; the save takes only that token and refuses it when the record changed since. Design and proofs: `propostas-escrita.md`                                                                                                                                                                                                                                                                                             |
+| The org speaks for its rules | Saves run as the user inside a savepoint; a refusal is shown in the org's own words; after a save the action reads back what the org's automation did                                                                                                                                                                                                                                                                                                      |
+| Rehearsal                    | Optional (`Previsao_Com_Ensaio`): a review can make the update, read the real total or the refusal, and roll back                                                                                                                                                                                                                                                                                                                                          |
+| Settings                     | New keys, all optional (`configuracao.md`, "Keys of the proposal-writing side") and `Resumo_Em_Lista` (answers as a list, for a panel that joins lines)                                                                                                                                                                                                                                                                                                    |
+| Self-check                   | `LOBA_AC_VerificarConfig` compares the settings with the org and lists what the agent can do there, capability by capability                                                                                                                                                                                                                                                                                                                               |
+| Access                       | Permission set `LOBA_Gestor_Propostas` (the write actions' classes)                                                                                                                                                                                                                                                                                                                                                                                        |
+| Sentences as Custom Labels   | Every sentence of the new classes is a label (252), translatable in the client's org; tool `scripts/produto/rotulos.py` (`traduzir.md`)                                                                                                                                                                                                                                                                                                                    |
+| Agent template               | `docs/produto/modelos/agente-propostas.agent` and its example values; `scripts/produto/gerar_agente.py` writes a client's script from them and checks it was not edited by hand                                                                                                                                                                                                                                                                            |
+| Settings proposer            | `scripts/produto/propor_config.py` reads a client's org and drafts its settings for review                                                                                                                                                                                                                                                                                                                                                                 |
+| Guide                        | `adaptar-a-um-cliente.md`: the questionnaire of a client's quote process, the values file, the checks                                                                                                                                                                                                                                                                                                                                                      |
+
+### Upgrade from 0.1.0
+
+1. Deploy or install the new version; nothing of 0.1.0 is removed or renamed.
+2. Assign `LOBA_Gestor_Propostas` to whoever will write proposals through the agent.
+3. Add the settings the client needs (none for an org with standard quotes) and run the self-check.
+4. Generate the client's proposals agent from the template, validate, publish inactive, check, activate.
+
+### Known limits
+
+- The classes of 0.1.0 (the sales assistant and the proposal readings) and six foundation classes still carry their sentences in the code, not in labels; `traduzir.md` lists them.
+- The sales assistant has no template yet: its script is still derived by hand from a reference.
+- A review of a deal change lists the org's own fields as they are **before** the change, next to the values about to be written (a date the org filled shows beside the one the user gave).
+- Not built: sending anything to a client, creating deals, cancelling an order, an approval process in which the sender chooses the approver.
+
+### Tests
+
+1 052 Apex tests pass in a clean scratch org, run one class at a time (coverage 95 %, run `707RK0000BafYKd` of 2026-11-25). In the first client org the conversation checks ran on the published agent as a rep and as the approver; results in `../lobauto/propostas-escrita-lobauto.md`.
+
 ## 0.1.0 (released 2026-11-24, build 0.1.0.2)
 
 Subscriber version `04tak000000xNBtAAM`, alias `LOBA Agentes@0.1.0-2`, built from the committed source and promoted on 2026-11-24. First install: Lobauto, the same day, over the contents deployed earlier. Build 0.1.0.1 (`04tak000000xN73AAE`) was the first beta and stays one.

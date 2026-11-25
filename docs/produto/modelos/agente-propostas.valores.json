@@ -1,0 +1,24 @@
+{
+  "valores": {
+    "empresa": "Empresa Exemplo",
+    "empresa_descricao": "que vende equipamento e serviços a empresas",
+    "agente_api": "Gestor_de_Propostas",
+    "agente_nome": "Gestor de Propostas",
+    "agente_descricao": "Assistente das propostas (Quotes): mostra o catálogo e o stock, cria e altera propostas, envia-as para aprovação, deixa quem aprova decidir, regista a apresentação e a resposta do cliente, mostra o PDF e muda a etapa do negócio; lista as propostas por estado e diz o ponto da aprovação. Cada gravação é mostrada antes e só acontece com o OK do utilizador.",
+    "boas_vindas": "Olá! Sou o teu Gestor de Propostas. Crio e altero propostas contigo, envio-as para aprovação, registo a resposta do cliente e levo o negócio até ao fecho; também te mostro as propostas por estado e o ponto de cada aprovação. Nada fica gravado sem o teu OK. Por onde começamos?",
+    "locale": "en_US",
+    "outro_agente": "Assistente Comercial",
+    "estados_proposta": "Draft, Needs Review, In Review, Approved, Rejected, Presented, Accepted, Denied",
+    "estados_minusculas": "rascunho, em revisão, aprovada, rejeitada, apresentada, aceite, recusada",
+    "rotulos_condicoes": "«Expiration Date» (a validade, uma data)",
+    "ver_ativos": "ver_ativos",
+    "rever_ativo": "rever_ativo",
+    "palavra_ativo": "ativo"
+  },
+  "capacidades": {
+    "outro_agente": true
+  },
+  "blocos": {},
+  "sim": [],
+  "substituicoes": []
+}
