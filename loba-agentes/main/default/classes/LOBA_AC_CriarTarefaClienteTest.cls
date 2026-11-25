@@ -219,6 +219,51 @@ private class LOBA_AC_CriarTarefaClienteTest {
     );
   }
 
+  /**
+   * The model sometimes sends the client's name in the contact slot and no client («marca uma chamada com a Cimentos
+   * do Tejo», seen on a published agent as the rep on 2026-11-25, four times in four). Nobody has that name, so the
+   * text is tried as the client, and the deal's decision-maker is the contact.
+   */
+  @IsTest
+  static void shouldTakeTheTextAsTheClient_WhenTheContactSlotNamesAnAccount() {
+    LOBA_AC_CriarTarefa.Response response = prepare(
+      'tarefa',
+      LOBA_AC_TestData.ACCOUNT
+    );
+
+    Assert.isTrue(response.sucesso, 'Prepared: ' + response.erro);
+    LOBA_AC_PedidoRegisto pedido = LOBA_AC_PedidoRegisto.fromJson(
+      response.pedido
+    );
+    Assert.areEqual(
+      opportunityId(LOBA_AC_TestData.DEAL),
+      pedido.relacionadoId,
+      'The open deal of the account named in the contact slot'
+    );
+    Assert.areEqual(
+      contactId('Lopes'),
+      pedido.contactoId,
+      'No person was named: the deal\'s decision-maker'
+    );
+  }
+
+  /** The same slip with the client also named: the contact slot repeats the account, so nobody in particular was named. */
+  @IsTest
+  static void shouldUseTheDecisionMaker_WhenTheContactSlotRepeatsTheClient() {
+    LOBA_AC_CriarTarefa.Response response = prepare(
+      'tarefa',
+      LOBA_AC_TestData.DEAL,
+      LOBA_AC_TestData.ACCOUNT
+    );
+
+    Assert.isTrue(response.sucesso, 'Prepared: ' + response.erro);
+    Assert.areEqual(
+      contactId('Lopes'),
+      LOBA_AC_PedidoRegisto.fromJson(response.pedido).contactoId,
+      'The deal\'s decision-maker'
+    );
+  }
+
   @IsTest
   static void shouldAskForTheClient_WhenTheContactIsUnknown() {
     LOBA_AC_CriarTarefa.Response response = prepare(

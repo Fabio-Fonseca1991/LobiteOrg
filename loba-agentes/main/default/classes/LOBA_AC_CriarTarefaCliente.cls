@@ -80,10 +80,11 @@ public with sharing class LOBA_AC_CriarTarefaCliente {
       return found[0];
     }
     if (found.isEmpty()) {
-      work.error =
-        'Com que cliente é? Não encontrei «' +
-        work.request.contacto.trim() +
-        '» nos teus contactos: diz o nome da oportunidade ou da conta.';
+      // Nobody has that name. The model sometimes puts the client's name in the contact slot («marca uma chamada com
+      // a Cimentos do Tejo», 2026-11-25), so the text is tried as the client by the deal and account search that
+      // follows; only when that finds nothing either does the rep get the question (LOBA_AC_CriarTarefaTrabalho).
+      work.relatedText = work.request.contacto.trim();
+      work.clientFromContact = true;
       return null;
     }
     List<String> labels = new List<String>();

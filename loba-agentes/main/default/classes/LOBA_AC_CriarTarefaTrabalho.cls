@@ -18,6 +18,8 @@ public with sharing class LOBA_AC_CriarTarefaTrabalho {
   public Date day;
   public Time clock;
   public String relatedText;
+  /** The client's name came in the contact slot (nobody has that name): relatedText holds it, and no person was named. */
+  public Boolean clientFromContact = false;
   public Id opportunityId;
   public Id accountId;
   public String relatedLabel;
@@ -176,10 +178,13 @@ public with sharing class LOBA_AC_CriarTarefaTrabalho {
 
   public void pickAccount(LOBA_AC_Pesquisa.Matches matches) {
     if (matches == null || matches.ids.isEmpty()) {
-      error =
-        'Não encontrei «' +
-        relatedText +
-        '» nas tuas oportunidades abertas nem nas tuas contas.';
+      error = clientFromContact
+        ? 'Com que cliente é? Não encontrei «' +
+          relatedText +
+          '» nos teus contactos: diz o nome da oportunidade ou da conta.'
+        : 'Não encontrei «' +
+          relatedText +
+          '» nas tuas oportunidades abertas nem nas tuas contas.';
       return;
     }
     if (matches.ids.size() > 1) {
@@ -257,7 +262,12 @@ public with sharing class LOBA_AC_CriarTarefaTrabalho {
   /** The contact named, among the people of the account and deal (contactsOf); when none is named, the deal's decision-maker. */
   private Contact pickContact(List<Contact> contacts, Contact decisionMaker) {
     String wanted = LOBA_AC_Pesquisa.plain(request.contacto);
-    if (String.isBlank(wanted)) {
+    // The contact slot held the client's name, alone (clientFromContact) or next to the client: nobody was named.
+    if (
+      String.isBlank(wanted) ||
+      clientFromContact ||
+      LOBA_AC_Pesquisa.plain(accountName).contains(wanted)
+    ) {
       return decisionMaker;
     }
     List<Contact> found = new List<Contact>();
