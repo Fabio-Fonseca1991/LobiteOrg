@@ -2,9 +2,9 @@
 
 Newest first.
 
-## 0.2.0 (not released yet; the source is deployed in Lobauto and checked there)
+## 0.2.0 (released 2026-11-25, build 0.2.0.1)
 
-The proposals agent now writes. Built on 2026-11-24 and 25 and fitted to its first client the same days. Until the version is built and promoted, a client gets this source by deploying the directory (`npm run deploy:lobauto` is the worked example).
+The proposals agent now writes. Built on 2026-11-24 and 25 and fitted to its first client the same days. Subscriber version `04tak000000xnBBAAY`, alias `LOBA Agentes@0.2.0-1`, built from the committed source (`7141794`), installed over a scratch org that held the same source unpackaged, then promoted and installed in Lobauto, all on 2026-11-25.
 
 ### New
 
@@ -38,7 +38,7 @@ The proposals agent now writes. Built on 2026-11-24 and 25 and fitted to its fir
 
 ### Tests
 
-1 052 Apex tests pass in a clean scratch org, run one class at a time (coverage 95 %, run `707RK0000BafYKd` of 2026-11-25). In the first client org the conversation checks ran on the published agent as a rep and as the approver; results in `../lobauto/propostas-escrita-lobauto.md`.
+1 052 Apex tests pass in a clean scratch org, run one class at a time (coverage 95 %, run `707RK0000BafYKd` of 2026-11-25). The package build ran them again: status Success, coverage 94 %, coverage check passed. After the install in Lobauto the two live agents answered eight read-only questions as the rep with the org's data. In the first client org the conversation checks ran on the published agent as a rep and as the approver; results in `../lobauto/propostas-escrita-lobauto.md`.
 
 ## 0.1.0 (released 2026-11-24, build 0.1.0.2)
 
