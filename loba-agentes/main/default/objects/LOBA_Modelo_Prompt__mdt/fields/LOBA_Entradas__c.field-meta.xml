@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>LOBA_Entradas__c</fullName>
+    <description
+  >As entradas do modelo, uma por linha, no formato Nome=o que é. Nome é o nome da API da entrada, sem o prefixo Input:.</description>
+    <externalId>false</externalId>
+    <fieldManageability>DeveloperControlled</fieldManageability>
+    <length>5000</length>
+    <visibleLines>5</visibleLines>
+    <label>Entradas</label>
+    <required>false</required>
+    <type>LongTextArea</type>
+</CustomField>

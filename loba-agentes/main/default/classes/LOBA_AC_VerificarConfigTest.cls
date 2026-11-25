@@ -540,4 +540,143 @@ private class LOBA_AC_VerificarConfigTest {
       'No requests, no answers'
     );
   }
+
+  private static LOBA_Modelo_Prompt__mdt template(
+    String developerName,
+    String usage,
+    String inputs,
+    Boolean active
+  ) {
+    return new LOBA_Modelo_Prompt__mdt(
+      DeveloperName = developerName,
+      MasterLabel = developerName,
+      LOBA_Quando_Usar__c = usage,
+      LOBA_Entradas__c = inputs,
+      LOBA_Ativo__c = active
+    );
+  }
+
+  @IsTest
+  static void shouldReportNothing_WhenTheRegisteredPromptTemplatesAreUsable() {
+    useValidSettings();
+    LOBA_AC_ModelosPromptRegisto.registos = new List<LOBA_Modelo_Prompt__mdt>{
+      template('Resumo', 'Depois de uma visita.', 'Notas=o que se disse', true)
+    };
+
+    List<String> found = LOBA_AC_VerificarConfig.problems(null);
+
+    Assert.isTrue(found.isEmpty(), 'No problems: ' + joined(found));
+  }
+
+  @IsTest
+  static void shouldReportAPromptTemplateWithoutWhenToUse_AndAcceptOneWithoutInputs() {
+    useValidSettings();
+    LOBA_AC_ModelosPromptRegisto.registos = new List<LOBA_Modelo_Prompt__mdt>{
+      template('Vazio', ' ', null, true)
+    };
+
+    List<String> found = LOBA_AC_VerificarConfig.problems(null);
+
+    Assert.areEqual(
+      1,
+      found.size(),
+      'A template may have no inputs: only the missing «when to use» is a problem. ' +
+      joined(found)
+    );
+    Assert.areEqual(
+      String.format(
+        System.Label.LOBA_AC_Modelos_VerSemQuando,
+        new List<String>{ 'Vazio' }
+      ),
+      found[0]
+    );
+  }
+
+  @IsTest
+  static void shouldReportAnInputLineWithoutEquals() {
+    useValidSettings();
+    LOBA_AC_ModelosPromptRegisto.registos = new List<LOBA_Modelo_Prompt__mdt>{
+      template('Mau', 'Quando.', 'Notas=ok\nTom formal\n=sem nome', true)
+    };
+
+    List<String> found = LOBA_AC_VerificarConfig.problems('Mau');
+
+    Assert.areEqual(2, found.size(), joined(found));
+    Assert.areEqual(
+      String.format(
+        System.Label.LOBA_AC_Modelos_VerLinha,
+        new List<String>{ 'Mau', 'Tom formal' }
+      ),
+      found[0]
+    );
+  }
+
+  @IsTest
+  static void shouldReportAnInputNameThatCanNeverBeGivenOrIsRepeated() {
+    useValidSettings();
+    LOBA_AC_ModelosPromptRegisto.registos = new List<LOBA_Modelo_Prompt__mdt>{
+      template(
+        'Mau',
+        'Quando.',
+        'Notas do cliente=x\nNotas-2=y\nOk=z\nok=repetida\nInput:Bom=w',
+        true
+      )
+    };
+
+    List<String> found = LOBA_AC_VerificarConfig.problems('Mau');
+
+    Assert.areEqual(3, found.size(), joined(found));
+    Assert.areEqual(
+      String.format(
+        System.Label.LOBA_AC_Modelos_VerLinha,
+        new List<String>{ 'Mau', 'Notas do cliente=x' }
+      ),
+      found[0]
+    );
+    Assert.areEqual(
+      String.format(
+        System.Label.LOBA_AC_Modelos_VerLinha,
+        new List<String>{ 'Mau', 'ok=repetida' }
+      ),
+      found[2]
+    );
+  }
+
+  @IsTest
+  static void shouldNotCheckAnInactivePromptTemplate() {
+    useValidSettings();
+    LOBA_AC_ModelosPromptRegisto.registos = new List<LOBA_Modelo_Prompt__mdt>{
+      template('Desligado', null, null, false)
+    };
+
+    Assert.isTrue(LOBA_AC_VerificarConfig.problems(null).isEmpty());
+  }
+
+  @IsTest
+  static void shouldSayHowManyPromptTemplatesTheAgentCanUse() {
+    useValidSettings();
+    LOBA_AC_ModelosPromptRegisto.registos = new List<LOBA_Modelo_Prompt__mdt>{
+      template('A', 'x', 'N=n', true),
+      template('B', 'x', 'N=n', true),
+      template('C', 'x', 'N=n', false)
+    };
+
+    List<LOBA_AC_VerificarConfig.Response> responses = LOBA_AC_VerificarConfig.verify(
+      new List<LOBA_AC_VerificarConfig.Request>{
+        new LOBA_AC_VerificarConfig.Request()
+      }
+    );
+
+    Assert.isTrue(
+      responses[0]
+        .capacidades.split('\n')
+        .contains(
+          String.format(
+            System.Label.LOBA_AC_Modelos_Capacidade,
+            new List<String>{ '2' }
+          )
+        ),
+      responses[0].capacidades
+    );
+  }
 }

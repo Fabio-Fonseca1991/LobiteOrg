@@ -2,6 +2,28 @@
 
 Newest first.
 
+## 0.3.0 (not released yet)
+
+### New
+
+| Part             | Items                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Prompt templates | The agent can run the client's own prompt templates. Custom Metadata Type `LOBA_Modelo_Prompt__mdt` (one record per template: API name, when to use it, inputs as `Name=what it is`, active; records are not shipped) and the action `LOBA_AC_ModelosPrompt` with the modes «listar» and «executar». Only registered, active templates run. The rep needs Salesforce's permission set Prompt Template User. Guide: `modelos-prompt.md` |
+| Self-check       | `LOBA_AC_VerificarConfig` reports a registered template with no «when to use» or with an input line that is not `Name=description`, and says in its capabilities how many templates the agent can use. It does not check that the template exists in the org (manual check, in the guide)                                                                                                                                              |
+| Access           | `LOBA_Assistente_Comercial` gives the new classes and read access to the new type. 17 new labels                                                                                                                                                                                                                                                                                                                                       |
+
+### Fixed
+
+- `LOBA_AC_CriarTarefa` takes a client's name sent in the contact slot as the client.
+
+### Known limits
+
+- Prompt templates with free-text inputs only; a template that takes a record as input is not supported. Every declared input is required.
+
+### Tests
+
+1 093 Apex tests pass in a clean scratch org (coverage 95 %, run `707RK0000BaiL5e` of 2026-11-25). The platform call that runs a template is replaced in the tests, because a scratch org has no prompt templates; it was proven by hand in the first client org the same day.
+
 ## 0.2.0 (released 2026-11-25, build 0.2.0.1)
 
 The proposals agent now writes. Built on 2026-11-24 and 25 and fitted to its first client the same days. Subscriber version `04tak000000xnBBAAY`, alias `LOBA Agentes@0.2.0-1`, built from the committed source (`7141794`), installed over a scratch org that held the same source unpackaged, then promoted and installed in Lobauto, all on 2026-11-25.

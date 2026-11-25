@@ -78,7 +78,8 @@ public with sharing class LOBA_AC_VerificarConfig {
   )
   public static List<Response> verify(List<Request> requests) {
     List<Response> responses = new List<Response>();
-    // The org is read once for the whole call (two queries), however many requests come.
+    // The settings are read once for the whole call, however many requests come; the prompt templates are read twice (one query each).
+    List<LOBA_AC_ModelosPromptRegisto.Modelo> templates = LOBA_AC_ModelosPromptRegisto.ativos();
     List<String> all = requests == null || requests.isEmpty()
       ? new List<String>()
       : problems(null);
@@ -89,10 +90,14 @@ public with sharing class LOBA_AC_VerificarConfig {
       response.quantidade = found.size();
       response.texto = found.isEmpty() ? NO_PROBLEMS : String.join(found, '\n');
       if (String.isBlank(request?.chave)) {
-        response.capacidades = String.join(
-          LOBA_AC_VerificarCapacidades.lines(),
-          '\n'
+        List<String> capabilities = LOBA_AC_VerificarCapacidades.lines();
+        capabilities.add(
+          String.format(
+            System.Label.LOBA_AC_Modelos_Capacidade,
+            new List<String>{ String.valueOf(templates.size()) }
+          )
         );
+        response.capacidades = String.join(capabilities, '\n');
       }
       responses.add(response);
     }
@@ -115,6 +120,7 @@ public with sharing class LOBA_AC_VerificarConfig {
     checkSwitch(found);
     checkPage(found);
     checkBusinessHours(found);
+    checkPromptTemplates(found);
     return keep(found, onlyKey);
   }
 
@@ -324,6 +330,34 @@ public with sharing class LOBA_AC_VerificarConfig {
           name +
           '»; os feriados e as horas de trabalho não seriam reconhecidos.'
       );
+    }
+  }
+
+  // ─── Prompt templates ───
+
+  /**
+   * Each active registered prompt template must say when to use it, and each input line it has must read
+   * Name=description (a template with no inputs has no lines, and that is fine). Whether
+   * the template exists in the org is not checked here (the platform has no cheap way to ask): see modelos-prompt.md.
+   */
+  private static void checkPromptTemplates(List<String> found) {
+    for (
+      LOBA_AC_ModelosPromptRegisto.Modelo model : LOBA_AC_ModelosPromptRegisto.ativos()
+    ) {
+      List<String> who = new List<String>{ model.chave };
+      if (String.isBlank(model.quando)) {
+        found.add(
+          String.format(System.Label.LOBA_AC_Modelos_VerSemQuando, who)
+        );
+      }
+      for (String line : model.linhasInvalidas) {
+        found.add(
+          String.format(
+            System.Label.LOBA_AC_Modelos_VerLinha,
+            new List<String>{ model.chave, line }
+          )
+        );
+      }
     }
   }
 

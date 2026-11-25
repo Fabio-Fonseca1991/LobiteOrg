@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<CustomObject xmlns="http://soap.sforce.com/2006/04/metadata">
+    <description
+  >Os modelos de prompt (Prompt Builder) que o agente pode usar nesta org: um registo por modelo, com quando usar e as entradas que pede. Só o que está registado e ativo corre; o agente nunca corre um modelo que não esteja aqui.</description>
+    <label>LOBA Modelo de Prompt</label>
+    <pluralLabel>LOBA Modelos de Prompt</pluralLabel>
+    <visibility>Public</visibility>
+</CustomObject>

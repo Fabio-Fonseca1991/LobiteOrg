@@ -8,7 +8,7 @@ Written 2026-11-24. Reader: Fábio, and LOBA consultants who will install the ag
 - **Why:** clients can still see and adjust what we ship, our `LOBA_` names stay as they are, and a new version upgrades an org that already has the package. No rename work.
 - **In the package:** the sales assistant classes `LOBA_AC_*`, the read-only proposals classes `LOBA_PR_*`, their tests, the config type `LOBA_Config_Org__mdt`, three neutral fields, four permission sets and one custom permission.
 - **Not in the package:** the client's config records, the client's own permission sets, and the agent scripts (`.agent` files). Those live in the client's own repo.
-- **Current version:** 0.2.0, released on 2026-11-25 (build 0.2.0.1, subscriber version id `04tak000000xnBBAAY`, alias `LOBA Agentes@0.2.0-1`, code coverage 94 %). Installed in Lobauto the same day, over 0.1.0 (build 0.1.0.2, `04tak000000xNBtAAM`, released 2026-11-24). `sfdx-project.json` now builds 0.2.1.
+- **Current version:** 0.2.0, released on 2026-11-25 (build 0.2.0.1, subscriber version id `04tak000000xnBBAAY`, alias `LOBA Agentes@0.2.0-1`, code coverage 94 %). Installed in Lobauto the same day, over 0.1.0 (build 0.1.0.2, `04tak000000xNBtAAM`, released 2026-11-24). `sfdx-project.json` now builds 0.3.0 (prompt templates the client registers, and a fix to the task action; `notas-de-versao.md`).
 
 ## Words used here
 

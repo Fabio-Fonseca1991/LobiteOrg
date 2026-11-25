@@ -81,6 +81,18 @@
         <enabled>true</enabled>
     </classAccesses>
     <classAccesses>
+        <apexClass>LOBA_AC_ModelosPrompt</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
+    <classAccesses>
+        <apexClass>LOBA_AC_ModelosPromptEntradas</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
+    <classAccesses>
+        <apexClass>LOBA_AC_ModelosPromptRegisto</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
+    <classAccesses>
         <apexClass>LOBA_AC_PedidoRegisto</apexClass>
         <enabled>true</enabled>
     </classAccesses>
@@ -127,6 +139,10 @@
     <customMetadataTypeAccesses>
         <enabled>true</enabled>
         <name>LOBA_Config_Org__mdt</name>
+    </customMetadataTypeAccesses>
+    <customMetadataTypeAccesses>
+        <enabled>true</enabled>
+        <name>LOBA_Modelo_Prompt__mdt</name>
     </customMetadataTypeAccesses>
     <description
   >Assistente Comercial LOBA (fase 1): acesso às ações Apex do agente, à configuração da org e aos campos que ele lê e escreve (resultado das reuniões, plano da semana, canal do contacto). O acesso ao agente está em LOBA_Assistente_Comercial_Agente.</description>

@@ -132,6 +132,10 @@ Rendering is "Label: value", with the field's own label:
 
 Words and filters only. The keys of the proposal-writing side name the org's own statuses, fields and stages; they do not change what the actions do (see `propostas-escrita.md`). Not configurable (later phases, not built): risk, probability and the rich deal analysis; account summary, signals, pitch, role-play and the week planner. Also not configurable: the keywords the email priority recognises (they are Portuguese words in the code), the agents' wording (that is the `.agent` script), and a client whose process does not fit the four stage keys. Data gaps are not fixable by configuration either (no incoming emails, no contact roles, quotes not synced to their deals); see `../lobauto/migracao-2026-11-24.md`.
 
+## Prompt templates are records, not keys
+
+The prompt templates the agent may run are not keys of `LOBA_Config_Org__mdt`: each one is a record of its own type, `LOBA_Modelo_Prompt__mdt` (when to use it, its inputs, on or off). How to register one, what the action does and what the rep needs: `modelos-prompt.md`. The self-check lists a record that cannot work and says how many templates the agent can use.
+
 ## Checking a client's configuration
 
 A wrong value does not break an action; it makes the agent quietly say "none" or "missing". So check twice.

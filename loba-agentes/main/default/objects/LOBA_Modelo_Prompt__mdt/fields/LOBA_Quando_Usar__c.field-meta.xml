@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>LOBA_Quando_Usar__c</fullName>
+    <description
+  >Uma frase, na língua do cliente, que diz ao agente quando usar este modelo.</description>
+    <externalId>false</externalId>
+    <fieldManageability>DeveloperControlled</fieldManageability>
+    <length>255</length>
+    <unique>false</unique>
+    <label>Quando usar</label>
+    <required>false</required>
+    <type>Text</type>
+</CustomField>

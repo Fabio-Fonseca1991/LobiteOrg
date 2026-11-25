@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>LOBA_Ativo__c</fullName>
+    <defaultValue>true</defaultValue>
+    <description
+  >Desmarcar para o agente deixar de usar este modelo sem apagar o registo.</description>
+    <externalId>false</externalId>
+    <fieldManageability>DeveloperControlled</fieldManageability>
+    <label>Ativo</label>
+    <type>Checkbox</type>
+</CustomField>

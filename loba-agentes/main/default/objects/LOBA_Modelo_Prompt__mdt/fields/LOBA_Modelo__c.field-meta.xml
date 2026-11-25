@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>LOBA_Modelo__c</fullName>
+    <description
+  >O nome da API do modelo de prompt. Vazio: vale o nome do registo (DeveloperName).</description>
+    <externalId>false</externalId>
+    <fieldManageability>DeveloperControlled</fieldManageability>
+    <length>80</length>
+    <unique>false</unique>
+    <label>Modelo</label>
+    <required>false</required>
+    <type>Text</type>
+</CustomField>

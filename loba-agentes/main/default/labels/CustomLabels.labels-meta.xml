@@ -229,6 +229,129 @@
         <value>{0}: {1}.</value>
     </labels>
     <labels>
+        <fullName>LOBA_AC_Modelos_Capacidade</fullName>
+        <language>pt_PT</language>
+        <protected>false</protected>
+        <shortDescription>Capacidade</shortDescription>
+        <value>Usar modelos de prompt registados: {0}.</value>
+    </labels>
+    <labels>
+        <fullName>LOBA_AC_Modelos_Entrada</fullName>
+        <language>pt_PT</language>
+        <protected>false</protected>
+        <shortDescription>Modelos de prompt</shortDescription>
+        <value>{0} ({1})</value>
+    </labels>
+    <labels>
+        <fullName>LOBA_AC_Modelos_EntradaDesconhecida</fullName>
+        <language>pt_PT</language>
+        <protected>false</protected>
+        <shortDescription>Modelos de prompt</shortDescription>
+        <value
+    >O modelo «{0}» não tem a entrada «{1}». Entradas do modelo: {2}. Se «{1}» faz parte do texto de uma entrada, uma linha do texto não pode começar por «palavra=».</value>
+    </labels>
+    <labels>
+        <fullName>LOBA_AC_Modelos_EntradaFalta</fullName>
+        <language>pt_PT</language>
+        <protected>false</protected>
+        <shortDescription>Modelos de prompt</shortDescription>
+        <value
+    >Faltam entradas do modelo «{0}»: {1}. Pergunta-as ao utilizador.</value>
+    </labels>
+    <labels>
+        <fullName>LOBA_AC_Modelos_Falhou</fullName>
+        <language>pt_PT</language>
+        <protected>false</protected>
+        <shortDescription>Modelos de prompt</shortDescription>
+        <value>O modelo «{0}» falhou: {1}</value>
+    </labels>
+    <labels>
+        <fullName>LOBA_AC_Modelos_Linha</fullName>
+        <language>pt_PT</language>
+        <protected>false</protected>
+        <shortDescription>Modelos de prompt</shortDescription>
+        <value>{0}: {1} Entradas: {2}.</value>
+    </labels>
+    <labels>
+        <fullName>LOBA_AC_Modelos_LinhaSemEntradas</fullName>
+        <language>pt_PT</language>
+        <protected>false</protected>
+        <shortDescription>Modelos de prompt</shortDescription>
+        <value>{0}: {1} Sem entradas.</value>
+    </labels>
+    <labels>
+        <fullName>LOBA_AC_Modelos_ModoInvalido</fullName>
+        <language>pt_PT</language>
+        <protected>false</protected>
+        <shortDescription>Modelos de prompt</shortDescription>
+        <value>Modo «{0}» desconhecido. Usa «listar» ou «executar».</value>
+    </labels>
+    <labels>
+        <fullName>LOBA_AC_Modelos_NaoExiste</fullName>
+        <language>pt_PT</language>
+        <protected>false</protected>
+        <shortDescription>Modelos de prompt</shortDescription>
+        <value>Não encontrei o modelo «{0}». Disponíveis: {1}.</value>
+    </labels>
+    <labels>
+        <fullName>LOBA_AC_Modelos_NaoExisteNenhum</fullName>
+        <language>pt_PT</language>
+        <protected>false</protected>
+        <shortDescription>Modelos de prompt</shortDescription>
+        <value>Não encontrei o modelo «{0}»: não há modelos registados.</value>
+    </labels>
+    <labels>
+        <fullName>LOBA_AC_Modelos_Nenhum</fullName>
+        <language>pt_PT</language>
+        <protected>false</protected>
+        <shortDescription>Modelos de prompt</shortDescription>
+        <value>Não há modelos de prompt registados para o agente usar.</value>
+    </labels>
+    <labels>
+        <fullName>LOBA_AC_Modelos_RegistoInvalido</fullName>
+        <language>pt_PT</language>
+        <protected>false</protected>
+        <shortDescription>Modelos de prompt</shortDescription>
+        <value
+    >O modelo «{0}» está mal registado (entradas que não consigo ler: {1}) e por isso não o corro. Peça ao administrador para corrigir o registo.</value>
+    </labels>
+    <labels>
+        <fullName>LOBA_AC_Modelos_SemNome</fullName>
+        <language>pt_PT</language>
+        <protected>false</protected>
+        <shortDescription>Modelos de prompt</shortDescription>
+        <value>Diz qual o modelo de prompt a usar.</value>
+    </labels>
+    <labels>
+        <fullName>LOBA_AC_Modelos_SemTexto</fullName>
+        <language>pt_PT</language>
+        <protected>false</protected>
+        <shortDescription>Modelos de prompt</shortDescription>
+        <value>O modelo «{0}» não devolveu texto.</value>
+    </labels>
+    <labels>
+        <fullName>LOBA_AC_Modelos_Varios</fullName>
+        <language>pt_PT</language>
+        <protected>false</protected>
+        <shortDescription>Modelos de prompt</shortDescription>
+        <value>O nome «{0}» serve a vários modelos. Diz qual deles.</value>
+    </labels>
+    <labels>
+        <fullName>LOBA_AC_Modelos_VerLinha</fullName>
+        <language>pt_PT</language>
+        <protected>false</protected>
+        <shortDescription>Modelos de prompt</shortDescription>
+        <value
+    >{0}: a linha «{1}» das entradas não tem o formato Nome=descrição (o nome só com letras, números e _, e sem repetir).</value>
+    </labels>
+    <labels>
+        <fullName>LOBA_AC_Modelos_VerSemQuando</fullName>
+        <language>pt_PT</language>
+        <protected>false</protected>
+        <shortDescription>Modelos de prompt</shortDescription>
+        <value>{0}: falta dizer quando usar o modelo de prompt.</value>
+    </labels>
+    <labels>
         <fullName>LOBA_PR_AlterarProposta_Alterada</fullName>
         <language>pt_PT</language>
         <protected>false</protected>
