@@ -10,7 +10,7 @@
       "path": "loba-agentes",
       "default": false,
       "package": "LOBA Agentes",
-      "versionDescription": "Agentes de vendas LOBA: motor configuravel por cliente (assistente comercial e leitura de propostas)",
+      "versionDescription": "Agentes de vendas LOBA: motor configuravel por cliente (assistente comercial e gestor de propostas)",
       "definitionFile": "config/loba-agentes-scratch-def.json",
       "apexTestAccess": {
         "permissionSets": ["LOBA_AC_Campos"]
