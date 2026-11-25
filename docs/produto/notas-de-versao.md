@@ -4,6 +4,8 @@ Newest first.
 
 ## 0.3.0 (not released yet)
 
+Its source is on the branch and was deployed in Lobauto on 2026-11-25 (`--source-dir loba-agentes`, 445 of 445 components), over the installed 0.2.0. Checked there as the rep the same evening: the task with a client's name now prepares the task on the right deal, and the prompt-template action answers that none is registered. The package version itself is still to build, test-install, promote and install.
+
 ### New
 
 | Part             | Items                                                                                                                                                                                                                                                                                                                                                                                                                                  |

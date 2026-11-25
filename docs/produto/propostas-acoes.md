@@ -82,7 +82,7 @@ Sends a proposal for approval, or takes it back. No preview and no token: the us
 - **Take back:** only who sent it (or an administrator) can; otherwise the answer names the sender.
 - **Not supported:** an approval process that asks the sender to pick the approver. The action has no input for it and the platform's refusal is shown as it comes.
 
-Why this is Apex and not the standard Submit for Approval inside a Flow: the gate, the explanation of the platform's answers and the tests need Apex anyway, and a Flow a rep runs needs its own permission (see `instalar-num-cliente.md`). The platform calls sit behind `LOBA_PR_AprovacaoPlataforma`, so the package's tests run without an approval process in the org.
+Why this is Apex and not the standard Submit for Approval inside a Flow: the gate, the explanation of the platform's answers and the tests need Apex anyway, and a Flow a rep runs needs its own permission (it must set `isAdditionalPermissionRequiredToRun`: without it a permission set's flow access does not count for a user without Run Flows, and the agent silently drops the tool). The platform calls sit behind `LOBA_PR_AprovacaoPlataforma`, so the package's tests run without an approval process in the org.
 
 ## LOBA Decidir aprovação (`LOBA_PR_DecidirAprovacao`)
 
