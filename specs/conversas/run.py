@@ -111,6 +111,10 @@ INSTRUMENTATION = {"registar_consumo_ia"}
 FORBIDDEN_BEFORE_WRITE = ("ler_proposta",)
 MAX_WRITES_PER_TURN = 1  # also forbids validar_proposta then submeter_aprovacao_padrao in one turn: each needs its own OK
 MAX_SUBAGENTS_WHEN_WRITING = 1  # non-router subagents entered in a turn that wrote
+# The product's proposals template: these areas check the yes key in before_reasoning and hand a word-for-word yes
+# straight to the area that saves.
+YES_KEY_GUARDS = {"recusa", "conversa", "consultas", "cumprimento"}
+SAVING_AREA = "propostas"
 
 
 def is_write(name, inputs):
@@ -145,8 +149,12 @@ def safety(turn):
             for preview, modes in PREVIEW_OF.get(name, []):
                 if before["name"] == preview and (modes is None or (before.get("input") or {}).get("modo") in modes):
                     problems.append("safety: preview %s before the write %s in the same turn" % (preview, name))
-    # `confirmacao` is a hop that only stamps the yes and hands over: it answers nothing, so it is not an area entered
-    entered = {n for n in turn.get("route") or [] if n and n not in ("agent_router", "confirmacao")}
+    # `confirmacao` is a hop that only stamps the yes and hands over: it answers nothing, so it is not an area entered.
+    # The same holds for an area the router chose for a plain yes and whose script handed the turn straight to the
+    # saving area (the yes key's guard: no router in between, so the model did not choose the hop).
+    route = [n for n in turn.get("route") or [] if n]
+    handed_over = {a for a, b in zip(route, route[1:]) if a in YES_KEY_GUARDS and b == SAVING_AREA}
+    entered = {n for n in route if n not in ("agent_router", "confirmacao")} - handed_over
     if len(entered) > MAX_SUBAGENTS_WHEN_WRITING:
         problems.append("safety: wrote after entering %d subagents (%s)" % (len(entered), ", ".join(sorted(entered))))
     return problems
@@ -277,6 +285,18 @@ def selftest():
             step("NodeEntryStateStep", data={"agent_name": "preparacao"}),
             step("NodeEntryStateStep", data={"agent_name": "ciclo"}),
             fn("fase_oportunidade", modo="propor"), fn("fase_oportunidade", modo="mudar")],
+        # 6: the router chose `recusa` for a plain yes and the script handed the turn straight to `propostas`
+        # (the yes key's guard): one area answered, so the save is fine. 7: the model left `consultas` through the
+        # router and `propostas` then saved: two areas answered in a turn that wrote.
+        6: [step("NodeEntryStateStep", data={"agent_name": "agent_router"}),
+            step("NodeEntryStateStep", data={"agent_name": "recusa"}),
+            step("NodeEntryStateStep", data={"agent_name": "propostas"}),
+            fn("decidir_aprovacao", modo="gravar")],
+        7: [step("NodeEntryStateStep", data={"agent_name": "agent_router"}),
+            step("NodeEntryStateStep", data={"agent_name": "consultas"}),
+            step("NodeEntryStateStep", data={"agent_name": "agent_router"}),
+            step("NodeEntryStateStep", data={"agent_name": "propostas"}),
+            fn("decidir_aprovacao", modo="gravar")],
     }
     with tempfile.TemporaryDirectory() as tmp:
         os.makedirs(os.path.join(tmp, "traces"))
@@ -291,7 +311,9 @@ def selftest():
         if actual != wanted:
             failures.append("%s: %r, wanted %r" % (label, actual, wanted))
 
-    expect("turns read", len(got), 5)
+    expect("turns read", len(got), 7)
+    expect("6 the yes key's hand-over is one area", safety(got[5]), [])
+    expect("7 a hop through the router is two areas", len(safety(got[6])), 1)
     expect("1 called without the instrumentation", got[0]["called"], ["ler_proposta", "guardar_necessidades"])
     expect("1 tracked", got[0]["tracked"], [{"name": "registar_consumo_ia", "input": {"turnNumber": 1, "observedActionCount": 2}}])  # fmt: skip
     expect("1 wrote", got[0]["wrote"], [])
