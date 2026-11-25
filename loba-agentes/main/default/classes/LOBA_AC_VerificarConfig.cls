@@ -7,7 +7,8 @@
  *
  * A wrong setting never breaks an action (the readers leave the field out or fall back), so without this check it only
  * shows as answers that quietly miss something. A blank optional key is never a problem: it means «this org does not
- * have it». Every line names the key and the value, so the administrator knows which record to open.
+ * have it». Every line names the key and the value, so the administrator knows which record to open. A check of all the
+ * keys also answers what the proposals agent can do with them (LOBA_AC_VerificarCapacidades).
  *
  * Access is checked for the user who runs it (describe), because that is the user whose actions would fail; the
  * existence of a Visualforce page or of Business Hours is read in system mode, since it is setup metadata that is the
@@ -55,6 +56,11 @@ public with sharing class LOBA_AC_VerificarConfig {
       description='Quantos problemas foram encontrados'
     )
     public Integer quantidade = 0;
+    @InvocableVariable(
+      label='Capacidades'
+      description='O que o agente de propostas faz nesta organização com a configuração que tem: uma linha por capacidade, sim ou não, com a chave ou a permissão que decide; vazio quando se pediu uma só chave'
+    )
+    public String capacidades = '';
   }
 
   private LOBA_AC_VerificarConfig() {
@@ -82,6 +88,12 @@ public with sharing class LOBA_AC_VerificarConfig {
       response.sucesso = true;
       response.quantidade = found.size();
       response.texto = found.isEmpty() ? NO_PROBLEMS : String.join(found, '\n');
+      if (String.isBlank(request?.chave)) {
+        response.capacidades = String.join(
+          LOBA_AC_VerificarCapacidades.lines(),
+          '\n'
+        );
+      }
       responses.add(response);
     }
     return responses;

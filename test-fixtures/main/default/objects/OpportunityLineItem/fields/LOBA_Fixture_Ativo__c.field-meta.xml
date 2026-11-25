@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>LOBA_Fixture_Ativo__c</fullName>
+    <label>LOBA Fixture Ativo</label>
+    <description
+  >Test fixture. Stands in for a client's lookup from the deal line to an asset (a vehicle), which LOBA_AC_Config.LINE_ASSET_FIELD names in the fixture test of LOBA_PR_AtivosNegocio.</description>
+    <deleteConstraint>SetNull</deleteConstraint>
+    <referenceTo>Asset</referenceTo>
+    <relationshipLabel>LOBA Fixture Linhas</relationshipLabel>
+    <relationshipName>LOBA_Fixture_Linhas</relationshipName>
+    <required>false</required>
+    <type>Lookup</type>
+</CustomField>

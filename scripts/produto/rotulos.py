@@ -7,6 +7,7 @@ agents can add labels at the same time.
 
 Usage (from the repo root, with python -I):
   rotulos.py add NAME "value" ["short description"]   add a label, or change its value
+  rotulos.py remove NAME                               remove a label no class uses
   rotulos.py check                                     compare the labels with the classes that use them
   rotulos.py list [prefix]                             print the labels
 
@@ -32,7 +33,9 @@ BLOCK = re.compile(r"<labels>(.*?)</labels>", re.S)
 
 
 def tag(block, name):
-    found = re.search(r"<%s>(.*?)</%s>" % (name, name), block, re.S)
+    # Prettier breaks a long tag over two lines (the closing ">" of the tag goes to the next line): white space
+    # inside the tag itself is not part of the text.
+    found = re.search(r"<%s\s*>(.*?)</%s\s*>" % (name, name), block, re.S)
     return unescape(found.group(1), {"&quot;": '"', "&apos;": "'"}) if found else ""
 
 
@@ -42,7 +45,12 @@ def read():
         return labels
     text = open(LABELS, encoding="utf-8").read()
     for block in BLOCK.findall(text):
-        labels[tag(block, "fullName")] = {"value": tag(block, "value"), "description": tag(block, "shortDescription")}
+        name = tag(block, "fullName")
+        # A label without a short description does not deploy ("MasterLabel missing"): never write one back empty.
+        labels[name] = {
+            "value": tag(block, "value"),
+            "description": tag(block, "shortDescription") or name[5:].replace("_", " ")[:80],
+        }
     return labels
 
 
@@ -111,6 +119,23 @@ def add(name, value, description):
     print("%s %s" % ("changed" if before and before["value"] != value else "kept" if before else "added", name))
 
 
+def remove(name):
+    handle = lock()
+    try:
+        labels = read()
+        if name not in labels:
+            raise SystemExit("Not removed, %s: there is no such label" % name)
+        users = used().get(name)
+        if users:
+            raise SystemExit("Not removed, %s: it is used in %s" % (name, ", ".join(sorted(users))))
+        del labels[name]
+        write(labels)
+    finally:
+        os.close(handle)
+        os.remove(LOCK)
+    print("removed " + name)
+
+
 def used():
     names = {}
     for file in sorted(os.listdir(CLASSES)):
@@ -143,6 +168,9 @@ def check():
 def main(arguments):
     if len(arguments) >= 3 and arguments[0] == "add":
         add(arguments[1], arguments[2], arguments[3] if len(arguments) > 3 else "")
+        return 0
+    if len(arguments) == 2 and arguments[0] == "remove":
+        remove(arguments[1])
         return 0
     if arguments[:1] == ["check"]:
         return check()

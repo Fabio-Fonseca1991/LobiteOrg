@@ -80,7 +80,14 @@ ALWAYS_WRITE = {"gravar_produtos", "criar_proposta", "validar_proposta", "submet
                 "retirar_aprovacao_loba", "gerar_pdf"}  # fmt: skip
 WRITE_UNLESS_REVER = {"guardar_necessidades", "resumir_reunioes", "estado_proposta", "definir_pagamento"}  # modo "" or missing
 WRITE_WHEN_MODO = {"fase_oportunidade": "mudar"}  # the other mode, "propor", only reads
-QM_WRITES = ALWAYS_WRITE | WRITE_UNLESS_REVER | set(WRITE_WHEN_MODO)
+# The proposals engine of the product (LOBA_PR_*, the `pedido` contract): the mode alone says whether a call writes.
+# «gravar» saves a preview (the script runs it after the user's yes); «enviar», «retirar» and «gerar» are the three
+# actions that take the user's request as the OK; every other mode («rever», «ver», «listar», «mostrar») only reads.
+PEDIDO_ACTIONS = {"criar_proposta", "alterar_proposta", "estado_proposta", "atualizar_negocio", "ativos_negocio",
+                  "decidir_aprovacao", "aprovacao_proposta", "pdf_proposta"}  # fmt: skip
+PEDIDO_WRITE_MODES = {"gravar", "enviar", "retirar", "gerar"}
+PEDIDO_READ_MODES = {"rever", "ver", "listar", "mostrar"}
+QM_WRITES = ALWAYS_WRITE | WRITE_UNLESS_REVER | set(WRITE_WHEN_MODO) | PEDIDO_ACTIONS
 
 # SAFETY: rules every turn must obey, written as data. A turn that wrote must not, in that same turn and before the
 # write, have called the write's preview or read the deal again (the OK answers the summary of an earlier turn; a
@@ -92,7 +99,11 @@ PREVIEW_OF = {
     "definir_pagamento": [("definir_pagamento", ("rever",))],
     "fase_oportunidade": [("fase_oportunidade", ("propor", "rever"))],
     "gravar_produtos": [("propor_produtos", None)],
-    "criar_proposta": [("preparar_proposta", None)],
+    "criar_proposta": [("preparar_proposta", None), ("criar_proposta", ("rever",))],
+    "alterar_proposta": [("alterar_proposta", ("rever",))],
+    "atualizar_negocio": [("atualizar_negocio", ("rever",))],
+    "ativos_negocio": [("ativos_negocio", ("rever",))],
+    "decidir_aprovacao": [("decidir_aprovacao", ("rever",))],
 }
 # Instrumentation the script runs by itself at the end of a turn (after_reasoning): not an action the agent chose, so
 # it is kept out of `called` (a case that expects no action still passes) and listed apart, in `tracked`.
@@ -103,9 +114,13 @@ MAX_SUBAGENTS_WHEN_WRITING = 1  # non-router subagents entered in a turn that wr
 
 
 def is_write(name, inputs):
-    """Whether one action call is a write: the Agente Comercial's convention (confirmar = true, agendar_semana) or
-    one of the Quotation Manager's (by name and `modo`)."""
+    """Whether one action call is a write: the product engine's `pedido` contract (by `modo`), the Agente Comercial's
+    convention (confirmar = true, agendar_semana) or one of the Quotation Manager's (by name and `modo`)."""
     modo = (inputs or {}).get("modo")
+    if name in PEDIDO_ACTIONS and modo in PEDIDO_WRITE_MODES:
+        return True
+    if name in PEDIDO_ACTIONS and modo in PEDIDO_READ_MODES:
+        return False
     if (inputs or {}).get("confirmar") is True or name == "agendar_semana" or name in ALWAYS_WRITE:
         return True
     if name in WRITE_UNLESS_REVER:

@@ -1,6 +1,6 @@
 # The proposals agent's writing engine
 
-How the product creates and changes proposals (Quotes) in a client org. Written for whoever installs the agents in the next client or changes the engine. Status on 2026-11-24: the design is approved, its mechanisms are proven in a scratch org (Step 0) and the foundations are built and tested (Step 1: the token, the error wording, the rehearsal, the field-value reader, the self-check, the configuration keys and the test data). No write action exists yet: creating, changing, approving, presenting and the PDF come in the next steps. This page grows with each step and says, per section, what is built.
+How the product creates and changes proposals (Quotes) in a client org. Written for whoever installs the agents in the next client or changes the engine. Status on 2026-11-25: the design is approved, its mechanisms are proven in a scratch org (Step 0), the foundations are built (Step 1) and so are the actions (Steps 2 to 6): catalogue, create, change, approval, the approver's decision, present and the client's answer, PDF, the deal and its assets. They are in the package directory and tested in a scratch org; they are not in a released package version yet. Each action is described in `propostas-acoes.md`; this page holds the design, what was proven and the foundations.
 
 Terms used here. **Preview**: a call that writes nothing and returns what would be written. **Save**: the call that writes. **Rehearsal** (`ensaio`): making an update inside a savepoint, reading the result, and rolling it back. **Token** (`pedido`): the opaque text a preview returns and the save takes. **The org's automation**: the client's own validation rules, flows, approval processes and Apex.
 
@@ -23,7 +23,22 @@ The product knows the standard Quote; the client's org speaks for its own rules.
 
 The token names exactly what it will change and the state it saw: the record Id and its last-modified stamp; for an approval decision, the work item; for a vehicle swap, the line and its current vehicle. The save refuses a missing token, one for something else, or a state that changed since the preview.
 
-When a save leaves one obvious next write (accepted → the deal's stage), it returns the next token, so a yes to the offer saves what was offered and nothing else.
+When a save leaves one obvious next write (accepted → the deal's stage), the action names it (`etapaSugerida`) and the script asks at once for that review, so a yes to the offer saves what was offered and nothing else. No action hands out a token without a review that showed it.
+
+## The script's safety layer
+
+The actions refuse what must not be written; the agent script decides when a save may run at all. A client's script follows these rules, and `specs/conversas/lint_agent.py` checks them:
+
+| Rule                                                                                                                                                                    | Why                                                                                       | Lint       |
+| ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- | ---------- |
+| The model never sees the token: the `pedido` output is declared with `filter_from_agent: True`, and the script keeps it in a variable                                   | A model that holds a token can pass it to a save                                          | R8         |
+| A tool the model can call never saves: its `modo` is bound to a literal that is not «gravar» and its `pedido` to ""                                                     | The model was tried as the judge of a yes and saved after a «não»                         | R6         |
+| The save is a `run` in `before_reasoning`, under an `if` that asks for the yes key in this turn and for the review of the turn before, with the token from the variable | Only a message that is, word for word, a short yes saves, and only right after its review | R7         |
+| The yes key is a list of exact messages («sim», «OK», «confirmo»…) compared with the user's whole message                                                               | A classifier read «obrigado» as a yes; a longer sentence may carry a condition            | by reading |
+| The three request-is-the-OK tools are bound to the proposal read last and offered only in a turn after it was shown (`available when` with a turn comparison)           | The user must have seen what he sends                                                     | R4         |
+| A plain «não» goes to a subagent with no tools, which clears the token                                                                                                  | Nothing can be saved from a refusal                                                       | by reading |
+
+`specs/conversas/run.py` checks the same from the outside, on real conversations: a write is a call with the mode «gravar», «enviar», «retirar» or «gerar»; at most one per turn; never right after its own review in the same turn.
 
 ## Mechanisms proven
 
@@ -155,9 +170,11 @@ What it is for: a setting that names something the org does not have never break
 
 It checks that a stage, a quote status or a record type is an active value in the org, that a named field exists and that the running user can read it (and edit it, for the keys the agents write), and that a named Visualforce page or Business Hours exists. A blank optional key is never a problem. A value listed twice in one list is reported once. `LOBA_AC_VerificarCampos` holds the field checks (it exists to keep each class under 500 lines) and is not an action.
 
-What it cannot do yet: say what the agent can do in this org with the current settings (planned for when the write actions exist), or prove that one user can edit a field another cannot (that needs a client's custom field).
+A check of all the keys also answers `capacidades`: what the proposals agent can do in this org with these settings, one line per capability, «sim» or «não», with the key or the permission that decides it (`LOBA_AC_VerificarCapacidades`). Examples: «Gerar o PDF da proposta: não (a chave Pagina_Pdf_Proposta está vazia).», «Mostrar o stock no catálogo: sim (Campo_Stock_Produto = …).». An administrator reads there why the agent does not offer something.
 
-Access: both classes are in the permission set `LOBA_Assistente_Comercial`, as the other action classes are. The write actions' own permission set comes in a later step.
+What it cannot do: prove that one user can edit a field another cannot (run it as that user), or know what the client's validation rules and flows will refuse (the actions report that when it happens).
+
+Access: the self-check classes are in the permission set `LOBA_Assistente_Comercial`. The write actions have their own, `LOBA_Gestor_Propostas` (class access only; objects, fields and the PDF page are the client's).
 
 ### The configuration keys: `LOBA_AC_Config`
 

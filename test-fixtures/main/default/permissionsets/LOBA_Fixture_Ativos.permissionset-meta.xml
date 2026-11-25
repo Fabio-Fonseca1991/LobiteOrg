@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<PermissionSet xmlns="http://soap.sforce.com/2006/04/metadata">
+    <description
+  >Test fixture. Grants edit on the deal line's asset lookup and the asset's state; assigned to the scratch org administrator only.</description>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>OpportunityLineItem.LOBA_Fixture_Ativo__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Asset.LOBA_Fixture_Estado__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <hasActivationRequired>false</hasActivationRequired>
+    <label>LOBA Fixture Ativos</label>
+</PermissionSet>

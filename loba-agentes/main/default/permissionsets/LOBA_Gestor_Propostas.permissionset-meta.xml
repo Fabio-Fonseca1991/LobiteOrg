@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<PermissionSet xmlns="http://soap.sforce.com/2006/04/metadata">
+    <classAccesses>
+        <apexClass>LOBA_PR_AlterarProposta</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
+    <classAccesses>
+        <apexClass>LOBA_PR_Aprovacao</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
+    <classAccesses>
+        <apexClass>LOBA_PR_AtivosNegocio</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
+    <classAccesses>
+        <apexClass>LOBA_PR_AtualizarNegocio</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
+    <classAccesses>
+        <apexClass>LOBA_PR_Catalogo</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
+    <classAccesses>
+        <apexClass>LOBA_PR_CriarProposta</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
+    <classAccesses>
+        <apexClass>LOBA_PR_DecidirAprovacao</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
+    <classAccesses>
+        <apexClass>LOBA_PR_EstadoProposta</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
+    <classAccesses>
+        <apexClass>LOBA_PR_Pdf</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
+    <description
+  >As ações com que o agente de propostas escreve: catálogo, criar e alterar proposta, aprovação, decisão de quem aprova, estado da proposta, PDF, negócio e ativos. Só o acesso às classes: os objetos, os campos e a página do PDF são da organização.</description>
+    <hasActivationRequired>false</hasActivationRequired>
+    <label>LOBA Gestor de Propostas</label>
+</PermissionSet>

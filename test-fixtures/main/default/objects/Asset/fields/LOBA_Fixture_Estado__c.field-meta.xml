@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>LOBA_Fixture_Estado__c</fullName>
+    <label>LOBA Fixture Estado</label>
+    <description
+  >Test fixture. Stands in for a client's asset state (free, reserved, sold), which LOBA_AC_Config.ASSET_STATE_FIELD names in the fixture test of LOBA_PR_AtivosNegocio.</description>
+    <required>false</required>
+    <type>Picklist</type>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>livre</fullName>
+                <default>false</default>
+                <label>Livre</label>
+            </value>
+            <value>
+                <fullName>reservado</fullName>
+                <default>false</default>
+                <label>Reservado</label>
+            </value>
+            <value>
+                <fullName>vendido</fullName>
+                <default>false</default>
+                <label>Vendido</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+</CustomField>

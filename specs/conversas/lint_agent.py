@@ -10,6 +10,11 @@ Exit code 1 when any rule finds something. The rules (docs/passo7/qm-router-desi
       `pendente_turno`.
   R4  Each write tool that exists in the file has an `available when` with a comparison against `@variables.turno`.
   R5  No route description in the router quotes the rep's words («…» or "…").
+  R6  A tool never chooses to save: a tool binding with a `modo` input binds it to a literal that is not "gravar", and
+      one with a `pedido` input binds it to "".
+  R7  A script save (a `run` with modo "gravar" in a before_reasoning) sits under an `if` that asks for the yes key in
+      this turn and for the preview of the turn before, and takes its token from `@variables.pedido`.
+  R8  The `pedido` output of an action definition is hidden from the model (filter_from_agent: True).
 
 The parser is line-based and relies on the file's indentation (4 spaces per level): blocks at column 0, a subagent's
 action definitions under `    actions:` (entries at 8), its tool bindings under `        actions:` of `    reasoning:`
@@ -21,7 +26,10 @@ import sys
 WRITE_TOOLS = (
     "guardar_necessidades", "gravar_produtos", "criar_proposta", "validar_proposta", "submeter_aprovacao",
     "retirar_aprovacao", "registar_resposta", "registar_pagamento", "mudar_fase", "gerar_pdf", "resumir_reunioes",
+    "enviar_aprovacao",
 )  # fmt: skip
+YES_KEY = "@variables.confirmado_turno == @variables.turno"
+PREVIEW_TURN = "@variables.pedido_turno + 1 == @variables.turno"
 STAMP_TURN = "set @variables.pendente_turno"
 STAMP_AREA = "set @variables.pendente_de"
 
@@ -154,6 +162,57 @@ def lint(path):
                 m = re.match(r'^\s*description: "(.*)"\s*$', s)
                 if m and (re.search(r"«[^»]*»", m.group(1)) or '"' in m.group(1) or "“" in m.group(1)):
                     findings.append("R5 route %s of %s quotes words in its description" % (name, rname))
+
+    # R6: a tool never chooses to save
+    for sub, b in subagents.items():
+        for name, (header, body) in b["binds"].items():
+            for line in body:
+                m = re.match(r"^\s*with (modo|pedido) = (.*)$", line)
+                if not m:
+                    continue
+                key, value = m.group(1), m.group(2).strip()
+                if key == "modo" and (not re.match(r'^"[^"]*"$', value) or value == '"gravar"'):
+                    findings.append("R6 tool %s in %s lets the model choose the mode, or saves (modo = %s)" % (name, sub, value))
+                if key == "pedido" and value != '""':
+                    findings.append("R6 tool %s in %s passes a token (pedido = %s)" % (name, sub, value))
+
+    # R7: a script save is behind the yes key and the preview of the turn before
+    lines = open(path, encoding="utf-8").read().splitlines()
+    for i, line in enumerate(lines):
+        if not re.match(r'^\s*with modo = "gravar"\s*$', line):
+            continue
+        j = i
+        while j >= 0 and not lines[j].strip().startswith("run @actions."):
+            j -= 1
+        run = lines[j].strip() if j >= 0 else "?"
+        k = j - 1
+        while k >= 0 and (lines[k].strip() == "" or lines[k].strip().startswith("#")):
+            k -= 1
+        guard = lines[k].strip() if k >= 0 else ""
+        end = i
+        while end + 1 < len(lines) and indent_of(lines[end + 1]) >= indent_of(line) and lines[end + 1].strip():
+            end += 1
+        body = lines[j:end + 1]
+        if not guard.startswith("if ") or YES_KEY not in guard or PREVIEW_TURN not in guard:
+            findings.append("R7 line %d: %s saves without the yes key and the preview turn in its if" % (i + 1, run))
+        if not any(s.strip() == "with pedido = @variables.pedido" for s in body):
+            findings.append("R7 line %d: %s saves without the token of the preview" % (i + 1, run))
+
+    # R8: the token never reaches the model
+    for sub, b in subagents.items():
+        for name, body in b["defs"].items():
+            outputs = False
+            for n, line in enumerate(body):
+                if line.strip() == "outputs:":
+                    outputs = True
+                if outputs and re.match(r"^\s*pedido: string\s*$", line):
+                    field = []
+                    for nxt in body[n + 1:]:
+                        if indent_of(nxt) <= indent_of(line):
+                            break
+                        field.append(nxt.strip())
+                    if "filter_from_agent: True" not in field:
+                        findings.append("R8 the pedido output of %s in %s is shown to the model" % (name, sub))
     return findings, blocks
 
 

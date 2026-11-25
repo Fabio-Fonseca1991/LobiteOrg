@@ -51,3 +51,7 @@ Rules the fixtures follow:
 A scratch org cannot show what a client's own org does: its approval process, its validation rules and flows, the field access of its reps, whether its automation sends email. For that the journey test is a throwaway `@IsTest` class that walks the whole proposal journey with every read and write in user mode, reports through `Assert.fail(text)`, and is run as a **check-only deploy** that runs only that class. A check-only deploy saves nothing, and the test rolls back what it created. It runs once per kind of user (a rep, an administrator) and also on the other user's records.
 
 It is run only with the owner's explicit approval for that org. The class and its results are kept in the client's repo, not here, because they name that client's own fields and rules; the product repo keeps only what the run taught about the platform, in `propostas-escrita.md`.
+
+## State on 2026-11-25
+
+Package and fixtures together, one class at a time: 1036 tests pass, 95 % coverage (run `707RK0000Bab2UZ`). The asset action (`LOBA_PR_AtivosNegocio`, `LOBA_PR_AtivosNegocioLeitura`) reaches 85 % and 87 % from the package tests alone and 96 % with the fixture test `LOBA_Fixture_AtivosTest`, because an empty org has no lookup to Asset on its deal lines. The successful approval calls of `LOBA_PR_AprovacaoPlataforma` likewise run only against the fixture approval process.

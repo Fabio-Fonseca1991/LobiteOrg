@@ -35,15 +35,32 @@ Why the scripts are not in the package: Salesforce's packaging guide says "You c
 | List proposals, all or by the org's own status words             | `LOBA_PR_ConsultarPropostas` | Quotes; optional extra Quote fields (`Campos_Extra_Proposta`) |
 | Read one proposal; with `soAprovacao`, only its approval history | `LOBA_PR_VerProposta`        | Quotes; approval history if the org uses approvals            |
 
-A request to create or change a proposal gets one sentence saying it is done in Salesforce for now.
+In version 0.1.0 a request to create or change a proposal gets one sentence saying it is done in Salesforce for now. The writing side is below.
 
 ## What is not in it yet
 
-Later phases, not built: quote building, discount, approval, presenting, PDF and stage changes on the client's own process; risk, probability and the rich deal analysis (an optional pack with a field map); account summary, signals, pitch and role-play and the week planner (to become rule rows in configuration); moving Lobite itself onto the package after its demo of 27 November 2026. Configuration cannot add any of these (see `configuracao.md`, last sections).
+Later phases, not built: risk, probability and the rich deal analysis (an optional pack with a field map); account summary, signals, pitch and role-play and the week planner (to become rule rows in configuration); moving Lobite itself onto the package after its demo of 27 November 2026. Configuration cannot add any of these (see `configuracao.md`, last sections).
 
-### Foundations of the writing side (in the directory, not yet in a released version)
+### The writing side of the proposals assistant (in the directory, not yet in a released version)
 
-Built and tested in a scratch org on 2026-11-24, with no write action yet: the token a preview returns and a save takes back (`LOBA_PR_Pedido`), the org's own error wording (`LOBA_PR_Erros`), the rehearsal of an update (`LOBA_PR_Ensaio`), the reader of field values from words (`LOBA_PR_CamposEscrita`, `LOBA_PR_CamposValor`), the self-check of the settings as an agent action (`LOBA_AC_VerificarConfig`, `LOBA_AC_VerificarCampos`), the configuration keys of the writing side (`LOBA_AC_Config`) and test data for real quotes (`LOBA_PR_TestData`). Details in `propostas-escrita.md`; the tests in `testes.md`.
+Built and tested in a scratch org on 2026-11-24 and 25. Every write is shown first and saved only after the user's plain yes; every save runs as the user, so the client's own rules, flows and approval process decide. Details per action: `propostas-acoes.md`.
+
+| Capability                                                                             | Action class               | Needs                                                    |
+| -------------------------------------------------------------------------------------- | -------------------------- | -------------------------------------------------------- |
+| The products a deal can take, with price and stock                                     | `LOBA_PR_Catalogo`         | The deal's price book; optional stock field              |
+| Create a proposal with its lines, conditions and discount                              | `LOBA_PR_CriarProposta`    | User can create Quotes and lines                         |
+| Change lines, quantities, discounts and conditions of a proposal that can still change | `LOBA_PR_AlterarProposta`  | Editable statuses                                        |
+| Send for approval, take back                                                           | `LOBA_PR_Aprovacao`        | The org's own approval process, with automatic approvers |
+| The approver lists what waits for him and decides                                      | `LOBA_PR_DecidirAprovacao` | The step is assigned to him (a user, a group or a queue) |
+| Mark as presented; record that the client accepted or refused, with the reason         | `LOBA_PR_EstadoProposta`   | Status roles; optional refusal fields                    |
+| Show the PDF, or generate it                                                           | `LOBA_PR_Pdf`              | To generate: the client's Visualforce page               |
+| Move the deal's stage, write deal fields, close as won or lost                         | `LOBA_PR_AtualizarNegocio` | Optional deal fields and loss fields                     |
+| See the asset on each deal line, swap one                                              | `LOBA_PR_AtivosNegocio`    | A lookup to Asset on the deal's lines                    |
+| Self-check of the settings, and what the agent can do with them                        | `LOBA_AC_VerificarConfig`  | Nothing                                                  |
+
+**What the proposals assistant does not do:** send anything to a client; change a price (only discounts); create deals or accounts; reopen a closed deal; approve in someone else's name; cancel an order; work with an approval process that asks the sender to choose the approver.
+
+Underneath: the token (`LOBA_PR_Pedido`), the org's own error wording (`LOBA_PR_Erros`), the rehearsal (`LOBA_PR_Ensaio`), field values from words (`LOBA_PR_CamposEscrita`), the read-back of what the org's automation did (`LOBA_PR_Resultado`) and every sentence as a Custom Label (`traduzir.md`).
 
 ## State on 2026-11-24
 
@@ -63,6 +80,8 @@ Built and tested in a scratch org on 2026-11-24, with no write action yet: the t
 | `configuracao.md`                           | Set the client's words: every key, its default, how to check it                                                                                                                                                                                         |
 | `pacote.md`                                 | Build, version, promote and install the package; why unlocked and why no namespace                                                                                                                                                                      |
 | `propostas-escrita.md`                      | Understand the design of the proposals agent's writing side, the mechanisms proven in a scratch org and the foundation classes                                                                                                                          |
+| `propostas-acoes.md`                        | Know each write action: what it takes, returns and refuses, and which settings decide it                                                                                                                                                                |
+| `traduzir.md`                               | Translate the agents' sentences (Custom Labels), and what cannot be translated                                                                                                                                                                          |
 | `testes.md`                                 | Run the package's Apex tests in a scratch org; what the fixtures are for                                                                                                                                                                                |
 | `notas-de-versao.md`                        | See what each package version contains                                                                                                                                                                                                                  |
 | `../lobauto/migracao-2026-11-24.md`         | Follow the first client migration, with what remains open                                                                                                                                                                                               |
