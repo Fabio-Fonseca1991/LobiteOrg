@@ -10,6 +10,8 @@ A client usually has prompt templates of its own: a visit summary, a follow-up e
 
 Only a registered, active template can run. The name the model sends is matched against the registered records and is never passed to the platform as it came, so a guessed name runs nothing.
 
+**In Lobauto on 2026-11-25** no agent area uses this action yet. The four buttons (Pesquisar Empresa on the lead and the account, Sugestões on the lead, Sugerir Frota on the deal) call flows that call the client's two templates directly, and since version 7 the sales assistant's two lead areas call the same templates by name. The sample record `LOBA_Modelo_Prompt.Pesquisar_Empresa` is committed in the client repo and not deployed.
+
 ## How a client registers a template
 
 One record of `LOBA_Modelo_Prompt__mdt` per template ("LOBA Modelo de Prompt" in Setup, Custom Metadata Types). The records are not part of the package: they belong to the client, as the settings do (`configuracao.md`).

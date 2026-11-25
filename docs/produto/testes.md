@@ -70,6 +70,8 @@ How to run them so they mean something:
 3. Run in one or two streams. Several hundred conversations in an hour blocked a live agent for ten minutes.
 4. A case that depends on a record's state (a proposal waiting for approval) is run only after checking that state: a scripted «sim» approves whatever the agent offers.
 5. Rebuild the test deals between rounds and clean them at the end; the cleanup script must put back what the client's automation moved (stock, orders, contracts).
+6. A draft run without `--live` simulates the actions and invents their outputs: it proves the routes and the calls, not records. Read the replies before trusting a count, and prove records on the published agent as the rep.
+7. To show that an edit is what changed an answer, run the same cases on the committed script too: `git worktree add --detach <dir> HEAD`, run from inside it, remove it afterwards.
 
 Each tool with a `--selftest` (`run.py`, `gerar_agente.py`, `propor_config.py`) checks itself without an org.
 
