@@ -121,10 +121,16 @@ public with sharing class LOBA_PR_Pdf {
         extra.erro = System.Label.LOBA_PR_Geral_UmaDeCadaVez;
         responses.add(extra);
       } else {
-        responses.add(handle(requests[0]));
+        responses.add(layout(handle(requests[0])));
       }
     }
     return responses;
+  }
+
+  /** The answer's lines as the host's panel needs them (LOBA_PR_Texto). */
+  private static Response layout(Response response) {
+    response.resumo = LOBA_PR_Texto.paraPainel(response.resumo, false);
+    return response;
   }
 
   private static Response handle(Request request) {

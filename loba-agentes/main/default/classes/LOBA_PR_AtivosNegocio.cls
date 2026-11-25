@@ -125,13 +125,13 @@ public with sharing class LOBA_PR_AtivosNegocio {
     return responses;
   }
 
-  /**
-   * An agent script compares these outputs with "": an output left null would not read as empty there.
-   * @param response The answer of one request
-   * @return The same answer, with '' where a text output the script tests had no value
-   */
+  /** An agent script compares pedido with "" (never null); the lines are laid out for the panel (LOBA_PR_Texto). */
   private static Response semNulos(Response response) {
     response.pedido = response.pedido ?? '';
+    response.resumo = LOBA_PR_Texto.paraPainel(
+      response.resumo,
+      response.pedido != ''
+    );
     return response;
   }
 

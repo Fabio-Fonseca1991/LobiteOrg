@@ -141,6 +141,10 @@ public with sharing class LOBA_PR_DecidirAprovacao {
    */
   private static Response semNulos(Response response) {
     response.pedido = response.pedido ?? '';
+    response.resumo = LOBA_PR_Texto.paraPainel(
+      response.resumo,
+      response.pedido != ''
+    );
     return response;
   }
 

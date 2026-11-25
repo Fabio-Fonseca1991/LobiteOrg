@@ -12,6 +12,8 @@ Terms used here. **Review**: a call with the mode «rever», which reads, writes
 - Outputs: `sucesso`, `erro` (a sentence for the user), `candidatos`, `resumo` (the preview, or what was done and the read-back) and the Ids and names of what it touched. `registos` holds the record cards the panel can show.
 - Every sentence is a Custom Label (`traduzir.md`).
 
+**Line breaks in the panel (`Resumo_Em_Lista`).** A panel that renders Markdown, such as Agentforce's, joins lines that follow each other into one paragraph: a ten-line review reaches the user as one block, and telling the model to write a list did not hold. With the setting `Resumo_Em_Lista` on, the write actions return every line of `resumo` as a list item («- ») and the closing «Diz só OK …» alone after a blank line (`LOBA_PR_Texto`); the model repeats a list as it is. Off by default: the text is plain lines. Found in Lobauto on 2026-11-25, on the first published version.
+
 ## The three ways an action writes
 
 | Kind                  | Actions                                                                                                                                                       | How the script uses it                                                                                                                           |

@@ -104,6 +104,8 @@ public with sharing class LOBA_AC_Config {
   public static final String ASSET_STATE_FIELD = 'Campo_Estado_Ativo';
   /** Switch, off by default: «sim» lets the agent rehearse an update in a savepoint to preview totals. Read it with isOn. */
   public static final String REHEARSAL = 'Previsao_Com_Ensaio';
+  /** Switch, off by default: «sim» writes multi-line answers as a list, for a panel that joins lines. Read it with isOn. */
+  public static final String SUMMARY_AS_LIST = 'Resumo_Em_Lista';
 
   private static final Map<String, String> DEFAULTS = new Map<String, String>{
     STAGE_QUALIFY => 'Discovery',
@@ -141,7 +143,8 @@ public with sharing class LOBA_AC_Config {
     STAGE_LOST => 'Closed Lost',
     LINE_ASSET_FIELD => '',
     ASSET_STATE_FIELD => '',
-    REHEARSAL => ''
+    REHEARSAL => '',
+    SUMMARY_AS_LIST => ''
   };
 
   /** What a switch says when on, as LOBA_AC_Pesquisa.plain writes it. */
