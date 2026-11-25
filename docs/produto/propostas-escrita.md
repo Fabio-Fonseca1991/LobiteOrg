@@ -139,7 +139,7 @@ Public methods:
 
 What it refuses: an empty list; a record without an Id (a rolled-back insert still uses up record numbers); records of more than one object; fields that are not valid names; anything the org refuses, in the org's words through `LOBA_PR_Erros`.
 
-Limits, from the observations: a rollback does not restore governor limits (the savepoint, the update and the rollback are DML statements); a queued job's and an email's usage stays; the email itself cannot be recalled or observed, so check the client's quote automation before switching the key on; a trigger's «already ran» flag stays set, so do not follow a rehearsal with the real save in the same transaction (the design has them in separate turns); a record the user can no longer read after the update is missing from `values` rather than refused.
+Limits, from the observations: a rollback does not restore governor limits (the savepoint, the update and the rollback are DML statements); a queued job's and an email's usage stays; the email itself cannot be recalled or observed, so check the client's automation on Quote and on Opportunity before switching the key on (since 2026-11-25 the reviews of a status change and of a deal update rehearse too, not only the review of a change to a proposal); a trigger's «already ran» flag stays set, so do not follow a rehearsal with the real save in the same transaction (the design has them in separate turns); a record the user can no longer read after the update is missing from `values` rather than refused.
 
 ### Field values from words: `LOBA_PR_CamposEscrita` and `LOBA_PR_CamposValor`
 

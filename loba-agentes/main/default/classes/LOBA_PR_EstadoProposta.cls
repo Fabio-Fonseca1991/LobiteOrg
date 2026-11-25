@@ -224,6 +224,10 @@ public with sharing class LOBA_PR_EstadoProposta {
       response.erro = fields.errorText();
       return response;
     }
+    response.erro = rehearse(step, proposal, fields);
+    if (response.erro != null) {
+      return response;
+    }
     Datetime stamp = LOBA_PR_Resultado.carimboProposta(read.foto, proposal.Id);
     if (stamp == null) {
       response.erro = LOBA_PR_Pedido.ERROR_CHANGED;
@@ -247,6 +251,45 @@ public with sharing class LOBA_PR_EstadoProposta {
       }
     );
     return response;
+  }
+
+  /**
+   * With the rehearsal on (LOBA_PR_Ensaio), the org's own refusal of this status change, so the user hears it in the
+   * review and is not asked for an OK the org would refuse; null when the org takes it or the rehearsal is off.
+   */
+  private static String rehearse(
+    LOBA_PR_EstadoPropostaRegras.Passo step,
+    Quote proposal,
+    LOBA_PR_CamposEscrita.Result fields
+  ) {
+    if (!LOBA_PR_Ensaio.isOn()) {
+      return null;
+    }
+    LOBA_PR_Ensaio.Resultado result = LOBA_PR_Ensaio.run(
+      new List<SObject>{ change(step, proposal, fields) },
+      new List<String>{ 'Status' }
+    );
+    return result.refused
+      ? String.format(
+          System.Label.LOBA_PR_EstadoProposta_EnsaioRecusado,
+          new List<String>{
+            proposal.QuoteNumber,
+            LOBA_AC_PicklistLabels.labelOf(Quote.Status, step.estadoAlvo),
+            result.message
+          }
+        )
+      : null;
+  }
+
+  /** The update a step makes: the status and the fields the user gave. */
+  private static Quote change(
+    LOBA_PR_EstadoPropostaRegras.Passo step,
+    Quote proposal,
+    LOBA_PR_CamposEscrita.Result fields
+  ) {
+    Quote change = new Quote(Id = proposal.Id, Status = step.estadoAlvo);
+    LOBA_PR_CamposEscrita.apply(change, fields.values);
+    return change;
   }
 
   // ─── Save ────────────────────────────────────────────────────────────
@@ -317,11 +360,9 @@ public with sharing class LOBA_PR_EstadoProposta {
       response.erro = fields.errorText();
       return response;
     }
-    Quote change = new Quote(Id = proposal.Id, Status = step.estadoAlvo);
-    LOBA_PR_CamposEscrita.apply(change, fields.values);
     Savepoint point = Database.setSavepoint();
     try {
-      update as user change;
+      update as user change(step, proposal, fields);
     } catch (Exception e) {
       Database.rollback(point);
       response.erro = String.format(

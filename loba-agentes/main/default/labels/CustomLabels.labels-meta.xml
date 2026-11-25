@@ -812,6 +812,15 @@
         <value>{0}. {1} × {2}: {3}</value>
     </labels>
     <labels>
+        <fullName>LOBA_PR_AtualizarNegocio_EnsaioRecusado</fullName>
+        <language>pt_PT</language>
+        <protected>false</protected>
+        <shortDescription
+    >Review refused by the rehearsal: deal name, the org's message</shortDescription>
+        <value
+    >A organização ainda não deixa gravar isto no negócio «{0}»: {1}</value>
+    </labels>
+    <labels>
         <fullName>LOBA_PR_AtualizarNegocio_EtapaNaoExiste</fullName>
         <language>pt_PT</language>
         <protected>false</protected>
@@ -1341,6 +1350,15 @@
     >Apresentar com aprovacao pendente, com nome</shortDescription>
         <value
     >A proposta nº {0} está à espera da aprovação de {1}: só a podes apresentar depois de ser decidida.</value>
+    </labels>
+    <labels>
+        <fullName>LOBA_PR_EstadoProposta_EnsaioRecusado</fullName>
+        <language>pt_PT</language>
+        <protected>false</protected>
+        <shortDescription
+    >Review refused by the rehearsal: number, status, the org's message</shortDescription>
+        <value
+    >A organização ainda não deixa passar a proposta nº {0} a {1}: {2}</value>
     </labels>
     <labels>
         <fullName>LOBA_PR_EstadoProposta_Gravada</fullName>

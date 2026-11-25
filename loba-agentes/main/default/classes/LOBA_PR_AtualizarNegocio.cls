@@ -208,6 +208,10 @@ public with sharing class LOBA_PR_AtualizarNegocio {
       response.erro = System.Label.LOBA_PR_AtualizarNegocio_SemPedido;
       return response;
     }
+    response.erro = rehearse(deal, change?.valor, fields);
+    if (response.erro != null) {
+      return response;
+    }
     Opportunity card = LOBA_PR_AtualizarNegocioRegras.lerComExtras(deal.Id);
     response.sucesso = true;
     response.resumo = preview(deal, change, fields, lost, card);
@@ -222,6 +226,44 @@ public with sharing class LOBA_PR_AtualizarNegocio {
       payload(change?.valor, fields.values)
     );
     return response;
+  }
+
+  /**
+   * With the rehearsal on (LOBA_PR_Ensaio), the org's own refusal of this update, so the user hears it in the review
+   * and is not asked for an OK the org would refuse; null when the org takes it or the rehearsal is off.
+   */
+  private static String rehearse(
+    Opportunity deal,
+    String stage,
+    LOBA_PR_CamposEscrita.Result fields
+  ) {
+    if (!LOBA_PR_Ensaio.isOn()) {
+      return null;
+    }
+    LOBA_PR_Ensaio.Resultado result = LOBA_PR_Ensaio.run(
+      new List<SObject>{ change(deal.Id, stage, fields) },
+      new List<String>{ 'StageName' }
+    );
+    return result.refused
+      ? String.format(
+          System.Label.LOBA_PR_AtualizarNegocio_EnsaioRecusado,
+          new List<String>{ deal.Name, result.message }
+        )
+      : null;
+  }
+
+  /** The update: the stage when one was asked, and the fields the user gave. */
+  private static Opportunity change(
+    Id dealId,
+    String stage,
+    LOBA_PR_CamposEscrita.Result fields
+  ) {
+    Opportunity change = new Opportunity(Id = dealId);
+    if (stage != null) {
+      change.StageName = stage;
+    }
+    LOBA_PR_CamposEscrita.apply(change, fields.values);
+    return change;
   }
 
   /** The preview, in order: deal and client, owner, stage, fields, the org's statements, loss hint, closing, ask. */
@@ -349,12 +391,7 @@ public with sharing class LOBA_PR_AtualizarNegocio {
       response.erro = fields.errorText();
       return response;
     }
-    Opportunity change = new Opportunity(Id = deal.Id);
-    String stage = (String) carga.get(KEY_STAGE);
-    if (stage != null) {
-      change.StageName = stage;
-    }
-    LOBA_PR_CamposEscrita.apply(change, fields.values);
+    Opportunity change = change(deal.Id, (String) carga.get(KEY_STAGE), fields);
     LOBA_PR_Resultado.Foto before = LOBA_PR_Resultado.fotografar(deal.Id);
     Savepoint point = Database.setSavepoint();
     try {

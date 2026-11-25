@@ -107,9 +107,10 @@ public with sharing class LOBA_PR_AlterarPropostaPrev {
     shown.feito = true;
     shown.total = (Decimal) values.get(prefix + 'TotalPrice');
     shown.precisaAprovacao = needs != null && isYes(values.get(prefix + needs));
-    if (missing != null && values.get(prefix + missing) != null) {
-      String text = String.valueOf(values.get(prefix + missing)).trim();
-      shown.falta = text == '' ? null : text;
+    if (missing != null) {
+      shown.falta = LOBA_PR_ResultadoFoto.missingText(
+        values.get(prefix + missing)
+      );
     }
     for (LOBA_AC_CamposExtra.Extra extra : extras) {
       Object value = values.get(prefix + extra.path());

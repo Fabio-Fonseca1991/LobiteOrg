@@ -333,7 +333,8 @@ public with sharing class LOBA_PR_LinhasPedido {
     return lines;
   }
 
-  /** The entries whose code, or else whose name, equals the words; all of them when none does. */
+  // The entries whose code, or else name, equals the words; else those whose name holds the words as one phrase
+  // («Classe C 220 d» is not in «… Classe E 220 d», though each of its words is); all of them when none does.
   private static List<PricebookEntry> narrow(
     List<PricebookEntry> found,
     String words
@@ -341,15 +342,23 @@ public with sharing class LOBA_PR_LinhasPedido {
     String wanted = plain(words);
     List<PricebookEntry> byCode = new List<PricebookEntry>();
     List<PricebookEntry> byName = new List<PricebookEntry>();
+    List<PricebookEntry> byPhrase = new List<PricebookEntry>();
     for (PricebookEntry entry : found) {
+      String name = plain(entry.Product2.Name);
       if (plain(entry.Product2.ProductCode) == wanted) {
         byCode.add(entry);
       }
-      if (plain(entry.Product2.Name) == wanted) {
+      if (name == wanted) {
         byName.add(entry);
       }
+      if (wanted != '' && name.contains(wanted)) {
+        byPhrase.add(entry);
+      }
     }
-    return !byCode.isEmpty() ? byCode : (!byName.isEmpty() ? byName : found);
+    if (!byCode.isEmpty() || !byName.isEmpty()) {
+      return byCode.isEmpty() ? byName : byCode;
+    }
+    return byPhrase.isEmpty() ? found : byPhrase;
   }
 
   private static String candidateList(List<PricebookEntry> candidates) {

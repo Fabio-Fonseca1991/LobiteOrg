@@ -145,6 +145,19 @@ private class LOBA_PR_ResultadoFotoTest {
   }
 
   @IsTest
+  static void shouldReadNothingMissing_WhenTheTextIsBlankOrAPlaceholder() {
+    Assert.isNull(LOBA_PR_ResultadoFoto.missingText(null));
+    Assert.isNull(LOBA_PR_ResultadoFoto.missingText('  '));
+    Assert.isNull(LOBA_PR_ResultadoFoto.missingText('—'));
+    Assert.isNull(LOBA_PR_ResultadoFoto.missingText(' - . '));
+    Assert.areEqual(
+      'Modalidade da proposta.',
+      LOBA_PR_ResultadoFoto.missingText(' Modalidade da proposta. ')
+    );
+    Assert.areEqual('3', LOBA_PR_ResultadoFoto.missingText(3));
+  }
+
+  @IsTest
   static void shouldReadTheTextFieldAsApproval_WhenTheFieldIsNotACheckbox() {
     LOBA_AC_Config.overrides.put(
       LOBA_AC_Config.QUOTE_NEEDS_APPROVAL_FIELD,

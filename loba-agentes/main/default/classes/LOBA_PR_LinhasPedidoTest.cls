@@ -234,6 +234,33 @@ private class LOBA_PR_LinhasPedidoTest {
   }
 
   @IsTest
+  static void shouldPreferTheNameThatHoldsTheWordsAsAPhrase() {
+    PricebookEntry wanted = entry('Marca Classe C 220 d', 56000, 'K3');
+    entry('Marca Classe E 220 d', 68000, 'K5');
+
+    LOBA_PR_LinhasPedido.Linha line = lineOf(
+      '4 Classe C 220 d',
+      Test.getStandardPricebookId()
+    );
+
+    Assert.areEqual(wanted.Id, line.entrada?.Id, '' + line.erro);
+  }
+
+  @IsTest
+  static void shouldStillListCandidates_WhenThePhraseIsInSeveralNames() {
+    entry('Marca Classe C 220 d', 56000, 'K3');
+    entry('Marca Classe C 220 d Station', 58000, 'K4');
+
+    LOBA_PR_LinhasPedido.Linha line = lineOf(
+      'Classe C 220',
+      Test.getStandardPricebookId()
+    );
+
+    Assert.isFalse(line.resolvida());
+    Assert.areEqual(2, line.correspondencias);
+  }
+
+  @IsTest
   static void shouldListFiveNumberedCandidatesWhenSeveralMatch() {
     for (Integer i = 1; i <= 6; i++) {
       entry('Mercedes Vito ' + i, 30000 + i, 'V' + i);

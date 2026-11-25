@@ -49,7 +49,7 @@ Creates a proposal with its lines on a deal, at the price of the price book.
 
 - **Refused in the review, with the reason:** the deal is closed; its record type or its stage does not take proposals (`Tipos_Registo_Com_Proposta`, `Etapas_Com_Proposta`); it has no price book; it already has a proposal waiting for an approval.
 - **`etapaSugerida`:** filled when the stage is the only thing in the way. The script can then offer `LOBA_PR_AtualizarNegocio` with that stage and repeat the review afterwards.
-- **A line that fits several products, or none:** the lines come back with a question and no token.
+- **A line that fits several products, or none:** the lines come back with a question and no token. Among several, a product whose code or name equals the words wins; otherwise one whose name holds the words as one phrase («Classe C 220 d» does not also pick «Classe E 220 d», though each of its words is somewhere in both).
 - **The discount:** goes into `Campo_Desconto_Proposta` when the org names one; otherwise it becomes the discount of every line that has none of its own.
 - **The preview** shows the lines, the conditions, the total, and `Aviso_Nova_Proposta` when the deal has other live proposals.
 - **The save** never sets a status: the org's default applies. It answers with the proposal created and the read-back, including what the org says is missing (`Campo_Falta_Proposta`) and whether it needs an approval (`Campo_Precisa_Aprovacao`).
@@ -105,7 +105,7 @@ Inputs besides `modo`, `pedido`, `proposta` and `registoAberto`: `passo` («apre
 
 - The statuses written are the org's own, through the roles `Estado_Proposta_Apresentada`, `_Aceite` and `_Recusada`.
 - **Refused:** the deal is closed; the proposal is already in that status; presenting while an approval is pending or needed; answering for a proposal that was not presented.
-- Presenting is never rehearsed: in a client's org that step can start an approval, generate a document or notify people.
+- **With `Previsao_Com_Ensaio` on, the review rehearses the status change** (the update inside a savepoint, rolled back): when the org refuses it (a validation rule, a flow), the review ends with the org's message and gives no token, so the user is not asked for an OK the org would refuse. Until 2026-11-25 presenting was never rehearsed, because that step can start an approval, generate a document or notify people in a client's org. What was observed since (`propostas-escrita.md`, rows 1 and 4): a rollback discards the records, the queued jobs and the approval the update set off. What stays unknown is an email sent by the org's automation on that save: check the client's automation on Quote before switching the key on.
 - After an acceptance the read-back says what the org did (rebuilt the deal's lines, reserved assets, created an order) and `etapaSugerida` names the stage worth offering next.
 
 ## LOBA PDF da proposta (`LOBA_PR_Pdf`)
@@ -123,7 +123,7 @@ Inputs besides `modo`, `pedido`, `oportunidade` and `registoAberto`: `etapa` (th
 
 - **Refused:** the deal is closed (nothing is written on a closed deal, and it is never reopened); nothing was asked; the stage does not exist (the answer lists the stages) or the words fit several; the deal is already there and no field changes.
 - The preview shows the stage change, the fields, the org's own statements about the deal (`Campos_Extra_Oportunidade`, for example what is missing for the next step), the loss fields that did not come, and a warning when the stage closes the deal.
-- The product does not know which stage may follow which, or what a won deal needs: the org's rules answer at the save.
+- The product does not know which stage may follow which, or what a won deal needs: the org's rules answer. With `Previsao_Com_Ensaio` on they answer in the review, which rehearses the update and ends with the org's message when it is refused; with it off, at the save. The same caution applies: check the client's automation on Opportunity for email before switching the key on.
 
 ## LOBA Ativos do negócio (`LOBA_PR_AtivosNegocio`)
 

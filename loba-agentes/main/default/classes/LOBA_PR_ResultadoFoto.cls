@@ -151,11 +151,19 @@ public with sharing class LOBA_PR_ResultadoFoto {
     if (needsField != null) {
       proposal.precisaAprovacao = isYes(row.get(needsField));
     }
-    if (missingField != null && row.get(missingField) != null) {
-      String text = String.valueOf(row.get(missingField)).trim();
-      proposal.falta = text == '' ? null : text;
+    if (missingField != null) {
+      proposal.falta = missingText(row.get(missingField));
     }
     return proposal;
+  }
+
+  /**
+   * The org's «what is missing» text, or null when it says nothing: blank, or a placeholder without a letter or a
+   * digit (a formula that answers «—» once the proposal left its first statuses).
+   */
+  public static String missingText(Object value) {
+    String text = value == null ? '' : String.valueOf(value).trim();
+    return Pattern.matches('[^\\p{L}\\p{N}]*', text) ? null : text;
   }
 
   /** True for a checked box, a non-zero number or a text that is not blank or a «no». */
