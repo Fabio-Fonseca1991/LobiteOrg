@@ -2,9 +2,9 @@
 
 Newest first.
 
-## 0.3.0 (not released yet)
+## 0.3.0 (released 2026-11-26, build 0.3.0.1)
 
-Its source is on the branch and was deployed in Lobauto on 2026-11-25 (`--source-dir loba-agentes`, 445 of 445 components), over the installed 0.2.0. Checked there as the rep the same evening: the task with a client's name now prepares the task on the right deal, and the prompt-template action answers that none is registered. The package version itself is still to build, test-install, promote and install.
+Subscriber version `04tak000000xqfJAAQ`, alias `LOBA Agentes@0.3.0-1`, coverage 95 %, git tag `loba-agentes-0.3.0`. Built from the committed source, installed in a scratch org that held the same source unpackaged, then promoted and installed in Lobauto, all on 2026-11-26. Its source had been deployed in Lobauto on 2026-11-25 (`--source-dir loba-agentes`, 445 of 445 components), over the installed 0.2.0, and checked there as the rep the same evening: the task with a client's name now prepares the task on the right deal, and the prompt-template action answers that none is registered. No agent uses the prompt-template action yet.
 
 ### New
 

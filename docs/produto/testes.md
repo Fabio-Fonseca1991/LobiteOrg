@@ -67,7 +67,7 @@ How to run them so they mean something:
 
 1. Cases live in the client's repo: single turns (every route and every refusal), conversations that must not save (a «não», a thanks, a correction, another subject, a late yes), conversations that save (one per story). The first client's files are the worked example.
 2. Conversations that save run on test deals created by a script, one story at a time. Read every reply, then read the records in Salesforce: the pass mark only says which actions ran.
-3. Run in one or two streams. Several hundred conversations in an hour blocked a live agent for ten minutes.
+3. Run in one stream, one agent at a time. Several hundred conversations in an hour blocked a live agent for ten minutes in Lobite, and about 130 in an hour, in up to three streams, blocked both agents in Lobauto on 2026-11-26.
 4. A case that depends on a record's state (a proposal waiting for approval) is run only after checking that state: a scripted «sim» approves whatever the agent offers.
 5. Rebuild the test deals between rounds and clean them at the end; the cleanup script must put back what the client's automation moved (stock, orders, contracts).
 6. A draft run without `--live` simulates the actions and invents their outputs: it proves the routes and the calls, not records. Read the replies before trusting a count, and prove records on the published agent as the rep.
