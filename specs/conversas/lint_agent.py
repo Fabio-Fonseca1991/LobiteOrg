@@ -7,7 +7,7 @@ Exit code 1 when any rule finds something. The rules (docs/passo7/qm-router-desi
   R1  Action definitions with the same name in different subagents are identical.
   R2  Tool bindings with the same name in different subagents differ only on the `pendente_de` line.
   R3  In a deal subagent (one that stamps, or the target of a `confirmar_*` route) every tool bound to an action stamps
-      `pendente_turno`.
+      `pendente_turno`. A script without that variable is skipped: it gates its confirmations on other variables.
   R4  Each write tool that exists in the file has an `available when` with a comparison against `@variables.turno`.
   R5  No route description in the router quotes the rep's words («…» or "…").
   R6  A tool never chooses to save: a tool binding with a `modo` input binds it to a literal that is not "gravar", and
@@ -126,12 +126,14 @@ def lint(path):
                 findings.append("R2 binding %s differs between %s and %s beyond the %s line" % (name, seen[name][0], sub, "pendente_de"))
             seen.setdefault(name, (sub, key))
 
-    # R3: every action tool of a deal subagent stamps pendente_turno
+    # R3: every action tool of a deal subagent stamps pendente_turno. Only in a script that has that variable: the
+    # sales assistant offers its confirmar_* routes on its own turn variables (registo_turno, reagendar_turno).
+    uses_pending = "pendente_turno" in open(path, encoding="utf-8").read()
     deal = set()
     for r in routers.values():
         for name, (header, _) in r["binds"].items():
             m = re.match(r"^@utils\.transition to @subagent\.(\w+)", header)
-            if m and name.startswith("confirmar_"):
+            if m and name.startswith("confirmar_") and uses_pending:
                 deal.add(m.group(1))
     for sub, b in subagents.items():
         if any(STAMP_TURN in " ".join(body) for _, body in b["binds"].values()):
