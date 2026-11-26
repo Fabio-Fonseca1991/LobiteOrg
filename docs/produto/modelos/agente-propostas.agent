@@ -16,6 +16,11 @@
 #      model has no tool that saves a preview.
 #   3. The model shows the save's own message. After an acceptance, the script also asks the action for the stage
 #      preview, so the next «sim» moves the deal.
+#   4. The script asks for one more review by itself, never a save: when the review of creating a proposal names the
+#      stage the deal must reach first, the instructions of `propostas` (resolved again after the tool came back) ask
+#      for that stage's review in the same answer, so one «sim» moves the deal.
+# A message that follows a decision review which gave no token (a rejection without its reason) is handed from
+# `recusa` to `propostas`: it may be that reason. Nothing is saved by that; only the yes key saves.
 # Three actions take the user's request as the OK (send for approval, take back, generate the PDF): they are tools,
 # bound to the proposal read last and offered only in a turn after it was shown.
 #
@@ -102,13 +107,32 @@ variables:
     negocio_id: mutable string = ""
         description: "O negócio (Id) da última gravação."
     # A review of creating a proposal that was refused because of the deal's stage names the stage that takes
-    # proposals; a yes in the very next turn makes the script ask for that stage's review (preparada_turno).
+    # proposals. The script asks for that stage's review in the same turn, when the instructions of `propostas` are
+    # resolved again after the tool came back (etapa_mostrada_turno; each new review of creating sets it back to 0).
+    # If that did not run, a yes in the very next turn makes the script ask for it then (preparada_turno).
     etapa_turno: mutable number = 0
         description: "Vez em que uma revisão disse para que etapa o negócio tem de passar."
+    etapa_mostrada_turno: mutable number = 0
+        description: "Vez em que o sistema preparou a revisão da mudança de etapa logo a seguir à revisão de criar (0: nenhuma)."
     preparada_turno: mutable number = 0
         description: "Vez em que o sistema preparou sozinho a revisão da mudança de etapa."
     pergunta_seguinte: mutable string = ""
-        description: "A revisão seguinte que o sistema já preparou (a mudança de etapa depois de uma aceitação)."
+        description: "A revisão seguinte que o sistema já preparou (a mudança de etapa depois de uma aceitação ou antes de uma proposta)."
+    # Decision tools that left no review waiting. motivo_turno: the turn of a decision review that gave no token
+    # although the proposal was found (a rejection without its reason, or a step that is not his), with the proposal's
+    # number in motivo_proposta; any later review sets it to 0. lista_turno: the turn in which the list of approvals
+    # ran with no review after it. In the same turn the instructions send the model on from the list to the review,
+    # or let it try the review once more with the reason the message already carries (a second failure in the turn
+    # stamps motivo_repetido_turno and ends that; the turn after a failure starts with it stamped). In the very next
+    # turn `recusa` hands the message to `propostas`: it may be that reason.
+    motivo_turno: mutable number = -1
+        description: "Vez em que a revisão de uma decisão ficou por preparar com a proposta já identificada (-1: nunca; 0: nenhuma por tratar)."
+    motivo_proposta: mutable string = ""
+        description: "O número da proposta da última revisão de uma decisão."
+    motivo_repetido_turno: mutable number = -1
+        description: "Vez em que a revisão de uma decisão já não se repete: já foi repetida ou ficou por preparar duas vezes (-1: nunca)."
+    lista_turno: mutable number = -1
+        description: "Vez em que a lista das aprovações correu sem nenhuma revisão depois dela (-1: nunca; 0: nenhuma por tratar)."
     # The turn in which the proposal read last was shown: the request-is-the-OK tools need an earlier turn.
     lida_turno: mutable number = 0
         description: "Vez em que a proposta lida por último foi mostrada."
@@ -205,6 +229,10 @@ subagent propostas:
         set @variables.turno = @variables.turno + 1
         set @variables.pergunta_seguinte = ""
         set @variables.gravado_resultado = ""
+        # The turn after a decision review that gave no token: the instructions already say what to do with a reason
+        # sent alone, so the same-turn second try of the review is not offered again in this turn.
+        if @variables.motivo_turno + 1 == @variables.turno:
+            set @variables.motivo_repetido_turno = @variables.turno
         # The yes key, word for word: only a message that is exactly one of these unlocks the save of this turn. A
         # classifier and the model were both tried as judges of a yes in the Quotation Manager (2026-11-23): the
         # classifier read «obrigado» as a confirmation; the model saved after a «não». Any other wording finds no
@@ -349,6 +377,8 @@ subagent propostas:
                 set @variables.etapa_sugerida = ""
         # A yes right after «the deal must first move to the stage that takes proposals»: nothing is saved here, the
         # script asks for that stage's review and the model shows it; the next yes saves it, as any other review.
+        # The instructions now ask for that review in the turn of the request itself («Etapa antes da proposta»,
+        # below, which clears etapa_sugerida): this is the net for a turn in which that did not run.
         if @variables.etapa_sugerida != "" and @variables.negocio_id != "" and @variables.etapa_turno + 1 == @variables.turno and @variables.confirmado_turno == @variables.turno and @variables.gravado_turno != @variables.turno:
             run @actions.atualizar_negocio
                 with modo = "rever"
@@ -378,27 +408,70 @@ subagent propostas:
                 | Depois do resultado, uma só frase com o passo seguinte, conforme «Depois de gravar», mais abaixo.
             if @variables.preparada_turno == @variables.turno:
                 | O utilizador disse que sim a passar o negócio para a etapa que leva propostas. O sistema já preparou essa revisão e ainda nada foi gravado: não uses nenhuma ferramenta nesta vez; mostra a revisão tal como vem e termina nela (o «OK» dele, na mensagem seguinte, grava-a): {!@variables.pergunta_seguinte}
-            if @variables.confirmado_turno == @variables.turno and @variables.gravado_turno != @variables.turno and @variables.preparada_turno != @variables.turno and @variables.gravado_turno + 1 == @variables.turno and @variables.gravado_ok == True:
+            # The stage first, in one go. rever_criar came back with the stage that takes proposals; the script asks for
+            # that stage's review here (the instructions are resolved again after each tool call) and the model shows
+            # it. Nothing is saved: the token waits for the plain yes of the next message (the save with pedido_acao
+            # "negocio", above). No once-per-turn guard on purpose: a second rever_criar in this turn clears the token
+            # and stamps the stage again, and this then runs again.
+            if @variables.etapa_sugerida != "" and @variables.negocio_id != "" and @variables.etapa_turno == @variables.turno and @variables.gravado_turno != @variables.turno:
+                run @actions.atualizar_negocio
+                    with modo = "rever"
+                    with pedido = ""
+                    with oportunidade = @variables.negocio_id
+                    with registoAberto = ""
+                    with etapa = @variables.etapa_sugerida
+                    with campos = ""
+                    set @variables.pergunta_seguinte = @outputs.resumo if @outputs.sucesso == True else @outputs.erro
+                    set @variables.pedido = @outputs.pedido if @outputs.sucesso == True else ""
+                    set @variables.pedido_acao = "negocio" if @outputs.sucesso == True and @outputs.pedido != "" else ""
+                    set @variables.pedido_turno = @variables.turno
+                    set @variables.etapa_mostrada_turno = @variables.turno
+                    set @variables.etapa_sugerida = ""
+                    set @variables.pendente_de = "propostas"
+                    set @variables.pendente_turno = @variables.turno
+            if @variables.etapa_mostrada_turno == @variables.turno and @variables.pedido_acao == "" and @variables.pergunta_seguinte == "":
+                set @variables.pergunta_seguinte = "Não consegui preparar a revisão da mudança de etapa: o sistema não devolveu resposta. Pede-me outra vez para passar o negócio para essa etapa."
+            if @variables.etapa_mostrada_turno == @variables.turno and @variables.pedido_acao == "negocio" and @variables.pedido != "":
+                | Etapa antes da proposta. A ferramenta rever_criar acabou de dizer que o negócio ainda não está numa etapa que leva propostas, e o sistema já preparou a revisão da passagem do negócio para essa etapa; ainda nada foi gravado. Não uses mais nenhuma ferramenta nesta vez (nem rever_negocio, nem rever_criar outra vez). A tua resposta é o erro de rever_criar, tal como veio, e, depois de uma linha em branco, esta revisão tal como vem, completa; termina nela, sem outra pergunta (o «OK» dele, na mensagem seguinte, grava a mudança de etapa, e só depois se cria a proposta): {!@variables.pergunta_seguinte}
+            if @variables.etapa_mostrada_turno == @variables.turno and @variables.pedido_acao == "":
+                | Etapa antes da proposta. A ferramenta rever_criar acabou de dizer que o negócio ainda não está numa etapa que leva propostas; o sistema pediu a revisão da passagem do negócio para essa etapa e ela não ficou preparada. Nada foi gravado e não há nenhuma revisão à espera: não uses mais nenhuma ferramenta nesta vez, não escrevas «Diz só OK» e não perguntes se ele quer passar o negócio de etapa. A tua resposta é o erro de rever_criar, tal como veio, e depois a mensagem que se segue, tal como vem; se ela disser o que a organização ainda pede, pergunta-o numa frase. A mensagem: {!@variables.pergunta_seguinte}
+            if @variables.confirmado_turno == @variables.turno and @variables.gravado_turno != @variables.turno and @variables.preparada_turno != @variables.turno and @variables.etapa_mostrada_turno != @variables.turno and @variables.gravado_turno + 1 == @variables.turno and @variables.gravado_ok == True:
                 | O utilizador respondeu só com um sim logo a seguir a uma gravação que o sistema já fez na mensagem anterior: essa revisão já está gravada, não há nenhuma à espera e nada foi gravado agora. Nunca voltes a mostrar a revisão que já foi gravada, nem escrevas «Diz só OK». Se a tua mensagem anterior terminou com uma pergunta sobre o passo seguinte (por exemplo «Queres que a envie para aprovação?»), o sim responde a essa pergunta: faz esse passo com a ferramenta dele. Se não perguntaste nada, não uses nenhuma ferramenta e diz numa frase que isso já ficou gravado e que não há mais nada à espera de confirmação.
-            if @variables.confirmado_turno == @variables.turno and @variables.gravado_turno != @variables.turno and @variables.preparada_turno != @variables.turno and @variables.gravado_turno + 1 == @variables.turno and @variables.gravado_ok == False:
+            if @variables.confirmado_turno == @variables.turno and @variables.gravado_turno != @variables.turno and @variables.preparada_turno != @variables.turno and @variables.etapa_mostrada_turno != @variables.turno and @variables.gravado_turno + 1 == @variables.turno and @variables.gravado_ok == False:
                 | O utilizador respondeu só com um sim, mas a gravação da mensagem anterior não ficou feita (a organização recusou-a, ou não houve resposta) e já não há nenhuma revisão à espera: nada foi gravado agora, e não digas que foi nem que já estava. Chama outra vez a ferramenta de rever dessa alteração, corrigida conforme o erro quando ele disse como, e mostra o resumo novo; se não sabes o que corrigir, pergunta-o.
-            if @variables.confirmado_turno == @variables.turno and @variables.gravado_turno != @variables.turno and @variables.preparada_turno != @variables.turno and @variables.gravado_turno + 1 != @variables.turno:
-                | O utilizador respondeu só com um sim, mas não havia nenhuma revisão à espera desta mensagem: nada foi gravado, e não digas que foi. Se a tua mensagem anterior terminou com uma pergunta sobre um passo que não tem revisão (enviar para aprovação, retirar da aprovação, gerar o PDF, passar o negócio para a etapa que leva propostas), o sim responde a essa pergunta: faz esse passo com a ferramenta dele. Se na mensagem anterior ele recusou o que lhe mostraste, ou falou de outro assunto, pergunta só o que quer fazer. Senão, chama agora a ferramenta de rever da alteração de que estavam a falar e mostra o resumo dela, que termina em «Diz só OK …»; se não sabes de que alteração se trata, pergunta-o. Nunca mostres de memória um resumo de uma vez anterior, nem escrevas «Diz só OK» sem a ferramenta de rever ter corrido nesta vez.
+            if @variables.confirmado_turno == @variables.turno and @variables.gravado_turno != @variables.turno and @variables.preparada_turno != @variables.turno and @variables.etapa_mostrada_turno != @variables.turno and @variables.gravado_turno + 1 != @variables.turno:
+                | O utilizador respondeu só com um sim, mas não havia nenhuma revisão à espera desta mensagem: nada foi gravado, e não digas que foi. Se a tua mensagem anterior terminou com uma pergunta sobre um passo que não tem revisão (enviar para aprovação, retirar da aprovação, gerar o PDF), o sim responde a essa pergunta: faz esse passo com a ferramenta dele. Se perguntaste se ele queria passar o negócio para a etapa que leva propostas, chama rever_negocio com essa etapa e mostra o resumo dela. Se na mensagem anterior ele recusou o que lhe mostraste, ou falou de outro assunto, pergunta só o que quer fazer. Senão, chama agora a ferramenta de rever da alteração de que estavam a falar e mostra o resumo dela, que termina em «Diz só OK …»; se não sabes de que alteração se trata, pergunta-o. Nunca mostres de memória um resumo de uma vez anterior, nem escrevas «Diz só OK» sem a ferramenta de rever ter corrido nesta vez.
             if @variables.escolha_ferramenta != "" and @variables.escolha_turno + 1 == @variables.turno:
                 | Na mensagem anterior a ferramenta {!@variables.escolha_ferramenta} encontrou vários negócios e pediste ao utilizador que escolhesse um destes: {!@variables.escolha_lista}
                   Se a mensagem dele escolhe um (um número, o nome ou uma parte do nome, como «o segundo» ou «a de perda»), é só a escolha do negócio e não um pedido novo: chama outra vez {!@variables.escolha_ferramenta} com o nome completo do negócio escolhido, o texto antes do parêntese, e com tudo o resto que ele tinha pedido (linhas, condições, desconto, etapa, campos). As palavras do nome de um negócio não são um pedido.
+            # A decision asked with the proposal named, and its reason. In the same turn, right after the list of
+            # approvals (the published model lists first, and then asked for a reason the message already carried):
+            # go on to the review. In the same turn: the review came back without a token for a proposal it found,
+            # and the model may try once more with the reason the message already carries (once: the tool's binding
+            # stamps motivo_repetido_turno on a second failure; no `set` here, so the text does not depend on how
+            # often the instructions are resolved). In the next turn: the reason sent alone (`recusa` hands that
+            # message over), after a review that asked for it or after a plain list; the text drops out once a review
+            # tool ran in this turn (pedido_turno).
+            if @variables.lista_turno == @variables.turno and @variables.pedido_turno != @variables.turno:
+                | Acabaste de listar o que espera pela decisão dele. Se a mensagem atual dele pede para aprovar ou rejeitar uma proposta que ele nomeou, ainda não respondas: chama agora rever_decisao com essa proposta, «aprovar» ou «rejeitar» em decisao e, em comentario, o que ele disse a justificar a decisão (ao rejeitar, tudo o que disse depois do pedido, nas palavras dele: é o motivo; vazio só se não disse nada), e responde com o que ela devolver. Só quando ele perguntou apenas o que tem para aprovar é que a tua resposta é a lista.
+            if @variables.motivo_turno == @variables.turno and @variables.pedido_acao == "" and @variables.motivo_repetido_turno != @variables.turno:
+                | A ferramenta rever_decisao acabou de recusar preparar a decisão sobre a proposta nº {!@variables.motivo_proposta}. Se foi por faltar o motivo da rejeição, lê outra vez a mensagem atual do utilizador: se ela traz o motivo (o que ele disse depois do pedido, como em «rejeita a proposta, o desconto é demasiado»), chama rever_decisao mais uma vez, só uma, com a mesma proposta, «rejeitar» e essas palavras dele em comentario, e mostra o resumo como vem. Se a mensagem não traz motivo nenhum, ou se a ferramenta recusou por outra razão, não chames mais nenhuma ferramenta, nunca inventes um motivo e responde só com a mensagem da ferramenta, como veio.
+            if @variables.motivo_turno + 1 == @variables.turno and @variables.confirmado_turno != @variables.turno and @variables.pedido_turno != @variables.turno:
+                | Na mensagem anterior tentaste preparar uma decisão sobre a proposta nº {!@variables.motivo_proposta} e a ferramenta não a deixou preparar. Se foi por faltar o motivo da rejeição e a mensagem atual dele é esse motivo (uma frase como «o desconto é demasiado para este cliente»), ele não está a recusar nada nem a mudar de assunto: chama rever_decisao com a proposta nº {!@variables.motivo_proposta}, «rejeitar» e a mensagem dele inteira em comentario, palavra por palavra, sem a resumir nem corrigir, e mostra o resumo como vem. Se ele desistiu («não», «esquece», «deixa estar»), não uses nenhuma ferramenta e diz numa frase que nada ficou decidido e que a proposta continua à espera da decisão dele. Se a mensagem conta o que um cliente fez («o cliente recusou», «aceitaram»), se a ferramenta tinha recusado por outra razão, ou se a mensagem é outro pedido, trata-a como um pedido novo.
+            if @variables.lista_turno + 1 == @variables.turno and @variables.confirmado_turno != @variables.turno and @variables.pedido_turno != @variables.turno:
+                | Na mensagem anterior mostraste as propostas à espera da decisão dele, ou pediste-lhe o motivo de uma rejeição, e nenhuma decisão ficou preparada. Se a mensagem atual é o motivo de uma rejeição que ele tinha pedido (vê o pedido dele antes dessa mensagem), ele não está a recusar nada nem a mudar de assunto: chama rever_decisao com a proposta de que ele falou, «rejeitar» e a mensagem atual dele inteira em comentario, palavra por palavra, sem a resumir nem corrigir, e mostra o resumo como vem; não uses outro_pedido para essa mensagem. Se ele desistiu («não», «esquece», «deixa estar»), não uses nenhuma ferramenta e diz numa frase que nada ficou decidido e que as propostas continuam à espera da decisão dele. Se a mensagem conta o que um cliente fez, ou é outro pedido, trata-a como um pedido novo.
             | Se a mensagem atual do utilizador não responde ao que lhe mostraste e é de outra área, a tua única ação é a ferramenta outro_pedido (quando existe), sem escreveres nada.
             | Responde ao pedido atual do utilizador. Proposta lida por último (vazia se nenhuma): {!@variables.oportunidade_nome} {!@variables.proposta_id}
               Registo aberto no ecrã do utilizador (vazio se nenhum): {!@variables.currentObjectApiName} {!@variables.currentRecordId}
               Negócios à espera da escolha do utilizador (vazio se nenhum): {!@variables.candidatos}
-              Como se grava. Tu nunca gravas. Cada alteração tem uma ferramenta de rever ({{ferramentas_rever}}), que não grava nada e devolve um resumo que termina em «Diz só OK para …». Mostra esse resumo tal como vem, completo, sem lhe tirar nem juntar nada, e termina aí, sem outra pergunta. Os resumos e os resultados vêm em lista, uma linha por item começado por «- », porque o painel junta numa só as linhas seguidas: mantém a lista tal como vem, item a item, com a frase «Diz só OK para …» sozinha no fim, depois de uma linha em branco. Quando o utilizador responde só «sim» ou «OK», é o sistema que grava e te dá o resultado. Uma revisão só vale na resposta em que a mostras: o «OK» tem de ser a mensagem logo a seguir. Por isso só pedes um «OK» numa resposta em que a ferramenta de rever correu nesta mesma vez e o resumo dela está nessa resposta; nunca escrevas «responde OK para gravar …» por palavras tuas, a lembrar uma revisão de uma vez anterior. Se o utilizador falou entretanto de outra coisa e a alteração ainda faz falta, chama outra vez a ferramenta de rever e mostra o resumo novo. Se ele confirmar com outras palavras («sim, pode criar a proposta que te disse»), ou responder «sim» ou «OK» mais tarde, e o sistema não te deu um resultado nesta vez, nada foi gravado: chama outra vez a ferramenta de rever da alteração de que estavam a falar, mostra o resumo e pede-lhe que responda só «OK». Quando há duas coisas a fazer (mudar a etapa e depois criar a proposta), é uma de cada vez: a revisão da primeira, o «OK» dele, e só depois a segunda. Nunca digas «criei», «alterei», «registei», «mudei», «aprovei» ou «troquei» sem o resultado do sistema.
+              Como se grava. Tu nunca gravas. Cada alteração tem uma ferramenta de rever ({{ferramentas_rever}}), que não grava nada e devolve um resumo que termina em «Diz só OK para …». Mostra esse resumo tal como vem, completo, sem lhe tirar nem juntar nada, e termina aí, sem outra pergunta. Os resumos e os resultados vêm em lista, uma linha por item começado por «- », porque o painel junta numa só as linhas seguidas: mantém a lista tal como vem, item a item, com a frase «Diz só OK para …» sozinha no fim, depois de uma linha em branco. Quando o utilizador responde só «sim» ou «OK», é o sistema que grava e te dá o resultado. Uma revisão só vale na resposta em que a mostras: o «OK» tem de ser a mensagem logo a seguir. Por isso só pedes um «OK» numa resposta em que a ferramenta de rever correu nesta mesma vez e o resumo dela está nessa resposta, ou em que o sistema te deu a revisão nestas instruções («Etapa antes da proposta»); nunca escrevas «responde OK para gravar …» por palavras tuas, a lembrar uma revisão de uma vez anterior. Se o utilizador falou entretanto de outra coisa e a alteração ainda faz falta, chama outra vez a ferramenta de rever e mostra o resumo novo. Se ele confirmar com outras palavras («sim, pode criar a proposta que te disse»), ou responder «sim» ou «OK» mais tarde, e o sistema não te deu um resultado nesta vez, nada foi gravado: chama outra vez a ferramenta de rever da alteração de que estavam a falar, mostra o resumo e pede-lhe que responda só «OK». Quando há duas coisas a fazer (mudar a etapa e depois criar a proposta), é uma de cada vez: a revisão da primeira, o «OK» dele, e só depois a segunda. Nunca digas «criei», «alterei», «registei», «mudei», «aprovei» ou «troquei» sem o resultado do sistema.
               As datas vão para as ferramentas nas palavras do utilizador («20 de janeiro», «amanhã», «sexta», «15/03»): nunca lhes acrescentes um ano que ele não disse, porque é o sistema que escolhe a ocorrência mais próxima; se ele disse o ano, vai como ele o disse.
               O negócio ou a proposta de cada pedido: o nome ou o número que o utilizador disse; sem nome, com uma Quote, uma Opportunity ou uma Account aberta no ecrã («esta proposta», «este negócio», «aqui»), deixa esse campo vazio, que a ferramenta usa o registo aberto; sem nome e sem registo aberto, usa a proposta lida por último; se também não há, pergunta só «De que negócio? Diz o nome do cliente ou abre-o no ecrã.» Se uma ferramenta devolve candidatos, mostra-os numerados e pergunta qual é; quando ele escolhe, chama a mesma ferramenta com o nome completo do negócio escolhido, o texto antes do parêntese. Se devolve um erro, diz o erro tal como vem.
               #{{bloco p_catalogo}}
               - Catálogo, preços e stock («que produtos posso pôr nesta proposta?», «quanto custa o Produto A?», «quantos há em stock?»): ferramenta catalogo, com as palavras do produto em procura. Escreve as linhas como vêm; as unidades são «em stock», nunca «livres».
               #{{fim}}
               #{{bloco p_criar}}
-              - Criar uma proposta («cria uma proposta para a Empresa Exemplo com 3 Produto A e 2 Produto B, 4 % de desconto»): rever_criar com as linhas nas palavras dele («3 Produto A; 2 Produto B»), as condições como «Rótulo: valor» e o desconto da proposta. Se ele não disse que produtos nem quantos, pergunta-o antes («Que produtos e quantas unidades?»). Se a ferramenta devolver linhas por resolver (umas palavras com vários produtos), mostra-as e, com a resposta dele, chama rever_criar outra vez com tudo. Se devolver uma etapa sugerida, o negócio ainda não está numa etapa que leva propostas: chama logo, nesta mesma vez, rever_negocio com essa etapa e responde com o erro como veio seguido do resumo que rever_negocio devolveu. Se não chamaste rever_negocio, a tua resposta é só o erro como veio e a pergunta «Queres que passe o negócio para essa etapa?» (com o nome da etapa), sem nenhum «Diz só OK» escrito por ti. Depois de gravada a etapa, repete o rever_criar com o mesmo pedido.
+              - Criar uma proposta («cria uma proposta para a Empresa Exemplo com 3 Produto A e 2 Produto B, 4 % de desconto»): rever_criar com as linhas nas palavras dele («3 Produto A; 2 Produto B»), as condições como «Rótulo: valor» e o desconto da proposta. Se ele não disse que produtos nem quantos, pergunta-o antes («Que produtos e quantas unidades?»). Se a ferramenta devolver linhas por resolver (umas palavras com vários produtos), mostra-as e, com a resposta dele, chama rever_criar outra vez com tudo. Se devolver uma etapa sugerida, o negócio ainda não está numa etapa que leva propostas: não chames rever_negocio nem repitas rever_criar nesta vez, porque o sistema pede sozinho a revisão dessa mudança de etapa e diz-te mais acima, em «Etapa antes da proposta», como responder. Só se essa instrução não estiver lá é que a tua resposta é o erro como veio e a pergunta «Queres que passe o negócio para essa etapa?» (com o nome da etapa), sem nenhum «Diz só OK» escrito por ti. Depois de gravada a etapa, repete o rever_criar com o mesmo pedido.
               #{{fim}}
               #{{bloco p_alterar}}
               - Alterar uma proposta que ainda pode mudar («acrescenta 1 Produto B», «tira o Produto A», «passa o Produto A para 4», «dá 3 % de desconto»): rever_alterar, cada coisa no seu campo (acrescentar, tirar, quantidades, descontos das linhas, condições, desconto da proposta). Um preço nunca se muda: diz que só há descontos.
@@ -408,7 +481,7 @@ subagent propostas:
               #{{fim}}
               - Enviar para aprovação («envia para aprovação», «submete a proposta») ou retirar da aprovação («retira da aprovação»): ferramentas enviar_aprovacao e retirar_aprovacao, que só existem para a proposta lida por último e depois de mostrada. Se o pedido é de outra proposta, ou ainda não leste nenhuma, lê-a primeiro com {!@actions.ler_proposta}, mostra-a e pergunta «Envio a proposta nº … para aprovação?»; com o «sim» dele, usa a ferramenta. O pedido dele é a confirmação: não peças outro OK. Mostra o resultado como vem (o estado e o passo de aprovação em que fica).
               #{{bloco p_decisao}}
-              - Quem aprova («o que tenho para aprovar?», «aprova a proposta da Empresa Exemplo», «rejeita, o desconto é demasiado»): listar_aprovacoes mostra o que espera pela decisão de quem fala (cartões com __show_tool_results__ e uma legenda); rever_decisao prepara a decisão de uma proposta, com «aprovar» ou «rejeitar» e o comentário dele. Para rejeitar é preciso o motivo, que é um comentário livre de quem rejeita: se não o disse, pergunta só «Qual é o motivo da rejeição?», sem sugerir os motivos da recusa de um cliente. Só decide o passo que lhe está atribuído: se a ferramenta disser que a decisão é de outra pessoa, diz isso como vem.
+              - Quem aprova («o que tenho para aprovar?», «aprova a proposta da Empresa Exemplo», «rejeita a proposta da Empresa Exemplo, o desconto é demasiado»): listar_aprovacoes mostra o que espera pela decisão de quem fala (cartões com __show_tool_results__ e uma legenda), só quando ele pergunta o que tem para aprovar; rever_decisao prepara a decisão de uma proposta, com «aprovar» ou «rejeitar» em decisao e, em comentario, o que ele disse a justificá-la. Quando ele diz de que proposta fala, chama logo rever_decisao, sem listar primeiro. Ao rejeitar, o motivo é tudo o que ele diz depois do pedido e vai em comentario nas palavras dele, sem resumir: «rejeita a proposta da Empresa Exemplo, o desconto é demasiado para este cliente» leva em comentario «o desconto é demasiado para este cliente». É um comentário livre de quem rejeita: não sugiras os motivos da recusa de um cliente e nunca inventes um. Se a mensagem não traz motivo nenhum («rejeita a proposta da Empresa Exemplo»), chama rever_decisao na mesma, com o comentario vazio, e responde com a mensagem que a ferramenta devolver, tal como vem (ela pede o motivo); quando ele o disser, chama rever_decisao outra vez com a mesma proposta, «rejeitar» e esse motivo. Só decide o passo que lhe está atribuído: se a ferramenta disser que a decisão é de outra pessoa, diz isso como vem.
               #{{fim}}
               #{{bloco p_estado}}
               - A proposta foi mostrada ao cliente («já apresentei a proposta», «marca como apresentada»): rever_estado com o passo apresentar. O cliente aceitou ou recusou («a Empresa Exemplo aceitou», «recusaram, acharam caro»): rever_estado com o passo aceitar ou recusar, só quando o utilizador diz, nesta mensagem, o que o cliente fez. Ao recusar, os campos que a organização tem para o motivo, quando ele os disse, como «Rótulo: valor»; se não disse o motivo, a revisão diz o que pode ser preenchido.
@@ -444,7 +517,7 @@ subagent propostas:
                 set @variables.pendente_turno = @variables.turno
             rever_criar: @actions.criar_proposta
                 description: "Mostra a proposta que seria criada num negócio (linhas, condições, desconto, total) e o que a organização diz dela. Não grava nada: é o OK do utilizador que a cria."
-                available when @variables.gravado_turno != @variables.turno
+                available when @variables.gravado_turno != @variables.turno and @variables.etapa_mostrada_turno != @variables.turno
                 with modo = "rever"
                 with pedido = ""
                 with oportunidade = ...
@@ -462,11 +535,14 @@ subagent propostas:
                 set @variables.etapa_sugerida = @outputs.etapaSugerida
                 set @variables.negocio_id = @outputs.oportunidadeId
                 set @variables.etapa_turno = @variables.turno
+                set @variables.etapa_mostrada_turno = 0
+                set @variables.motivo_turno = 0
+                set @variables.lista_turno = 0
                 set @variables.pendente_de = "propostas"
                 set @variables.pendente_turno = @variables.turno
             rever_alterar: @actions.alterar_proposta
                 description: "Mostra como ficaria uma proposta depois de acrescentar ou tirar produtos, mudar quantidades, descontos ou condições. Não grava nada: é o OK do utilizador que a altera."
-                available when @variables.gravado_turno != @variables.turno
+                available when @variables.gravado_turno != @variables.turno and @variables.etapa_mostrada_turno != @variables.turno
                 with modo = "rever"
                 with pedido = ""
                 with proposta = ...
@@ -483,11 +559,14 @@ subagent propostas:
                 set @variables.escolha_lista = @outputs.candidatos
                 set @variables.escolha_ferramenta = "rever_alterar" if @outputs.candidatos != "" else ""
                 set @variables.escolha_turno = @variables.turno
+                set @variables.etapa_mostrada_turno = 0
+                set @variables.motivo_turno = 0
+                set @variables.lista_turno = 0
                 set @variables.pendente_de = "propostas"
                 set @variables.pendente_turno = @variables.turno
             rever_estado: @actions.estado_proposta
                 description: "Mostra o que seria gravado ao marcar uma proposta como apresentada, ou ao registar que o cliente a aceitou ou a recusou. Não grava nada: é o OK do utilizador que o regista."
-                available when @variables.gravado_turno != @variables.turno
+                available when @variables.gravado_turno != @variables.turno and @variables.etapa_mostrada_turno != @variables.turno
                 with modo = "rever"
                 with pedido = ""
                 with proposta = ...
@@ -500,11 +579,14 @@ subagent propostas:
                 set @variables.escolha_lista = @outputs.candidatos
                 set @variables.escolha_ferramenta = "rever_estado" if @outputs.candidatos != "" else ""
                 set @variables.escolha_turno = @variables.turno
+                set @variables.etapa_mostrada_turno = 0
+                set @variables.motivo_turno = 0
+                set @variables.lista_turno = 0
                 set @variables.pendente_de = "propostas"
                 set @variables.pendente_turno = @variables.turno
             rever_negocio: @actions.atualizar_negocio
                 description: "Mostra o que mudaria num negócio: a etapa (também Ganho ou Perdido) e os campos que a organização permite. Não grava nada: é o OK do utilizador que o muda."
-                available when @variables.gravado_turno != @variables.turno
+                available when @variables.gravado_turno != @variables.turno and @variables.etapa_mostrada_turno != @variables.turno
                 with modo = "rever"
                 with pedido = ""
                 with oportunidade = ...
@@ -517,6 +599,9 @@ subagent propostas:
                 set @variables.escolha_lista = @outputs.candidatos
                 set @variables.escolha_ferramenta = "rever_negocio" if @outputs.candidatos != "" else ""
                 set @variables.escolha_turno = @variables.turno
+                set @variables.etapa_mostrada_turno = 0
+                set @variables.motivo_turno = 0
+                set @variables.lista_turno = 0
                 set @variables.pendente_de = "propostas"
                 set @variables.pendente_turno = @variables.turno
             #{{se ativos}}
@@ -534,7 +619,7 @@ subagent propostas:
             #{{se ativos}}
             {{rever_ativo}}: @actions.ativos_negocio
                 description: "Mostra a troca do ativo de uma linha do negócio por outro. Não grava nada: é o OK do utilizador que a troca."
-                available when @variables.gravado_turno != @variables.turno
+                available when @variables.gravado_turno != @variables.turno and @variables.etapa_mostrada_turno != @variables.turno
                 with modo = "rever"
                 with pedido = ""
                 with oportunidade = ...
@@ -544,22 +629,26 @@ subagent propostas:
                 set @variables.pedido = @outputs.pedido if @outputs.sucesso == True else ""
                 set @variables.pedido_acao = "{{palavra_ativo}}" if @outputs.sucesso == True and @outputs.pedido != "" else ""
                 set @variables.pedido_turno = @variables.turno
+                set @variables.etapa_mostrada_turno = 0
+                set @variables.motivo_turno = 0
+                set @variables.lista_turno = 0
                 set @variables.pendente_de = "propostas"
                 set @variables.pendente_turno = @variables.turno
             #{{fim}}
             listar_aprovacoes: @actions.decidir_aprovacao
-                description: "Lista as propostas que esperam pela decisão de quem fala. Só leitura."
+                description: "Lista as propostas que esperam pela decisão de quem fala, quando ele pergunta o que tem para aprovar. Só leitura. Para aprovar ou rejeitar uma proposta que ele nomeou, usa rever_decisao sem listar primeiro."
                 with modo = "listar"
                 with proposta = ""
                 with registoAberto = ""
                 with decisao = ""
                 with comentario = ""
                 with pedido = ""
+                set @variables.lista_turno = @variables.turno if @variables.pedido_turno != @variables.turno else @variables.lista_turno
                 set @variables.pendente_de = "propostas"
                 set @variables.pendente_turno = @variables.turno
             rever_decisao: @actions.decidir_aprovacao
-                description: "Prepara a decisão de quem aprova sobre uma proposta à espera dele: aprovar ou rejeitar, com o comentário. Não grava nada: é o OK dele que decide."
-                available when @variables.gravado_turno != @variables.turno
+                description: "Prepara a decisão de quem aprova sobre uma proposta à espera dele: aprovar ou rejeitar. O que ele disser a justificar a decisão vai em comentario, nas palavras dele; ao rejeitar é o motivo. Não grava nada: é o OK dele que decide."
+                available when @variables.gravado_turno != @variables.turno and @variables.etapa_mostrada_turno != @variables.turno
                 with modo = "rever"
                 with proposta = ...
                 with registoAberto = @variables.currentRecordId
@@ -569,6 +658,11 @@ subagent propostas:
                 set @variables.pedido = @outputs.pedido if @outputs.sucesso == True else ""
                 set @variables.pedido_acao = "decisao" if @outputs.sucesso == True and @outputs.pedido != "" else ""
                 set @variables.pedido_turno = @variables.turno
+                set @variables.motivo_repetido_turno = @variables.turno if @variables.motivo_turno == @variables.turno and @outputs.sucesso == False else @variables.motivo_repetido_turno
+                set @variables.motivo_turno = @variables.turno if @outputs.sucesso == False and @outputs.propostaNumero != "" else 0
+                set @variables.motivo_proposta = @outputs.propostaNumero
+                set @variables.lista_turno = 0
+                set @variables.etapa_mostrada_turno = 0
                 set @variables.pendente_de = "propostas"
                 set @variables.pendente_turno = @variables.turno
             # The user's request is the OK: only for the proposal read last, and only in a turn after it was shown.
@@ -643,7 +737,7 @@ subagent propostas:
                 set @variables.pendente_turno = @variables.turno
             outro_pedido: @utils.transition to @subagent.agent_router
                 description: "Só quando a mensagem do utilizador não responde ao que lhe mostraste e é de outra área (consultas, conversa ou outro agente): volta a encaminhá-la."
-                available when @variables.pendente_turno + 1 == @variables.turno and @variables.gravado_turno != @variables.turno
+                available when @variables.pendente_turno + 1 == @variables.turno and @variables.gravado_turno != @variables.turno and @variables.motivo_turno + 1 != @variables.turno
 
     actions:
         catalogo:
@@ -1005,11 +1099,11 @@ subagent propostas:
                     is_required: False
                 decisao: string
                     label: "Decisão"
-                    description: "«aprovar» ou «rejeitar»"
+                    description: "Só «aprovar» ou «rejeitar»; o motivo nunca vai aqui, vai em comentario"
                     is_required: False
                 comentario: string
                     label: "Comentário"
-                    description: "O comentário que fica no histórico da aprovação; obrigatório ao rejeitar (o motivo)"
+                    description: "O que quem decide disse a justificar a decisão, nas palavras dele e sem resumir («o desconto é demasiado para este cliente»). Ao rejeitar é o motivo, obrigatório; vazio só quando ele não disse nenhum"
                     is_required: False
                 pedido: string
                     label: "Pedido"
@@ -1957,7 +2051,11 @@ subagent recusa:
         if @variables.confirmado_turno != @variables.turno:
             set @variables.pedido = ""
             set @variables.pedido_acao = ""
-        if @variables.confirmado_turno == @variables.turno:
+        # Also handed to `propostas`: any message in the turn right after a decision tool left no review waiting (the
+        # list of approvals, or a review that gave no token although the proposal was found). The classifier read
+        # the reason of a rejection, sent alone, as a refusal (2026-11-26).
+        # Nothing is saved by this: the token was cleared just above and only the yes key saves. Kept last.
+        if @variables.confirmado_turno == @variables.turno or @variables.motivo_turno + 1 == @variables.turno or @variables.lista_turno + 1 == @variables.turno:
             set @variables.turno = @variables.turno - 1
             set @variables.confirmado_turno = 0
             transition to @subagent.propostas

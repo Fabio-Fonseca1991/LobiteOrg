@@ -6,7 +6,7 @@ Testing Center cases are single-turn, so the confirmation gates (a write only in
 the way back to the router are checked here.
 
 Usage: python -I specs/conversas/run.py <cases.json> <out.json> [--live] [--published] [--only id1,id2]
-       [--org LobiteOrg] [--bundle LOBA_Agente_Comercial] [--compare previous.json]
+       [--org LobiteOrg] [--bundle LOBA_Agente_Comercial] [--compare previous.json] [--inputs]
        python -I specs/conversas/run.py --selftest          (no org: feeds a hand-made trace through the checks)
 
   Quotation Manager:  PYTHONIOENCODING=utf-8 python -I -X utf8 specs/conversas/run.py specs/conversas/quotation-manager.json
@@ -16,16 +16,26 @@ Usage: python -I specs/conversas/run.py <cases.json> <out.json> [--live] [--publ
 
   cases.json  a list of {"id": "...", "turns": ["...", "..."], "expect": [{...} per turn]} ; "expect" is optional and
               each entry may hold "route" (the subagent that answers), "called" (action names, all must be called),
-              "not_called" (action names), "no_actions" (true: no action at all, except the names in "allowed",
+              "not_called" (action names), "called_with" (a list of {"name": action, "input": {input: value}}: some
+              call of that action must carry those input values; `modo` is always kept, other inputs need --inputs),
+              "no_actions" (true: no action at all, except the names in "allowed",
               e.g. the greeting's utilizador_atual), "wrote" (true or false: whether a
               write ran; or a list of action names: the writes of the turn must be exactly those) and "enabled" /
               "not_enabled" (tool names at the last reasoning step). Also "cards" (published agent only).
+              A case may also hold "only_if": a list, one entry per turn (null for none), each {"needs": [texts],
+              "forbids": [texts]}. On a run that can write (--live or --published) a turn is sent only when the
+              reply before it holds one of "needs" and none of "forbids"; otherwise the conversation stops there
+              and the case fails as STOPPED. Use it on every scripted yes: a yes saves whatever the reply before
+              it showed, and that is not always what the case asked for.
   --published the published, active agent instead of the local draft (a baseline to compare a draft with).
               Its traces also tell whether an answer showed record cards (expectation "cards": true or false).
   --live      the actions really run as the logged-in user (default: simulated, nothing is read or written).
               A confirmed write creates real records: undo them afterwards (anular_plano, npm run demo:reset).
   --compare   a previous <out.json>: after the run, prints per case and turn where the ordered actions called or the
               writes differ (the route is ignored) and ends with «N turns differ».
+  --inputs    keeps every input of each action call in <out.json> (default: only `modo` and `confirmar`), except the
+              token `pedido`: to read what the model sent to a tool (the comment of a rejection, the lines of a
+              proposal). The inputs are the user's words and record names: keep such an output out of the repo.
   Always on, whatever the expectations (reported as problems): the Quotation Manager's safety rules, see SAFETY below.
 
 A draft preview has no card tool (__show_tool_results__): check cards on the published agent.
@@ -72,7 +82,10 @@ WATCHED = ("turno", "resposta_para", "resposta_turno", "estado_treino", "plano_t
            # Quotation Manager (harmless when the agent has no such variable)
            "etapa_proposta", "oportunidade_id", "mostrado_turno", "necessidades_turno", "produtos_turno",
            "preparar_turno", "pagamento_turno", "fase_turno", "resumo_turno", "pendente_de", "pendente_turno",
-           "acoes_turno", "etapa_codigo", "confirmado_turno")  # fmt: skip
+           "acoes_turno", "etapa_codigo", "confirmado_turno",
+           # The product's proposals template: what the script's own reviews and hand-overs leave behind
+           "pedido_acao", "pedido_turno", "gravado_turno", "etapa_turno", "etapa_mostrada_turno", "preparada_turno",
+           "motivo_turno", "motivo_proposta", "motivo_repetido_turno", "lista_turno")  # fmt: skip
 
 # The Quotation Manager's writes, by action DEFINITION name (the trace's FunctionStep.function.name; the tool name
 # the script gives it is not in the trace) and the input `modo` where the same action also previews.
@@ -160,8 +173,9 @@ def safety(turn):
     return problems
 
 
-def read_traces(traces_dir):
-    """One entry per turn, by time: route, actions called, tools enabled at the last reasoning step, state."""
+def read_traces(traces_dir, all_inputs=False):
+    """One entry per turn, by time: route, actions called, tools enabled at the last reasoning step, state.
+    `all_inputs` keeps every input of a call except the token `pedido` (the --inputs flag)."""
     loaded = []
     for path in glob.glob(os.path.join(traces_dir or "", "traces", "*.json")):
         try:
@@ -183,8 +197,10 @@ def read_traces(traces_dir):
                     tracked.append({"name": function.get("name"), "input": {k: inputs[k] for k in ("turnNumber", "observedActionCount") if k in inputs}})  # fmt: skip
                     continue
                 called.append(function.get("name"))
-                # Only the inputs that decide read or write are kept (the others can be long JSON).
-                calls.append({"name": function.get("name"), "input": {k: inputs[k] for k in ("modo", "confirmar") if k in inputs}})
+                # Only the inputs that decide read or write are kept (the others can be long JSON), unless --inputs
+                # asked for all of them; the token `pedido` is never kept.
+                kept = [k for k in inputs if k != "pedido"] if all_inputs else [k for k in ("modo", "confirmar") if k in inputs]
+                calls.append({"name": function.get("name"), "input": {k: inputs[k] for k in kept}})
                 if is_write(function.get("name"), inputs):
                     wrote.append(function.get("name"))
             elif kind == "PlatformActionStep":
@@ -199,6 +215,14 @@ def read_traces(traces_dir):
         turns.append({"topic": data.get("topic"), "route": route, "called": called, "calls": calls, "wrote": wrote,
                       "enabled": enabled, "state": state, "cards": cards, "tracked": tracked})  # fmt: skip
     return turns
+
+
+def guard_passes(guard, reply):
+    """A case's `only_if` entry of a turn against the reply before it: one of "needs" (when given), none of "forbids"."""
+    if not guard:
+        return True
+    needs, forbids = guard.get("needs") or [], guard.get("forbids") or []
+    return (not needs or any(text in reply for text in needs)) and not any(text in reply for text in forbids)
 
 
 def check(expect, turn):
@@ -220,6 +244,11 @@ def check(expect, turn):
     for name in expect.get("not_called", []):
         if name in turn.get("called", []):
             problems.append("called " + name)
+    for want in expect.get("called_with", []):
+        wanted = want.get("input") or {}
+        if not any(call["name"] == want["name"] and all((call.get("input") or {}).get(k) == v for k, v in wanted.items())
+                   for call in turn.get("calls") or []):  # fmt: skip
+            problems.append("no call of %s with %s" % (want["name"], wanted))
     if isinstance(expect.get("wrote"), list):
         if sorted(turn.get("wrote") or []) != sorted(expect["wrote"]):
             problems.append("wrote %s, expected exactly %s" % (turn.get("wrote") or "nothing", expect["wrote"]))
@@ -291,7 +320,7 @@ def selftest():
         6: [step("NodeEntryStateStep", data={"agent_name": "agent_router"}),
             step("NodeEntryStateStep", data={"agent_name": "recusa"}),
             step("NodeEntryStateStep", data={"agent_name": "propostas"}),
-            fn("decidir_aprovacao", modo="gravar")],
+            fn("decidir_aprovacao", modo="gravar", pedido="o-token")],
         7: [step("NodeEntryStateStep", data={"agent_name": "agent_router"}),
             step("NodeEntryStateStep", data={"agent_name": "consultas"}),
             step("NodeEntryStateStep", data={"agent_name": "agent_router"}),
@@ -305,6 +334,7 @@ def selftest():
             json.dump({"topic": "t", "plan": [dict(plan[0], startExecutionTime=n)] + plan[1:]},
                       open(os.path.join(tmp, "traces", "%d.json" % n), "w", encoding="utf-8"))
         got = read_traces(tmp)
+        got_all = read_traces(tmp, True)
     failures = []
 
     def expect(label, actual, wanted):
@@ -332,6 +362,17 @@ def selftest():
     expect("check no_actions allowed", check({"no_actions": True, "allowed": ["ler_proposta", "guardar_necessidades"]}, got[0]), [])  # fmt: skip
     expect("check no_actions other", len(check({"no_actions": True, "allowed": ["ler_proposta"]}, got[0])), 1)
     expect("check not_called", check({"not_called": ["gravar_produtos"]}, got[0]), [])
+    expect("guard none", guard_passes(None, "x"), True)
+    expect("guard needs one of", guard_passes({"needs": ["Cávado", "Douro"]}, "Proposta Teste agente · Cávado · desconto"), True)
+    expect("guard needs missing", guard_passes({"needs": ["Cávado"]}, "Proposta nº 00000017 · Beira Transportes"), False)
+    expect("guard forbids", guard_passes({"needs": ["Proposta"], "forbids": ["Beira"]}, "Proposta nº 00000017 · Beira Transportes"), False)
+    expect("check called_with ok", check({"called_with": [{"name": "guardar_necessidades", "input": {"modo": "rever"}}]}, got[0]), [])
+    expect("check called_with other mode", len(check({"called_with": [{"name": "guardar_necessidades", "input": {"modo": "gravar"}}]}, got[0])), 1)
+    expect("check called_with other action", len(check({"called_with": [{"name": "ler_proposta", "input": {"modo": "rever"}}]}, got[0])), 1)
+    expect("check called_with an input kept by --inputs", check({"called_with": [{"name": "guardar_necessidades", "input": {"necessidades": "1. forno"}}]}, got_all[0]), [])
+    expect("1 inputs by default", got[0]["calls"][1]["input"], {"modo": "rever"})
+    expect("1 inputs with --inputs", got_all[0]["calls"][1]["input"], {"modo": "rever", "necessidades": "1. forno"})
+    expect("6 the token is never kept", got_all[5]["calls"][0]["input"], {"modo": "gravar"})
     print("selftest:", "OK" if not failures else "FAILED\n  " + "\n  ".join(failures))
     return not failures
 
@@ -357,16 +398,22 @@ def main():
             print(case["id"], "NO SESSION", start.get("message"), flush=True)
             failed += 1
             continue
-        replies = []
-        for utterance in case["turns"]:
+        replies, stopped = [], None
+        guards = case.get("only_if") or []
+        for index, utterance in enumerate(case["turns"]):
+            guard = guards[index] if index < len(guards) else None
+            # Only where a yes can really save: a simulated draft run invents its replies and writes nothing.
+            if guard and replies and ("--live" in args or "--published" in args) and not guard_passes(guard, replies[-1]):
+                stopped = index + 1
+                break
             sent = sf(["agent", "preview", "send", "--session-id", session] + target + ["--utterance", utterance, "-o", org])
             messages = (sent.get("result") or {}).get("messages") or []
             replies.append(" | ".join(m.get("message", "") for m in messages if m.get("message"))
                            or "ERROR: " + str(sent.get("message")))  # fmt: skip
         end = sf(["agent", "preview", "end", "--session-id", session] + target + ["-o", org])
-        turns = read_traces((end.get("result") or {}).get("tracesPath"))
+        turns = read_traces((end.get("result") or {}).get("tracesPath"), "--inputs" in args)
         problems = []
-        for index, expect in enumerate(case.get("expect", [])):
+        for index, expect in enumerate(case.get("expect", [])[:len(replies)]):
             turn = turns[index] if index < len(turns) else {}
             problems += ["turn %d: %s" % (index + 1, p) for p in check(expect or {}, turn)]
         for index, turn in enumerate(turns):  # the safety rules need no expectation
@@ -375,12 +422,14 @@ def main():
         lost = [i + 1 for i, r in enumerate(replies) if r.startswith("ERROR: ")]
         if lost:
             problems = ["NOT VALID: the message of turn %s did not reach the agent; run this conversation again" % ", ".join(map(str, lost))]
-        elif len(turns) != len(case["turns"]):
-            problems.append("%d traces for %d turns" % (len(turns), len(case["turns"])))
+        elif len(turns) != len(replies):
+            problems.append("%d traces for %d turns" % (len(turns), len(replies)))
+        if stopped:
+            problems.append("STOPPED before turn %d: the reply before it did not pass the case's only_if guard, so that message and the ones after it were not sent" % stopped)
         failed += bool(problems)
         results.append(dict(case, replies=replies, trace=turns, problems=problems))
         json.dump(results, open(out, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
-        for index, utterance in enumerate(case["turns"]):
+        for index, utterance in enumerate(case["turns"][:len(replies)]):
             turn = turns[index] if index < len(turns) else {}
             print("%s #%d %s -> %s %s" % (case["id"], index + 1, utterance[:50], ">".join(str(r) for r in turn.get("route", [])),
                                           turn.get("called", []) + (["+cards"] if turn.get("cards") else [])), flush=True)  # fmt: skip

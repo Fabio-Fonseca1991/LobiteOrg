@@ -50,7 +50,7 @@ Creates a proposal with its lines on a deal, at the price of the price book.
 | `nome`                          | Only when the user said one                                                                                                                 |
 
 - **Refused in the review, with the reason:** the deal is closed; its record type or its stage does not take proposals (`Tipos_Registo_Com_Proposta`, `Etapas_Com_Proposta`); it has no price book; it already has a proposal waiting for an approval.
-- **`etapaSugerida`:** filled when the stage is the only thing in the way. The script can then offer `LOBA_PR_AtualizarNegocio` with that stage and repeat the review afterwards.
+- **`etapaSugerida`:** filled when the stage is the only thing in the way, with the deal's Id. The template's script then asks `LOBA_PR_AtualizarNegocio` for that stage's review in the same answer (a `run` in the instructions, resolved again after the tool came back), so one yes moves the deal; the user asks for the proposal again after that.
 - **A line that fits several products, or none:** the lines come back with a question and no token. Among several, a product whose code or name equals the words wins; otherwise one whose name holds the words as one phrase («Classe C 220 d» does not also pick «Classe E 220 d», though each of its words is somewhere in both).
 - **The discount:** goes into `Campo_Desconto_Proposta` when the org names one; otherwise it becomes the discount of every line that has none of its own.
 - **The preview** shows the lines, the conditions, the total, and `Aviso_Nova_Proposta` when the deal has other live proposals.
@@ -95,7 +95,7 @@ For whoever approves.
 | «gravar» | Reads only the token and decides                                                                                                                                                       |
 
 - **Only the step assigned to the user.** The platform lets an administrator decide another person's step; the action does not, in the review and again in the save. A step assigned to a group or queue counts when the user is a member. An approver named through a role is not recognised.
-- A rejection needs a comment (the reason).
+- A rejection needs a comment (the reason): `comentario` is what the user said to justify the decision, in his words. Without one the review is refused with the proposal identified (`propostaNumero`) and no token. There is no separate «reason missing» output, so the template's script treats every decision review that comes back that way as possibly waiting for the reason: it lets the model try once more in the same turn, and in the next turn the refusal area hands the message to the saving area.
 - With no proposal named and exactly one waiting for the user, the review takes that one.
 - **The token names the work item.** A second yes after a decision finds that item gone and is refused, also when the proposal has another step waiting.
 

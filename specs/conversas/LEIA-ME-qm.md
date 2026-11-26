@@ -14,7 +14,7 @@ Expectations say what the agent's instructions promise, not what it did on the d
 `topic_hoje` in the first two files is today's `expectedTopic`, for comparing with the subagents later. No case has a `route` yet.
 
 ```
-PYTHONIOENCODING=utf-8 python -I -X utf8 specs/conversas/run.py specs/conversas/quotation-manager.json <out.json> --live --bundle LOBA_Quotation_Manager [--only id,id] [--compare <previous out.json>]
+PYTHONIOENCODING=utf-8 python -I -X utf8 specs/conversas/run.py specs/conversas/quotation-manager.json <out.json> --live --bundle LOBA_Quotation_Manager [--only id,id] [--compare <previous out.json>] [--inputs]
 ```
 
 Draft previews run as Fabio; for the published agent add `--published --org ricardo` (`--live` is not needed). Run the groups with
