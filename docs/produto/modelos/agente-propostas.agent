@@ -213,8 +213,10 @@ start_agent agent_router:
                 description: "Apenas uma resposta curta ao que o agente acabou de mostrar ou perguntar: confirmação (também quando confirma uma rejeição, uma recusa do cliente ou a perda de um negócio), número ou nome de uma lista, modelo, quantidade, percentagem, correção de uma linha, motivo ou palavras do cliente; sem recusa e sem outro assunto. Um agradecimento, uma saudação ou uma despedida não é uma resposta."
                 available when @variables.pendente_turno == @variables.turno and @variables.pendente_de == "propostas"
             recusar_propostas: @utils.transition to @subagent.recusa
-                description: "Apenas uma recusa simples do que o agente acabou de mostrar ou perguntar (um não, um cancelamento, um adiamento), sem mais nada: sem correção, sem outro pedido nem outro assunto. Uma confirmação nunca é uma recusa, mesmo quando o que o agente mostrou é uma rejeição, uma recusa do cliente ou a perda de um negócio."
-                available when @variables.pendente_turno == @variables.turno and @variables.pendente_de == "propostas"
+                description: "Apenas uma recusa simples do que o agente acabou de mostrar ou perguntar (um não, um cancelamento, um adiamento), sem mais nada: sem correção, sem outro pedido nem outro assunto. Uma confirmação nunca é uma recusa, mesmo quando o que o agente mostrou é uma rejeição, uma recusa do cliente ou a perda de um negócio. Um pedido para rejeitar ou recusar uma proposta também não é uma recusa: é um pedido novo."
+                # Only when a review tool ran in the turn before: there is nothing to refuse after a list, a reading or a
+                # direct step (sending for approval), and there the classifier took «Rejeita a proposta da X» for a refusal.
+                available when @variables.pendente_turno == @variables.turno and @variables.pendente_de == "propostas" and @variables.pedido_turno == @variables.turno
             confirmar_consultas: @utils.transition to @subagent.consultas
                 description: "Apenas uma resposta curta ao que o agente acabou de mostrar ou perguntar: o número ou o nome de uma proposta ou negócio de uma lista de candidatas; sem outro assunto. Um agradecimento, uma saudação ou uma despedida não é uma resposta."
                 available when @variables.pendente_turno == @variables.turno and @variables.pendente_de == "consultas"
