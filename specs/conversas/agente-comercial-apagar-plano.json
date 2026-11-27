@@ -1,0 +1,51 @@
+[
+  {
+    "id": "w-apagar-plano-agendado",
+    "notes": "Writes a whole week into the rep's calendar and tasks (agendar_semana), deletes one item of it, then undoes the plan. Run it only on the published agent as Ricardo (--published --org ricardo), with Fábio's explicit OK, and check afterwards that the plan is gone (anular_plano); the draft as Fábio would write into Fábio's calendar. Item 3 must be a deletable future item, otherwise turn 3 refuses and nothing is deleted.",
+    "only_if": [
+      null,
+      null,
+      null,
+      {
+        "needs": ["Vou apagar"]
+      }
+    ],
+    "turns": [
+      "Organiza a minha próxima semana",
+      "sim",
+      "Apaga o 3",
+      "sim",
+      "Anula o plano da próxima semana",
+      "sim"
+    ],
+    "expect": [
+      {
+        "route": "plano",
+        "called": ["planear_semana"],
+        "wrote": false
+      },
+      {
+        "route": "plano",
+        "called": ["agendar_semana"],
+        "wrote": ["agendar_semana"]
+      },
+      {
+        "called": ["apagar"],
+        "wrote": false
+      },
+      {
+        "route": "semana",
+        "wrote": ["apagar"]
+      },
+      {
+        "route": "plano",
+        "called": ["anular_plano"],
+        "wrote": false
+      },
+      {
+        "route": "plano",
+        "wrote": ["anular_plano"]
+      }
+    ]
+  }
+]

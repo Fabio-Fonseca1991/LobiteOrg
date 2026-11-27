@@ -23,6 +23,11 @@
  * | Resumo_Reunioes   | the meetings summary is not saved                                              |
  * | Fase_Oportunidade | the deal's stage does not follow the quote                                     |
  *
+ * The Agente Comercial's own capabilities are known by name but are not in the Quotation Manager's list (names() and
+ * active() stay the ten above):
+ *
+ * | Apagar_Atividade  | «LOBA Apagar tarefa ou reunião» refuses: no task or meeting is deleted           |
+ *
  * @example
  * String refusal = LOBA_Capacidades.refusal(LOBA_Capacidades.PDF); // null while the PDF is on
  */
@@ -48,6 +53,9 @@ public with sharing class LOBA_Capacidades {
   /** The deal's stage follows its quote. */
   public static final String STAGE = 'Fase_Oportunidade';
 
+  /** The rep may ask the Agente Comercial to delete one of his tasks or meetings (LOBA_ApagarAtividade). */
+  public static final String DELETE_ACTIVITY = 'Apagar_Atividade';
+
   /** The fixed order of the list the agent reads. */
   private static final List<String> ORDER = new List<String>{
     NEEDS,
@@ -61,6 +69,10 @@ public with sharing class LOBA_Capacidades {
     MEETINGS,
     STAGE
   };
+  /** The Agente Comercial's capabilities: known by name, left out of the list the Quotation Manager reads. */
+  private static final List<String> SALES_ONLY = new List<String>{
+    DELETE_ACTIVITY
+  };
   /** What the organisation does not use, as the refusal says it. */
   private static final Map<String, String> UNUSED = new Map<String, String>{
     NEEDS => 'não usa a validação das necessidades',
@@ -72,7 +84,8 @@ public with sharing class LOBA_Capacidades {
     APPROVAL => 'não usa a aprovação de propostas',
     PDF => 'não usa o PDF da proposta',
     MEETINGS => 'não usa o resumo das reuniões',
-    STAGE => 'não acompanha a fase da oportunidade pela proposta'
+    STAGE => 'não acompanha a fase da oportunidade pela proposta',
+    DELETE_ACTIVITY => 'não permite apagar tarefas e reuniões pelo agente'
   };
 
   private LOBA_Capacidades() {
@@ -90,12 +103,7 @@ public with sharing class LOBA_Capacidades {
    * @return True for one of the names above
    */
   public static Boolean isKnown(String name) {
-    for (String known : ORDER) {
-      if (known.equalsIgnoreCase(name)) {
-        return true;
-      }
-    }
-    return false;
+    return canonical(name) != null;
   }
 
   /**
@@ -129,15 +137,18 @@ public with sharing class LOBA_Capacidades {
   public static String refusal(String name) {
     return !isKnown(name) || LOBA_Config.isOn(name)
       ? null
-      : 'Esta organização ' + UNUSED.get(ORDER[indexOf(name)]) + '.';
+      : 'Esta organização ' + UNUSED.get(canonical(name)) + '.';
   }
 
-  private static Integer indexOf(String name) {
-    for (Integer i = 0; i < ORDER.size(); i++) {
-      if (ORDER[i].equalsIgnoreCase(name)) {
-        return i;
+  /** The name as this class spells it (any case in, constant out); null for an unknown one. */
+  private static String canonical(String name) {
+    List<String> known = new List<String>(ORDER);
+    known.addAll(SALES_ONLY);
+    for (String candidate : known) {
+      if (candidate.equalsIgnoreCase(name)) {
+        return candidate;
       }
     }
-    return -1;
+    return null;
   }
 }

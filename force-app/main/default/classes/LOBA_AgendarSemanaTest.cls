@@ -197,6 +197,79 @@ private class LOBA_AgendarSemanaTest {
   }
 
   @IsTest
+  static void shouldReturnWhatItCreated_WithTheNumbersOfThePlanTheRepRead() {
+    LOBA_PlanoSemana plan = samplePlan();
+
+    LOBA_AgendarSemana.Response response = schedule(plan);
+
+    Assert.isTrue(response.sucesso, 'Scheduled: ' + response.erro);
+    List<LOBA_EstadoSemanaRegras.Item> items = listed(response.itens);
+    Assert.areEqual(4, items.size());
+    for (Integer i = 0; i < items.size(); i++) {
+      LOBA_EstadoSemanaRegras.Item listed = items[i];
+      LOBA_PlanoSemana.Item planned = plan.itens[i];
+      Assert.areEqual(planned.numero, listed.numero, 'The plan number');
+      Assert.areEqual(planned.assunto, listed.assunto);
+      Assert.areEqual(LOBA_EstadoSemanaRegras.POR_FAZER, listed.estado);
+      Assert.areEqual(planned.oportunidade ?? planned.conta, listed.cliente);
+      if (planned.isVisit()) {
+        Assert.areEqual(LOBA_EstadoSemanaRegras.TIPO_REUNIAO, listed.tipo);
+        Assert.areEqual(
+          LOBA_DataHora.lisbon(
+            planned.dia,
+            LOBA_DataHora.parseTime(planned.hora)
+          ),
+          [SELECT StartDateTime FROM Event WHERE Id = :listed.recordId]
+          .StartDateTime
+        );
+        Assert.areEqual(
+          [SELECT StartDateTime FROM Event WHERE Id = :listed.recordId]
+          .StartDateTime,
+          listed.quando
+        );
+      } else {
+        Assert.areEqual(LOBA_EstadoSemanaRegras.TIPO_TAREFA, listed.tipo);
+        Assert.areEqual(planned.dia, listed.dia);
+        Assert.areEqual(
+          planned.assunto,
+          [SELECT Subject FROM Task WHERE Id = :listed.recordId].Subject
+        );
+      }
+    }
+  }
+
+  @IsTest
+  static void shouldLeaveOutOfItemsWhatWasSkippedOrNotCreated() {
+    LOBA_PlanoSemana past = samplePlan();
+    past.itens[0].dia = Date.today().addDays(-1);
+
+    LOBA_AgendarSemana.Response skippedPast = schedule(past);
+    LOBA_AgendarSemana.Response later = schedule(samplePlan());
+    LOBA_AgendarSemana.Response again = schedule(samplePlan());
+    LOBA_PlanoSemana old = samplePlan();
+    old.geradoEm = Date.today().addDays(-1);
+    LOBA_AgendarSemana.Response refused = schedule(old);
+
+    Set<Integer> numbers = new Set<Integer>();
+    for (LOBA_EstadoSemanaRegras.Item item : listed(skippedPast.itens)) {
+      numbers.add(item.numero);
+    }
+    Assert.areEqual(
+      new Set<Integer>{ 2, 3, 4 },
+      numbers,
+      'Item 1 passed: it has no record and no number'
+    );
+    Assert.areEqual(
+      1,
+      listed(later.itens).size(),
+      'Only item 1 is new the second time'
+    );
+    Assert.areEqual(1, listed(later.itens)[0].numero);
+    Assert.areEqual('', again.itens, 'Repeats are not new records');
+    Assert.areEqual('', refused.itens, 'Nothing created');
+  }
+
+  @IsTest
   static void shouldRefuseAPlanFromAnotherDay() {
     LOBA_PlanoSemana plan = samplePlan();
     plan.geradoEm = Date.today().addDays(-1);
@@ -282,6 +355,15 @@ private class LOBA_AgendarSemanaTest {
   }
 
   // ─── Helpers ─────────────────────────────────────────────────────────
+
+  private static List<LOBA_EstadoSemanaRegras.Item> listed(String json) {
+    return String.isBlank(json)
+      ? new List<LOBA_EstadoSemanaRegras.Item>()
+      : (List<LOBA_EstadoSemanaRegras.Item>) System.JSON.deserialize(
+          json,
+          List<LOBA_EstadoSemanaRegras.Item>.class
+        );
+  }
 
   private static LOBA_AgendarSemana.Response schedule(LOBA_PlanoSemana plan) {
     LOBA_AgendarSemana.Request request = new LOBA_AgendarSemana.Request();

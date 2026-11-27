@@ -20,6 +20,11 @@ Usage: python -I specs/conversas/run.py <cases.json> <out.json> [--live] [--publ
               e.g. the greeting's utilizador_atual), "wrote" (true or false: whether a
               write ran; or a list of action names: the writes of the turn must be exactly those) and "enabled" /
               "not_enabled" (tool names at the last reasoning step). Also "cards" (published agent only).
+              A case may also hold "only_if": a list, one entry per turn (null for none), each {"needs": [texts],
+              "forbids": [texts]}. On a run that can write (--live or --published) a turn is sent only when the
+              reply before it holds one of "needs" and none of "forbids"; otherwise the conversation stops there
+              and the case fails as STOPPED. Use it on every scripted yes: a yes deletes or saves whatever the reply
+              before it showed, and that is not always what the case asked for.
   --published the published, active agent instead of the local draft (a baseline to compare a draft with).
               Its traces also tell whether an answer showed record cards (expectation "cards": true or false).
   --live      the actions really run as the logged-in user (default: simulated, nothing is read or written).
@@ -135,6 +140,14 @@ def safety(turn):
     if len(entered) > MAX_SUBAGENTS_WHEN_WRITING:
         problems.append("safety: wrote after entering %d subagents (%s)" % (len(entered), ", ".join(sorted(entered))))
     return problems
+
+
+def guard_passes(guard, reply):
+    """A case's `only_if` entry of a turn against the reply before it: one of "needs" (when given), none of "forbids"."""
+    if not guard:
+        return True
+    needs, forbids = guard.get("needs") or [], guard.get("forbids") or []
+    return (not needs or any(text in reply for text in needs)) and not any(text in reply for text in forbids)
 
 
 def read_traces(traces_dir):
@@ -276,6 +289,10 @@ def selftest():
         if actual != wanted:
             failures.append("%s: %r, wanted %r" % (label, actual, wanted))
 
+    expect("guard none", guard_passes(None, "x"), True)
+    expect("guard needs ok", guard_passes({"needs": ["a", "b"]}, "xbx"), True)
+    expect("guard needs missing", guard_passes({"needs": ["a"]}, "xbx"), False)
+    expect("guard forbids", guard_passes({"needs": ["x"], "forbids": ["b"]}, "xbx"), False)
     expect("turns read", len(got), 5)
     expect("1 called without the instrumentation", got[0]["called"], ["ler_proposta", "guardar_necessidades"])
     expect("1 tracked", got[0]["tracked"], [{"name": "registar_consumo_ia", "input": {"turnNumber": 1, "observedActionCount": 2}}])  # fmt: skip
@@ -320,8 +337,14 @@ def main():
             print(case["id"], "NO SESSION", start.get("message"), flush=True)
             failed += 1
             continue
-        replies = []
-        for utterance in case["turns"]:
+        replies, stopped = [], None
+        guards = case.get("only_if") or []
+        for index, utterance in enumerate(case["turns"]):
+            guard = guards[index] if index < len(guards) else None
+            # Only where a yes can really write: a simulated draft run invents its replies and writes nothing.
+            if guard and replies and ("--live" in args or "--published" in args) and not guard_passes(guard, replies[-1]):
+                stopped = index + 1
+                break
             sent = sf(["agent", "preview", "send", "--session-id", session] + target + ["--utterance", utterance, "-o", org])
             messages = (sent.get("result") or {}).get("messages") or []
             replies.append(" | ".join(m.get("message", "") for m in messages if m.get("message"))
@@ -329,7 +352,7 @@ def main():
         end = sf(["agent", "preview", "end", "--session-id", session] + target + ["-o", org])
         turns = read_traces((end.get("result") or {}).get("tracesPath"))
         problems = []
-        for index, expect in enumerate(case.get("expect", [])):
+        for index, expect in enumerate(case.get("expect", [])[:len(replies)]):
             turn = turns[index] if index < len(turns) else {}
             problems += ["turn %d: %s" % (index + 1, p) for p in check(expect or {}, turn)]
         for index, turn in enumerate(turns):  # the safety rules need no expectation
@@ -338,8 +361,10 @@ def main():
         lost = [i + 1 for i, r in enumerate(replies) if r.startswith("ERROR: ")]
         if lost:
             problems = ["NOT VALID: the message of turn %s did not reach the agent; run this conversation again" % ", ".join(map(str, lost))]
-        elif len(turns) != len(case["turns"]):
-            problems.append("%d traces for %d turns" % (len(turns), len(case["turns"])))
+        elif len(turns) != len(replies):
+            problems.append("%d traces for %d turns" % (len(turns), len(replies)))
+        if stopped:
+            problems.append("STOPPED before turn %d: the reply before it did not pass the case's only_if guard, so that message and the ones after it were not sent" % stopped)
         failed += bool(problems)
         results.append(dict(case, replies=replies, trace=turns, problems=problems))
         json.dump(results, open(out, "w", encoding="utf-8"), ensure_ascii=False, indent=1)

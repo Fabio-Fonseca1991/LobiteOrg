@@ -23,7 +23,7 @@ A sales rep asks the Agente Comercial «Como vai a minha semana?» and gets a sh
 
 - No automatic attendance (no check-in, GPS or calendar sync; Salesforce Maps and Consumer Goods «Visit» need licences the org doesn't have).
 - No manager view of the team; only the rep's own week.
-- No sending emails; no deleting tasks or events.
+- No sending emails; no deleting tasks or events, except one task or meeting of the rep's own, only after his «sim» (added 2026-11-27: `LOBA_ApagarAtividade`, see the build notes).
 
 ## Anti-goals (a failure even if it works)
 

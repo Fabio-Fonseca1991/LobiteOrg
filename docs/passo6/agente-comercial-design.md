@@ -79,7 +79,7 @@ The plan JSON travels between actions through an agent variable bound to the act
 
 ### Decided with Fábio (2026-10-16, Task 5)
 
-- **Re-planning only adds what's missing.** A deal (or prospect) with any task or meeting that week — from its Monday, so Monday's undone calls count — stays out of a new plan; "OK" only adds. Nothing the rep created or edited is ever deleted; "anula o plano" takes back the agent's own open items when he wants to start over. (Replaces "refuses unless substituir".)
+- **Re-planning only adds what's missing.** A deal (or prospect) with any task or meeting that week — from its Monday, so Monday's undone calls count — stays out of a new plan; "OK" only adds. Nothing the rep created or edited is ever deleted, except one task or meeting of his own that he asks to delete and confirms with a bare «sim» (2026-11-27, `LOBA_ApagarAtividade`); "anula o plano" takes back the agent's own open items when he wants to start over. (Replaces "refuses unless substituir".)
 - **Short in the chat, full in the calendar.** The plan in the panel has one short line per item (account, risk, the one thing to do); every reason, limit, distance and signal goes into the event or task description.
 - **Confirmation is enforced by the agent, not only asked for.** A turn counter gates the writes: the plan is scheduled only in a turn after the one that showed it; a prepared record or undo only in the very next turn. Days and hours are read in Apex from the rep's words, never computed by the model.
 - **Calendar and Tasks tabs** in the Lobite app, next to Opportunities, so the rep sees the result where he works.

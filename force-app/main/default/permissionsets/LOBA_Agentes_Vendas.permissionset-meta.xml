@@ -69,6 +69,10 @@
         <enabled>true</enabled>
     </classAccesses>
     <classAccesses>
+        <apexClass>LOBA_ApagarAtividade</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
+    <classAccesses>
         <apexClass>LOBA_Reagendar</apexClass>
         <enabled>true</enabled>
     </classAccesses>
@@ -604,6 +608,11 @@
     <fieldPermissions>
         <editable>true</editable>
         <field>Task.LOBA_Email_Aberto__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Event.LOBA_Email_Aberto__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
