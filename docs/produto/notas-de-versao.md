@@ -2,6 +2,12 @@
 
 Newest first.
 
+## 0.3.1 (not released yet)
+
+### New
+
+- Action `LOBA_AC_ApagarAtividade` (+ rules in `LOBA_AC_ApagarRegras`): the rep deletes one task or meeting of his own by asking; it shows a summary first and deletes only after a confirmation with the token. Refuses invitee copies, meetings with invitees (switch), recurring series, email tasks, done tasks, ended meetings and protected subjects. Settings `Capacidade_Apagar_Atividade` (on), `Apagar_Janela_Dias`, `Apagar_Assuntos_Protegidos`, `Apagar_Reuniao_Com_Convidados`, `Fuso_Horario`. The self-check lists the capability. New token kind `apagar` in `LOBA_PR_Pedido`. 35 new labels (`LOBA_AC_Apagar_*`) and one for the self-check line.
+
 ## 0.3.0 (released 2026-11-26, build 0.3.0.1)
 
 Subscriber version `04tak000000xqfJAAQ`, alias `LOBA Agentes@0.3.0-1`, coverage 95 %, git tag `loba-agentes-0.3.0`. Built from the committed source, installed in a scratch org that held the same source unpackaged, then promoted and installed in Lobauto, all on 2026-11-26. Its source had been deployed in Lobauto on 2026-11-25 (`--source-dir loba-agentes`, 445 of 445 components), over the installed 0.2.0, and checked there as the rep the same evening: the task with a client's name now prepares the task on the right deal, and the prompt-template action answers that none is registered. No agent uses the prompt-template action yet.

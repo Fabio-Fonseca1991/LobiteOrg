@@ -79,6 +79,7 @@ cd ../LobiteOrg-qm-w5 && PYTHONIOENCODING=utf-8 python -I -X utf8 ../LobiteOrg-a
 PYTHONIOENCODING=utf-8 python -I -X utf8 specs/conversas/run.py specs/conversas/qm-variacoes.json out.json --published --org ricardo --bundle LOBA_Quotation_Manager --only QV28,QV29
 python -I specs/conversas/run.py --selftest
 python -I specs/conversas/lint_agent.py <agent-file>
+python -I specs/conversas/lint_agent.py --selftest
 ```
 
 - Do not edit the `.agent` file while a draft run is going: each conversation compiles the file as it is at that moment.

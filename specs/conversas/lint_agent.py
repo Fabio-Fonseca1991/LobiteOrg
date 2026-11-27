@@ -1,6 +1,7 @@
 """Static checks for an Agent Script file with a router and subagents (plain Python 3, no dependencies).
 
     python -I specs/conversas/lint_agent.py <agent-file>
+    python -I specs/conversas/lint_agent.py --selftest      (no files: feeds small scripts through the rules)
 
 Exit code 1 when any rule finds something. The rules (docs/passo7/qm-router-design.md, «Definitions and the lint»):
 
@@ -12,16 +13,26 @@ Exit code 1 when any rule finds something. The rules (docs/passo7/qm-router-desi
   R5  No route description in the router quotes the rep's words («…» or "…").
   R6  A tool never chooses to save: a tool binding with a `modo` input binds it to a literal that is not "gravar", and
       one with a `pedido` input binds it to "".
+  R6b A tool binding (reasoning.actions) of an action that has a `confirmar` input binds it to False: the model never
+      holds a tool that confirms.
   R7  A script save (a `run` with modo "gravar") sits under an `if` that asks for the yes key in this turn and for
       the preview of the turn before, with no `or` in it, and takes its token from `@variables.pedido`. A `run` in a
       before_reasoning never takes its `modo` from a variable, and never leaves out the `modo` of an action that has
       one.
-  R8  The `pedido` output of an action definition is hidden from the model (filter_from_agent: True).
+  R7b A `run` with `confirmar = True` sits under an `if` that asks for `@variables.<x>_pedido != ""`, for
+      `@variables.<x>_turno + 1 == @variables.turno` and for a yes key (`confirmado_turno` or `sim_turno` equal to
+      `turno`), with no `or` in it, and binds `pedido = @variables.<x>_pedido`. `confirmar` is always a literal.
+  R8  The `pedido` output of an action definition is hidden from the model (filter_from_agent: True); so are the
+      `lista` and `plano` outputs of an action that has a `confirmar` input (the candidates and the plan the script
+      carries between turns; a plain listing action shows its `lista` on purpose).
   R9  A `run` outside before_reasoning (inside `reasoning.instructions`, as a callback under a tool, in
       after_reasoning) only reads: when its action has a `modo` input, the `run` binds it to one of the reading
       literals ("rever", "listar", "ver", "mostrar"), and its `pedido` is "". So the saves and the three
       request-is-the-OK actions can never run from the instructions, which are resolved again after every tool call;
       the instructions may only chain a review (the stage a proposal needs first).
+  R10 The destructive actions (name, label or target matching apag, anul, elimin, remov, delet, cancel, desfaz) run with `confirmar = True` only under
+      `@variables.sim_turno == @variables.turno` as a whole condition of the if, and `sim_turno` is set only in an `if` whose every alternative is a
+      bare yes: sim, Sim or SIM with an optional . or ! (not "ok", not "sim, apaga").
 
 The parser is line-based and relies on the file's indentation (4 spaces per level): blocks at column 0, a subagent's
 action definitions under `    actions:` (entries at 8), its tool bindings under `        actions:` of `    reasoning:`
@@ -35,7 +46,14 @@ WRITE_TOOLS = (
     "retirar_aprovacao", "registar_resposta", "registar_pagamento", "mudar_fase", "gerar_pdf", "resumir_reunioes",
     "enviar_aprovacao",
 )  # fmt: skip
+# An action is destructive when its name, label or target says so (apagar, anular, eliminar, remover, delete...):
+# renaming it to something else that still says so changes nothing.
+DESTRUCTIVE = re.compile(r"apag|anul|elimin|remov|delet|cancel|desfaz|destr", re.IGNORECASE)
 YES_KEY = "@variables.confirmado_turno == @variables.turno"
+SIM_KEY = "@variables.sim_turno == @variables.turno"
+ANY_YES_KEY = re.compile(r"@variables\.(confirmado_turno|sim_turno) == @variables\.turno")
+BARE_YES = re.compile(r'^@system_variables\.user_input == "(?:sim|Sim|SIM)[.!]?"$')
+HIDDEN_WITH_CONFIRMAR = ("pedido", "lista", "plano")
 PREVIEW_TURN = "@variables.pedido_turno + 1 == @variables.turno"
 READ_MODES = ('"rever"', '"listar"', '"ver"', '"mostrar"')
 STAMP_TURN = "set @variables.pendente_turno"
@@ -44,6 +62,55 @@ STAMP_AREA = "set @variables.pendente_de"
 
 def indent_of(s):
     return len(s) - len(s.lstrip(" "))
+
+
+def parent_line(lines, i):
+    """Index of the nearest earlier line, skipping blanks and comments, that is indented less than line i (or -1)."""
+    level = indent_of(lines[i])
+    for j in range(i - 1, -1, -1):
+        s = lines[j].strip()
+        if s and not s.startswith("#") and indent_of(lines[j]) < level:
+            return j
+    return -1
+
+
+def run_inputs(lines, i):
+    """The `with name = value` lines under the `run` at line i, as {name: value}."""
+    bound = {}
+    for k in range(i + 1, len(lines)):
+        s = lines[k].strip()
+        if not s or s.startswith("#"):
+            continue
+        if indent_of(lines[k]) <= indent_of(lines[i]):
+            break
+        m = re.match(r"^with (\w+) = (.*)$", s)
+        if m:
+            bound[m.group(1)] = m.group(2).strip()
+    return bound
+
+
+def destructive(action, defs=None):
+    """True when the action's name, or its definition's label or target, says it removes something."""
+    if DESTRUCTIVE.search(action):
+        return True
+    for body in (defs or {}).get(action, []):
+        m = re.match(r'^\s*(label|target): "(.*)"\s*$', body)
+        if m and DESTRUCTIVE.search(m.group(2)):
+            return True
+    return False
+
+
+def has_input(body, name):
+    """True when an action definition's body declares the input `name`."""
+    inputs = False
+    for line in body:
+        if line.strip() == "inputs:":
+            inputs = True
+        elif line.strip() == "outputs:":
+            inputs = False
+        elif inputs and re.match(r"^\s*%s: \w+\s*$" % name, line):
+            return True
+    return False
 
 
 def parse(path):
@@ -186,6 +253,21 @@ def lint(path):
                 if key == "pedido" and value != '""':
                     findings.append("R6 tool %s in %s passes a token (pedido = %s)" % (name, sub, value))
 
+    # R6b: a tool never holds a confirmation: every binding of an action with a `confirmar` input binds it to False
+    confirms = {n for b in subagents.values() for n, body in b["defs"].items() if has_input(body, "confirmar")}
+    for sub, b in subagents.items():
+        for name, (header, body) in b["binds"].items():
+            m = re.match(r"^@actions\.(\w+)", header)
+            if not m or m.group(1) not in confirms:
+                continue
+            values = [re.match(r"^\s*with confirmar = (.*)$", line) for line in body]
+            values = [v.group(1).strip() for v in values if v]
+            if not values:
+                findings.append("R6b tool %s in %s leaves confirmar to the model (bind it to False)" % (name, sub))
+            for value in values:
+                if value != "False":
+                    findings.append("R6b tool %s in %s binds confirmar to %s, not False" % (name, sub, value))
+
     # R7: a script save is behind the yes key and the preview of the turn before
     lines = open(path, encoding="utf-8").read().splitlines()
     for i, line in enumerate(lines):
@@ -217,14 +299,15 @@ def lint(path):
             for n, line in enumerate(body):
                 if line.strip() == "outputs:":
                     outputs = True
-                if outputs and re.match(r"^\s*pedido: string\s*$", line):
+                m = re.match(r"^\s*(\w+): string\s*$", line) if outputs else None
+                if m and (m.group(1) == "pedido" or (m.group(1) in HIDDEN_WITH_CONFIRMAR and has_input(body, "confirmar"))):
                     field = []
                     for nxt in body[n + 1:]:
                         if indent_of(nxt) <= indent_of(line):
                             break
                         field.append(nxt.strip())
                     if "filter_from_agent: True" not in field:
-                        findings.append("R8 the pedido output of %s in %s is shown to the model" % (name, sub))
+                        findings.append("R8 the %s output of %s in %s is shown to the model" % (m.group(1), name, sub))
 
     # R9 (and the rest of R7): every `run`, by where it sits. The section is found by walking up the lines of
     # smaller indentation, skipping comments, so a stray comment line cannot hide a block.
@@ -281,10 +364,187 @@ def lint(path):
             findings.append("R9 line %d: %s in %s does more than read (modo = %s)" % (i + 1, run, section, modo))
         if "pedido" in bound and bound["pedido"] != '""':
             findings.append("R9 line %d: %s in %s passes a token (pedido = %s)" % (i + 1, run, section, bound["pedido"]))
+
+    # R7b and R10: a `run` with confirmar = True, and the yes that sets sim_turno
+    all_defs = {n: body for b in subagents.values() for n, body in b["defs"].items()}
+    for i, line in enumerate(lines):
+        if not line.strip().startswith("run @actions."):
+            continue
+        run, action = line.strip(), line.strip()[len("run @actions."):].strip()
+        bound = run_inputs(lines, i)
+        confirmar = bound.get("confirmar")
+        if confirmar is None:
+            continue
+        if confirmar not in ("True", "False"):
+            findings.append("R7b line %d: %s takes confirmar from %s, not a literal" % (i + 1, run, confirmar))
+            continue
+        if confirmar == "False":
+            continue
+        p = parent_line(lines, i)
+        guard = lines[p].strip() if p >= 0 else ""
+        m = re.search(r'@variables\.(\w+)_pedido != ""', guard)
+        x = m.group(1) if m else None
+        # the if is exactly: <x>_pedido != "" and <x>_turno + 1 == turno and a yes key, each a whole condition
+        conditions = [c.strip() for c in guard[3:-1].split(" and ")] if guard.startswith("if ") and guard.endswith(":") else []
+        yes_keys = [c for c in conditions if ANY_YES_KEY.fullmatch(c)]
+        ok = (
+            x is not None
+            and ('@variables.%s_pedido != ""' % x) in conditions
+            and ("@variables.%s_turno + 1 == @variables.turno" % x) in conditions
+            and len(yes_keys) == 1
+            and len(conditions) == 3
+        )
+        if not ok:
+            findings.append("R7b line %d: %s confirms without exactly `%s_pedido != \"\"`, the preview turn and a yes key as the conditions of its if" % (i + 1, run, x or "<x>"))
+        elif " or " in guard:
+            findings.append("R7b line %d: the if of %s holds an `or`: a confirmation needs every condition" % (i + 1, run))
+        if x is not None and bound.get("pedido") != "@variables.%s_pedido" % x:
+            findings.append("R7b line %d: %s confirms without pedido = @variables.%s_pedido" % (i + 1, run, x))
+        if destructive(action, all_defs) and SIM_KEY not in conditions:
+            findings.append("R10 line %d: %s deletes without %s as a condition of its if" % (i + 1, run, SIM_KEY))
+    for i, line in enumerate(lines):
+        if not re.match(r"^\s*set @variables\.sim_turno = ", line):
+            continue
+        p = parent_line(lines, i)
+        guard = lines[p].strip() if p >= 0 else ""
+        if not (guard.startswith("if ") and guard.endswith(":")):
+            findings.append("R10 line %d: sim_turno is set outside an if" % (i + 1))
+            continue
+        parts = guard[3:-1].strip().split(" or ")
+        if not all(BARE_YES.match(part.strip()) for part in parts):
+            findings.append("R10 line %d: sim_turno is set by an if that accepts more than a bare sim, Sim or SIM" % (i + 1))
     return findings, blocks
 
 
+SELFTEST_SCRIPT = """start_agent agent_router:
+    description: "x"
+
+subagent semana:
+    description: "x"
+
+    actions:
+        apagar:
+            description: "x"
+            inputs:
+                confirmar: boolean
+                    label: "Confirmar"
+                pedido: string
+                    label: "Pedido"
+            outputs:
+                sucesso: boolean
+                    label: "Sucesso"
+                pedido: string
+                    label: "Pedido"
+                    filter_from_agent: True
+                lista: string
+                    label: "Lista"
+                    filter_from_agent: True
+        listar:
+            description: "x"
+            inputs:
+                periodo: string
+                    label: "Periodo"
+            outputs:
+                lista: string
+                    label: "Lista"
+                    filter_from_agent: False
+
+    before_reasoning:
+        set @variables.turno = @variables.turno + 1
+        if @system_variables.user_input == "sim" or @system_variables.user_input == "Sim." or @system_variables.user_input == "SIM!":
+            set @variables.sim_turno = @variables.turno
+        if @variables.apagar_pedido != "" and @variables.apagar_turno + 1 == @variables.turno and @variables.sim_turno == @variables.turno:
+            run @actions.apagar
+                with confirmar = True
+                with pedido = @variables.apagar_pedido
+                set @variables.apagar_pedido = ""
+
+    reasoning:
+        instructions: ->
+            | x
+        actions:
+            preparar_apagar: @actions.apagar
+                description: "x"
+                with confirmar = False
+                with pedido = ""
+"""
+
+
+def selftest():
+    """Each case is (name, edits to the good script, the rule that must flag it or None). Returns True when all pass."""
+    import os
+    import tempfile
+
+    conf = "                with confirmar = False\n"
+    def_head = "            inputs:\n                confirmar"
+    target = '            target: "apex://LOBA_AC_ApagarAtividade"\n'
+    lista_hidden = '                    label: "Lista"\n                    filter_from_agent: True'
+    not_yes = ' and @variables.sim_turno == @variables.turno:'
+    sim_if = '@variables.sim_turno == @variables.turno:'
+    conf_if = '@variables.confirmado_turno == @variables.turno:'
+    cases = [
+        ("good script", [], None),
+        ("R6b: tool binds confirmar to True", [(conf, "                with confirmar = True\n")], "R6b"),
+        ("R6b: tool leaves confirmar to the model", [(conf, "                with confirmar = ...\n")], "R6b"),
+        ("R6b: tool does not bind confirmar", [(conf, "")], "R6b"),
+        ("R7b: no yes key", [(not_yes, ":")], "R7b"),
+        ("R7b: no preview turn", [(" and @variables.apagar_turno + 1 == @variables.turno", "")], "R7b"),
+        ("R7b: no pedido != empty", [('@variables.apagar_pedido != "" and ', "")], "R7b"),
+        ("R7b: an or in the if", [('@variables.apagar_pedido != "" and', '@variables.x == 1 or @variables.apagar_pedido != "" and')], "R7b"),
+        ("R7b: token from another variable", [("with pedido = @variables.apagar_pedido", "with pedido = @variables.outro_pedido")], "R7b"),
+        ("R7b: no token", [("                with pedido = @variables.apagar_pedido\n", "")], "R7b"),
+        ("R7b: confirmar from a variable", [("with confirmar = True", "with confirmar = @variables.c")], "R7b"),
+        ("confirmado_turno is a fine yes key for an action that is not a delete", [("apagar", "mudar"), (sim_if, conf_if)], None),
+        ("R10: delete under confirmado_turno", [(sim_if, conf_if)], "R10"),
+        ("R10: anular_plano under confirmado_turno", [("apagar", "anular_plano"), (sim_if, conf_if)], "R10"),
+        ("anular_plano under sim_turno", [("apagar", "anular_plano")], None),
+        ("R10: sim_turno set by ok", [('"SIM!"', '"ok"')], "R10"),
+        ("R10: sim_turno set by sim, apaga", [('"SIM!"', '"sim, apaga"')], "R10"),
+        ("R10: sim_turno set with an and", [('== "SIM!":', '== "SIM!" and @variables.x == 1:')], "R10"),
+        ("R10: sim_turno set outside an if", [("            set @variables.sim_turno", "        set @variables.sim_turno")], "R10"),
+        ("R10: delete renamed eliminar, under the ok key", [("apagar", "eliminar"), (sim_if, conf_if)], "R10"),
+        ("R10: delete renamed remover_atividade, under the ok key", [("apagar", "remover_atividade"), (sim_if, conf_if)], "R10"),
+        ("R10: delete with a neutral name but a delete target", [("apagar", "limpar"), (def_head, target + def_head), (sim_if, conf_if)], "R10"),
+        ("R7b: negated yes key", [("@variables.sim_turno == @variables.turno:", "not (@variables.sim_turno == @variables.turno):")], "R7b"),
+        ("R7b: yes key altered", [("@variables.sim_turno == @variables.turno:", "@variables.sim_turno == @variables.turno + 100:")], "R7b"),
+        ("R7b: preview turn altered", [("@variables.apagar_turno + 1 == @variables.turno", "@variables.apagar_turno + 1 == @variables.turno + 5")], "R7b"),
+        ("R7b: an extra condition", [(not_yes, " and @variables.sim_turno == @variables.turno and @variables.x == 1:")], "R7b"),
+        ("R8: pedido shown", [('                    label: "Pedido"\n                    filter_from_agent: True', '                    label: "Pedido"')], "R8"),
+        ("R8: lista shown in an action with confirmar", [(lista_hidden, lista_hidden.replace("True", "False"))], "R8"),
+        ("R8: plano shown in an action with confirmar", [("                lista: string\n" + lista_hidden, "                plano: string\n" + lista_hidden.replace("True", "False"))], "R8"),
+        ("R8: plano hidden in an action with confirmar", [("                lista: string\n", "                plano: string\n")], None),
+        ("a plain listing action shows its lista", [], None),
+    ]
+    failures = []
+    for name, edits, expected in cases:
+        text = SELFTEST_SCRIPT
+        for old, new in edits:
+            if old not in text:
+                failures.append("%s: the edit %r does not apply" % (name, old))
+                break
+            text = text.replace(old, new)
+        else:
+            fd, path = tempfile.mkstemp(suffix=".agent")
+            with os.fdopen(fd, "w", encoding="utf-8", newline="\n") as f:
+                f.write(text)
+            try:
+                found, _ = lint(path)
+            finally:
+                os.remove(path)
+            rules = {f.split()[0] for f in found}
+            if expected is None and found:
+                failures.append("%s: expected no finding, got %s" % (name, found))
+            if expected is not None and expected not in rules:
+                failures.append("%s: expected %s, got %s" % (name, expected, found or "nothing"))
+    for f in failures:
+        print("FAIL " + f)
+    print("selftest: %d case(s), %d failure(s)" % (len(cases), len(failures)))
+    return not failures
+
+
 def main(argv):
+    if len(argv) == 2 and argv[1] == "--selftest":
+        return 0 if selftest() else 1
     if len(argv) != 2:
         print(__doc__)
         return 2

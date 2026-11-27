@@ -107,6 +107,24 @@ public with sharing class LOBA_AC_Config {
   /** Switch, off by default: «sim» writes multi-line answers as a list, for a panel that joins lines. Read it with isOn. */
   public static final String SUMMARY_AS_LIST = 'Resumo_Em_Lista';
 
+  // ─── Deleting a task or a meeting ───
+
+  /**
+   * Switch, ON by default (the default is «sim»; every other switch is off by default): the agent may delete one task or
+   * meeting after the rep's OK. Write «não» in the org's record to turn it off. Read it with isOn.
+   */
+  public static final String CAPABILITY_DELETE_ACTIVITY = 'Capacidade_Apagar_Atividade';
+  /** How many days back (and ahead) from today a task or meeting may be deleted. Default 31; not a positive whole number means 31. */
+  public static final String DELETE_WINDOW_DAYS = 'Apagar_Janela_Dias';
+  /** Subjects (";" between them, words contained in the subject, without case or accents) of items the agent never deletes. Blank: none. */
+  public static final String DELETE_PROTECTED_SUBJECTS = 'Apagar_Assuntos_Protegidos';
+  /** Switch, off by default: «sim» lets the agent delete a meeting that has guests besides the rep. Read it with isOn. */
+  public static final String DELETE_MEETING_WITH_GUESTS = 'Apagar_Reuniao_Com_Convidados';
+  /** Time zone id (e.g. Europe/Lisbon) for the days and hours the newer actions read and write. Blank: the user's own time zone. */
+  public static final String TIME_ZONE = 'Fuso_Horario';
+  /** What the delete window is when its key is blank or not a positive whole number. */
+  public static final Integer DELETE_WINDOW_DEFAULT = 31;
+
   private static final Map<String, String> DEFAULTS = new Map<String, String>{
     STAGE_QUALIFY => 'Discovery',
     STAGE_DEMO => 'Demonstration',
@@ -144,7 +162,12 @@ public with sharing class LOBA_AC_Config {
     LINE_ASSET_FIELD => '',
     ASSET_STATE_FIELD => '',
     REHEARSAL => '',
-    SUMMARY_AS_LIST => ''
+    SUMMARY_AS_LIST => '',
+    CAPABILITY_DELETE_ACTIVITY => 'sim',
+    DELETE_WINDOW_DAYS => '31',
+    DELETE_PROTECTED_SUBJECTS => '',
+    DELETE_MEETING_WITH_GUESTS => '',
+    TIME_ZONE => ''
   };
 
   /** What a switch says when on, as LOBA_AC_Pesquisa.plain writes it. */
@@ -205,6 +228,27 @@ public with sharing class LOBA_AC_Config {
     String value = get(key);
     return value != null &&
       ON_VALUES.contains(LOBA_AC_Pesquisa.plain(value).trim());
+  }
+
+  /**
+   * A whole-number key: its value when it is a positive whole number, else the fallback.
+   * @param key A key whose value is a number, e.g. DELETE_WINDOW_DAYS
+   * @param fallback What to give when the value is blank, not a number, zero or negative
+   * @return The number
+   */
+  public static Integer getPositiveInteger(String key, Integer fallback) {
+    String raw = get(key);
+    if (String.isBlank(raw) || !raw.trim().isNumeric()) {
+      return fallback;
+    }
+    Integer parsed;
+    try {
+      parsed = Integer.valueOf(raw.trim());
+    } catch (Exception e) {
+      // Too many digits for an Integer.
+      return fallback;
+    }
+    return parsed > 0 ? parsed : fallback;
   }
 
   /**

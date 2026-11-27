@@ -404,4 +404,71 @@ private class LOBA_AC_DataHoraTest {
       'Weekday name'
     );
   }
+
+  @IsTest
+  static void shouldUseTheConfiguredZone_ElseTheUsersOwn() {
+    Assert.areEqual(
+      UserInfo.getTimeZone().getID(),
+      LOBA_AC_DataHora.zone(),
+      'Blank: the user'
+    );
+    LOBA_AC_Config.overrides.put(LOBA_AC_Config.TIME_ZONE, 'Atlantic/Azores');
+    Assert.areEqual('Atlantic/Azores', LOBA_AC_DataHora.zone(), 'Configured');
+    LOBA_AC_Config.overrides.put(LOBA_AC_Config.TIME_ZONE, 'Mundo/Inventado');
+    Assert.areEqual(
+      UserInfo.getTimeZone().getID(),
+      LOBA_AC_DataHora.zone(),
+      'Invalid: the user'
+    );
+  }
+
+  @IsTest
+  static void shouldKnowAValidZoneId() {
+    Assert.isTrue(LOBA_AC_DataHora.isValidZone('Europe/Lisbon'));
+    Assert.isTrue(LOBA_AC_DataHora.isValidZone('GMT'));
+    Assert.isFalse(LOBA_AC_DataHora.isValidZone('Mundo/Inventado'));
+    Assert.isFalse(LOBA_AC_DataHora.isValidZone(''));
+    Assert.isFalse(LOBA_AC_DataHora.isValidZone(null));
+  }
+
+  @IsTest
+  static void shouldWriteAndReadAMomentInAZoneOtherThanLisbon() {
+    LOBA_AC_Config.overrides.put(LOBA_AC_Config.TIME_ZONE, 'America/New_York');
+    Date day = Date.newInstance(2026, 7, 1);
+
+    Datetime summer = LOBA_AC_DataHora.inZone(
+      day,
+      Time.newInstance(15, 0, 0, 0)
+    );
+
+    Assert.areEqual(
+      Datetime.newInstanceGmt(2026, 7, 1, 19, 0, 0),
+      summer,
+      'New York summer: GMT-4'
+    );
+    Assert.areEqual(day, LOBA_AC_DataHora.localDay(summer), 'Local day');
+    Assert.areEqual('15:00', LOBA_AC_DataHora.localTime(summer), 'Local time');
+    Datetime winter = LOBA_AC_DataHora.inZone(
+      Date.newInstance(2026, 1, 15),
+      Time.newInstance(9, 30, 0, 0)
+    );
+    Assert.areEqual(
+      Datetime.newInstanceGmt(2026, 1, 15, 14, 30, 0),
+      winter,
+      'New York winter: GMT-5'
+    );
+    // The local day differs from the GMT day near midnight.
+    Datetime late = LOBA_AC_DataHora.inZone(day, Time.newInstance(22, 0, 0, 0));
+    Assert.areEqual(Date.newInstance(2026, 7, 2), late.dateGmt(), 'GMT day');
+    Assert.areEqual(
+      day,
+      LOBA_AC_DataHora.localDay(late),
+      'Still the 1st there'
+    );
+    Assert.areEqual(
+      Datetime.newInstanceGmt(2026, 7, 1, 14, 0, 0),
+      LOBA_AC_DataHora.lisbon(day, Time.newInstance(15, 0, 0, 0)),
+      'The Lisbon helper is untouched'
+    );
+  }
 }

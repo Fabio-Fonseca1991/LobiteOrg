@@ -574,7 +574,7 @@ sf agent validate authoring-bundle --api-name <Agent> --target-org <Client>Org
 
 - The generator prints what each capability (`ativos`, `gerar_pdf`) came out as. Read it against the settings.
 - `--check` writes nothing; **exit 0** means the script in the repo is exactly what the template and the values generate. **Exit 1** means they differ (the script was edited by hand, or the template or values changed). **Exit 2** means the run itself failed (a missing file, a mistyped option, a values file the template refuses; a name used in the template with no value stops the run).
-- The lint exits 0 and reports no finding. Its rules R1 to R9 are the safety layer: no tool saves a review; every save is bound to the yes key and the turn after its review; the same action is defined the same way in every area; no route description quotes words; the `pedido` token is hidden from the model; a `run` outside `before_reasoning` only reads.
+- The lint exits 0 and reports no finding. Its rules R1 to R10 are the safety layer: no tool saves a review and no tool holds a `confirmar`; every save and every `confirmar = True` run is bound to the yes key and the turn after its review; a delete runs only after a bare «sim»; the same action is defined the same way in every area; no route description quotes words; the `pedido` token is hidden from the model; a `run` outside `before_reasoning` only reads.
 - `sf agent validate` succeeds.
   **Run `--check` before every publish.**
   **If not:**

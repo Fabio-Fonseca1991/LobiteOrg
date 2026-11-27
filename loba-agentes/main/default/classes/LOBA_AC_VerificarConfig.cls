@@ -118,6 +118,7 @@ public with sharing class LOBA_AC_VerificarConfig {
     checkPicklistsOfOthers(found);
     LOBA_AC_VerificarCampos.check(found);
     checkSwitch(found);
+    checkDeleteSettings(found);
     checkPage(found);
     checkBusinessHours(found);
     checkPromptTemplates(found);
@@ -284,6 +285,56 @@ public with sharing class LOBA_AC_VerificarConfig {
         value +
         '» não é sim nem não; a previsão com ensaio fica desligada.'
     );
+  }
+
+  /** The switches, the number and the time zone of the deleting action (labels: the newer sentences). */
+  private static void checkDeleteSettings(List<String> found) {
+    for (
+      String key : new List<String>{
+        LOBA_AC_Config.CAPABILITY_DELETE_ACTIVITY,
+        LOBA_AC_Config.DELETE_MEETING_WITH_GUESTS
+      }
+    ) {
+      String value = LOBA_AC_Config.get(key);
+      if (
+        String.isNotBlank(value) &&
+        !LOBA_AC_Config.isOn(key) &&
+        !OFF_VALUES.contains(LOBA_AC_Pesquisa.plain(value).trim())
+      ) {
+        found.add(
+          String.format(
+            System.Label.LOBA_AC_Verificar_InterrutorInvalido,
+            new List<String>{ key, value }
+          )
+        );
+      }
+    }
+    String days = LOBA_AC_Config.get(LOBA_AC_Config.DELETE_WINDOW_DAYS);
+    if (
+      String.isNotBlank(days) &&
+      LOBA_AC_Config.getPositiveInteger(LOBA_AC_Config.DELETE_WINDOW_DAYS, -1) <
+      0
+    ) {
+      found.add(
+        String.format(
+          System.Label.LOBA_AC_Verificar_JanelaInvalida,
+          new List<String>{
+            LOBA_AC_Config.DELETE_WINDOW_DAYS,
+            days,
+            String.valueOf(LOBA_AC_Config.DELETE_WINDOW_DEFAULT)
+          }
+        )
+      );
+    }
+    String zone = LOBA_AC_Config.get(LOBA_AC_Config.TIME_ZONE);
+    if (String.isNotBlank(zone) && !LOBA_AC_DataHora.isValidZone(zone.trim())) {
+      found.add(
+        String.format(
+          System.Label.LOBA_AC_Verificar_FusoInvalido,
+          new List<String>{ LOBA_AC_Config.TIME_ZONE, zone }
+        )
+      );
+    }
   }
 
   private static void checkPage(List<String> found) {

@@ -1,11 +1,277 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <CustomLabels xmlns="http://soap.sforce.com/2006/04/metadata">
     <labels>
+        <fullName>LOBA_AC_Apagar_ArtigoReuniao</fullName>
+        <language>pt_PT</language>
+        <protected>false</protected>
+        <shortDescription>Apagar: a reuniao</shortDescription>
+        <value>a reunião</value>
+    </labels>
+    <labels>
+        <fullName>LOBA_AC_Apagar_ArtigoTarefa</fullName>
+        <language>pt_PT</language>
+        <protected>false</protected>
+        <shortDescription>Apagar: a tarefa</shortDescription>
+        <value>a tarefa</value>
+    </labels>
+    <labels>
+        <fullName>LOBA_AC_Apagar_Desligada</fullName>
+        <language>pt_PT</language>
+        <protected>false</protected>
+        <shortDescription>Apagar: capacidade desligada</shortDescription>
+        <value>Nesta organização não está ligada a capacidade de apagar tarefas e reuniões.</value>
+    </labels>
+    <labels>
+        <fullName>LOBA_AC_Apagar_DetalheCliente</fullName>
+        <language>pt_PT</language>
+        <protected>false</protected>
+        <shortDescription>Apagar: cliente do registo</shortDescription>
+        <value>cliente {0}</value>
+    </labels>
+    <labels>
+        <fullName>LOBA_AC_Apagar_DetalheContacto</fullName>
+        <language>pt_PT</language>
+        <protected>false</protected>
+        <shortDescription>Apagar: contacto do registo</shortDescription>
+        <value>contacto {0}</value>
+    </labels>
+    <labels>
+        <fullName>LOBA_AC_Apagar_DetalhePlano</fullName>
+        <language>pt_PT</language>
+        <protected>false</protected>
+        <shortDescription>Apagar: plano da semana</shortDescription>
+        <value>do plano da semana de {0}</value>
+    </labels>
+    <labels>
+        <fullName>LOBA_AC_Apagar_Feito</fullName>
+        <language>pt_PT</language>
+        <protected>false</protected>
+        <shortDescription>Apagar: feito</shortDescription>
+        <value>Apaguei {0} «{1}». Fica 15 dias na Reciclagem.</value>
+    </labels>
+    <labels>
+        <fullName>LOBA_AC_Apagar_ItemInexistente</fullName>
+        <language>pt_PT</language>
+        <protected>false</protected>
+        <shortDescription>Apagar: numero fora da lista</shortDescription>
+        <value>Não há o item {0} na lista. Diz o número de um item da lista que te mostrei.</value>
+    </labels>
+    <labels>
+        <fullName>LOBA_AC_Apagar_JaNaoExiste</fullName>
+        <language>pt_PT</language>
+        <protected>false</protected>
+        <shortDescription>Apagar: registo desaparecido</shortDescription>
+        <value>Já não encontro essa tarefa ou reunião.</value>
+    </labels>
+    <labels>
+        <fullName>LOBA_AC_Apagar_Linha</fullName>
+        <language>pt_PT</language>
+        <protected>false</protected>
+        <shortDescription>Apagar: linha de um candidato</shortDescription>
+        <value>{0}. {1} «{2}»: {3}</value>
+    </labels>
+    <labels>
+        <fullName>LOBA_AC_Apagar_MaisDeDez</fullName>
+        <language>pt_PT</language>
+        <protected>false</protected>
+        <shortDescription>Apagar: lista cortada</shortDescription>
+        <value>Mostro só as {0} primeiras: diz mais um dia, uma hora ou uma palavra para afinar.</value>
+    </labels>
+    <labels>
+        <fullName>LOBA_AC_Apagar_NadaEncontrado</fullName>
+        <language>pt_PT</language>
+        <protected>false</protected>
+        <shortDescription>Apagar: nada encontrado</shortDescription>
+        <value>Não encontrei nenhuma tarefa ou reunião tua, por fazer, com isso. Diz-me outro dia, outra hora ou outras palavras.</value>
+    </labels>
+    <labels>
+        <fullName>LOBA_AC_Apagar_NaoApagou</fullName>
+        <language>pt_PT</language>
+        <protected>false</protected>
+        <shortDescription>Apagar: recusa da organizacao</shortDescription>
+        <value>Não apaguei nada: {0}</value>
+    </labels>
+    <labels>
+        <fullName>LOBA_AC_Apagar_NaoPercebi</fullName>
+        <language>pt_PT</language>
+        <protected>false</protected>
+        <shortDescription>Apagar: dia ou hora ilegíveis</shortDescription>
+        <value>Não percebi o dia ou a hora: diz por exemplo «quinta às 10h» ou «30/11».</value>
+    </labels>
+    <labels>
+        <fullName>LOBA_AC_Apagar_PedidoInvalido</fullName>
+        <language>pt_PT</language>
+        <protected>false</protected>
+        <shortDescription>Apagar: pedido partido</shortDescription>
+        <value>O pedido para apagar está incompleto ou foi alterado. Diz-me outra vez o que queres apagar.</value>
+    </labels>
+    <labels>
+        <fullName>LOBA_AC_Apagar_PedidoNenhum</fullName>
+        <language>pt_PT</language>
+        <protected>false</protected>
+        <shortDescription>Apagar: confirmar sem pedido</shortDescription>
+        <value>Não há nada preparado para apagar. Diz-me primeiro o que queres apagar.</value>
+    </labels>
+    <labels>
+        <fullName>LOBA_AC_Apagar_PedidoOutraCoisa</fullName>
+        <language>pt_PT</language>
+        <protected>false</protected>
+        <shortDescription>Apagar: pedido de outro tipo</shortDescription>
+        <value>Esse pedido era para outra coisa. Diz-me o que queres apagar.</value>
+    </labels>
+    <labels>
+        <fullName>LOBA_AC_Apagar_PedidoOutraPessoa</fullName>
+        <language>pt_PT</language>
+        <protected>false</protected>
+        <shortDescription>Apagar: pedido de outro utilizador</shortDescription>
+        <value>Esse pedido foi preparado por outra pessoa. Pede o teu.</value>
+    </labels>
+    <labels>
+        <fullName>LOBA_AC_Apagar_PedidosDemais</fullName>
+        <language>pt_PT</language>
+        <protected>false</protected>
+        <shortDescription>Apagar atividade: pedido além do limite por chamada</shortDescription>
+        <value>Faço um pedido de cada vez; repete este depois de o primeiro estar tratado.</value>
+    </labels>
+    <labels>
+        <fullName>LOBA_AC_Apagar_QuandoDiaInteiro</fullName>
+        <language>pt_PT</language>
+        <protected>false</protected>
+        <shortDescription>Apagar: quando, reuniao de dia inteiro</shortDescription>
+        <value>{0}, dia inteiro</value>
+    </labels>
+    <labels>
+        <fullName>LOBA_AC_Apagar_QuandoReuniao</fullName>
+        <language>pt_PT</language>
+        <protected>false</protected>
+        <shortDescription>Apagar: dia e hora de uma reuniao</shortDescription>
+        <value>{0} às {1}</value>
+    </labels>
+    <labels>
+        <fullName>LOBA_AC_Apagar_QuandoTarefa</fullName>
+        <language>pt_PT</language>
+        <protected>false</protected>
+        <shortDescription>Apagar: data de uma tarefa</shortDescription>
+        <value>para {0}</value>
+    </labels>
+    <labels>
+        <fullName>LOBA_AC_Apagar_RecusaConvidados</fullName>
+        <language>pt_PT</language>
+        <protected>false</protected>
+        <shortDescription>Apagar: reuniao com convidados</shortDescription>
+        <value>«{0}» tem outros convidados: apagá-la tirava-a também a eles. Cancela-a no calendário.</value>
+    </labels>
+    <labels>
+        <fullName>LOBA_AC_Apagar_RecusaConvite</fullName>
+        <language>pt_PT</language>
+        <protected>false</protected>
+        <shortDescription>Apagar: copia de convidado</shortDescription>
+        <value>«{0}» é a cópia de uma reunião de outra pessoa: só quem a organizou a pode apagar.</value>
+    </labels>
+    <labels>
+        <fullName>LOBA_AC_Apagar_RecusaEmail</fullName>
+        <language>pt_PT</language>
+        <protected>false</protected>
+        <shortDescription>Apagar: tarefa de email</shortDescription>
+        <value>«{0}» é o registo de um email e não o apago aqui.</value>
+    </labels>
+    <labels>
+        <fullName>LOBA_AC_Apagar_RecusaFeita</fullName>
+        <language>pt_PT</language>
+        <protected>false</protected>
+        <shortDescription>Apagar: tarefa concluida</shortDescription>
+        <value>A tarefa «{0}» já está feita: fica no histórico, não a apago.</value>
+    </labels>
+    <labels>
+        <fullName>LOBA_AC_Apagar_RecusaMudou</fullName>
+        <language>pt_PT</language>
+        <protected>false</protected>
+        <shortDescription>Apagar: mudou desde o resumo</shortDescription>
+        <value>Essa tarefa ou reunião mudou desde o resumo, ou já não está ao teu alcance. Pede-me outra vez para a apagar.</value>
+    </labels>
+    <labels>
+        <fullName>LOBA_AC_Apagar_RecusaNaoTua</fullName>
+        <language>pt_PT</language>
+        <protected>false</protected>
+        <shortDescription>Apagar: nao e do utilizador</shortDescription>
+        <value>Só posso apagar tarefas e reuniões que são tuas.</value>
+    </labels>
+    <labels>
+        <fullName>LOBA_AC_Apagar_RecusaProtegida</fullName>
+        <language>pt_PT</language>
+        <protected>false</protected>
+        <shortDescription>Apagar: assunto protegido</shortDescription>
+        <value>Não apago «{0}» aqui: é gerido por outro processo; muda-o no registo de onde veio.</value>
+    </labels>
+    <labels>
+        <fullName>LOBA_AC_Apagar_RecusaRecorrente</fullName>
+        <language>pt_PT</language>
+        <protected>false</protected>
+        <shortDescription>Apagar: serie recorrente</shortDescription>
+        <value>«{0}» faz parte de uma série que se repete: apaga-a no calendário, para escolheres se é só esta ou a série toda.</value>
+    </labels>
+    <labels>
+        <fullName>LOBA_AC_Apagar_RecusaTerminada</fullName>
+        <language>pt_PT</language>
+        <protected>false</protected>
+        <shortDescription>Apagar: reuniao terminada</shortDescription>
+        <value>A reunião «{0}» já terminou: fica no histórico, não a apago.</value>
+    </labels>
+    <labels>
+        <fullName>LOBA_AC_Apagar_Resumo</fullName>
+        <language>pt_PT</language>
+        <protected>false</protected>
+        <shortDescription>Apagar: resumo a confirmar</shortDescription>
+        <value>Vou apagar {0} «{1}» ({2}). Fica 15 dias na Reciclagem. Confirmas? Responde só «sim».</value>
+    </labels>
+    <labels>
+        <fullName>LOBA_AC_Apagar_SemData</fullName>
+        <language>pt_PT</language>
+        <protected>false</protected>
+        <shortDescription>Apagar: tarefa sem data</shortDescription>
+        <value>sem data</value>
+    </labels>
+    <labels>
+        <fullName>LOBA_AC_Apagar_SemPedido</fullName>
+        <language>pt_PT</language>
+        <protected>false</protected>
+        <shortDescription>Apagar: nada pedido</shortDescription>
+        <value>O que queres apagar? Diz o número da lista, o dia, a hora, ou o cliente ou o assunto.</value>
+    </labels>
+    <labels>
+        <fullName>LOBA_AC_Apagar_TipoReuniao</fullName>
+        <language>pt_PT</language>
+        <protected>false</protected>
+        <shortDescription>Apagar: palavra reuniao</shortDescription>
+        <value>reunião</value>
+    </labels>
+    <labels>
+        <fullName>LOBA_AC_Apagar_TipoTarefa</fullName>
+        <language>pt_PT</language>
+        <protected>false</protected>
+        <shortDescription>Apagar: palavra tarefa</shortDescription>
+        <value>tarefa</value>
+    </labels>
+    <labels>
+        <fullName>LOBA_AC_Apagar_VariosPergunta</fullName>
+        <language>pt_PT</language>
+        <protected>false</protected>
+        <shortDescription>Apagar: pergunta com varios candidatos</shortDescription>
+        <value>Encontrei {0} tarefas e reuniões que podem ser essa. Qual queres apagar? Diz só o número.</value>
+    </labels>
+    <labels>
         <fullName>LOBA_AC_Capacidades_Alterar</fullName>
         <language>pt_PT</language>
         <protected>false</protected>
         <shortDescription>Capacidade</shortDescription>
         <value>Alterar propostas (linhas, descontos, condições)</value>
+    </labels>
+    <labels>
+        <fullName>LOBA_AC_Capacidades_Apagar</fullName>
+        <language>pt_PT</language>
+        <protected>false</protected>
+        <shortDescription>Capacidades: apagar atividade</shortDescription>
+        <value>Apagar uma tarefa ou reunião</value>
     </labels>
     <labels>
         <fullName>LOBA_AC_Capacidades_AposApresentar</fullName>
@@ -19,8 +285,7 @@
         <language>pt_PT</language>
         <protected>false</protected>
         <shortDescription>Capacidade</shortDescription>
-        <value
-    >Enviar para aprovação e retirar (o processo é o da organização)</value>
+        <value>Enviar para aprovação e retirar (o processo é o da organização)</value>
     </labels>
     <labels>
         <fullName>LOBA_AC_Capacidades_Ativos</fullName>
@@ -48,8 +313,7 @@
         <language>pt_PT</language>
         <protected>false</protected>
         <shortDescription>Capacidade</shortDescription>
-        <value
-    >Quem aprova decidir na conversa (só o passo que lhe está atribuído)</value>
+        <value>Quem aprova decidir na conversa (só o passo que lhe está atribuído)</value>
     </labels>
     <labels>
         <fullName>LOBA_AC_Capacidades_Desconto</fullName>
@@ -70,8 +334,7 @@
         <language>pt_PT</language>
         <protected>false</protected>
         <shortDescription>Capacidade</shortDescription>
-        <value
-    >Mostrar na revisão o total real, como a organização o calcula</value>
+        <value>Mostrar na revisão o total real, como a organização o calcula</value>
     </labels>
     <labels>
         <fullName>LOBA_AC_Capacidades_Estado</fullName>
@@ -224,8 +487,7 @@
         <fullName>LOBA_AC_Capacidades_Valor</fullName>
         <language>pt_PT</language>
         <protected>false</protected>
-        <shortDescription
-    >Uma regra da configuração e o seu valor</shortDescription>
+        <shortDescription>Uma regra da configuração e o seu valor</shortDescription>
         <value>{0}: {1}.</value>
     </labels>
     <labels>
@@ -247,16 +509,14 @@
         <language>pt_PT</language>
         <protected>false</protected>
         <shortDescription>Modelos de prompt</shortDescription>
-        <value
-    >O modelo «{0}» não tem a entrada «{1}». Entradas do modelo: {2}. Se «{1}» faz parte do texto de uma entrada, uma linha do texto não pode começar por «palavra=».</value>
+        <value>O modelo «{0}» não tem a entrada «{1}». Entradas do modelo: {2}. Se «{1}» faz parte do texto de uma entrada, uma linha do texto não pode começar por «palavra=».</value>
     </labels>
     <labels>
         <fullName>LOBA_AC_Modelos_EntradaFalta</fullName>
         <language>pt_PT</language>
         <protected>false</protected>
         <shortDescription>Modelos de prompt</shortDescription>
-        <value
-    >Faltam entradas do modelo «{0}»: {1}. Pergunta-as ao utilizador.</value>
+        <value>Faltam entradas do modelo «{0}»: {1}. Pergunta-as ao utilizador.</value>
     </labels>
     <labels>
         <fullName>LOBA_AC_Modelos_Falhou</fullName>
@@ -312,8 +572,7 @@
         <language>pt_PT</language>
         <protected>false</protected>
         <shortDescription>Modelos de prompt</shortDescription>
-        <value
-    >O modelo «{0}» está mal registado (entradas que não consigo ler: {1}) e por isso não o corro. Peça ao administrador para corrigir o registo.</value>
+        <value>O modelo «{0}» está mal registado (entradas que não consigo ler: {1}) e por isso não o corro. Peça ao administrador para corrigir o registo.</value>
     </labels>
     <labels>
         <fullName>LOBA_AC_Modelos_SemNome</fullName>
@@ -341,8 +600,7 @@
         <language>pt_PT</language>
         <protected>false</protected>
         <shortDescription>Modelos de prompt</shortDescription>
-        <value
-    >{0}: a linha «{1}» das entradas não tem o formato Nome=descrição (o nome só com letras, números e _, e sem repetir).</value>
+        <value>{0}: a linha «{1}» das entradas não tem o formato Nome=descrição (o nome só com letras, números e _, e sem repetir).</value>
     </labels>
     <labels>
         <fullName>LOBA_AC_Modelos_VerSemQuando</fullName>
@@ -350,6 +608,27 @@
         <protected>false</protected>
         <shortDescription>Modelos de prompt</shortDescription>
         <value>{0}: falta dizer quando usar o modelo de prompt.</value>
+    </labels>
+    <labels>
+        <fullName>LOBA_AC_Verificar_FusoInvalido</fullName>
+        <language>pt_PT</language>
+        <protected>false</protected>
+        <shortDescription>Fuso horário inválido</shortDescription>
+        <value>{0}: «{1}» não é um fuso horário conhecido (por exemplo Europe/Lisbon); usa-se o fuso de cada utilizador.</value>
+    </labels>
+    <labels>
+        <fullName>LOBA_AC_Verificar_InterrutorInvalido</fullName>
+        <language>pt_PT</language>
+        <protected>false</protected>
+        <shortDescription>Chave de interruptor com valor inválido</shortDescription>
+        <value>{0}: «{1}» não é sim nem não; esta capacidade fica desligada.</value>
+    </labels>
+    <labels>
+        <fullName>LOBA_AC_Verificar_JanelaInvalida</fullName>
+        <language>pt_PT</language>
+        <protected>false</protected>
+        <shortDescription>Janela de dias inválida</shortDescription>
+        <value>{0}: «{1}» não é um número inteiro maior que zero; usam-se {2} dias.</value>
     </labels>
     <labels>
         <fullName>LOBA_PR_AlterarProposta_Alterada</fullName>
@@ -363,8 +642,7 @@
         <language>pt_PT</language>
         <protected>false</protected>
         <shortDescription>Alterar proposta: bad line discount</shortDescription>
-        <value
-    >Não percebi «{0}»: escreve «produto: desconto %», entre 0 e 100.</value>
+        <value>Não percebi «{0}»: escreve «produto: desconto %», entre 0 e 100.</value>
     </labels>
     <labels>
         <fullName>LOBA_PR_AlterarProposta_Entra</fullName>
@@ -377,27 +655,22 @@
         <fullName>LOBA_PR_AlterarProposta_JaEAssim</fullName>
         <language>pt_PT</language>
         <protected>false</protected>
-        <shortDescription
-    >Alterar proposta: no effective change</shortDescription>
+        <shortDescription>Alterar proposta: no effective change</shortDescription>
         <value>A proposta nº {0} já está assim: não há nada a mudar.</value>
     </labels>
     <labels>
         <fullName>LOBA_PR_AlterarProposta_LinhaNenhuma</fullName>
         <language>pt_PT</language>
         <protected>false</protected>
-        <shortDescription
-    >Alterar proposta: a word fits no line</shortDescription>
-        <value
-    >Não encontrei nenhuma linha da proposta nº {0} para «{1}».</value>
+        <shortDescription>Alterar proposta: a word fits no line</shortDescription>
+        <value>Não encontrei nenhuma linha da proposta nº {0} para «{1}».</value>
     </labels>
     <labels>
         <fullName>LOBA_PR_AlterarProposta_LinhaVarias</fullName>
         <language>pt_PT</language>
         <protected>false</protected>
-        <shortDescription
-    >Alterar proposta: a word fits several lines</shortDescription>
-        <value
-    >«{0}» serve a {1} linhas da proposta nº {2}: {3}. Qual delas?</value>
+        <shortDescription>Alterar proposta: a word fits several lines</shortDescription>
+        <value>«{0}» serve a {1} linhas da proposta nº {2}: {3}. Qual delas?</value>
     </labels>
     <labels>
         <fullName>LOBA_PR_AlterarProposta_Muda</fullName>
@@ -410,16 +683,14 @@
         <fullName>LOBA_PR_AlterarProposta_MudaDescontoCampo</fullName>
         <language>pt_PT</language>
         <protected>false</protected>
-        <shortDescription
-    >Alterar proposta: proposal discount changes</shortDescription>
+        <shortDescription>Alterar proposta: proposal discount changes</shortDescription>
         <value>Desconto da proposta: {0} → {1}</value>
     </labels>
     <labels>
         <fullName>LOBA_PR_AlterarProposta_MudaDescontoLinha</fullName>
         <language>pt_PT</language>
         <protected>false</protected>
-        <shortDescription
-    >Alterar proposta: a line discount changes</shortDescription>
+        <shortDescription>Alterar proposta: a line discount changes</shortDescription>
         <value>{0}: desconto {1} → {2}</value>
     </labels>
     <labels>
@@ -427,8 +698,7 @@
         <language>pt_PT</language>
         <protected>false</protected>
         <shortDescription>Alterar proposta: nothing asked</shortDescription>
-        <value
-    >Diz o que queres mudar na proposta nº {0}: produtos a acrescentar ou a tirar, quantidades, descontos ou condições.</value>
+        <value>Diz o que queres mudar na proposta nº {0}: produtos a acrescentar ou a tirar, quantidades, descontos ou condições.</value>
     </labels>
     <labels>
         <fullName>LOBA_PR_AlterarProposta_NaoEncontrada</fullName>
@@ -441,42 +711,35 @@
         <fullName>LOBA_PR_AlterarProposta_NaoMuda</fullName>
         <language>pt_PT</language>
         <protected>false</protected>
-        <shortDescription
-    >Alterar proposta: status no longer editable</shortDescription>
-        <value
-    >A proposta nº {0} está {1} e já não se altera. Para mudar o que foi proposto, faz uma proposta nova.</value>
+        <shortDescription>Alterar proposta: status no longer editable</shortDescription>
+        <value>A proposta nº {0} está {1} e já não se altera. Para mudar o que foi proposto, faz uma proposta nova.</value>
     </labels>
     <labels>
         <fullName>LOBA_PR_AlterarProposta_PrevAvisoDescontos</fullName>
         <language>pt_PT</language>
         <protected>false</protected>
-        <shortDescription
-    >Alterar proposta: warning on line discounts</shortDescription>
-        <value
-    >Atenção: há linhas com desconto próprio e a organização pode substituí-los pelo desconto da proposta.</value>
+        <shortDescription>Alterar proposta: warning on line discounts</shortDescription>
+        <value>Atenção: há linhas com desconto próprio e a organização pode substituí-los pelo desconto da proposta.</value>
     </labels>
     <labels>
         <fullName>LOBA_PR_AlterarProposta_PrevDeOutro</fullName>
         <language>pt_PT</language>
         <protected>false</protected>
-        <shortDescription
-    >Alterar proposta: the proposal is somebody else's</shortDescription>
+        <shortDescription>Alterar proposta: the proposal is somebody else's</shortDescription>
         <value>A proposta é de {0}.</value>
     </labels>
     <labels>
         <fullName>LOBA_PR_AlterarProposta_PrevDeOutroSemNome</fullName>
         <language>pt_PT</language>
         <protected>false</protected>
-        <shortDescription
-    >Alterar proposta: the proposal is somebody else's, name not visible</shortDescription>
+        <shortDescription>Alterar proposta: the proposal is somebody else's, name not visible</shortDescription>
         <value>A proposta é de outra pessoa.</value>
     </labels>
     <labels>
         <fullName>LOBA_PR_AlterarProposta_PrevFicaCom</fullName>
         <language>pt_PT</language>
         <protected>false</protected>
-        <shortDescription
-    >Alterar proposta: lines as they will be</shortDescription>
+        <shortDescription>Alterar proposta: lines as they will be</shortDescription>
         <value>A proposta fica com:</value>
     </labels>
     <labels>
@@ -491,23 +754,20 @@
         <language>pt_PT</language>
         <protected>false</protected>
         <shortDescription>Alterar proposta: preview header</shortDescription>
-        <value
-    >Alteração da proposta nº {0} ({1}) do negócio «{2}», do cliente {3}.</value>
+        <value>Alteração da proposta nº {0} ({1}) do negócio «{2}», do cliente {3}.</value>
     </labels>
     <labels>
         <fullName>LOBA_PR_AlterarProposta_PrevTotalEstimado</fullName>
         <language>pt_PT</language>
         <protected>false</protected>
         <shortDescription>Alterar proposta: estimated total</shortDescription>
-        <value
-    >Total estimado, a preços de tabela: {0}. O valor certo vê-se depois de gravar.</value>
+        <value>Total estimado, a preços de tabela: {0}. O valor certo vê-se depois de gravar.</value>
     </labels>
     <labels>
         <fullName>LOBA_PR_AlterarProposta_PrevTotalReal</fullName>
         <language>pt_PT</language>
         <protected>false</protected>
-        <shortDescription
-    >Alterar proposta: real total from the rehearsal</shortDescription>
+        <shortDescription>Alterar proposta: real total from the rehearsal</shortDescription>
         <value>Total da proposta, como a organização o calcula: {0}.</value>
     </labels>
     <labels>
@@ -515,8 +775,7 @@
         <language>pt_PT</language>
         <protected>false</protected>
         <shortDescription>Alterar proposta: bad quantity</shortDescription>
-        <value
-    >Não percebi «{0}»: escreve «produto: quantidade», com um número inteiro de 1 ou mais.</value>
+        <value>Não percebi «{0}»: escreve «produto: quantidade», com um número inteiro de 1 ou mais.</value>
     </labels>
     <labels>
         <fullName>LOBA_PR_AlterarProposta_Sai</fullName>
@@ -543,25 +802,21 @@
         <fullName>LOBA_PR_AlterarProposta_TiraEMuda</fullName>
         <language>pt_PT</language>
         <protected>false</protected>
-        <shortDescription
-    >Alterar proposta: a line removed and changed</shortDescription>
+        <shortDescription>Alterar proposta: a line removed and changed</shortDescription>
         <value>A linha «{0}» não pode sair e mudar ao mesmo tempo.</value>
     </labels>
     <labels>
         <fullName>LOBA_PR_AlterarProposta_TirarTudo</fullName>
         <language>pt_PT</language>
         <protected>false</protected>
-        <shortDescription
-    >Alterar proposta: removing every line</shortDescription>
-        <value
-    >Isso deixava a proposta nº {0} sem linhas, e uma proposta precisa de pelo menos uma. Se já não a queres, faz uma proposta nova.</value>
+        <shortDescription>Alterar proposta: removing every line</shortDescription>
+        <value>Isso deixava a proposta nº {0} sem linhas, e uma proposta precisa de pelo menos uma. Se já não a queres, faz uma proposta nova.</value>
     </labels>
     <labels>
         <fullName>LOBA_PR_Aprovacao_Enviada</fullName>
         <language>pt_PT</language>
         <protected>false</protected>
-        <shortDescription
-    >Aprovação: enviada, sem saber quem decide</shortDescription>
+        <shortDescription>Aprovação: enviada, sem saber quem decide</shortDescription>
         <value>Enviei a proposta nº {0} para aprovação.</value>
     </labels>
     <labels>
@@ -569,43 +824,35 @@
         <language>pt_PT</language>
         <protected>false</protected>
         <shortDescription>Aprovação: enviada, com quem decide</shortDescription>
-        <value
-    >Enviei a proposta nº {0} para aprovação. Está à espera de {1}.</value>
+        <value>Enviei a proposta nº {0} para aprovação. Está à espera de {1}.</value>
     </labels>
     <labels>
         <fullName>LOBA_PR_Aprovacao_EnviadaParaTi</fullName>
         <language>pt_PT</language>
         <protected>false</protected>
-        <shortDescription
-    >Aprovação: enviada, e quem decide é quem a enviou</shortDescription>
-        <value
-    >Enviei a proposta nº {0} para aprovação. Quem a aprova és tu.</value>
+        <shortDescription>Aprovação: enviada, e quem decide é quem a enviou</shortDescription>
+        <value>Enviei a proposta nº {0} para aprovação. Quem a aprova és tu.</value>
     </labels>
     <labels>
         <fullName>LOBA_PR_Aprovacao_EstadoNaoPermite</fullName>
         <language>pt_PT</language>
         <protected>false</protected>
-        <shortDescription
-    >Aprovação: estado em que não se envia</shortDescription>
-        <value
-    >A proposta nº {0} está {1}: só se envia para aprovação uma proposta que ainda se pode alterar.</value>
+        <shortDescription>Aprovação: estado em que não se envia</shortDescription>
+        <value>A proposta nº {0} está {1}: só se envia para aprovação uma proposta que ainda se pode alterar.</value>
     </labels>
     <labels>
         <fullName>LOBA_PR_Aprovacao_FaltaSegundoOrg</fullName>
         <language>pt_PT</language>
         <protected>false</protected>
-        <shortDescription
-    >Aprovação: o que falta, escrito pela organização</shortDescription>
+        <shortDescription>Aprovação: o que falta, escrito pela organização</shortDescription>
         <value>O que falta, segundo a organização: {0}</value>
     </labels>
     <labels>
         <fullName>LOBA_PR_Aprovacao_JaDecididaOuRetirada</fullName>
         <language>pt_PT</language>
         <protected>false</protected>
-        <shortDescription
-    >Aprovação: nada a retirar, já decidida</shortDescription>
-        <value
-    >A proposta nº {0} já foi decidida ou já tinha sido retirada da aprovação.</value>
+        <shortDescription>Aprovação: nada a retirar, já decidida</shortDescription>
+        <value>A proposta nº {0} já foi decidida ou já tinha sido retirada da aprovação.</value>
     </labels>
     <labels>
         <fullName>LOBA_PR_Aprovacao_JaEmAprovacao</fullName>
@@ -618,8 +865,7 @@
         <fullName>LOBA_PR_Aprovacao_JaEmAprovacaoPara</fullName>
         <language>pt_PT</language>
         <protected>false</protected>
-        <shortDescription
-    >Aprovação: já em aprovação, com o nome de quem decide</shortDescription>
+        <shortDescription>Aprovação: já em aprovação, com o nome de quem decide</shortDescription>
         <value>A proposta nº {0} já está em aprovação, à espera de {1}.</value>
     </labels>
     <labels>
@@ -627,40 +873,34 @@
         <language>pt_PT</language>
         <protected>false</protected>
         <shortDescription>Aprovação: modo desconhecido</shortDescription>
-        <value
-    >Diz-me se queres «enviar» a proposta para aprovação ou «retirar» a proposta da aprovação.</value>
+        <value>Diz-me se queres «enviar» a proposta para aprovação ou «retirar» a proposta da aprovação.</value>
     </labels>
     <labels>
         <fullName>LOBA_PR_Aprovacao_NaoEnviada</fullName>
         <language>pt_PT</language>
         <protected>false</protected>
-        <shortDescription
-    >Aprovação: recusa da plataforma, com o motivo</shortDescription>
+        <shortDescription>Aprovação: recusa da plataforma, com o motivo</shortDescription>
         <value>Não consegui enviar a proposta nº {0} para aprovação. {1}</value>
     </labels>
     <labels>
         <fullName>LOBA_PR_Aprovacao_NaoEstaEmAprovacao</fullName>
         <language>pt_PT</language>
         <protected>false</protected>
-        <shortDescription
-    >Aprovação: não há nada para retirar ou decidir</shortDescription>
+        <shortDescription>Aprovação: não há nada para retirar ou decidir</shortDescription>
         <value>A proposta nº {0} não está à espera de aprovação.</value>
     </labels>
     <labels>
         <fullName>LOBA_PR_Aprovacao_NaoPrecisa</fullName>
         <language>pt_PT</language>
         <protected>false</protected>
-        <shortDescription
-    >Aprovação: a organização diz que não precisa</shortDescription>
-        <value
-    >A proposta nº {0} não precisa de aprovação: podes apresentá-la.</value>
+        <shortDescription>Aprovação: a organização diz que não precisa</shortDescription>
+        <value>A proposta nº {0} não precisa de aprovação: podes apresentá-la.</value>
     </labels>
     <labels>
         <fullName>LOBA_PR_Aprovacao_NaoRetirada</fullName>
         <language>pt_PT</language>
         <protected>false</protected>
-        <shortDescription
-    >Aprovação: recusa ao retirar, com o motivo</shortDescription>
+        <shortDescription>Aprovação: recusa ao retirar, com o motivo</shortDescription>
         <value>Não consegui retirar a proposta nº {0} da aprovação. {1}</value>
     </labels>
     <labels>
@@ -681,8 +921,7 @@
         <fullName>LOBA_PR_Aprovacao_PropostaENegocioDe</fullName>
         <language>pt_PT</language>
         <protected>false</protected>
-        <shortDescription
-    >Aprovação: o mesmo dono da proposta e do negócio</shortDescription>
+        <shortDescription>Aprovação: o mesmo dono da proposta e do negócio</shortDescription>
         <value>A proposta e o negócio são de {0}.</value>
     </labels>
     <labels>
@@ -696,83 +935,70 @@
         <fullName>LOBA_PR_Aprovacao_SemProcesso</fullName>
         <language>pt_PT</language>
         <protected>false</protected>
-        <shortDescription
-    >Aprovação: nenhum processo se aplica (duas causas possíveis)</shortDescription>
-        <value
-    >Não consegui enviar a proposta nº {0} para aprovação: ou ela está fora do que a aprovação aceita, ou não podes enviá-la tu.</value>
+        <shortDescription>Aprovação: nenhum processo se aplica (duas causas possíveis)</shortDescription>
+        <value>Não consegui enviar a proposta nº {0} para aprovação: ou ela está fora do que a aprovação aceita, ou não podes enviá-la tu.</value>
     </labels>
     <labels>
         <fullName>LOBA_PR_Aprovacao_SoQuemEnviou</fullName>
         <language>pt_PT</language>
         <protected>false</protected>
-        <shortDescription
-    >Aprovação: só quem enviou retira, com o nome</shortDescription>
-        <value
-    >Só quem enviou a proposta nº {0}, ou um administrador, a pode retirar da aprovação. Foi enviada por {1}.</value>
+        <shortDescription>Aprovação: só quem enviou retira, com o nome</shortDescription>
+        <value>Só quem enviou a proposta nº {0}, ou um administrador, a pode retirar da aprovação. Foi enviada por {1}.</value>
     </labels>
     <labels>
         <fullName>LOBA_PR_Aprovacao_SoQuemEnviouSemNome</fullName>
         <language>pt_PT</language>
         <protected>false</protected>
         <shortDescription>Aprovação: só quem enviou retira</shortDescription>
-        <value
-    >Só quem enviou a proposta nº {0}, ou um administrador, a pode retirar da aprovação.</value>
+        <value>Só quem enviou a proposta nº {0}, ou um administrador, a pode retirar da aprovação.</value>
     </labels>
     <labels>
         <fullName>LOBA_PR_AtivosNegocio_AtivoDetalhe</fullName>
         <language>pt_PT</language>
         <protected>false</protected>
-        <shortDescription
-    >Ativos do negócio: ativo com o estado e os campos extra</shortDescription>
+        <shortDescription>Ativos do negócio: ativo com o estado e os campos extra</shortDescription>
         <value>{0} ({1})</value>
     </labels>
     <labels>
         <fullName>LOBA_PR_AtivosNegocio_AtivoNenhum</fullName>
         <language>pt_PT</language>
         <protected>false</protected>
-        <shortDescription
-    >Ativos do negócio: nenhum ativo serve</shortDescription>
+        <shortDescription>Ativos do negócio: nenhum ativo serve</shortDescription>
         <value>Não encontrei nenhum ativo do produto {0} para «{1}».</value>
     </labels>
     <labels>
         <fullName>LOBA_PR_AtivosNegocio_AtivoPedir</fullName>
         <language>pt_PT</language>
         <protected>false</protected>
-        <shortDescription
-    >Ativos do negócio: pedir o ativo, com as opções</shortDescription>
+        <shortDescription>Ativos do negócio: pedir o ativo, com as opções</shortDescription>
         <value>Qual ativo do produto {0}? {1}</value>
     </labels>
     <labels>
         <fullName>LOBA_PR_AtivosNegocio_AtivoSemOpcoes</fullName>
         <language>pt_PT</language>
         <protected>false</protected>
-        <shortDescription
-    >Ativos do negócio: o produto não tem ativos visíveis</shortDescription>
+        <shortDescription>Ativos do negócio: o produto não tem ativos visíveis</shortDescription>
         <value>Não há ativos do produto {0} que possas ver.</value>
     </labels>
     <labels>
         <fullName>LOBA_PR_AtivosNegocio_AtivoVarios</fullName>
         <language>pt_PT</language>
         <protected>false</protected>
-        <shortDescription
-    >Ativos do negócio: as palavras servem a vários ativos</shortDescription>
-        <value
-    >Há vários ativos do produto {0} para «{1}»: {2}. Qual deles?</value>
+        <shortDescription>Ativos do negócio: as palavras servem a vários ativos</shortDescription>
+        <value>Há vários ativos do produto {0} para «{1}»: {2}. Qual deles?</value>
     </labels>
     <labels>
         <fullName>LOBA_PR_AtivosNegocio_EncomendaNumero</fullName>
         <language>pt_PT</language>
         <protected>false</protected>
-        <shortDescription
-    >Ativos do negócio: encomenda com estado</shortDescription>
+        <shortDescription>Ativos do negócio: encomenda com estado</shortDescription>
         <value>nº {0} ({1})</value>
     </labels>
     <labels>
         <fullName>LOBA_PR_AtivosNegocio_EncomendaSemEstado</fullName>
         <language>pt_PT</language>
         <protected>false</protected>
-        <shortDescription
-    >Ativos do negócio: encomenda sem estado</shortDescription>
+        <shortDescription>Ativos do negócio: encomenda sem estado</shortDescription>
         <value>nº {0}</value>
     </labels>
     <labels>
@@ -786,17 +1012,14 @@
         <fullName>LOBA_PR_AtivosNegocio_LinhaMudou</fullName>
         <language>pt_PT</language>
         <protected>false</protected>
-        <shortDescription
-    >Ativos do negócio: a linha mudou desde a pré-visualização</shortDescription>
-        <value
-    >A linha já não tem o ativo que viste na pré-visualização. Lê-a outra vez e pede nova pré-visualização.</value>
+        <shortDescription>Ativos do negócio: a linha mudou desde a pré-visualização</shortDescription>
+        <value>A linha já não tem o ativo que viste na pré-visualização. Lê-a outra vez e pede nova pré-visualização.</value>
     </labels>
     <labels>
         <fullName>LOBA_PR_AtivosNegocio_LinhaNenhuma</fullName>
         <language>pt_PT</language>
         <protected>false</protected>
-        <shortDescription
-    >Ativos do negócio: nenhuma linha serve</shortDescription>
+        <shortDescription>Ativos do negócio: nenhuma linha serve</shortDescription>
         <value>Não encontrei nenhuma linha para «{0}». Linhas: {1}.</value>
     </labels>
     <labels>
@@ -810,80 +1033,70 @@
         <fullName>LOBA_PR_AtivosNegocio_LinhaVarias</fullName>
         <language>pt_PT</language>
         <protected>false</protected>
-        <shortDescription
-    >Ativos do negócio: as palavras servem a várias linhas</shortDescription>
+        <shortDescription>Ativos do negócio: as palavras servem a várias linhas</shortDescription>
         <value>Há várias linhas que servem para «{0}»: {1}. Qual delas?</value>
     </labels>
     <labels>
         <fullName>LOBA_PR_AtivosNegocio_MesmoAtivo</fullName>
         <language>pt_PT</language>
         <protected>false</protected>
-        <shortDescription
-    >Ativos do negócio: o ativo pedido é o que a linha já tem</shortDescription>
+        <shortDescription>Ativos do negócio: o ativo pedido é o que a linha já tem</shortDescription>
         <value>A linha {0} já tem o ativo {1}.</value>
     </labels>
     <labels>
         <fullName>LOBA_PR_AtivosNegocio_ModoInvalido</fullName>
         <language>pt_PT</language>
         <protected>false</protected>
-        <shortDescription
-    >Ativos do negócio: modo desconhecido</shortDescription>
+        <shortDescription>Ativos do negócio: modo desconhecido</shortDescription>
         <value>O modo tem de ser «ver», «rever» ou «gravar».</value>
     </labels>
     <labels>
         <fullName>LOBA_PR_AtivosNegocio_NaoPodesMudar</fullName>
         <language>pt_PT</language>
         <protected>false</protected>
-        <shortDescription
-    >Ativos do negócio: o campo do ativo não é editável</shortDescription>
+        <shortDescription>Ativos do negócio: o campo do ativo não é editável</shortDescription>
         <value>Não podes mudar o ativo das linhas deste negócio.</value>
     </labels>
     <labels>
         <fullName>LOBA_PR_AtivosNegocio_Negocio</fullName>
         <language>pt_PT</language>
         <protected>false</protected>
-        <shortDescription
-    >Ativos do negócio: negócio e cliente</shortDescription>
+        <shortDescription>Ativos do negócio: negócio e cliente</shortDescription>
         <value>Negócio «{0}», do cliente {1}.</value>
     </labels>
     <labels>
         <fullName>LOBA_PR_AtivosNegocio_PrevAgora</fullName>
         <language>pt_PT</language>
         <protected>false</protected>
-        <shortDescription
-    >Ativos do negócio: pré-visualização, o ativo atual</shortDescription>
+        <shortDescription>Ativos do negócio: pré-visualização, o ativo atual</shortDescription>
         <value>Ativo agora: {0}.</value>
     </labels>
     <labels>
         <fullName>LOBA_PR_AtivosNegocio_PrevAgoraNenhum</fullName>
         <language>pt_PT</language>
         <protected>false</protected>
-        <shortDescription
-    >Ativos do negócio: pré-visualização, linha sem ativo</shortDescription>
+        <shortDescription>Ativos do negócio: pré-visualização, linha sem ativo</shortDescription>
         <value>Ativo agora: nenhum.</value>
     </labels>
     <labels>
         <fullName>LOBA_PR_AtivosNegocio_PrevLinha</fullName>
         <language>pt_PT</language>
         <protected>false</protected>
-        <shortDescription
-    >Ativos do negócio: pré-visualização, a linha</shortDescription>
+        <shortDescription>Ativos do negócio: pré-visualização, a linha</shortDescription>
         <value>Linha {0}: {1} × {2}.</value>
     </labels>
     <labels>
         <fullName>LOBA_PR_AtivosNegocio_PrevNovo</fullName>
         <language>pt_PT</language>
         <protected>false</protected>
-        <shortDescription
-    >Ativos do negócio: pré-visualização, o ativo novo</shortDescription>
+        <shortDescription>Ativos do negócio: pré-visualização, o ativo novo</shortDescription>
         <value>Ativo novo: {0}.</value>
     </labels>
     <labels>
         <fullName>LOBA_PR_AtivosNegocio_PrevOk</fullName>
         <language>pt_PT</language>
         <protected>false</protected>
-        <shortDescription
-    >Ativos do negócio: pedido de confirmação</shortDescription>
+        <shortDescription>Ativos do negócio: pedido de confirmação</shortDescription>
         <value>Diz só OK para trocar o ativo da linha.</value>
     </labels>
     <labels>
@@ -897,66 +1110,56 @@
         <fullName>LOBA_PR_AtivosNegocio_SemAtivos</fullName>
         <language>pt_PT</language>
         <protected>false</protected>
-        <shortDescription
-    >Ativos do negócio: a organização não usa ativos nas linhas</shortDescription>
-        <value
-    >Esta organização não guarda ativos nas linhas dos negócios.</value>
+        <shortDescription>Ativos do negócio: a organização não usa ativos nas linhas</shortDescription>
+        <value>Esta organização não guarda ativos nas linhas dos negócios.</value>
     </labels>
     <labels>
         <fullName>LOBA_PR_AtivosNegocio_SemLinhas</fullName>
         <language>pt_PT</language>
         <protected>false</protected>
-        <shortDescription
-    >Ativos do negócio: negócio sem linhas</shortDescription>
+        <shortDescription>Ativos do negócio: negócio sem linhas</shortDescription>
         <value>O negócio «{0}» não tem linhas.</value>
     </labels>
     <labels>
         <fullName>LOBA_PR_AtivosNegocio_VerContagem</fullName>
         <language>pt_PT</language>
         <protected>false</protected>
-        <shortDescription
-    >Ativos do negócio: contagem por estado</shortDescription>
+        <shortDescription>Ativos do negócio: contagem por estado</shortDescription>
         <value>Por estado: {0}.</value>
     </labels>
     <labels>
         <fullName>LOBA_PR_AtivosNegocio_VerEncomendas</fullName>
         <language>pt_PT</language>
         <protected>false</protected>
-        <shortDescription
-    >Ativos do negócio: encomendas do negócio</shortDescription>
+        <shortDescription>Ativos do negócio: encomendas do negócio</shortDescription>
         <value>Encomendas do negócio: {0}.</value>
     </labels>
     <labels>
         <fullName>LOBA_PR_AtivosNegocio_VerLinha</fullName>
         <language>pt_PT</language>
         <protected>false</protected>
-        <shortDescription
-    >Ativos do negócio: uma linha com o seu ativo</shortDescription>
+        <shortDescription>Ativos do negócio: uma linha com o seu ativo</shortDescription>
         <value>{0}. {1} × {2}: {3}</value>
     </labels>
     <labels>
         <fullName>LOBA_PR_AtualizarNegocio_EnsaioRecusado</fullName>
         <language>pt_PT</language>
         <protected>false</protected>
-        <shortDescription
-    >Review refused by the rehearsal: deal name, the org's message</shortDescription>
-        <value
-    >A organização ainda não deixa gravar isto no negócio «{0}»: {1}</value>
+        <shortDescription>Review refused by the rehearsal: deal name, the org's message</shortDescription>
+        <value>A organização ainda não deixa gravar isto no negócio «{0}»: {1}</value>
     </labels>
     <labels>
         <fullName>LOBA_PR_AtualizarNegocio_EtapaNaoExiste</fullName>
         <language>pt_PT</language>
         <protected>false</protected>
-        <shortDescription
-    >Atualizar negócio: etapa inexistente, com as que existem</shortDescription>
+        <shortDescription>Atualizar negócio: etapa inexistente, com as que existem</shortDescription>
         <value>Não encontrei a etapa «{0}». As etapas são: {1}.</value>
     </labels>
     <labels>
         <fullName>LOBA_PR_AtualizarNegocio_EtapaVarias</fullName>
         <language>pt_PT</language>
         <protected>false</protected>
-        <shortDescription
-    >Atualizar negócio: as palavras servem a várias etapas</shortDescription>
+        <shortDescription>Atualizar negócio: as palavras servem a várias etapas</shortDescription>
         <value>«{0}» pode ser várias etapas: {1}. Qual delas?</value>
     </labels>
     <labels>
@@ -977,75 +1180,64 @@
         <fullName>LOBA_PR_AtualizarNegocio_MesmaEtapa</fullName>
         <language>pt_PT</language>
         <protected>false</protected>
-        <shortDescription
-    >Atualizar negócio: já está na etapa pedida, sem campos</shortDescription>
+        <shortDescription>Atualizar negócio: já está na etapa pedida, sem campos</shortDescription>
         <value>O negócio «{0}» já está na etapa {1}.</value>
     </labels>
     <labels>
         <fullName>LOBA_PR_AtualizarNegocio_ModoInvalido</fullName>
         <language>pt_PT</language>
         <protected>false</protected>
-        <shortDescription
-    >Atualizar negócio: modo desconhecido</shortDescription>
+        <shortDescription>Atualizar negócio: modo desconhecido</shortDescription>
         <value>O modo tem de ser «rever» ou «gravar».</value>
     </labels>
     <labels>
         <fullName>LOBA_PR_AtualizarNegocio_PrevEtapa</fullName>
         <language>pt_PT</language>
         <protected>false</protected>
-        <shortDescription
-    >Atualizar negócio: pré-visualização, etapa de A para B</shortDescription>
+        <shortDescription>Atualizar negócio: pré-visualização, etapa de A para B</shortDescription>
         <value>Etapa: {0} → {1}</value>
     </labels>
     <labels>
         <fullName>LOBA_PR_AtualizarNegocio_PrevFecha</fullName>
         <language>pt_PT</language>
         <protected>false</protected>
-        <shortDescription
-    >Atualizar negócio: aviso de que o negócio fecha</shortDescription>
-        <value
-    >O negócio «{0}» vai ficar fechado ({1}) e um negócio fechado já não se altera aqui.</value>
+        <shortDescription>Atualizar negócio: aviso de que o negócio fecha</shortDescription>
+        <value>O negócio «{0}» vai ficar fechado ({1}) e um negócio fechado já não se altera aqui.</value>
     </labels>
     <labels>
         <fullName>LOBA_PR_AtualizarNegocio_PrevNegocio</fullName>
         <language>pt_PT</language>
         <protected>false</protected>
-        <shortDescription
-    >Atualizar negócio: pré-visualização, negócio e cliente</shortDescription>
+        <shortDescription>Atualizar negócio: pré-visualização, negócio e cliente</shortDescription>
         <value>Negócio «{0}», do cliente {1}.</value>
     </labels>
     <labels>
         <fullName>LOBA_PR_AtualizarNegocio_PrevOk</fullName>
         <language>pt_PT</language>
         <protected>false</protected>
-        <shortDescription
-    >Atualizar negócio: pedido de confirmação</shortDescription>
+        <shortDescription>Atualizar negócio: pedido de confirmação</shortDescription>
         <value>Diz só OK para gravar estas alterações no negócio.</value>
     </labels>
     <labels>
         <fullName>LOBA_PR_AtualizarNegocio_PrevOrganizacao</fullName>
         <language>pt_PT</language>
         <protected>false</protected>
-        <shortDescription
-    >Atualizar negócio: título dos campos da organização sobre o negócio</shortDescription>
+        <shortDescription>Atualizar negócio: título dos campos da organização sobre o negócio</shortDescription>
         <value>O que a organização diz do negócio:</value>
     </labels>
     <labels>
         <fullName>LOBA_PR_AtualizarNegocio_PrevPerda</fullName>
         <language>pt_PT</language>
         <protected>false</protected>
-        <shortDescription
-    >Atualizar negócio: campos de perda que não vieram</shortDescription>
-        <value
-    >Para perder o negócio a organização também pede: {0}. Pergunta-os ao utilizador antes de gravar.</value>
+        <shortDescription>Atualizar negócio: campos de perda que não vieram</shortDescription>
+        <value>Para perder o negócio a organização também pede: {0}. Pergunta-os ao utilizador antes de gravar.</value>
     </labels>
     <labels>
         <fullName>LOBA_PR_AtualizarNegocio_SemPedido</fullName>
         <language>pt_PT</language>
         <protected>false</protected>
         <shortDescription>Atualizar negócio: nada pedido</shortDescription>
-        <value
-    >Diz-me a etapa para onde passa o negócio, ou os campos a mudar.</value>
+        <value>Diz-me a etapa para onde passa o negócio, ou os campos a mudar.</value>
     </labels>
     <labels>
         <fullName>LOBA_PR_Catalogo_EMais</fullName>
@@ -1066,16 +1258,14 @@
         <language>pt_PT</language>
         <protected>false</protected>
         <shortDescription>Falta o negócio</shortDescription>
-        <value
-    >Diz-me o negócio, ou abre-o no ecrã, para ver os produtos que pode levar.</value>
+        <value>Diz-me o negócio, ou abre-o no ecrã, para ver os produtos que pode levar.</value>
     </labels>
     <labels>
         <fullName>LOBA_PR_Catalogo_SemListaDePrecos</fullName>
         <language>pt_PT</language>
         <protected>false</protected>
         <shortDescription>Negócio sem lista de preços</shortDescription>
-        <value
-    >O negócio «{0}» não tem lista de preços, por isso não sei que produtos pode levar.</value>
+        <value>O negócio «{0}» não tem lista de preços, por isso não sei que produtos pode levar.</value>
     </labels>
     <labels>
         <fullName>LOBA_PR_Catalogo_SemNegocio</fullName>
@@ -1103,8 +1293,7 @@
         <language>pt_PT</language>
         <protected>false</protected>
         <shortDescription>Cabeçalho da lista de produtos</shortDescription>
-        <value
-    >Produtos que o negócio «{0}» pode levar, na lista de preços «{1}»:</value>
+        <value>Produtos que o negócio «{0}» pode levar, na lista de preços «{1}»:</value>
     </labels>
     <labels>
         <fullName>LOBA_PR_Catalogo_VariosNegocios</fullName>
@@ -1117,45 +1306,36 @@
         <fullName>LOBA_PR_CriarProposta_CampoDescontoInvalido</fullName>
         <language>pt_PT</language>
         <protected>false</protected>
-        <shortDescription
-    >Criar proposta: campo de desconto configurado inutilizável</shortDescription>
-        <value
-    >O campo de desconto da proposta, «{0}», não existe ou não o podes preencher.</value>
+        <shortDescription>Criar proposta: campo de desconto configurado inutilizável</shortDescription>
+        <value>O campo de desconto da proposta, «{0}», não existe ou não o podes preencher.</value>
     </labels>
     <labels>
         <fullName>LOBA_PR_CriarProposta_Criada</fullName>
         <language>pt_PT</language>
         <protected>false</protected>
-        <shortDescription
-    >Criar proposta: frase de confirmação depois de gravar</shortDescription>
+        <shortDescription>Criar proposta: frase de confirmação depois de gravar</shortDescription>
         <value>Criei a proposta nº {0} no negócio «{1}».</value>
     </labels>
     <labels>
         <fullName>LOBA_PR_CriarProposta_DescontoInvalido</fullName>
         <language>pt_PT</language>
         <protected>false</protected>
-        <shortDescription
-    >Criar proposta: desconto fora de 0 a 100</shortDescription>
-        <value
-    >O desconto «{0}» não serve: tem de ser uma percentagem entre 0 e 100.</value>
+        <shortDescription>Criar proposta: desconto fora de 0 a 100</shortDescription>
+        <value>O desconto «{0}» não serve: tem de ser uma percentagem entre 0 e 100.</value>
     </labels>
     <labels>
         <fullName>LOBA_PR_CriarProposta_EmAprovacao</fullName>
         <language>pt_PT</language>
         <protected>false</protected>
-        <shortDescription
-    >Criar proposta: já há uma em aprovação</shortDescription>
-        <value
-    >O negócio «{0}» já tem a proposta nº {1} em aprovação. Tem de ser aprovada, rejeitada ou retirada antes de criares outra.</value>
+        <shortDescription>Criar proposta: já há uma em aprovação</shortDescription>
+        <value>O negócio «{0}» já tem a proposta nº {1} em aprovação. Tem de ser aprovada, rejeitada ou retirada antes de criares outra.</value>
     </labels>
     <labels>
         <fullName>LOBA_PR_CriarProposta_LinhasPorResolver</fullName>
         <language>pt_PT</language>
         <protected>false</protected>
-        <shortDescription
-    >Criar proposta: linhas não resolvidas</shortDescription>
-        <value
-    >Há produtos por resolver. Diz qual queres, ou corrige o nome.</value>
+        <shortDescription>Criar proposta: linhas não resolvidas</shortDescription>
+        <value>Há produtos por resolver. Diz qual queres, ou corrige o nome.</value>
     </labels>
     <labels>
         <fullName>LOBA_PR_CriarProposta_ModoInvalido</fullName>
@@ -1175,49 +1355,42 @@
         <fullName>LOBA_PR_CriarProposta_PrevDescontoCampo</fullName>
         <language>pt_PT</language>
         <protected>false</protected>
-        <shortDescription
-    >Criar proposta: pré-visualização, desconto no campo da proposta</shortDescription>
+        <shortDescription>Criar proposta: pré-visualização, desconto no campo da proposta</shortDescription>
         <value>Desconto da proposta: {0} %.</value>
     </labels>
     <labels>
         <fullName>LOBA_PR_CriarProposta_PrevDescontoLinhas</fullName>
         <language>pt_PT</language>
         <protected>false</protected>
-        <shortDescription
-    >Criar proposta: pré-visualização, desconto nas linhas</shortDescription>
-        <value
-    >Desconto de {0} % em cada linha que não tem desconto próprio.</value>
+        <shortDescription>Criar proposta: pré-visualização, desconto nas linhas</shortDescription>
+        <value>Desconto de {0} % em cada linha que não tem desconto próprio.</value>
     </labels>
     <labels>
         <fullName>LOBA_PR_CriarProposta_PrevEmTeuNome</fullName>
         <language>pt_PT</language>
         <protected>false</protected>
-        <shortDescription
-    >Criar proposta: pré-visualização, dono da proposta</shortDescription>
+        <shortDescription>Criar proposta: pré-visualização, dono da proposta</shortDescription>
         <value>A proposta fica em teu nome.</value>
     </labels>
     <labels>
         <fullName>LOBA_PR_CriarProposta_PrevNegocio</fullName>
         <language>pt_PT</language>
         <protected>false</protected>
-        <shortDescription
-    >Criar proposta: pré-visualização, negócio e cliente</shortDescription>
+        <shortDescription>Criar proposta: pré-visualização, negócio e cliente</shortDescription>
         <value>Proposta para o negócio «{0}», do cliente {1}.</value>
     </labels>
     <labels>
         <fullName>LOBA_PR_CriarProposta_PrevOk</fullName>
         <language>pt_PT</language>
         <protected>false</protected>
-        <shortDescription
-    >Criar proposta: pré-visualização, pedido de confirmação</shortDescription>
+        <shortDescription>Criar proposta: pré-visualização, pedido de confirmação</shortDescription>
         <value>Diz só OK para criar a proposta em rascunho.</value>
     </labels>
     <labels>
         <fullName>LOBA_PR_CriarProposta_PrevOutra</fullName>
         <language>pt_PT</language>
         <protected>false</protected>
-        <shortDescription
-    >Criar proposta: pré-visualização, outra proposta viva</shortDescription>
+        <shortDescription>Criar proposta: pré-visualização, outra proposta viva</shortDescription>
         <value>Já existe a proposta nº {0} deste negócio ({1}, {2}).</value>
     </labels>
     <labels>
@@ -1225,17 +1398,14 @@
         <language>pt_PT</language>
         <protected>false</protected>
         <shortDescription>Criar proposta: faltam as linhas</shortDescription>
-        <value
-    >Diz que produtos queres na proposta e em que quantidade, por exemplo «3 produto A; 2 produto B».</value>
+        <value>Diz que produtos queres na proposta e em que quantidade, por exemplo «3 produto A; 2 produto B».</value>
     </labels>
     <labels>
         <fullName>LOBA_PR_CriarProposta_SemPrecos</fullName>
         <language>pt_PT</language>
         <protected>false</protected>
-        <shortDescription
-    >Criar proposta: negócio sem lista de preços</shortDescription>
-        <value
-    >O negócio «{0}» não tem lista de preços, por isso não lhe posso pôr produtos.</value>
+        <shortDescription>Criar proposta: negócio sem lista de preços</shortDescription>
+        <value>O negócio «{0}» não tem lista de preços, por isso não lhe posso pôr produtos.</value>
     </labels>
     <labels>
         <fullName>LOBA_PR_Decidir_Aprovada</fullName>
@@ -1290,8 +1460,7 @@
         <fullName>LOBA_PR_Decidir_EnviadaPorTi</fullName>
         <language>pt_PT</language>
         <protected>false</protected>
-        <shortDescription
-    >Decidir: revisão, o remetente é o aprovador</shortDescription>
+        <shortDescription>Decidir: revisão, o remetente é o aprovador</shortDescription>
         <value>Enviaste tu esta proposta e és também quem a decide.</value>
     </labels>
     <labels>
@@ -1299,33 +1468,27 @@
         <language>pt_PT</language>
         <protected>false</protected>
         <shortDescription>Decidir: o passo é de outra pessoa</shortDescription>
-        <value
-    >A proposta nº {0} espera pela decisão de {1}, não pela tua: só essa pessoa a pode decidir.</value>
+        <value>A proposta nº {0} espera pela decisão de {1}, não pela tua: só essa pessoa a pode decidir.</value>
     </labels>
     <labels>
         <fullName>LOBA_PR_Decidir_EsperaPorOutroSemNome</fullName>
         <language>pt_PT</language>
         <protected>false</protected>
-        <shortDescription
-    >Decidir: o passo é de outra pessoa, sem nome</shortDescription>
-        <value
-    >A proposta nº {0} espera pela decisão de outra pessoa, não pela tua.</value>
+        <shortDescription>Decidir: o passo é de outra pessoa, sem nome</shortDescription>
+        <value>A proposta nº {0} espera pela decisão de outra pessoa, não pela tua.</value>
     </labels>
     <labels>
         <fullName>LOBA_PR_Decidir_JaDecidida</fullName>
         <language>pt_PT</language>
         <protected>false</protected>
-        <shortDescription
-    >Decidir: o passo já não está pendente</shortDescription>
-        <value
-    >A proposta nº {0} já foi decidida ou retirada entretanto: não gravei nada.</value>
+        <shortDescription>Decidir: o passo já não está pendente</shortDescription>
+        <value>A proposta nº {0} já foi decidida ou retirada entretanto: não gravei nada.</value>
     </labels>
     <labels>
         <fullName>LOBA_PR_Decidir_LinhaProposta</fullName>
         <language>pt_PT</language>
         <protected>false</protected>
-        <shortDescription
-    >Decidir: linha da lista, proposta, negócio, cliente e total</shortDescription>
+        <shortDescription>Decidir: linha da lista, proposta, negócio, cliente e total</shortDescription>
         <value>Proposta nº {0}, {1} ({2}), {3}</value>
     </labels>
     <labels>
@@ -1333,8 +1496,7 @@
         <language>pt_PT</language>
         <protected>false</protected>
         <shortDescription>Decidir: modo desconhecido</shortDescription>
-        <value
-    >Diz-me se queres «listar» o que espera por ti, «rever» uma decisão ou «gravar» a que reveres.</value>
+        <value>Diz-me se queres «listar» o que espera por ti, «rever» uma decisão ou «gravar» a que reveres.</value>
     </labels>
     <labels>
         <fullName>LOBA_PR_Decidir_NadaEspera</fullName>
@@ -1347,10 +1509,8 @@
         <fullName>LOBA_PR_Decidir_NaoGravada</fullName>
         <language>pt_PT</language>
         <protected>false</protected>
-        <shortDescription
-    >Decidir: recusa da plataforma, com o motivo</shortDescription>
-        <value
-    >Não consegui gravar a decisão sobre a proposta nº {0}. {1}</value>
+        <shortDescription>Decidir: recusa da plataforma, com o motivo</shortDescription>
+        <value>Não consegui gravar a decisão sobre a proposta nº {0}. {1}</value>
     </labels>
     <labels>
         <fullName>LOBA_PR_Decidir_NoPasso</fullName>
@@ -1363,18 +1523,15 @@
         <fullName>LOBA_PR_Decidir_OutroPasso</fullName>
         <language>pt_PT</language>
         <protected>false</protected>
-        <shortDescription
-    >Decidir: segue-se outro passo, de outra pessoa</shortDescription>
+        <shortDescription>Decidir: segue-se outro passo, de outra pessoa</shortDescription>
         <value>A proposta continua em aprovação: espera por {0}.</value>
     </labels>
     <labels>
         <fullName>LOBA_PR_Decidir_OutroPassoParaTi</fullName>
         <language>pt_PT</language>
         <protected>false</protected>
-        <shortDescription
-    >Decidir: segue-se outro passo, também do aprovador</shortDescription>
-        <value
-    >A proposta continua em aprovação e a próxima decisão também é tua: pede-me a revisão para a tomares.</value>
+        <shortDescription>Decidir: segue-se outro passo, também do aprovador</shortDescription>
+        <value>A proposta continua em aprovação e a próxima decisão também é tua: pede-me a revisão para a tomares.</value>
     </labels>
     <labels>
         <fullName>LOBA_PR_Decidir_PassoLinha</fullName>
@@ -1409,8 +1566,7 @@
         <language>pt_PT</language>
         <protected>false</protected>
         <shortDescription>Decidir: rejeitar pede o motivo</shortDescription>
-        <value
-    >Para rejeitar a proposta nº {0} diz-me o motivo: fica no histórico da aprovação.</value>
+        <value>Para rejeitar a proposta nº {0} diz-me o motivo: fica no histórico da aprovação.</value>
     </labels>
     <labels>
         <fullName>LOBA_PR_Decidir_Rejeitada</fullName>
@@ -1423,10 +1579,8 @@
         <fullName>LOBA_PR_Decidir_SemAcesso</fullName>
         <language>pt_PT</language>
         <protected>false</protected>
-        <shortDescription
-    >Decidir: a plataforma recusou por acesso</shortDescription>
-        <value
-    >Não podes decidir a proposta nº {0}: a decisão não cabe a ti.</value>
+        <shortDescription>Decidir: a plataforma recusou por acesso</shortDescription>
+        <value>Não podes decidir a proposta nº {0}: a decisão não cabe a ti.</value>
     </labels>
     <labels>
         <fullName>LOBA_PR_Decidir_SemComentario</fullName>
@@ -1454,34 +1608,28 @@
         <language>pt_PT</language>
         <protected>false</protected>
         <shortDescription>Campos dados ao apresentar</shortDescription>
-        <value
-    >Ao apresentar uma proposta não preencho campos. Diz-me só que a queres apresentar.</value>
+        <value>Ao apresentar uma proposta não preencho campos. Diz-me só que a queres apresentar.</value>
     </labels>
     <labels>
         <fullName>LOBA_PR_EstadoProposta_EmAprovacao</fullName>
         <language>pt_PT</language>
         <protected>false</protected>
         <shortDescription>Apresentar com aprovacao pendente</shortDescription>
-        <value
-    >A proposta nº {0} está à espera de aprovação: só a podes apresentar depois de ser decidida.</value>
+        <value>A proposta nº {0} está à espera de aprovação: só a podes apresentar depois de ser decidida.</value>
     </labels>
     <labels>
         <fullName>LOBA_PR_EstadoProposta_EmAprovacaoPara</fullName>
         <language>pt_PT</language>
         <protected>false</protected>
-        <shortDescription
-    >Apresentar com aprovacao pendente, com nome</shortDescription>
-        <value
-    >A proposta nº {0} está à espera da aprovação de {1}: só a podes apresentar depois de ser decidida.</value>
+        <shortDescription>Apresentar com aprovacao pendente, com nome</shortDescription>
+        <value>A proposta nº {0} está à espera da aprovação de {1}: só a podes apresentar depois de ser decidida.</value>
     </labels>
     <labels>
         <fullName>LOBA_PR_EstadoProposta_EnsaioRecusado</fullName>
         <language>pt_PT</language>
         <protected>false</protected>
-        <shortDescription
-    >Review refused by the rehearsal: number, status, the org's message</shortDescription>
-        <value
-    >A organização ainda não deixa passar a proposta nº {0} a {1}: {2}</value>
+        <shortDescription>Review refused by the rehearsal: number, status, the org's message</shortDescription>
+        <value>A organização ainda não deixa passar a proposta nº {0} a {1}: {2}</value>
     </labels>
     <labels>
         <fullName>LOBA_PR_EstadoProposta_Gravada</fullName>
@@ -1502,15 +1650,13 @@
         <language>pt_PT</language>
         <protected>false</protected>
         <shortDescription>Proposta aceite ou recusada</shortDescription>
-        <value
-    >A proposta nº {0} já está {1}: a resposta do cliente já ficou registada.</value>
+        <value>A proposta nº {0} já está {1}: a resposta do cliente já ficou registada.</value>
     </labels>
     <labels>
         <fullName>LOBA_PR_EstadoProposta_ModoInvalido</fullName>
         <language>pt_PT</language>
         <protected>false</protected>
-        <shortDescription
-    >Modo desconhecido (estado da proposta)</shortDescription>
+        <shortDescription>Modo desconhecido (estado da proposta)</shortDescription>
         <value>O modo tem de ser «rever» ou «gravar».</value>
     </labels>
     <labels>
@@ -1518,8 +1664,7 @@
         <language>pt_PT</language>
         <protected>false</protected>
         <shortDescription>Resposta sem apresentar</shortDescription>
-        <value
-    >A proposta nº {0} está {1}. A resposta do cliente só se regista depois de a proposta estar {2}: apresenta-a primeiro.</value>
+        <value>A proposta nº {0} está {1}. A resposta do cliente só se regista depois de a proposta estar {2}: apresenta-a primeiro.</value>
     </labels>
     <labels>
         <fullName>LOBA_PR_EstadoProposta_NaoGravada</fullName>
@@ -1533,65 +1678,55 @@
         <language>pt_PT</language>
         <protected>false</protected>
         <shortDescription>Passo desconhecido</shortDescription>
-        <value
-    >Diz-me o que queres fazer: «apresentar» a proposta, «aceitar» (o cliente aceitou) ou «recusar» (o cliente recusou).</value>
+        <value>Diz-me o que queres fazer: «apresentar» a proposta, «aceitar» (o cliente aceitou) ou «recusar» (o cliente recusou).</value>
     </labels>
     <labels>
         <fullName>LOBA_PR_EstadoProposta_PrecisaAprovacao</fullName>
         <language>pt_PT</language>
         <protected>false</protected>
-        <shortDescription
-    >A organizacao diz que precisa de aprovacao</shortDescription>
-        <value
-    >Segundo a organização, a proposta nº {0} precisa de aprovação: envia-a primeiro para aprovação.</value>
+        <shortDescription>A organizacao diz que precisa de aprovacao</shortDescription>
+        <value>Segundo a organização, a proposta nº {0} precisa de aprovação: envia-a primeiro para aprovação.</value>
     </labels>
     <labels>
         <fullName>LOBA_PR_EstadoProposta_PrevCamposRecusa</fullName>
         <language>pt_PT</language>
         <protected>false</protected>
-        <shortDescription
-    >Pre-visualizacao: campos da recusa que se podem preencher</shortDescription>
+        <shortDescription>Pre-visualizacao: campos da recusa que se podem preencher</shortDescription>
         <value>Se o cliente disse porquê, posso guardar também: {0}.</value>
     </labels>
     <labels>
         <fullName>LOBA_PR_EstadoProposta_PrevFalta</fullName>
         <language>pt_PT</language>
         <protected>false</protected>
-        <shortDescription
-    >Pre-visualizacao: o que falta segundo a organizacao</shortDescription>
+        <shortDescription>Pre-visualizacao: o que falta segundo a organizacao</shortDescription>
         <value>A organização diz que falta: {0}</value>
     </labels>
     <labels>
         <fullName>LOBA_PR_EstadoProposta_PrevOkAceitar</fullName>
         <language>pt_PT</language>
         <protected>false</protected>
-        <shortDescription
-    >Pre-visualizacao: pedido de OK, aceitar</shortDescription>
+        <shortDescription>Pre-visualizacao: pedido de OK, aceitar</shortDescription>
         <value>Diz só OK para registar que o cliente aceitou a proposta.</value>
     </labels>
     <labels>
         <fullName>LOBA_PR_EstadoProposta_PrevOkApresentar</fullName>
         <language>pt_PT</language>
         <protected>false</protected>
-        <shortDescription
-    >Pre-visualizacao: pedido de OK, apresentar</shortDescription>
-        <value
-    >Diz só OK para marcar a proposta como apresentada ao cliente.</value>
+        <shortDescription>Pre-visualizacao: pedido de OK, apresentar</shortDescription>
+        <value>Diz só OK para marcar a proposta como apresentada ao cliente.</value>
     </labels>
     <labels>
         <fullName>LOBA_PR_EstadoProposta_PrevOkRecusar</fullName>
         <language>pt_PT</language>
         <protected>false</protected>
-        <shortDescription
-    >Pre-visualizacao: pedido de OK, recusar</shortDescription>
+        <shortDescription>Pre-visualizacao: pedido de OK, recusar</shortDescription>
         <value>Diz só OK para registar que o cliente recusou a proposta.</value>
     </labels>
     <labels>
         <fullName>LOBA_PR_EstadoProposta_PrevPassa</fullName>
         <language>pt_PT</language>
         <protected>false</protected>
-        <shortDescription
-    >Pre-visualizacao: a mudanca de estado</shortDescription>
+        <shortDescription>Pre-visualizacao: a mudanca de estado</shortDescription>
         <value>A proposta passa de {0} a {1}.</value>
     </labels>
     <labels>
@@ -1599,8 +1734,7 @@
         <language>pt_PT</language>
         <protected>false</protected>
         <shortDescription>Pre-visualizacao: a proposta</shortDescription>
-        <value
-    >Proposta nº {0}, do negócio «{1}», do cliente {2}: total de {3}.</value>
+        <value>Proposta nº {0}, do negócio «{1}», do cliente {2}: total de {3}.</value>
     </labels>
     <labels>
         <fullName>LOBA_PR_EstadoProposta_PrevValidade</fullName>
@@ -1614,23 +1748,20 @@
         <language>pt_PT</language>
         <protected>false</protected>
         <shortDescription>Estado alvo em branco</shortDescription>
-        <value
-    >Esta organização não tem configurado o estado das propostas para o passo «{0}», por isso não o posso fazer.</value>
+        <value>Esta organização não tem configurado o estado das propostas para o passo «{0}», por isso não o posso fazer.</value>
     </labels>
     <labels>
         <fullName>LOBA_PR_Geral_NegocioFechado</fullName>
         <language>pt_PT</language>
         <protected>false</protected>
-        <shortDescription
-    >Recusa de escrita num negócio fechado</shortDescription>
+        <shortDescription>Recusa de escrita num negócio fechado</shortDescription>
         <value>O negócio «{0}» está fechado ({1}): já não se altera.</value>
     </labels>
     <labels>
         <fullName>LOBA_PR_Geral_UmaDeCadaVez</fullName>
         <language>pt_PT</language>
         <protected>false</protected>
-        <shortDescription
-    >Resposta a um segundo pedido na mesma chamada</shortDescription>
+        <shortDescription>Resposta a um segundo pedido na mesma chamada</shortDescription>
         <value>Uma de cada vez: esta ação trata um pedido por chamada.</value>
     </labels>
     <labels>
@@ -1652,8 +1783,7 @@
         <language>pt_PT</language>
         <protected>false</protected>
         <shortDescription>Desconto mal escrito</shortDescription>
-        <value
-    >Não percebi o desconto em «{0}»: tem de estar entre 0 e 100 %.</value>
+        <value>Não percebi o desconto em «{0}»: tem de estar entre 0 e 100 %.</value>
     </labels>
     <labels>
         <fullName>LOBA_PR_LinhasPedido_EmStock</fullName>
@@ -1667,8 +1797,7 @@
         <language>pt_PT</language>
         <protected>false</protected>
         <shortDescription>Produto do pedido desaparecido</shortDescription>
-        <value
-    >Um dos produtos do pedido já não existe ou não tens acesso a ele.</value>
+        <value>Um dos produtos do pedido já não existe ou não tens acesso a ele.</value>
     </labels>
     <labels>
         <fullName>LOBA_PR_LinhasPedido_EntradaForaDaLista</fullName>
@@ -1682,24 +1811,21 @@
         <language>pt_PT</language>
         <protected>false</protected>
         <shortDescription>Produto do pedido desativado</shortDescription>
-        <value
-    >O produto «{0}» já não está ativo na lista de preços do negócio.</value>
+        <value>O produto «{0}» já não está ativo na lista de preços do negócio.</value>
     </labels>
     <labels>
         <fullName>LOBA_PR_LinhasPedido_NaoEncontrado</fullName>
         <language>pt_PT</language>
         <protected>false</protected>
         <shortDescription>Nenhum produto corresponde</shortDescription>
-        <value
-    >Não encontrei nenhum produto para «{0}» na lista de preços do negócio.</value>
+        <value>Não encontrei nenhum produto para «{0}» na lista de preços do negócio.</value>
     </labels>
     <labels>
         <fullName>LOBA_PR_LinhasPedido_QuantidadeInvalida</fullName>
         <language>pt_PT</language>
         <protected>false</protected>
         <shortDescription>Quantidade mal escrita</shortDescription>
-        <value
-    >Não percebi a quantidade em «{0}»: tem de ser um número inteiro de 1 ou mais.</value>
+        <value>Não percebi a quantidade em «{0}»: tem de ser um número inteiro de 1 ou mais.</value>
     </labels>
     <labels>
         <fullName>LOBA_PR_LinhasPedido_SemProduto</fullName>
@@ -1726,32 +1852,28 @@
         <fullName>LOBA_PR_NegocioAlvo_DeOutro</fullName>
         <language>pt_PT</language>
         <protected>false</protected>
-        <shortDescription
-    >Aviso de que o negócio é de outra pessoa</shortDescription>
+        <shortDescription>Aviso de que o negócio é de outra pessoa</shortDescription>
         <value>Este negócio é de {0}.</value>
     </labels>
     <labels>
         <fullName>LOBA_PR_NegocioAlvo_DeOutroSemNome</fullName>
         <language>pt_PT</language>
         <protected>false</protected>
-        <shortDescription
-    >Aviso de negócio de outra pessoa, sem nome</shortDescription>
+        <shortDescription>Aviso de negócio de outra pessoa, sem nome</shortDescription>
         <value>Este negócio é de outra pessoa.</value>
     </labels>
     <labels>
         <fullName>LOBA_PR_NegocioAlvo_EtapaNaoAceita</fullName>
         <language>pt_PT</language>
         <protected>false</protected>
-        <shortDescription
-    >Etapa que não leva propostas (várias etapas)</shortDescription>
+        <shortDescription>Etapa que não leva propostas (várias etapas)</shortDescription>
         <value>As propostas fazem-se nas etapas {0}; este está em {1}.</value>
     </labels>
     <labels>
         <fullName>LOBA_PR_NegocioAlvo_EtapaUnicaNaoAceita</fullName>
         <language>pt_PT</language>
         <protected>false</protected>
-        <shortDescription
-    >Etapa que não leva propostas (uma etapa)</shortDescription>
+        <shortDescription>Etapa que não leva propostas (uma etapa)</shortDescription>
         <value>As propostas fazem-se na etapa {0}; este está em {1}.</value>
     </labels>
     <labels>
@@ -1759,23 +1881,20 @@
         <language>pt_PT</language>
         <protected>false</protected>
         <shortDescription>Pedido sem negócio indicado</shortDescription>
-        <value
-    >Indica o negócio: o nome, o cliente ou o número da proposta.</value>
+        <value>Indica o negócio: o nome, o cliente ou o número da proposta.</value>
     </labels>
     <labels>
         <fullName>LOBA_PR_NegocioAlvo_NaoEncontrado</fullName>
         <language>pt_PT</language>
         <protected>false</protected>
         <shortDescription>Negócio não encontrado</shortDescription>
-        <value
-    >Não encontrei nenhum negócio para «{0}», ou não tens acesso a ele.</value>
+        <value>Não encontrei nenhum negócio para «{0}», ou não tens acesso a ele.</value>
     </labels>
     <labels>
         <fullName>LOBA_PR_NegocioAlvo_Ou</fullName>
         <language>pt_PT</language>
         <protected>false</protected>
-        <shortDescription
-    >Junta os dois últimos valores de uma lista</shortDescription>
+        <shortDescription>Junta os dois últimos valores de uma lista</shortDescription>
         <value>{0} ou {1}</value>
     </labels>
     <labels>
@@ -1783,24 +1902,20 @@
         <language>pt_PT</language>
         <protected>false</protected>
         <shortDescription>Registo da página sem negócio</shortDescription>
-        <value
-    >O registo aberto não leva a nenhum negócio aberto que possas ver.</value>
+        <value>O registo aberto não leva a nenhum negócio aberto que possas ver.</value>
     </labels>
     <labels>
         <fullName>LOBA_PR_NegocioAlvo_TipoNaoAceita</fullName>
         <language>pt_PT</language>
         <protected>false</protected>
-        <shortDescription
-    >Tipo de negócio que não leva propostas</shortDescription>
-        <value
-    >As propostas fazem-se em negócios do tipo {0}; este é do tipo {1}.</value>
+        <shortDescription>Tipo de negócio que não leva propostas</shortDescription>
+        <value>As propostas fazem-se em negócios do tipo {0}; este é do tipo {1}.</value>
     </labels>
     <labels>
         <fullName>LOBA_PR_NegocioAlvo_Varios</fullName>
         <language>pt_PT</language>
         <protected>false</protected>
-        <shortDescription
-    >Pergunta quando o nome serve a vários negócios</shortDescription>
+        <shortDescription>Pergunta quando o nome serve a vários negócios</shortDescription>
         <value>Há vários negócios com esse nome. Qual deles?</value>
     </labels>
     <labels>
@@ -1815,8 +1930,7 @@
         <language>pt_PT</language>
         <protected>false</protected>
         <shortDescription>PDF possivelmente em geracao</shortDescription>
-        <value
-    >A organização ainda pode estar a gerar o PDF da proposta nº {0}. Pergunta-me outra vez daqui a pouco.</value>
+        <value>A organização ainda pode estar a gerar o PDF da proposta nº {0}. Pergunta-me outra vez daqui a pouco.</value>
     </labels>
     <labels>
         <fullName>LOBA_PR_Pdf_Atual</fullName>
@@ -1830,8 +1944,7 @@
         <language>pt_PT</language>
         <protected>false</protected>
         <shortDescription>Estado sem PDF</shortDescription>
-        <value
-    >A proposta nº {0} está {1} e ainda não tem PDF: primeiro apresenta-a ou, se precisar de aprovação, envia-a para aprovação.</value>
+        <value>A proposta nº {0} está {1} e ainda não tem PDF: primeiro apresenta-a ou, se precisar de aprovação, envia-a para aprovação.</value>
     </labels>
     <labels>
         <fullName>LOBA_PR_Pdf_Gerado</fullName>
@@ -1873,16 +1986,14 @@
         <language>pt_PT</language>
         <protected>false</protected>
         <shortDescription>Pagina configurada nao existe</shortDescription>
-        <value
-    >A página «{0}» não existe nesta organização, por isso não consigo gerar o PDF.</value>
+        <value>A página «{0}» não existe nesta organização, por isso não consigo gerar o PDF.</value>
     </labels>
     <labels>
         <fullName>LOBA_PR_Pdf_SemPagina</fullName>
         <language>pt_PT</language>
         <protected>false</protected>
         <shortDescription>Sem pagina configurada</shortDescription>
-        <value
-    >A organização não indicou nenhuma página para gerar o PDF das propostas.</value>
+        <value>A organização não indicou nenhuma página para gerar o PDF das propostas.</value>
     </labels>
     <labels>
         <fullName>LOBA_PR_Pdf_SemPdf</fullName>
@@ -1896,8 +2007,7 @@
         <language>pt_PT</language>
         <protected>false</protected>
         <shortDescription>Sem PDF, pode gerar-se</shortDescription>
-        <value
-    >A proposta nº {0} ainda não tem PDF. Se quiseres, gero-o agora.</value>
+        <value>A proposta nº {0} ainda não tem PDF. Se quiseres, gero-o agora.</value>
     </labels>
     <labels>
         <fullName>LOBA_PR_Pdf_Vazio</fullName>
@@ -1910,16 +2020,14 @@
         <fullName>LOBA_PR_Resultado_Ativos</fullName>
         <language>pt_PT</language>
         <protected>false</protected>
-        <shortDescription
-    >Ativos das linhas contados por estado</shortDescription>
+        <shortDescription>Ativos das linhas contados por estado</shortDescription>
         <value>Ativos nas linhas: {0}.</value>
     </labels>
     <labels>
         <fullName>LOBA_PR_Resultado_ComAtivo</fullName>
         <language>pt_PT</language>
         <protected>false</protected>
-        <shortDescription
-    >Linhas com ativo, sem campo de estado</shortDescription>
+        <shortDescription>Linhas com ativo, sem campo de estado</shortDescription>
         <value>{0} com ativo</value>
     </labels>
     <labels>
@@ -1976,31 +2084,27 @@
         <language>pt_PT</language>
         <protected>false</protected>
         <shortDescription>Leitura das linhas recusada</shortDescription>
-        <value
-    >Não consegui reler as linhas do negócio depois de gravar: não tens acesso a esses dados.</value>
+        <value>Não consegui reler as linhas do negócio depois de gravar: não tens acesso a esses dados.</value>
     </labels>
     <labels>
         <fullName>LOBA_PR_Resultado_NaoVisivelNegocio</fullName>
         <language>pt_PT</language>
         <protected>false</protected>
         <shortDescription>Leitura do negócio recusada</shortDescription>
-        <value
-    >Não consegui reler o negócio depois de gravar: não tens acesso a esses dados.</value>
+        <value>Não consegui reler o negócio depois de gravar: não tens acesso a esses dados.</value>
     </labels>
     <labels>
         <fullName>LOBA_PR_Resultado_NaoVisivelPropostas</fullName>
         <language>pt_PT</language>
         <protected>false</protected>
         <shortDescription>Leitura das propostas recusada</shortDescription>
-        <value
-    >Não consegui reler as propostas depois de gravar: não tens acesso a esses dados.</value>
+        <value>Não consegui reler as propostas depois de gravar: não tens acesso a esses dados.</value>
     </labels>
     <labels>
         <fullName>LOBA_PR_Resultado_PrecisaAprovacao</fullName>
         <language>pt_PT</language>
         <protected>false</protected>
-        <shortDescription
-    >A organização marca a proposta como a precisar de aprovação</shortDescription>
+        <shortDescription>A organização marca a proposta como a precisar de aprovação</shortDescription>
         <value>A proposta nº {0} precisa de aprovação.</value>
     </labels>
     <labels>

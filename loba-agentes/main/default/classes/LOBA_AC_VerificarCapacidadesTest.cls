@@ -23,7 +23,7 @@ private class LOBA_AC_VerificarCapacidadesTest {
     List<String> lines = LOBA_AC_VerificarCapacidades.lines();
 
     Assert.areEqual(System.Label.LOBA_AC_Capacidades_Titulo, lines[0]);
-    Assert.areEqual(24, lines.size());
+    Assert.areEqual(25, lines.size());
   }
 
   @IsTest
@@ -184,5 +184,104 @@ private class LOBA_AC_VerificarCapacidadesTest {
         .capacidades.startsWith(System.Label.LOBA_AC_Capacidades_Titulo)
     );
     Assert.areEqual('', responses[1].capacidades);
+  }
+
+  @IsTest
+  static void shouldSayYes_WhenTheSwitchIsOnAndTheUserCanEditTasksAndEvents() {
+    User rep = LOBA_AC_TestData.createUser(
+      'Standard User',
+      'LOBA_Assistente_Comercial'
+    );
+    LOBA_AC_TestData.grantActivities(rep.Id);
+    List<String> lines;
+
+    System.runAs(rep) {
+      lines = LOBA_AC_VerificarCapacidades.lines();
+    }
+
+    Assert.isTrue(
+      lines.contains(
+        yesBy(
+          System.Label.LOBA_AC_Capacidades_Apagar,
+          LOBA_AC_Config.CAPABILITY_DELETE_ACTIVITY,
+          'sim'
+        )
+      ),
+      String.join(lines, '\n')
+    );
+  }
+
+  @IsTest
+  static void shouldSayNoAndNameTheKey_WhenTheDeleteSwitchIsOff() {
+    LOBA_AC_Config.overrides.put(
+      LOBA_AC_Config.CAPABILITY_DELETE_ACTIVITY,
+      'não'
+    );
+
+    Assert.isTrue(
+      LOBA_AC_VerificarCapacidades.lines()
+        .contains(
+          String.format(
+            System.Label.LOBA_AC_Capacidades_NaoInterruptor,
+            new List<String>{
+              System.Label.LOBA_AC_Capacidades_Apagar,
+              LOBA_AC_Config.CAPABILITY_DELETE_ACTIVITY
+            }
+          )
+        )
+    );
+  }
+
+  @IsTest
+  static void shouldSayNoAndNameTheMissingObject_WhenTheUserCannotEditTasksOrEvents() {
+    User none = LOBA_AC_TestData.createUser(
+      'Minimum Access - Salesforce',
+      'LOBA_Assistente_Comercial'
+    );
+    User tasksOnly = LOBA_AC_TestData.createUser(
+      'Minimum Access - Salesforce',
+      'LOBA_Assistente_Comercial'
+    );
+    System.runAs(new User(Id = UserInfo.getUserId())) {
+      PermissionSet onlyTasks = new PermissionSet(
+        Name = 'LOBA_AC_Teste_Tarefas',
+        Label = 'LOBA AC Teste Tarefas',
+        PermissionsEditTask = true
+      );
+      insert onlyTasks;
+      insert new PermissionSetAssignment(
+        AssigneeId = tasksOnly.Id,
+        PermissionSetId = onlyTasks.Id
+      );
+    }
+    List<String> withoutBoth;
+    List<String> withoutEvents;
+
+    System.runAs(none) {
+      withoutBoth = LOBA_AC_VerificarCapacidades.lines();
+    }
+    System.runAs(tasksOnly) {
+      withoutEvents = LOBA_AC_VerificarCapacidades.lines();
+    }
+
+    String name = System.Label.LOBA_AC_Capacidades_Apagar;
+    Assert.isTrue(
+      withoutBoth.contains(
+        String.format(
+          System.Label.LOBA_AC_Capacidades_NaoAcesso,
+          new List<String>{ name, Schema.SObjectType.Task.getLabel() }
+        )
+      ),
+      String.join(withoutBoth, '\n')
+    );
+    Assert.isTrue(
+      withoutEvents.contains(
+        String.format(
+          System.Label.LOBA_AC_Capacidades_NaoAcesso,
+          new List<String>{ name, Schema.SObjectType.Event.getLabel() }
+        )
+      ),
+      String.join(withoutEvents, '\n')
+    );
   }
 }

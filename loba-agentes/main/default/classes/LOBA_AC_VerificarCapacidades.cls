@@ -126,8 +126,27 @@ public with sharing class LOBA_AC_VerificarCapacidades {
       bySwitch(
         System.Label.LOBA_AC_Capacidades_Ensaio,
         LOBA_AC_Config.REHEARSAL
-      )
+      ),
+      deleteActivity()
     };
+  }
+
+  /**
+   * Deleting a task or a meeting needs its switch on and the user's Edit Tasks and Edit Events. Describe answers for
+   * the running user with every permission set of his (the profile's own included), and unlike a query on the
+   * assignments it works for a user who cannot read setup data.
+   */
+  private static String deleteActivity() {
+    String name = System.Label.LOBA_AC_Capacidades_Apagar;
+    if (!LOBA_AC_Config.isOn(LOBA_AC_Config.CAPABILITY_DELETE_ACTIVITY)) {
+      return bySwitch(name, LOBA_AC_Config.CAPABILITY_DELETE_ACTIVITY);
+    }
+    Schema.DescribeSObjectResult tasks = Schema.SObjectType.Task;
+    Schema.DescribeSObjectResult events = Schema.SObjectType.Event;
+    if (tasks.isDeletable() && events.isDeletable()) {
+      return bySwitch(name, LOBA_AC_Config.CAPABILITY_DELETE_ACTIVITY);
+    }
+    return byAccess(name, false, tasks.isDeletable() ? events : tasks);
   }
 
   /** Generating a PDF needs the page named and the right to create the document. */

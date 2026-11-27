@@ -321,6 +321,46 @@ public with sharing class LOBA_AC_DataHora {
   }
 
   /**
+   * The zone the newer actions use: the setting Fuso_Horario when valid, else the running user's own time zone.
+   * @return A time zone id, e.g. Europe/Lisbon
+   */
+  public static String zone() {
+    String configured = LOBA_AC_Config.get(LOBA_AC_Config.TIME_ZONE);
+    return configured != null && isValidZone(configured.trim())
+      ? configured.trim()
+      : UserInfo.getTimeZone().getID();
+  }
+
+  /** Whether a text is a time zone id the platform knows (it answers GMT for one it does not). */
+  public static Boolean isValidZone(String id) {
+    return String.isNotBlank(id) &&
+      (id.equals('GMT') || TimeZone.getTimeZone(id).getID().equals(id));
+  }
+
+  /**
+   * A local date and time in {@link #zone} as an instant.
+   * @param day The day
+   * @param localTime The time in that zone
+   * @return The instant
+   */
+  public static Datetime inZone(Date day, Time localTime) {
+    Datetime asGmt = Datetime.newInstanceGmt(day, localTime);
+    return asGmt.addSeconds(
+      -TimeZone.getTimeZone(zone()).getOffset(asGmt) / 1000
+    );
+  }
+
+  /** The day of an instant in {@link #zone}. */
+  public static Date localDay(Datetime moment) {
+    return Date.valueOf(moment.format('yyyy-MM-dd', zone()));
+  }
+
+  /** "HH:mm" of an instant in {@link #zone}. */
+  public static String localTime(Datetime moment) {
+    return moment.format('HH:mm', zone());
+  }
+
+  /**
    * The weekday's name, e.g. "quinta".
    * @param day A day
    * @return segunda, terça, quarta, quinta, sexta, sábado or domingo

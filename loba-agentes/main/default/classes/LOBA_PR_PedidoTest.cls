@@ -156,10 +156,10 @@ private class LOBA_PR_PedidoTest {
   @IsTest
   static void shouldRefuseAnUnknownKindWhenBuilding() {
     try {
-      LOBA_PR_Pedido.build('apagar', null, null, null);
+      LOBA_PR_Pedido.build('inventado', null, null, null);
       Assert.fail('An unknown kind must not build');
     } catch (IllegalArgumentException e) {
-      Assert.isTrue(e.getMessage().contains('apagar'), 'Names the kind');
+      Assert.isTrue(e.getMessage().contains('inventado'), 'Names the kind');
     }
   }
 
@@ -443,6 +443,51 @@ private class LOBA_PR_PedidoTest {
     Assert.isNull(
       LOBA_PR_Pedido.check(parts, LOBA_PR_Pedido.CRIAR),
       'Nothing to compare'
+    );
+  }
+
+  @IsTest
+  static void shouldBuildParseAndCheckTheDeleteKind() {
+    Task item = new Task(Subject = 'Ligar ao cliente');
+    insert item;
+    String token = LOBA_PR_Pedido.build(
+      LOBA_PR_Pedido.APAGAR,
+      item.Id,
+      null,
+      new Map<String, Object>{ 'tipo' => 'tarefa' }
+    );
+
+    LOBA_PR_Pedido.Partes parts = LOBA_PR_Pedido.parse(token);
+
+    Assert.isTrue(parts.ok(), 'No refusal: ' + parts.erro);
+    Assert.areEqual('apagar', LOBA_PR_Pedido.APAGAR, 'Kind word');
+    Assert.areEqual(LOBA_PR_Pedido.APAGAR, parts.acao, 'Kind');
+    Assert.areEqual(item.Id, parts.registo, 'Record');
+    Assert.areEqual('tarefa', parts.carga.get('tipo'), 'Payload');
+    Assert.isNull(
+      LOBA_PR_Pedido.check(parts, LOBA_PR_Pedido.APAGAR),
+      'Valid for the delete kind'
+    );
+  }
+
+  @IsTest
+  static void shouldRefuseADeleteTokenForAnotherKindAndTheOtherWayRound() {
+    LOBA_PR_Pedido.Partes forDelete = LOBA_PR_Pedido.parse(
+      LOBA_PR_Pedido.build(LOBA_PR_Pedido.APAGAR, null, null, null)
+    );
+    LOBA_PR_Pedido.Partes forCreate = LOBA_PR_Pedido.parse(
+      LOBA_PR_Pedido.build(LOBA_PR_Pedido.CRIAR, null, null, null)
+    );
+
+    Assert.areEqual(
+      LOBA_PR_Pedido.ERROR_OTHER_KIND,
+      LOBA_PR_Pedido.check(forDelete, LOBA_PR_Pedido.CRIAR),
+      'A delete token does not save a creation'
+    );
+    Assert.areEqual(
+      LOBA_PR_Pedido.ERROR_OTHER_KIND,
+      LOBA_PR_Pedido.check(forCreate, LOBA_PR_Pedido.APAGAR),
+      'Another kind does not delete'
     );
   }
 }

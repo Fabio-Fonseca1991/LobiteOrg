@@ -2,7 +2,7 @@
  * The token («pedido») a preview returns and a save takes back: what the user was shown is what is saved, once, by
  * the same person, on a record that has not changed since.
  *
- * A token carries the action kind (CRIAR, ALTERAR, ESTADO, NEGOCIO, VIATURA, DECISAO), the Id of the record whose
+ * A token carries the action kind (CRIAR, ALTERAR, ESTADO, NEGOCIO, VIATURA, DECISAO, APAGAR), the Id of the record whose
  * state was seen (the proposal, or the deal for a creation) and the stamp seen on it (SystemModstamp), the Id of the
  * user who previewed, a small payload of what will be written (it must survive JSON: text, numbers, booleans, lists
  * and maps of them) and an optional second «seen» value (a decision token names its approval work item in the payload
@@ -21,6 +21,7 @@ public with sharing class LOBA_PR_Pedido {
   public static final String NEGOCIO = 'negocio';
   public static final String VIATURA = 'viatura';
   public static final String DECISAO = 'decisao';
+  public static final String APAGAR = 'apagar';
 
   public static final String ERROR_NONE = 'Não há nenhuma pré-visualização para guardar. Pede primeiro a pré-visualização.';
   public static final String ERROR_BROKEN = 'Essa pré-visualização está incompleta ou foi alterada. Pede-a de novo.';
@@ -34,7 +35,8 @@ public with sharing class LOBA_PR_Pedido {
     ESTADO,
     NEGOCIO,
     VIATURA,
-    DECISAO
+    DECISAO,
+    APAGAR
   };
   private static final String SEPARATOR = '.';
   private static final String SALT = 'LOBA_PR_Pedido';

@@ -679,4 +679,63 @@ private class LOBA_AC_VerificarConfigTest {
       responses[0].capacidades
     );
   }
+
+  @IsTest
+  static void shouldReportTheDeleteSwitches_WhenTheyAreNeitherYesNorNo() {
+    useValidSettings();
+    for (
+      String key : new List<String>{
+        LOBA_AC_Config.CAPABILITY_DELETE_ACTIVITY,
+        LOBA_AC_Config.DELETE_MEETING_WITH_GUESTS
+      }
+    ) {
+      LOBA_AC_Config.overrides.put(key, 'talvez');
+
+      List<String> found = LOBA_AC_VerificarConfig.problems(null);
+
+      Assert.areEqual(1, found.size(), joined(found));
+      Assert.isTrue(found[0].startsWith(key + ': «talvez»'), found[0]);
+      LOBA_AC_Config.overrides.put(key, 'Não');
+      Assert.isTrue(LOBA_AC_VerificarConfig.problems(null).isEmpty(), 'No');
+      LOBA_AC_Config.overrides.put(key, 'Sim');
+      Assert.isTrue(LOBA_AC_VerificarConfig.problems(null).isEmpty(), 'Yes');
+      LOBA_AC_Config.overrides.put(key, '');
+    }
+  }
+
+  @IsTest
+  static void shouldReportTheDeleteWindow_WhenItIsNotAPositiveWholeNumber() {
+    useValidSettings();
+    for (String bad : new List<String>{ '0', '-2', 'muitos', '3,5' }) {
+      LOBA_AC_Config.overrides.put(LOBA_AC_Config.DELETE_WINDOW_DAYS, bad);
+
+      List<String> found = LOBA_AC_VerificarConfig.problems(null);
+
+      Assert.areEqual(1, found.size(), bad + ': ' + joined(found));
+      Assert.isTrue(
+        found[0].startsWith(LOBA_AC_Config.DELETE_WINDOW_DAYS + ': «' + bad),
+        found[0]
+      );
+    }
+    LOBA_AC_Config.overrides.put(LOBA_AC_Config.DELETE_WINDOW_DAYS, '14');
+    Assert.isTrue(LOBA_AC_VerificarConfig.problems(null).isEmpty(), 'Good');
+    LOBA_AC_Config.overrides.put(LOBA_AC_Config.DELETE_WINDOW_DAYS, '');
+    Assert.isTrue(LOBA_AC_VerificarConfig.problems(null).isEmpty(), 'Blank');
+  }
+
+  @IsTest
+  static void shouldReportTheTimeZone_WhenItIsNotAKnownId() {
+    useValidSettings();
+    LOBA_AC_Config.overrides.put(LOBA_AC_Config.TIME_ZONE, 'Lisboa');
+
+    List<String> found = LOBA_AC_VerificarConfig.problems(null);
+
+    Assert.areEqual(1, found.size(), joined(found));
+    Assert.isTrue(
+      found[0].startsWith(LOBA_AC_Config.TIME_ZONE + ': «Lisboa»'),
+      found[0]
+    );
+    LOBA_AC_Config.overrides.put(LOBA_AC_Config.TIME_ZONE, 'Europe/Lisbon');
+    Assert.isTrue(LOBA_AC_VerificarConfig.problems(null).isEmpty(), 'Valid');
+  }
 }

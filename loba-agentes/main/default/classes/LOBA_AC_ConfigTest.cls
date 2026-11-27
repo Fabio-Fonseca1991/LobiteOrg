@@ -342,4 +342,67 @@ private class LOBA_AC_ConfigTest {
       'Parts in order, a repeat (any case) once, a missing part skipped'
     );
   }
+
+  @IsTest
+  static void shouldDefaultTheDeleteKeys() {
+    Assert.isTrue(
+      LOBA_AC_Config.isOn(LOBA_AC_Config.CAPABILITY_DELETE_ACTIVITY),
+      'Deleting is on by default'
+    );
+    Assert.areEqual(
+      '31',
+      LOBA_AC_Config.get(LOBA_AC_Config.DELETE_WINDOW_DAYS)
+    );
+    Assert.areEqual(
+      '',
+      LOBA_AC_Config.get(LOBA_AC_Config.DELETE_PROTECTED_SUBJECTS)
+    );
+    Assert.isFalse(
+      LOBA_AC_Config.isOn(LOBA_AC_Config.DELETE_MEETING_WITH_GUESTS),
+      'Guests: off'
+    );
+    Assert.areEqual('', LOBA_AC_Config.get(LOBA_AC_Config.TIME_ZONE));
+  }
+
+  @IsTest
+  static void shouldTurnDeletingOff_WhenTheSwitchSaysNo() {
+    LOBA_AC_Config.overrides.put(
+      LOBA_AC_Config.CAPABILITY_DELETE_ACTIVITY,
+      'não'
+    );
+
+    Assert.isFalse(
+      LOBA_AC_Config.isOn(LOBA_AC_Config.CAPABILITY_DELETE_ACTIVITY)
+    );
+  }
+
+  @IsTest
+  static void shouldReadAPositiveInteger_ElseTheFallback() {
+    String key = LOBA_AC_Config.DELETE_WINDOW_DAYS;
+    Assert.areEqual(31, LOBA_AC_Config.getPositiveInteger(key, 31), 'Default');
+    LOBA_AC_Config.overrides.put(key, ' 7 ');
+    Assert.areEqual(7, LOBA_AC_Config.getPositiveInteger(key, 31), 'Trimmed');
+    for (
+      String bad : new List<String>{
+        '',
+        '0',
+        '-3',
+        'abc',
+        '1.5',
+        '99999999999999999999'
+      }
+    ) {
+      LOBA_AC_Config.overrides.put(key, bad);
+      Assert.areEqual(
+        20,
+        LOBA_AC_Config.getPositiveInteger(key, 20),
+        'Fallback for «' + bad + '»'
+      );
+    }
+    Assert.areEqual(
+      20,
+      LOBA_AC_Config.getPositiveInteger('Chave_Desconhecida', 20),
+      'Unknown key'
+    );
+  }
 }
