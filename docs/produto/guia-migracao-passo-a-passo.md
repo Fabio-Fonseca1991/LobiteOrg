@@ -734,6 +734,14 @@ Run the draft conversations (9.4), then publish inactive (6.5, owner's OK), clea
 **[0.3.0]** adds the action `LOBA_AC_ModelosPrompt` («LOBA AC Modelos de prompt», modes «listar» and «executar»), so the assistant can list and run the client's registered prompt templates; see 8.4. The agent script should list first (once per conversation is enough), ask the user for what is missing and show the generated text as it came. **NOT DOCUMENTED:** the exact Agent Script declaration to add for this action (the sources describe the behaviour, not the script lines); copy a standard declaration from an Agent Builder agent and check the inputs and outputs with the REST call in 7.2.
 Also **[0.3.0]**: `LOBA_AC_CriarTarefa` takes a client's name sent in the contact slot as the client. In Lobauto version 5, «Marca uma chamada com a Cimentos do Tejo para amanhã às 10h» answered «Não encontrei «Cimentos do Tejo» nos teus contactos», 4 times in 4 as the rep: the model put the client's name in the contact field. Until 0.3.0 is installed, the rep can name the deal or say «com o Vítor Almeida».
 
+### 7.6 [0.3.1] Add the delete of a task or meeting
+
+**[0.3.1]** adds the action `LOBA_AC_ApagarAtividade` (a rep deletes one task or meeting of his own, after a summary and a bare «sim»). The Apex side comes with the package; **the agent side does not**, because Agent Script is not packaged: you add it to the client's sales agent by hand.
+
+**Do:** follow `apagar-atividade.md` (what the rep sees, what is refused, the settings, the rep's access, the script step by step, the checks, the traps), copying the blocks from `modelos/blocos/apagar.md`. Give the rep the permission set `LOBA_Assistente_Comercial` first (4.2): without class access the tool is silently dropped.
+**You should see:** the lint (7.3) reports 0 findings with its rules R6b, R7b, R8 and R10 on the new lines; validate succeeds; a conversation case shows «apaga a tarefa …» calling the action `apagar` with `confirmar` false (the tool `preparar_apagar`) and no write, and the next bare «sim» deleting.
+**If not:** the traps of `apagar-atividade.md`, section 8. The commonest: a rep who has no class access; an `available when` that was added as a second line instead of joined with `and`.
+
 ---
 
 ## 8. The client's own buttons, flows and prompt templates
