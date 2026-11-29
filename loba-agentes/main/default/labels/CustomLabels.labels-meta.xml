@@ -1,6 +1,27 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <CustomLabels xmlns="http://soap.sforce.com/2006/04/metadata">
     <labels>
+        <fullName>LOBA_AC_Agenda_Cabecalho</fullName>
+        <language>pt_PT</language>
+        <protected>false</protected>
+        <shortDescription>Primeira linha da lista de tarefas e reuniões; {0} é quantas são</shortDescription>
+        <value>Tarefas e reuniões por fazer ({0}):</value>
+    </labels>
+    <labels>
+        <fullName>LOBA_AC_Agenda_Mais</fullName>
+        <language>pt_PT</language>
+        <protected>false</protected>
+        <shortDescription>Depois das 10 primeiras da lista; {0} é quantas ficaram por mostrar</shortDescription>
+        <value>E mais {0}: diz-me o dia, a semana ou o cliente para ver só essas.</value>
+    </labels>
+    <labels>
+        <fullName>LOBA_AC_Agenda_Nenhuma</fullName>
+        <language>pt_PT</language>
+        <protected>false</protected>
+        <shortDescription>A lista de tarefas e reuniões não encontrou nenhuma</shortDescription>
+        <value>Não encontrei nenhuma tarefa por fazer nem reunião por acontecer com isso. Diz-me outro dia, outra semana ou outras palavras.</value>
+    </labels>
+    <labels>
         <fullName>LOBA_AC_Apagar_ArtigoReuniao</fullName>
         <language>pt_PT</language>
         <protected>false</protected>

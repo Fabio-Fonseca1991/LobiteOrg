@@ -736,10 +736,10 @@ Also **[0.3.0]**: `LOBA_AC_CriarTarefa` takes a client's name sent in the contac
 
 ### 7.6 [0.3.1] Add the delete of a task or meeting
 
-**[0.3.1]** adds the action `LOBA_AC_ApagarAtividade` (a rep deletes one task or meeting of his own, after a summary and a bare «sim»). The Apex side comes with the package; **the agent side does not**, because Agent Script is not packaged: you add it to the client's sales agent by hand.
+**[0.3.1]** adds the action `LOBA_AC_ApagarAtividade` (a rep deletes one task or meeting of his own, after a summary and a bare «sim») and the read-only list `LOBA_AC_ConsultarAgenda` (his tasks and meetings of a day, a week or a client, numbered, so a delete can take the number). The Apex side comes with the package; **the agent side does not**, because Agent Script is not packaged: you add it to the client's sales agent by hand.
 
 **Do:** follow `apagar-atividade.md` (what the rep sees, what is refused, the settings, the rep's access, the script step by step, the checks, the traps), copying the blocks from `modelos/blocos/apagar.md`. Give the rep the permission set `LOBA_Assistente_Comercial` first (4.2): without class access the tool is silently dropped.
-**You should see:** the lint (7.3) reports 0 findings with its rules R6b, R7b, R8 and R10 on the new lines; validate succeeds; a conversation case shows «apaga a tarefa …» calling the action `apagar` with `confirmar` false (the tool `preparar_apagar`) and no write, and the next bare «sim» deleting.
+**You should see:** the lint (7.3) reports 0 findings with its rules R6b, R7b, R8 and R10 on the new lines; validate succeeds; a conversation case shows «apaga a tarefa …» calling the action `apagar` with `confirmar` false (the tool `preparar_apagar`) and no write, and the next bare «sim» deleting; «que tarefas tenho amanhã?» calls `agenda` (block 13) and lists the rep's task.
 **If not:** the traps of `apagar-atividade.md`, section 8. The commonest: a rep who has no class access; an `available when` that was added as a second line instead of joined with `and`.
 
 ---

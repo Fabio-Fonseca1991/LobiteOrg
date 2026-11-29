@@ -250,11 +250,39 @@ private class LOBA_AC_ApagarRegrasTest {
     Assert.isFalse(matches(call, null, '04/12', null, null, today));
     Assert.isFalse(
       matches(call, null, null, '10h', null, today),
-      'A task has no time'
+      'A task without a reminder has no time'
     );
     Assert.isTrue(matches(visit, 'reunião', '03/12', '10h', 'rita', today));
     Assert.isFalse(matches(visit, null, null, '11h', null, today));
     Assert.isFalse(matches(visit, null, null, null, 'rita pousada', today));
+  }
+
+  @IsTest
+  static void shouldMatchATasksHour_ByItsReminder() {
+    // A task made «amanhã às 9h00» carries the hour as its reminder; 09:00 UTC is 09:00 in Lisbon in December.
+    LOBA_AC_Config.overrides.put(LOBA_AC_Config.TIME_ZONE, 'Europe/Lisbon');
+    Task call = task(
+      '"ActivityDate":"2026-12-03","IsReminderSet":true,"ReminderDateTime":"2026-12-03T09:00:00.000+0000"'
+    );
+    Task unset = task(
+      '"ActivityDate":"2026-12-03","IsReminderSet":false,"ReminderDateTime":"2026-12-03T09:00:00.000+0000"'
+    );
+    Date today = Date.newInstance(2026, 12, 1);
+
+    Assert.isTrue(matches(call, 'tarefa', '03/12', '9h00', null, today));
+    Assert.isFalse(matches(call, 'tarefa', '03/12', '10h', null, today));
+    Assert.isFalse(
+      matches(unset, null, null, '9h', null, today),
+      'A reminder that is off is no hour'
+    );
+    Assert.areEqual(
+      LOBA_AC_ApagarRegras.KIND_TASK,
+      LOBA_AC_ApagarRegras.criteria('Task', null, null, null, today).kind
+    );
+    Assert.areEqual(
+      LOBA_AC_ApagarRegras.KIND_MEETING,
+      LOBA_AC_ApagarRegras.criteria('meeting', null, null, null, today).kind
+    );
   }
 
   @IsTest

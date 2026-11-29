@@ -36,6 +36,8 @@ public with sharing class LOBA_AC_ApagarRegras {
     public Time clock;
     /** Plain words of 3 letters or more. */
     public List<String> words = new List<String>();
+    /** True in the wider search (LOBA_AC_AgendaProcura): the hour no longer leaves out a task, only a meeting. */
+    public Boolean anyTaskTime = false;
 
     /**
      * @return True when he said anything to look for
@@ -71,9 +73,13 @@ public with sharing class LOBA_AC_ApagarRegras {
   ) {
     Criteria wanted = new Criteria();
     String kind = LOBA_AC_Pesquisa.plain(tipo);
-    if (kind.startsWith('tarefa')) {
+    if (kind.startsWith('tarefa') || kind.startsWith('task')) {
       wanted.kind = KIND_TASK;
-    } else if (kind.startsWith('reuni') || kind.startsWith('evento')) {
+    } else if (
+      kind.startsWith('reuni') ||
+      kind.startsWith('event') ||
+      kind.startsWith('meeting')
+    ) {
       wanted.kind = KIND_MEETING;
     }
     Set<Date> week = weekOf(dia, today);
@@ -124,7 +130,8 @@ public with sharing class LOBA_AC_ApagarRegras {
   }
 
   /**
-   * Whether a task or meeting is what the rep described. A task has no time, so it never matches when he gave one.
+   * Whether a task or meeting is what the rep described. A task's hour is its reminder, when one is set: a task
+   * without one never matches an hour, except in the wider search (anyTaskTime).
    * @param record A Task or an Event
    * @param wanted What he said
    * @return True when it matches everything he said
@@ -134,7 +141,11 @@ public with sharing class LOBA_AC_ApagarRegras {
     if (wanted.kind != null && (wanted.kind == KIND_TASK) != task) {
       return false;
     }
-    if (wanted.clock != null && (task || !startsAt(record, wanted.clock))) {
+    if (
+      wanted.clock != null &&
+      !(task && wanted.anyTaskTime) &&
+      !startsAt(record, wanted.clock)
+    ) {
       return false;
     }
     if (!wanted.days.isEmpty() && !wanted.days.contains(dayOf(record))) {
@@ -363,8 +374,14 @@ public with sharing class LOBA_AC_ApagarRegras {
     return !isTask(record) && record.get('IsAllDayEvent') == true;
   }
 
+  /** A meeting's start, or a task's reminder when one is set (read only when the record carries the fields). */
   private static Boolean startsAt(SObject record, Time clock) {
-    Datetime starts = (Datetime) record.get('StartDateTime');
+    Map<String, Object> fields = record.getPopulatedFieldsAsMap();
+    Datetime starts = isTask(record)
+      ? (fields.get('IsReminderSet') == true
+          ? (Datetime) fields.get('ReminderDateTime')
+          : null)
+      : (Datetime) fields.get('StartDateTime');
     return starts != null &&
       !allDay(record) &&
       LOBA_AC_DataHora.localTime(starts) ==

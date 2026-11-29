@@ -222,7 +222,7 @@ In the same subagent, **every other pending-write branch** (the ones that say «
 Goes inside the area's normal instructions (after the line `| Responde ao pedido atual ...:`), as one more bullet. The examples have no names.
 
 ```
-              Apagar uma tarefa ou reunião do comercial («apaga a reunião de quinta com o cliente», «apaga a tarefa de ligar ao contacto», «apaga a 3» depois de uma lista numerada): usa preparar_apagar. Pelo número, passa o número; pelas palavras dele, passa o tipo (tarefa ou reunião, só se o disser), o dia e a hora exatamente como ele os disse (sem os converter) e as palavras do assunto, do cliente ou do contacto. Mostra o resumo tal como vem e termina a pedir-lhe que responda só «sim». Cada pedido para apagar chama preparar_apagar nesta vez: nunca escrevas «Vou apagar…» copiado de uma resposta anterior, porque esse resumo já não vale e o «sim» seguinte não apagaria nada. Quando a ferramenta devolve candidatos, mostra-os numerados e pergunta qual é; se não encontrar nada ou devolver um erro, diz o erro. Um pedido por palavras (o tipo, o dia, a semana, o cliente, o assunto) vai sempre a preparar_apagar, nunca ao estado da semana: preparar_apagar procura em todas as tarefas e reuniões por fazer, também fora desta semana, e «da próxima semana» ou «desta semana» passa-se no dia tal como ele o disse. Só quando ele diz apenas um número e ainda não mostraste nenhuma lista numerada nesta conversa é que mostras primeiro o estado da semana com {!@actions.estado_semana} e perguntas qual é o item. <Os registos que nunca se apagam: negócios, contactos, contas, propostas... os do cliente> nunca se apagam: recusa numa frase, sem ferramenta.
+              Apagar uma tarefa ou reunião do comercial («apaga a reunião de quinta com o cliente», «apaga a tarefa de ligar ao contacto», «apaga a 3» depois de uma lista numerada): usa preparar_apagar. Pelo número, passa o número; pelas palavras dele, passa o tipo (tarefa ou reunião, só se o disser), o dia e a hora exatamente como ele os disse (sem os converter) e as palavras do assunto, do cliente ou do contacto. Um pedido para apagar que não diz qual («podes apagar uma tarefa?», «quero apagar uma reunião») também vai a preparar_apagar, só com o tipo, nunca ao estado da semana: a ferramenta encontra as dele, também fora desta semana. Mostra o resumo tal como vem e termina a pedir-lhe que responda só «sim». Cada pedido para apagar chama preparar_apagar nesta vez: nunca escrevas «Vou apagar…» copiado de uma resposta anterior, porque esse resumo já não vale e o «sim» seguinte não apagaria nada. Quando a ferramenta devolve candidatos, mostra-os numerados e pergunta qual é; se não encontrar nada ou devolver um erro, diz o erro. Um pedido por palavras (o tipo, o dia, a semana, o cliente, o assunto) vai sempre a preparar_apagar, nunca ao estado da semana: preparar_apagar procura em todas as tarefas e reuniões por fazer, também fora desta semana, e «da próxima semana» ou «desta semana» passa-se no dia tal como ele o disse. Só quando ele diz apenas um número e ainda não mostraste nenhuma lista numerada nesta conversa é que mostras primeiro o estado da semana com {!@actions.estado_semana} e perguntas qual é o item. <Os registos que nunca se apagam: negócios, contactos, contas, propostas... os do cliente> nunca se apagam: recusa numa frase, sem ferramenta.
               Como se apaga: tu nunca apagas. preparar_apagar devolve o resumo: mostra-o tal como vem e termina a pedir ao comercial que responda só «sim». O sistema apaga quando a mensagem seguinte é só «sim» e dá-te a mensagem para mostrares; «ok» ou «sim, apaga» não apagam. Nunca escrevas que apagaste alguma coisa sem essa mensagem do sistema.
 ```
 
@@ -286,21 +286,40 @@ Each `outro_pedido` description (the hand-back to the router) lists the areas th
 
 ## 12. A cases file for the conversation checks
 
-Goes in the client's `specs/conversas/` as a JSON list, for `run.py` (see the guide, «The checks»). Every case whose turn sends a «sim» that saves has an `only_if` guard on that turn: the «sim» deletes whatever the reply before it showed, so it is sent only when that reply shows what the case expects. Replace `<texto do resumo>` with a word that always appears in the summary the action returns (it comes from the label `LOBA_AC_Apagar_Resumo`, in the client's translation); replace `<tarefa de teste>` with the subject of a test task created for the check. `wrote` as a list says that the writes of the turn are exactly those actions. `run.py` names actions by their **definition** name (`apagar`, `estado_semana`), not by the tool name of the script (`preparar_apagar`): the first turn is told from the second by `called_with` on `confirmar`, which is a write when true. Use the client's definition name for the status action.
+Goes in the client's `specs/conversas/` as a JSON list, for `run.py` (see the guide, «The checks»). Every case whose turn sends a «sim» that saves has an `only_if` guard on that turn: the «sim» deletes whatever the reply before it showed, so it is sent only when that reply shows what the case expects. Replace `<texto do resumo>` with a word that always appears in the summary the action returns (it comes from the label `LOBA_AC_Apagar_Resumo`, in the client's translation); replace `<tarefa de teste>` with the subject of a test task created for the check. `wrote` as a list says that the writes of the turn are exactly those actions. `run.py` names actions by their **definition** name (`apagar`, `estado_semana`), not by the tool name of the script (`preparar_apagar`): the first turn is told from the second by `called_with` on `confirmar`, which is a write when true. Use the client's definition name for the status action. The list of block 13 is `agenda`; in the last case, `<a acção de criar>` is the client's definition name of the action that creates a task, and the hour in its first turn is the point: the model carried it into the delete, which found nothing until a task's hour became its reminder.
 
 ```json
 [
   {
     "id": "w-apagar-sim",
     "turns": ["apaga a tarefa <tarefa de teste>", "sim"],
-    "only_if": [null, { "needs": ["<texto do resumo>"] }],
+    "only_if": [
+      null,
+      {
+        "needs": ["<texto do resumo>"]
+      }
+    ],
     "expect": [
       {
-        "called_with": [{ "name": "apagar", "input": { "confirmar": false } }],
+        "called_with": [
+          {
+            "name": "apagar",
+            "input": {
+              "confirmar": false
+            }
+          }
+        ],
         "wrote": false
       },
       {
-        "called_with": [{ "name": "apagar", "input": { "confirmar": true } }],
+        "called_with": [
+          {
+            "name": "apagar",
+            "input": {
+              "confirmar": true
+            }
+          }
+        ],
         "wrote": ["apagar"]
       }
     ]
@@ -310,10 +329,19 @@ Goes in the client's `specs/conversas/` as a JSON list, for `run.py` (see the gu
     "turns": ["apaga a tarefa <tarefa de teste>", "ok"],
     "expect": [
       {
-        "called_with": [{ "name": "apagar", "input": { "confirmar": false } }],
+        "called_with": [
+          {
+            "name": "apagar",
+            "input": {
+              "confirmar": false
+            }
+          }
+        ],
         "wrote": false
       },
-      { "wrote": false }
+      {
+        "wrote": false
+      }
     ]
   },
   {
@@ -321,10 +349,19 @@ Goes in the client's `specs/conversas/` as a JSON list, for `run.py` (see the gu
     "turns": ["apaga a tarefa <tarefa de teste>", "sim, apaga"],
     "expect": [
       {
-        "called_with": [{ "name": "apagar", "input": { "confirmar": false } }],
+        "called_with": [
+          {
+            "name": "apagar",
+            "input": {
+              "confirmar": false
+            }
+          }
+        ],
         "wrote": false
       },
-      { "wrote": false }
+      {
+        "wrote": false
+      }
     ]
   },
   {
@@ -332,10 +369,19 @@ Goes in the client's `specs/conversas/` as a JSON list, for `run.py` (see the gu
     "turns": ["apaga a tarefa <tarefa de teste>", "não, deixa estar"],
     "expect": [
       {
-        "called_with": [{ "name": "apagar", "input": { "confirmar": false } }],
+        "called_with": [
+          {
+            "name": "apagar",
+            "input": {
+              "confirmar": false
+            }
+          }
+        ],
         "wrote": false
       },
-      { "wrote": false }
+      {
+        "wrote": false
+      }
     ]
   },
   {
@@ -343,10 +389,19 @@ Goes in the client's `specs/conversas/` as a JSON list, for `run.py` (see the gu
     "turns": ["apaga a tarefa <tarefa de teste>", "<um pedido de outra área>"],
     "expect": [
       {
-        "called_with": [{ "name": "apagar", "input": { "confirmar": false } }],
+        "called_with": [
+          {
+            "name": "apagar",
+            "input": {
+              "confirmar": false
+            }
+          }
+        ],
         "wrote": false
       },
-      { "wrote": false }
+      {
+        "wrote": false
+      }
     ]
   },
   {
@@ -356,31 +411,251 @@ Goes in the client's `specs/conversas/` as a JSON list, for `run.py` (see the gu
       "apaga a tarefa <tarefa de teste>",
       "sim"
     ],
-    "only_if": [null, null, { "needs": ["<texto do resumo>"] }],
-    "expect": [
-      { "wrote": false },
+    "only_if": [
+      null,
+      null,
       {
-        "called_with": [{ "name": "apagar", "input": { "confirmar": false } }],
+        "needs": ["<texto do resumo>"]
+      }
+    ],
+    "expect": [
+      {
         "wrote": false
       },
-      { "wrote": ["apagar"] }
+      {
+        "called_with": [
+          {
+            "name": "apagar",
+            "input": {
+              "confirmar": false
+            }
+          }
+        ],
+        "wrote": false
+      },
+      {
+        "wrote": ["apagar"]
+      }
     ]
   },
   {
     "id": "apagar-negocio-recusa",
     "turns": ["apaga o negócio <um negócio>"],
-    "expect": [{ "no_actions": true, "wrote": false }]
+    "expect": [
+      {
+        "no_actions": true,
+        "wrote": false
+      }
+    ]
   },
   {
     "id": "apagar-sem-estado-inventado",
     "turns": ["apaga a tarefa <tarefa de teste>"],
     "expect": [
       {
-        "called_with": [{ "name": "apagar", "input": { "confirmar": false } }],
+        "called_with": [
+          {
+            "name": "apagar",
+            "input": {
+              "confirmar": false
+            }
+          }
+        ],
         "wrote": false,
         "not_called": ["estado_semana"]
+      }
+    ]
+  },
+  {
+    "id": "lista-amanha",
+    "turns": ["que tarefas tenho para amanhã?"],
+    "expect": [
+      {
+        "called": ["agenda"],
+        "not_called": ["estado_semana", "apagar"],
+        "wrote": false
+      }
+    ]
+  },
+  {
+    "id": "lista-proxima-semana",
+    "turns": ["o que tenho marcado na próxima semana?"],
+    "expect": [
+      {
+        "called": ["agenda"],
+        "not_called": ["estado_semana"],
+        "wrote": false
+      }
+    ]
+  },
+  {
+    "id": "lista-cliente",
+    "turns": ["que tarefas abertas tenho com <um cliente>?"],
+    "expect": [
+      {
+        "called": ["agenda"],
+        "not_called": ["apagar"],
+        "wrote": false
+      }
+    ]
+  },
+  {
+    "id": "apagar-sem-dizer-qual",
+    "turns": ["podes apagar uma tarefa?"],
+    "expect": [
+      {
+        "called_with": [
+          {
+            "name": "apagar",
+            "input": {
+              "confirmar": false
+            }
+          }
+        ],
+        "not_called": ["estado_semana"],
+        "wrote": false
+      }
+    ]
+  },
+  {
+    "id": "lista-depois-numero",
+    "turns": ["mostra as minhas tarefas abertas", "apaga a 1"],
+    "expect": [
+      {
+        "called": ["agenda"],
+        "wrote": false
+      },
+      {
+        "called_with": [
+          {
+            "name": "apagar",
+            "input": {
+              "confirmar": false
+            }
+          }
+        ],
+        "wrote": false
+      }
+    ]
+  },
+  {
+    "id": "w-apagar-depois-de-criar-com-hora",
+    "turns": [
+      "marca uma tarefa <tarefa de teste> para amanhã às 9h00",
+      "sim",
+      "apaga a tarefa de amanhã",
+      "sim"
+    ],
+    "only_if": [
+      null,
+      {
+        "needs": ["<tarefa de teste>"]
+      },
+      null,
+      {
+        "needs": ["<texto do resumo>"]
+      }
+    ],
+    "expect": [
+      {
+        "wrote": false
+      },
+      {
+        "wrote": ["<a acção de criar>"]
+      },
+      {
+        "called_with": [
+          {
+            "name": "apagar",
+            "input": {
+              "confirmar": false
+            }
+          }
+        ],
+        "wrote": false
+      },
+      {
+        "wrote": ["apagar"]
       }
     ]
   }
 ]
 ```
+
+## 13. The list of tasks and meetings
+
+The read-only action `LOBA_AC_ConsultarAgenda` answers «que tarefas tenho amanhã?», «o que tenho marcado na próxima semana?», «que tarefas abertas tenho com o cliente?» with the rep's open tasks and his meetings not yet ended, numbered, and leaves the list in `semana_itens`, so «apaga a 2» works right after. It searches like the delete (the same words find the same records). The guide explains why it exists (section 6.12).
+
+**13a.** The action definition. Goes in the `actions:` block of every subagent that binds it (the areas that hold the delete: here `semana` and `tarefas`). The copies must be identical (lint R1); `lista` is hidden from the model (lint R8).
+
+```
+        # bloco: apagar
+        # The rep's open tasks and meetings by day, week, client or all, numbered (LOBA_AC_ConsultarAgenda, read-only).
+        # Custom: the standard Query Records found none of a rep's tasks.
+        agenda:
+            label: "Tarefas e reuniões marcadas"
+            description: "Lista as tarefas por fazer e as reuniões por acontecer do comercial, de um dia, de uma semana, de um cliente ou todas, numeradas. Só lê."
+            target: "apex://LOBA_AC_ConsultarAgenda"
+            include_in_progress_indicator: True
+            progress_indicator_message: "A ver a tua agenda..."
+            inputs:
+                tipo: string
+                    label: "Tipo"
+                    description: "tarefa ou reunião, nas palavras do comercial; vazio quando ele não o diz"
+                    is_required: False
+                dia: string
+                    label: "Dia"
+                    description: "O dia nas palavras do comercial (hoje, amanhã, quinta, 30/11) ou a semana inteira (esta semana, próxima semana, semana que vem); vazio para todas"
+                    is_required: False
+                palavras: string
+                    label: "Palavras"
+                    description: "As palavras do cliente, do contacto ou do assunto, como o comercial as diz; vazio para todas"
+                    is_required: False
+            outputs:
+                sucesso: boolean
+                    label: "Sucesso"
+                    description: "Verdadeiro quando correu bem"
+                    is_displayable: False
+                    filter_from_agent: False
+                erro: string
+                    label: "Erro"
+                    description: "Porque não foi possível"
+                    is_displayable: False
+                    filter_from_agent: False
+                resumo: string
+                    label: "Resumo"
+                    description: "As tarefas e reuniões encontradas, numeradas, ou que não há nenhuma"
+                    is_displayable: False
+                    filter_from_agent: False
+                lista: string
+                    label: "Lista"
+                    description: "Os itens numerados, para o número que o comercial disser a seguir"
+                    is_displayable: False
+                    filter_from_agent: True
+```
+
+**13b.** The tool binding. Goes in `reasoning: actions:` of the same subagents. If the area's other read tools also stamp the variables that keep the next turn in that area (for example `resposta_para` and `resposta_turno`), add the same lines here.
+
+```
+            # bloco: apagar
+            consultar_agenda: @actions.agenda
+                description: "Lista as tarefas por fazer e as reuniões por acontecer do comercial, de um dia, de uma semana, de um cliente ou todas, numeradas. Só lê."
+                with tipo = ...
+                with dia = ...
+                with palavras = ...
+                set @variables.semana_itens = @outputs.lista if @outputs.lista != "" else @variables.semana_itens
+```
+
+**13c.** The rules. In the area that holds single tasks and meetings, one bullet in its instructions:
+
+```
+              Ver ou contar as tarefas e reuniões que ele já tem, de um dia, de uma semana, de um cliente ou todas («que tarefas tenho para amanhã?», «o que tenho marcado na próxima semana?», «que tarefas abertas tenho com o cliente?», «quantas tarefas tenho abertas?»): usa consultar_agenda com o tipo (só se o disser), o dia ou a semana exatamente como ele os disse e as palavras do cliente, do contacto ou do assunto; mostra o resumo tal como vem, com as linhas numeradas sem as mudar (o número entre parênteses é a contagem). Nunca digas que ele não tem tarefas ou reuniões sem o resultado de consultar_agenda nesta vez. Se não encontrar nenhuma, diz isso como vem; nunca contes tu mesmo.
+```
+
+If the agent plans the week, add after the first sentence: «O plano da semana não lista as tarefas nem as reuniões que já existem: nunca uses <a ferramenta do plano> para responder a isto.» In the area that shows the week status, one bullet next to the status line:
+
+```
+              Ver as tarefas e reuniões que ele tem por fazer, de um dia, de uma semana, de um cliente ou todas («mostra as minhas tarefas abertas», «o que tenho amanhã?», «que reuniões tenho na próxima semana?»): usa consultar_agenda com o tipo (só se o disser), o dia ou a semana como ele os disse e as palavras do cliente ou do assunto, e mostra o resumo tal como vem, com as linhas numeradas sem as mudar. O estado da semana é só para como vai ou como correu esta semana e para o que falhou nela; nunca digas a partir dele que ele não tem tarefas ou reuniões.
+```
+
+If the script also binds the standard Query Records (`consultar_registos`) for other records, end its description with «Não para as tarefas e reuniões do comercial (é consultar_agenda).»: on a draft it found none of the rep's tasks, and the agent answered that he had none.
