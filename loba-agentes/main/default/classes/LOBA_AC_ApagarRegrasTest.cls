@@ -276,6 +276,15 @@ private class LOBA_AC_ApagarRegrasTest {
       'A reminder that is off is no hour'
     );
     Assert.areEqual(
+      new List<String>{ 'para quinta 03/12 às 09:00' },
+      LOBA_AC_ApagarRegras.details(call),
+      'The rep sees the hour he gave'
+    );
+    Assert.areEqual(
+      new List<String>{ 'para quinta 03/12' },
+      LOBA_AC_ApagarRegras.details(unset)
+    );
+    Assert.areEqual(
       LOBA_AC_ApagarRegras.KIND_TASK,
       LOBA_AC_ApagarRegras.criteria('Task', null, null, null, today).kind
     );
@@ -283,6 +292,61 @@ private class LOBA_AC_ApagarRegrasTest {
       LOBA_AC_ApagarRegras.KIND_MEETING,
       LOBA_AC_ApagarRegras.criteria('meeting', null, null, null, today).kind
     );
+  }
+
+  @IsTest
+  static void shouldReadATasksReminderInTheZoneOfTheOrganisation() {
+    LOBA_AC_Config.overrides.put(LOBA_AC_Config.TIME_ZONE, 'America/New_York');
+    // 14:00 UTC is 09:00 in New York; a reminder on another day than the due date shows no hour.
+    Task call = task(
+      '"ActivityDate":"2026-12-03","IsReminderSet":true,"ReminderDateTime":"2026-12-03T14:00:00.000+0000"'
+    );
+    Task dayBefore = task(
+      '"ActivityDate":"2026-12-03","IsReminderSet":true,"ReminderDateTime":"2026-12-02T14:00:00.000+0000"'
+    );
+    Date today = Date.newInstance(2026, 12, 1);
+
+    Assert.isTrue(matches(call, null, '03/12', '9h', null, today));
+    Assert.isFalse(matches(call, null, '03/12', '14h', null, today));
+    Assert.areEqual(
+      new List<String>{ 'para quinta 03/12 às 09:00' },
+      LOBA_AC_ApagarRegras.details(call)
+    );
+    Assert.areEqual(
+      new List<String>{ 'para quinta 03/12' },
+      LOBA_AC_ApagarRegras.details(dayBefore)
+    );
+  }
+
+  @IsTest
+  static void shouldReadTheWeekHeNamed() {
+    Date wednesday = Date.newInstance(2026, 12, 2);
+
+    Assert.areEqual(
+      Date.newInstance(2026, 11, 23),
+      firstOf(LOBA_AC_ApagarRegras.weekOf('a semana passada', wednesday))
+    );
+    Assert.areEqual(
+      Date.newInstance(2026, 12, 7),
+      firstOf(LOBA_AC_ApagarRegras.weekOf('para semana', wednesday)),
+      'The words without «a», as the search keeps them'
+    );
+    Assert.areEqual(
+      Date.newInstance(2026, 11, 30),
+      firstOf(LOBA_AC_ApagarRegras.weekOf('nesta semana', wednesday))
+    );
+    Assert.isNull(LOBA_AC_ApagarRegras.weekOf('quinta', wednesday));
+    Assert.isNull(LOBA_AC_ApagarRegras.weekOf(null, wednesday));
+  }
+
+  private static Date firstOf(Set<Date> days) {
+    Date first;
+    for (Date day : days) {
+      if (first == null || day < first) {
+        first = day;
+      }
+    }
+    return first;
   }
 
   @IsTest
@@ -305,7 +369,7 @@ private class LOBA_AC_ApagarRegrasTest {
     Event early = meeting(null);
     Event later = meeting('"StartDateTime":"2026-12-04T09:00:00.000+0000"');
 
-    List<SObject> merged = LOBA_AC_ApagarRegras.byMoment(
+    List<SObject> merged = LOBA_AC_AgendaProcura.byMoment(
       new List<Task>{ late, none },
       new List<Event>{ early, later }
     );

@@ -155,33 +155,33 @@ private class LOBA_AC_ConsultarAgendaTest {
   }
 
   @IsTest
-  static void shouldShowTenAndSayHowManyMore() {
+  static void shouldShowTenAndCountTheRest() {
+    LOBA_AC_ConsultarAgenda.Response response;
     System.runAs(LOBA_AC_ApagarDados.rep()) {
       List<Task> more = new List<Task>();
-      for (Integer i = 0; i < 8; i++) {
+      for (Integer i = 0; i < 12; i++) {
         more.add(
           LOBA_AC_ApagarDados.task(
             'Seguimento ' + i,
-            LOBA_AC_ApagarDados.today().addDays(3),
+            LOBA_AC_ApagarDados.today().addDays(3 + i),
             null,
             null
           )
         );
       }
       insert more;
-      LOBA_AC_ConsultarAgenda.Response response = consult(null, null, null);
-
-      List<String> lines = response.resumo.split('\n');
-      Assert.areEqual(header(13), lines[0]);
-      Assert.areEqual(
-        String.format(
-          System.Label.LOBA_AC_Agenda_Mais,
-          new List<String>{ '3' }
-        ),
-        lines[lines.size() - 1]
-      );
-      Assert.areEqual(10, items(response.lista).size());
+      response = consult(null, null, null);
     }
+
+    List<String> lines = response.resumo.split('\n');
+    Assert.areEqual(header(17), lines[0], 'The count is everything found');
+    Assert.isTrue(response.resumo.contains('\n10. '), response.resumo);
+    Assert.isFalse(response.resumo.contains('\n11. '), 'At most 10 lines');
+    Assert.areEqual(
+      String.format(System.Label.LOBA_AC_Agenda_Mais, new List<String>{ '7' }),
+      lines[lines.size() - 1]
+    );
+    Assert.areEqual(10, items(response.lista).size());
   }
 
   @IsTest

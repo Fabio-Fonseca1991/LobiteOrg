@@ -77,13 +77,6 @@ public with sharing class LOBA_AC_AgendaProcura {
     'agendado',
     'aberta',
     'abertas',
-    'feira',
-    'dia',
-    'semana',
-    'proxima',
-    'proximo',
-    'hora',
-    'horas',
     'apaga',
     'apagar',
     'elimina',
@@ -92,10 +85,45 @@ public with sharing class LOBA_AC_AgendaProcura {
     'remover',
     'delete',
     'the',
-    'for',
-    'today',
-    'tomorrow'
+    'for'
   };
+  /**
+   * Words of a time that is not a day on its own («feira passada», «da semana», «às horas»): left out of the subject
+   * words too, but if nothing else is left to anchor the search, there is no wider search (an ended all-day meeting
+   * «de sexta-feira passada» must not turn into every meeting).
+   */
+  private static final Set<String> TIME_WORDS = new Set<String>{
+    'feira',
+    'dia',
+    'semana',
+    'proxima',
+    'proximo',
+    'passada',
+    'passado',
+    'vem',
+    'hora',
+    'horas'
+  };
+  /** English day words, read as the Portuguese ones. */
+  private static final Map<String, String> ENGLISH_DAYS = new Map<String, String>{
+    'today' => 'hoje',
+    'tomorrow' => 'amanha'
+  };
+  /** Day words that are one day whatever week he names. */
+  private static final Set<String> RELATIVE_DAYS = new Set<String>{
+    'hoje',
+    'amanha',
+    'ontem'
+  };
+  /** Sorts a task with no due date after everything else. */
+  private static final Datetime NO_DATE = Datetime.newInstanceGmt(
+    4000,
+    1,
+    1,
+    0,
+    0,
+    0
+  );
 
   /** A numbered list of records: one line per record and the items in the shape of the week status. */
   public class Numbered {
@@ -164,39 +192,42 @@ public with sharing class LOBA_AC_AgendaProcura {
   ) {
     LOBA_AC_ApagarRegras.Criteria loose = new LOBA_AC_ApagarRegras.Criteria();
     loose.kind = wanted.kind;
-    loose.days.addAll(wanted.days);
     loose.clock = wanted.clock;
     Boolean changed = false;
+    Boolean timeWords = false;
+    List<String> dayWords = new List<String>();
     for (String word : wanted.words) {
+      String day = word;
+      if (ENGLISH_DAYS.containsKey(word)) {
+        day = ENGLISH_DAYS.get(word);
+      }
       if (KIND_WORDS.containsKey(word)) {
-        loose.kind = loose.kind ?? KIND_WORDS.get(word);
-        changed = true;
-      } else if (DAY_WORDS.contains(word)) {
-        // The day he said wins over a day word among the words.
-        if (wanted.days.isEmpty()) {
-          loose.days.add(
-            LOBA_AC_DataHora.parseDay(
-              word,
-              today,
-              LOBA_AC_DataHora.Direction.FUTURE
-            )
-          );
-          loose.days.add(
-            LOBA_AC_DataHora.parseDay(
-              word,
-              today,
-              LOBA_AC_DataHora.Direction.PAST
-            )
-          );
+        if (loose.kind == null) {
+          loose.kind = KIND_WORDS.get(word);
         }
         changed = true;
+      } else if (DAY_WORDS.contains(day)) {
+        dayWords.add(day);
+        changed = true;
       } else if (FILLER.contains(word)) {
+        changed = true;
+      } else if (TIME_WORDS.contains(word)) {
+        timeWords = true;
         changed = true;
       } else {
         loose.words.add(word);
       }
     }
+    // The day he said wins over the day and week words among the words.
+    if (wanted.days.isEmpty()) {
+      loose.days.addAll(daysIn(wanted.words, dayWords, today));
+    } else {
+      loose.days.addAll(wanted.days);
+    }
     Boolean anchored = !loose.days.isEmpty() || !loose.words.isEmpty();
+    if (timeWords && !anchored) {
+      return null;
+    }
     if (
       loose.clock != null &&
       loose.kind != LOBA_AC_ApagarRegras.KIND_MEETING &&
@@ -206,6 +237,90 @@ public with sharing class LOBA_AC_AgendaProcura {
       changed = true;
     }
     return changed && loose.any() ? loose : null;
+  }
+
+  /**
+   * The days that words among the subject words name: a week («próxima semana», «semana que vem», «esta semana»,
+   * «semana passada»; «semana» alone is this one), a day word, or a weekday of that week («quinta da próxima semana»).
+   * «hoje», «amanhã» and «ontem» stay one day whatever week is named.
+   */
+  private static Set<Date> daysIn(
+    List<String> words,
+    List<String> dayWords,
+    Date today
+  ) {
+    Set<Date> week = null;
+    if (words.contains('semana')) {
+      week = LOBA_AC_ApagarRegras.weekOf(String.join(words, ' '), today);
+      if (week == null) {
+        week = LOBA_AC_ApagarRegras.weekOf('esta semana', today);
+      }
+    }
+    Set<Date> days = new Set<Date>();
+    for (String word : dayWords) {
+      if (week == null || RELATIVE_DAYS.contains(word)) {
+        days.add(
+          LOBA_AC_DataHora.parseDay(
+            word,
+            today,
+            LOBA_AC_DataHora.Direction.FUTURE
+          )
+        );
+        days.add(
+          LOBA_AC_DataHora.parseDay(
+            word,
+            today,
+            LOBA_AC_DataHora.Direction.PAST
+          )
+        );
+      } else {
+        for (Date day : week) {
+          if (
+            LOBA_AC_Pesquisa.plain(LOBA_AC_DataHora.weekdayName(day)) == word
+          ) {
+            days.add(day);
+          }
+        }
+      }
+    }
+    if (week != null && days.isEmpty()) {
+      return week;
+    }
+    return days;
+  }
+
+  /**
+   * Tasks and meetings in the order they happen: soonest first, a task with no date last.
+   * @param tasks Tasks by due date
+   * @param events Events by start
+   * @return Both lists, merged
+   */
+  public static List<SObject> byMoment(List<Task> tasks, List<Event> events) {
+    List<SObject> merged = new List<SObject>();
+    Integer t = 0;
+    Integer e = 0;
+    while (t < tasks.size() || e < events.size()) {
+      if (
+        e >= events.size() ||
+        (t < tasks.size() &&
+        moment(tasks[t]) <= moment(events[e]))
+      ) {
+        merged.add(tasks[t++]);
+      } else {
+        merged.add(events[e++]);
+      }
+    }
+    return merged;
+  }
+
+  private static Datetime moment(SObject record) {
+    if (record instanceof Task) {
+      Date due = (Date) record.get('ActivityDate');
+      return due == null
+        ? NO_DATE
+        : Datetime.newInstanceGmt(due, Time.newInstance(0, 0, 0, 0));
+    }
+    return (Datetime) record.get('StartDateTime');
   }
 
   /**
@@ -275,6 +390,6 @@ public with sharing class LOBA_AC_AgendaProcura {
         events.add(meeting);
       }
     }
-    return LOBA_AC_ApagarRegras.byMoment(tasks, events);
+    return byMoment(tasks, events);
   }
 }

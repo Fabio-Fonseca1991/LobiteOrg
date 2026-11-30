@@ -176,6 +176,13 @@
         <value>para {0}</value>
     </labels>
     <labels>
+        <fullName>LOBA_AC_Apagar_QuandoTarefaHora</fullName>
+        <language>pt_PT</language>
+        <protected>false</protected>
+        <shortDescription>Quando é uma tarefa com lembrete no dia dela; {0} o dia, {1} a hora do lembrete</shortDescription>
+        <value>para {0} às {1}</value>
+    </labels>
+    <labels>
         <fullName>LOBA_AC_Apagar_RecusaConvidados</fullName>
         <language>pt_PT</language>
         <protected>false</protected>
