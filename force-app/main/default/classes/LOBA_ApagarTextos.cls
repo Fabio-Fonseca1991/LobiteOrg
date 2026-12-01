@@ -1,5 +1,6 @@
 /**
- * The sentences of «LOBA Apagar tarefa ou reunião» (LOBA_ApagarAtividade, LOBA_ApagarRegras), in one place. Lobite's
+ * The sentences of «LOBA Apagar tarefa ou reunião» (LOBA_ApagarAtividade, LOBA_ApagarRegras) and of «LOBA Tarefas e
+ * reuniões marcadas» (LOBA_ConsultarAgenda), in one place. Lobite's
  * classes use no Custom Labels, so they are constants; the wording is the same as the Custom Labels LOBA_AC_Apagar_*
  * of the product package, so both organisations answer alike. A {0}, {1} … is filled with String.format.
  */
@@ -26,6 +27,7 @@ public with sharing class LOBA_ApagarTextos {
   public static final String WHEN_ALL_DAY;
   public static final String WHEN_MEETING;
   public static final String WHEN_TASK;
+  public static final String WHEN_TASK_HOUR;
   public static final String REFUSE_GUESTS;
   public static final String REFUSE_INVITEE_COPY;
   public static final String REFUSE_EMAIL;
@@ -41,6 +43,9 @@ public with sharing class LOBA_ApagarTextos {
   public static final String NOUN_MEETING;
   public static final String NOUN_TASK;
   public static final String SEVERAL_QUESTION;
+  public static final String AGENDA_HEADER;
+  public static final String AGENDA_MORE;
+  public static final String AGENDA_NONE;
 
   // Assigned when the class loads (not compile-time constants), so the tests that read them run these lines.
   static {
@@ -66,6 +71,7 @@ public with sharing class LOBA_ApagarTextos {
     WHEN_ALL_DAY = '{0}, dia inteiro';
     WHEN_MEETING = '{0} às {1}';
     WHEN_TASK = 'para {0}';
+    WHEN_TASK_HOUR = 'para {0} às {1}';
     REFUSE_GUESTS = '«{0}» tem outros convidados: apagá-la tirava-a também a eles. Cancela-a no calendário.';
     REFUSE_INVITEE_COPY = '«{0}» é a cópia de uma reunião de outra pessoa: só quem a organizou a pode apagar.';
     REFUSE_EMAIL = '«{0}» é o registo de um email e não o apago aqui.';
@@ -81,6 +87,10 @@ public with sharing class LOBA_ApagarTextos {
     NOUN_MEETING = 'reunião';
     NOUN_TASK = 'tarefa';
     SEVERAL_QUESTION = 'Encontrei {0} tarefas e reuniões que podem ser essa. Qual queres apagar? Diz só o número.';
+    // «LOBA Tarefas e reuniões marcadas» (LOBA_ConsultarAgenda), which lists with the same search.
+    AGENDA_HEADER = 'Tarefas e reuniões por fazer ({0}):';
+    AGENDA_MORE = 'E mais {0}: diz-me o dia, a semana ou o cliente para ver só essas.';
+    AGENDA_NONE = 'Não encontrei nenhuma tarefa por fazer nem reunião por acontecer com isso. Diz-me outro dia, outra semana ou outras palavras.';
   }
 
   private LOBA_ApagarTextos() {

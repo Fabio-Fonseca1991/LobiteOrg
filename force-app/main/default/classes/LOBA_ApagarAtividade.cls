@@ -3,7 +3,8 @@
  * Apex because Salesforce has no standard agent action that deletes a record. In two steps, like LOBA Reagendar:
  *
  * Without confirmar it never deletes. It finds the record, from the number of the last numbered list the agent showed
- * (itens, numero) or from his words (tipo, dia, hora, palavras), checks every refusal and returns the summary with a
+ * (itens, numero) or from his words (tipo, dia, hora, palavras; the search is LOBA_AgendaProcura's, with its wider
+ * second search), checks every refusal and returns the summary with a
  * token (pedido). When his words fit several records it returns a numbered question instead (at most 10, soonest
  * first) and the candidates in lista, in the shape of the week status, so the next call can pick a number. With
  * confirmar = true and the token it reads the record again in user mode, checks every refusal again and deletes it
@@ -195,46 +196,16 @@ public with sharing class LOBA_ApagarAtividade {
     return response;
   }
 
-  /** The rep's open tasks and not-yet-ended meetings around today that fit his words, soonest first. */
+  /**
+   * The rep's records that fit his words (LOBA_AgendaProcura, with its wider search), soonest first, without those he
+   * may not delete; all of them when every one is refused, so he hears the reason.
+   */
   private static List<SObject> candidates(
     LOBA_ApagarRegras.Criteria wanted,
     Datetime now,
     Date today
   ) {
-    Integer window = LOBA_ApagarRegras.windowDays();
-    List<Task> tasks = new List<Task>();
-    if (wanted.kind != LOBA_ApagarRegras.KIND_MEETING) {
-      for (
-        Task task : LOBA_CalendarSelector.selectDeletableTasks(
-          UserInfo.getUserId(),
-          today.addDays(-window),
-          today.addDays(window)
-        )
-      ) {
-        if (LOBA_ApagarRegras.matches(task, wanted)) {
-          tasks.add(task);
-        }
-      }
-    }
-    List<Event> events = new List<Event>();
-    if (wanted.kind != LOBA_ApagarRegras.KIND_TASK) {
-      for (
-        Event meeting : LOBA_CalendarSelector.selectDeletableEvents(
-          UserInfo.getUserId(),
-          now,
-          today,
-          LOBA_DataHora.lisbon(
-            today.addDays(window + 1),
-            Time.newInstance(0, 0, 0, 0)
-          )
-        )
-      ) {
-        if (LOBA_ApagarRegras.matches(meeting, wanted)) {
-          events.add(meeting);
-        }
-      }
-    }
-    List<SObject> all = LOBA_ApagarRegras.byMoment(tasks, events);
+    List<SObject> all = LOBA_AgendaProcura.find(wanted, now, today);
     List<SObject> allowed = new List<SObject>();
     for (SObject record : all) {
       // No email question here: the task query already left those out, and it would be one query per candidate.
@@ -242,7 +213,6 @@ public with sharing class LOBA_ApagarAtividade {
         allowed.add(record);
       }
     }
-    // When every match is refused, keep them all so the rep hears the reason.
     return allowed.isEmpty() ? all : allowed;
   }
 
@@ -253,22 +223,11 @@ public with sharing class LOBA_ApagarAtividade {
     Date today,
     Response response
   ) {
-    List<Task> tasks = new List<Task>();
-    List<Event> events = new List<Event>();
-    Map<Id, SObject> shown = new Map<Id, SObject>();
-    for (Integer i = 0; i < Math.min(found.size(), MAX_CANDIDATES); i++) {
-      shown.put(found[i].Id, found[i]);
-      if (found[i] instanceof Task) {
-        tasks.add((Task) found[i]);
-      } else {
-        events.add((Event) found[i]);
-      }
-    }
-    List<LOBA_EstadoSemanaRegras.Item> items = LOBA_EstadoSemanaRegras.classify(
-      tasks,
-      events,
+    LOBA_AgendaProcura.Numbered shown = LOBA_AgendaProcura.numbered(
+      found,
+      now,
       today,
-      now
+      MAX_CANDIDATES
     );
     List<String> lines = new List<String>{
       String.format(
@@ -276,20 +235,7 @@ public with sharing class LOBA_ApagarAtividade {
         new List<String>{ String.valueOf(found.size()) }
       )
     };
-    for (LOBA_EstadoSemanaRegras.Item item : items) {
-      SObject record = shown.get(item.recordId);
-      lines.add(
-        String.format(
-          LOBA_ApagarTextos.CANDIDATE_LINE,
-          new List<String>{
-            String.valueOf(item.numero),
-            LOBA_ApagarRegras.noun(record),
-            item.assunto ?? '',
-            String.join(LOBA_ApagarRegras.details(record), ', ')
-          }
-        )
-      );
-    }
+    lines.addAll(shown.lines);
     if (found.size() > MAX_CANDIDATES) {
       lines.add(
         String.format(
@@ -300,7 +246,7 @@ public with sharing class LOBA_ApagarAtividade {
     }
     response.sucesso = true;
     response.resumo = String.join(lines, '\n');
-    response.lista = JSON.serialize(items);
+    response.lista = shown.lista;
     return response;
   }
 

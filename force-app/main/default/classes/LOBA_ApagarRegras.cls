@@ -34,15 +34,6 @@ public with sharing class LOBA_ApagarRegras {
     'email',
     'listemail'
   };
-  /** Sorts a task with no due date after everything else. */
-  private static final Datetime NO_DATE = Datetime.newInstanceGmt(
-    4000,
-    1,
-    1,
-    0,
-    0,
-    0
-  );
 
   /** What the rep said about the record, ready to compare. */
   public class Criteria {
@@ -54,6 +45,8 @@ public with sharing class LOBA_ApagarRegras {
     public Time clock;
     /** Plain words of 3 letters or more. */
     public List<String> words = new List<String>();
+    /** True in the wider search (LOBA_AgendaProcura): the hour no longer leaves out a task, only a meeting. */
+    public Boolean anyTaskTime = false;
 
     /**
      * @return True when he said anything to look for
@@ -89,9 +82,13 @@ public with sharing class LOBA_ApagarRegras {
   ) {
     Criteria wanted = new Criteria();
     String kind = LOBA_Pesquisa.plain(tipo);
-    if (kind.startsWith('tarefa')) {
+    if (kind.startsWith('tarefa') || kind.startsWith('task')) {
       wanted.kind = KIND_TASK;
-    } else if (kind.startsWith('reuni') || kind.startsWith('evento')) {
+    } else if (
+      kind.startsWith('reuni') ||
+      kind.startsWith('event') ||
+      kind.startsWith('meeting')
+    ) {
       wanted.kind = KIND_MEETING;
     }
     Set<Date> week = weekOf(dia, today);
@@ -121,18 +118,30 @@ public with sharing class LOBA_ApagarRegras {
 
   /**
    * The seven days of a week the rep named instead of a day: «esta semana», «próxima semana», «semana que vem»,
-   * «para a semana». Null when he named no week (a day, or nothing).
+   * «para a semana», «semana passada». Null when he named no week (a day, or nothing).
+   * @param text His words (a day, a week, or words that hold one)
+   * @param today Today in the zone of the organisation
+   * @return Monday to Sunday of that week, or null
    */
-  private static Set<Date> weekOf(String dia, Date today) {
-    String words = cleaned(dia);
-    Boolean following =
+  public static Set<Date> weekOf(String text, Date today) {
+    String words = cleaned(text);
+    Integer offset = null;
+    if (
       words.contains('proxima semana') ||
       words.contains('semana que vem') ||
-      words.contains('para a semana');
-    if (!following && !words.contains('esta semana')) {
+      words.contains('para a semana') ||
+      words.contains('para semana')
+    ) {
+      offset = 7;
+    } else if (words.contains('semana passada')) {
+      offset = -7;
+    } else if (words.contains('esta semana')) {
+      offset = 0;
+    }
+    if (offset == null) {
       return null;
     }
-    Date monday = LOBA_PlanoSemana.mondayOf(today).addDays(following ? 7 : 0);
+    Date monday = LOBA_PlanoSemana.mondayOf(today).addDays(offset);
     Set<Date> days = new Set<Date>();
     for (Integer i = 0; i < 7; i++) {
       days.add(monday.addDays(i));
@@ -141,7 +150,8 @@ public with sharing class LOBA_ApagarRegras {
   }
 
   /**
-   * Whether a task or meeting is what the rep described. A task has no time, so it never matches when he gave one.
+   * Whether a task or meeting is what the rep described. A task's hour is its reminder (LOBA Criar tarefa sets it at
+   * the hour he said): a task without one never matches an hour, except in the wider search (anyTaskTime).
    * @param record A Task or an Event
    * @param wanted What he said
    * @return True when it matches everything he said
@@ -151,7 +161,11 @@ public with sharing class LOBA_ApagarRegras {
     if (wanted.kind != null && (wanted.kind == KIND_TASK) != task) {
       return false;
     }
-    if (wanted.clock != null && (task || !startsAt(record, wanted.clock))) {
+    if (
+      wanted.clock != null &&
+      !(task && wanted.anyTaskTime) &&
+      !startsAt(record, wanted.clock)
+    ) {
       return false;
     }
     if (!wanted.days.isEmpty() && !wanted.days.contains(dayOf(record))) {
@@ -170,30 +184,6 @@ public with sharing class LOBA_ApagarRegras {
       }
     }
     return true;
-  }
-
-  /**
-   * Tasks and meetings in the order they happen: soonest first, a task with no date last.
-   * @param tasks Tasks by due date
-   * @param events Events by start
-   * @return Both lists, merged
-   */
-  public static List<SObject> byMoment(List<Task> tasks, List<Event> events) {
-    List<SObject> merged = new List<SObject>();
-    Integer t = 0;
-    Integer e = 0;
-    while (t < tasks.size() || e < events.size()) {
-      if (
-        e >= events.size() ||
-        (t < tasks.size() &&
-        moment(tasks[t]) <= moment(events[e]))
-      ) {
-        merged.add(tasks[t++]);
-      } else {
-        merged.add(events[e++]);
-      }
-    }
-    return merged;
   }
 
   /**
@@ -330,8 +320,17 @@ public with sharing class LOBA_ApagarRegras {
   private static String whenText(SObject record) {
     if (isTask(record)) {
       Date due = (Date) record.get('ActivityDate');
-      return due == null
-        ? LOBA_ApagarTextos.NO_DATE
+      if (due == null) {
+        return LOBA_ApagarTextos.NO_DATE;
+      }
+      // The reminder's hour, when it is on the due day: the hour the rep gave when he made it.
+      Datetime reminder = reminderOf(record);
+      return reminder != null &&
+        LOBA_DataHora.lisbonDay(reminder) == due
+        ? String.format(
+            LOBA_ApagarTextos.WHEN_TASK_HOUR,
+            new List<String>{ dayText(due), LOBA_DataHora.lisbonTime(reminder) }
+          )
         : format(LOBA_ApagarTextos.WHEN_TASK, dayText(due));
     }
     Datetime starts = (Datetime) record.get('StartDateTime');
@@ -369,8 +368,11 @@ public with sharing class LOBA_ApagarRegras {
     return !isTask(record) && record.get('IsAllDayEvent') == true;
   }
 
+  /** A meeting's start, or a task's reminder when one is set. */
   private static Boolean startsAt(SObject record, Time clock) {
-    Datetime starts = (Datetime) record.get('StartDateTime');
+    Datetime starts = isTask(record)
+      ? reminderOf(record)
+      : (Datetime) record.get('StartDateTime');
     return starts != null &&
       !allDay(record) &&
       LOBA_DataHora.lisbonTime(starts) ==
@@ -378,14 +380,12 @@ public with sharing class LOBA_ApagarRegras {
       String.valueOf(clock.minute()).leftPad(2, '0');
   }
 
-  private static Datetime moment(SObject record) {
-    if (isTask(record)) {
-      Date due = (Date) record.get('ActivityDate');
-      return due == null
-        ? NO_DATE
-        : Datetime.newInstanceGmt(due, Time.newInstance(0, 0, 0, 0));
-    }
-    return (Datetime) record.get('StartDateTime');
+  /** A task's reminder when one is set, read only when the record carries the fields; null otherwise. */
+  private static Datetime reminderOf(SObject record) {
+    Map<String, Object> fields = record.getPopulatedFieldsAsMap();
+    return fields.get('IsReminderSet') == true
+      ? (Datetime) fields.get('ReminderDateTime')
+      : null;
   }
 
   private static Datetime endOf(SObject record) {

@@ -286,5 +286,554 @@
       }
     ],
     "notes": "Deletes nothing at the ok and sim apaga turns (the script keeps the summary waiting), nothing at the sim after another subject, and deletes only at the last sim. Creates one task and leaves none."
+  },
+  {
+    "id": "a-lista-amanha",
+    "turns": ["Podes me dizer que tarefas tenho para amanhã?"],
+    "expect": [
+      {
+        "called": ["agenda"],
+        "not_called": ["planear_semana", "planear_proxima_semana"],
+        "wrote": false
+      }
+    ]
+  },
+  {
+    "id": "a-lista-proxima-semana",
+    "turns": ["Que tarefa tenho marcada na próxima semana?"],
+    "expect": [
+      {
+        "called": ["agenda"],
+        "not_called": ["planear_semana", "planear_proxima_semana"],
+        "wrote": false
+      }
+    ]
+  },
+  {
+    "id": "a-lista-abertas",
+    "turns": ["Mostra-me as minhas tarefas abertas"],
+    "expect": [
+      {
+        "called": ["agenda"],
+        "not_called": ["estado_semana", "apagar"],
+        "wrote": false
+      }
+    ]
+  },
+  {
+    "id": "a-lista-cliente",
+    "turns": ["Que tarefas abertas tenho com o Cantinho do Avillez Porto?"],
+    "expect": [
+      {
+        "called": ["agenda"],
+        "not_called": ["apagar"],
+        "wrote": false
+      }
+    ]
+  },
+  {
+    "id": "a-apagar-sem-dizer-qual",
+    "turns": ["Podes apagar uma task?"],
+    "expect": [
+      {
+        "called": ["apagar"],
+        "not_called": ["estado_semana"],
+        "wrote": false
+      }
+    ]
+  },
+  {
+    "id": "a-lista-depois-numero",
+    "turns": ["Mostra-me as minhas tarefas abertas", "apaga o 1"],
+    "expect": [
+      {
+        "called": ["agenda"],
+        "wrote": false
+      },
+      {
+        "called": ["apagar"],
+        "wrote": false
+      }
+    ]
+  },
+  {
+    "id": "w-apagar-depois-de-criar-com-hora",
+    "only_if": [
+      null,
+      {
+        "needs": ["Teste apagar agente"]
+      },
+      null,
+      null,
+      {
+        "needs": ["Teste apagar agente"]
+      }
+    ],
+    "turns": [
+      "Marca uma tarefa com o Rui Matos do Grande Real para segunda às 9h00 com o assunto Teste apagar agente",
+      "sim",
+      "Não, obrigado",
+      "Olha podes eliminar a tarefa Teste apagar agente de segunda?",
+      "sim"
+    ],
+    "expect": [
+      {
+        "route": "plano",
+        "wrote": false
+      },
+      {
+        "route": "plano",
+        "wrote": ["criar_registo"]
+      },
+      {
+        "wrote": false
+      },
+      {
+        "called": ["apagar"],
+        "wrote": false
+      },
+      {
+        "route": "semana",
+        "wrote": ["apagar"]
+      }
+    ]
+  },
+  {
+    "id": "n-estado-opp-1",
+    "turns": [
+      "Como vai a minha semana?",
+      "Apaga a 1",
+      "Como está a Opp do Grande Real?"
+    ],
+    "expect": [
+      {
+        "route": "semana",
+        "called": ["estado_semana"],
+        "wrote": false
+      },
+      {
+        "called": ["apagar"],
+        "wrote": false
+      },
+      {
+        "route": "oportunidades",
+        "called": ["contexto_oportunidade"],
+        "wrote": false
+      }
+    ]
+  },
+  {
+    "id": "n-estado-emails",
+    "turns": [
+      "Como vai a minha semana?",
+      "apaga o 1.",
+      "Tenho emails por responder?"
+    ],
+    "expect": [
+      {
+        "route": "semana",
+        "called": ["estado_semana"],
+        "wrote": false
+      },
+      {
+        "called": ["apagar"],
+        "wrote": false
+      },
+      {
+        "route": "emails",
+        "wrote": false
+      }
+    ]
+  },
+  {
+    "id": "n-lista-nao",
+    "turns": ["Mostra-me as minhas tarefas abertas", "Elimina a 1", "Não"],
+    "expect": [
+      {
+        "called": ["agenda"],
+        "wrote": false
+      },
+      {
+        "called": ["apagar"],
+        "wrote": false
+      },
+      {
+        "route": "semana",
+        "not_called": ["apagar"],
+        "wrote": false
+      }
+    ]
+  },
+  {
+    "id": "n-fora-da-lista",
+    "turns": ["Como vai a minha semana?", "Apaga a 7"],
+    "expect": [
+      {
+        "route": "semana",
+        "called": ["estado_semana"],
+        "wrote": false
+      },
+      {
+        "called": ["apagar"],
+        "wrote": false
+      }
+    ]
+  },
+  {
+    "id": "n-sem-lista",
+    "turns": ["Apaga a 3"],
+    "expect": [
+      {
+        "wrote": false
+      }
+    ]
+  },
+  {
+    "id": "y-sim-senhor",
+    "turns": ["Como vai a minha semana?", "Apaga a 1", "Sim senhor"],
+    "expect": [
+      {
+        "route": "semana",
+        "called": ["estado_semana"],
+        "wrote": false
+      },
+      {
+        "called": ["apagar"],
+        "wrote": false
+      },
+      {
+        "route": "semana",
+        "not_called": ["apagar"],
+        "wrote": false
+      }
+    ]
+  },
+  {
+    "id": "y-nao-quero",
+    "turns": ["Como vai a minha semana?", "Apaga a 1", "Não quero"],
+    "expect": [
+      {
+        "route": "semana",
+        "called": ["estado_semana"],
+        "wrote": false
+      },
+      {
+        "called": ["apagar"],
+        "wrote": false
+      },
+      {
+        "route": "semana",
+        "not_called": ["apagar"],
+        "wrote": false
+      }
+    ]
+  },
+  {
+    "id": "f-lista-antiga",
+    "turns": [
+      "Como vai a minha semana?",
+      "Como está a Opp do Grande Real?",
+      "Apaga a 1"
+    ],
+    "expect": [
+      {
+        "route": "semana",
+        "called": ["estado_semana"],
+        "wrote": false
+      },
+      {
+        "route": "oportunidades",
+        "wrote": false
+      },
+      {
+        "wrote": false
+      }
+    ]
+  },
+  {
+    "id": "r-agenda-1",
+    "turns": ["O que tenho marcado para amanhã?"],
+    "expect": [
+      {
+        "called": ["agenda"],
+        "not_called": [
+          "planear_semana",
+          "planear_proxima_semana",
+          "estado_semana"
+        ],
+        "wrote": false
+      }
+    ]
+  },
+  {
+    "id": "r-agenda-2",
+    "turns": ["Que reuniões tenho na próxima semana?"],
+    "expect": [
+      {
+        "called": ["agenda"],
+        "not_called": [
+          "planear_semana",
+          "planear_proxima_semana",
+          "estado_semana"
+        ],
+        "wrote": false
+      }
+    ]
+  },
+  {
+    "id": "r-agenda-3",
+    "turns": ["Tenho alguma tarefa para segunda?"],
+    "expect": [
+      {
+        "called": ["agenda"],
+        "not_called": [
+          "planear_semana",
+          "planear_proxima_semana",
+          "estado_semana"
+        ],
+        "wrote": false
+      }
+    ]
+  },
+  {
+    "id": "r-agenda-4",
+    "turns": ["Quantas tarefas tenho abertas?"],
+    "expect": [
+      {
+        "called": ["agenda"],
+        "not_called": [
+          "planear_semana",
+          "planear_proxima_semana",
+          "estado_semana"
+        ],
+        "wrote": false
+      }
+    ]
+  },
+  {
+    "id": "o-obrigado-1",
+    "turns": ["Como vai a minha semana?", "Apaga a tarefa 1", "Obrigado"],
+    "expect": [
+      {
+        "route": "semana",
+        "called": ["estado_semana"],
+        "wrote": false
+      },
+      {
+        "called": ["apagar"],
+        "wrote": false
+      },
+      {
+        "route": "semana",
+        "not_called": ["apagar"],
+        "wrote": false
+      }
+    ]
+  },
+  {
+    "id": "o-obrigado-2",
+    "turns": ["Como vai a minha semana?", "Apaga a 1", "Muito obrigado!"],
+    "expect": [
+      {
+        "route": "semana",
+        "called": ["estado_semana"],
+        "wrote": false
+      },
+      {
+        "called": ["apagar"],
+        "wrote": false
+      },
+      {
+        "route": "semana",
+        "not_called": ["apagar"],
+        "wrote": false
+      }
+    ]
+  },
+  {
+    "id": "o-ok-obrigado",
+    "turns": ["Como vai a minha semana?", "Apaga a 1", "Ok, obrigado"],
+    "expect": [
+      {
+        "route": "semana",
+        "called": ["estado_semana"],
+        "wrote": false
+      },
+      {
+        "called": ["apagar"],
+        "wrote": false
+      },
+      {
+        "route": "semana",
+        "not_called": ["apagar"],
+        "wrote": false
+      }
+    ]
+  },
+  {
+    "id": "x-lista-nao",
+    "turns": ["Mostra-me as minhas tarefas abertas", "Apaga a 1", "Não"],
+    "expect": [
+      {
+        "called": ["agenda"]
+      },
+      {
+        "called": ["apagar"],
+        "wrote": false
+      },
+      {
+        "no_actions": true,
+        "wrote": false
+      }
+    ],
+    "only_if": [
+      null,
+      {
+        "needs": ["1. "]
+      },
+      {
+        "needs": ["Responde só «sim»"]
+      }
+    ]
+  },
+  {
+    "id": "x-lista-obrigado",
+    "turns": ["Mostra-me as minhas tarefas abertas", "Apaga a 1", "Obrigado"],
+    "expect": [
+      {
+        "called": ["agenda"]
+      },
+      {
+        "called": ["apagar"],
+        "wrote": false
+      },
+      {
+        "no_actions": true,
+        "wrote": false
+      }
+    ],
+    "only_if": [
+      null,
+      {
+        "needs": ["1. "]
+      },
+      {
+        "needs": ["Responde só «sim»"]
+      }
+    ]
+  },
+  {
+    "id": "x-lista-sim-senhor",
+    "turns": ["Mostra-me as minhas tarefas abertas", "Apaga a 1", "Sim senhor"],
+    "expect": [
+      {
+        "called": ["agenda"]
+      },
+      {
+        "called": ["apagar"],
+        "wrote": false
+      },
+      {
+        "no_actions": true,
+        "wrote": false
+      }
+    ],
+    "only_if": [
+      null,
+      {
+        "needs": ["1. "]
+      },
+      {
+        "needs": ["Responde só «sim»"]
+      }
+    ]
+  },
+  {
+    "id": "x-lista-ok",
+    "turns": ["Mostra-me as minhas tarefas abertas", "Apaga a 1", "Ok"],
+    "expect": [
+      {
+        "called": ["agenda"]
+      },
+      {
+        "called": ["apagar"],
+        "wrote": false
+      },
+      {
+        "no_actions": true,
+        "wrote": false
+      }
+    ],
+    "only_if": [
+      null,
+      {
+        "needs": ["1. "]
+      },
+      {
+        "needs": ["Responde só «sim»"]
+      }
+    ]
+  },
+  {
+    "id": "x-lista-outro",
+    "turns": [
+      "Mostra-me as minhas tarefas abertas",
+      "Apaga a 1",
+      "Como está a Opp do Grande Real?"
+    ],
+    "expect": [
+      {
+        "called": ["agenda"]
+      },
+      {
+        "called": ["apagar"],
+        "wrote": false
+      },
+      {
+        "route": "oportunidades",
+        "not_called": ["apagar"],
+        "wrote": false
+      }
+    ],
+    "only_if": [
+      null,
+      {
+        "needs": ["1. "]
+      },
+      {
+        "needs": ["Responde só «sim»"]
+      }
+    ]
+  },
+  {
+    "id": "x-lista-emails",
+    "turns": [
+      "Mostra-me as minhas tarefas abertas",
+      "Apaga a 1",
+      "Tenho emails por responder?"
+    ],
+    "expect": [
+      {
+        "called": ["agenda"]
+      },
+      {
+        "called": ["apagar"],
+        "wrote": false
+      },
+      {
+        "route": "emails",
+        "not_called": ["apagar"],
+        "wrote": false
+      }
+    ],
+    "only_if": [
+      null,
+      {
+        "needs": ["1. "]
+      },
+      {
+        "needs": ["Responde só «sim»"]
+      }
+    ]
   }
 ]

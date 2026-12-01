@@ -18,6 +18,10 @@
         <members>LOBA_ApagarDados</members>
         <members>LOBA_ApagarPedido</members>
         <members>LOBA_ApagarPedidoTest</members>
+        <members>LOBA_AgendaProcura</members>
+        <members>LOBA_AgendaProcuraTest</members>
+        <members>LOBA_ConsultarAgenda</members>
+        <members>LOBA_ConsultarAgendaTest</members>
         <members>LOBA_ApagarRecusasTest</members>
         <members>LOBA_ApagarRegras</members>
         <members>LOBA_ApagarRegrasTest</members>
