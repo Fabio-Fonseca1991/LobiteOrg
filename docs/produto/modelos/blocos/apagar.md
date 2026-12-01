@@ -28,7 +28,21 @@ Goes in the `variables:` block at the top of the script, next to the other varia
         description: "Vez em que a mensagem do comercial foi, palavra por palavra, só sim, Sim ou SIM (com ponto ou exclamação)."
     semana_itens: mutable string = ""
         description: "Itens numerados do último estado da semana (JSON), para registar resultados e reagendar."
+    itens_turno: mutable number = -1
+        description: "Vez em que a última lista numerada (semana_itens) foi mostrada ou usada (-1: nunca)."
+    nao_turno: mutable number = 0
+        description: "Vez em que a mensagem do comercial foi, palavra por palavra, um não curto (não, esquece, cancela, deixa estar)."
+    apagar_numero: mutable number = 0
+        description: "O número que o comercial disse com um verbo de apagar («apaga o 3»), palavra por palavra."
+    apagar_numero_turno: mutable number = -1
+        description: "Vez em que a mensagem foi um verbo de apagar e um número, palavra por palavra (-1: nunca)."
+    apagar_preparado_turno: mutable number = -1
+        description: "Vez em que o guião preparou pelo número o pedido de apagar (-1: nunca)."
+    apagar_preparado_resultado: mutable string = ""
+        description: "A mensagem dessa preparação (o resumo a confirmar ou o motivo), para mostrar ao comercial."
 ```
+
+The last six are for the two script steps of block 6b.
 
 ## 2. The action definition
 
@@ -111,6 +125,7 @@ Goes in `reasoning: actions:` of each subagent that can take a delete request. `
             # bloco: apagar
             preparar_apagar: @actions.apagar
                 description: "Prepara apagar uma tarefa ou reunião do comercial, pelo número de uma lista numerada ou pelas palavras dele, e devolve o resumo para ele confirmar ou os candidatos para escolher. Não apaga nada."
+                available when @variables.apagar_preparado_turno != @variables.turno
                 with confirmar = False
                 with pedido = ""
                 with itens = @variables.semana_itens
@@ -120,11 +135,14 @@ Goes in `reasoning: actions:` of each subagent that can take a delete request. `
                 with hora = ...
                 with palavras = ...
                 set @variables.semana_itens = @outputs.lista if @outputs.lista != "" else @variables.semana_itens
+                set @variables.itens_turno = @variables.turno if @outputs.lista != "" else @variables.itens_turno
                 set @variables.apagar_pedido = @outputs.pedido if @outputs.sucesso == True else ""
                 set @variables.registo_pedido = "" if @outputs.sucesso == True else @variables.registo_pedido
                 set @variables.reagendar_pedido = "" if @outputs.sucesso == True else @variables.reagendar_pedido
                 set @variables.apagar_turno = @variables.turno if @outputs.sucesso == True else @variables.apagar_turno
 ```
+
+The `available when` line keeps the tool away in a turn where the script has already prepared the delete by number (block 6b), so the model cannot prepare it a second time. In an area that never prepares by script it is always true; it stays there anyway, so that every copy of the binding is the same (lint R2). **Every** binding that sets `semana_itens` (this one, the list's in block 13b, the week status's, a calendar write that returns its items) also sets `itens_turno` in the same way: the script prepares «apaga o 3» only when that list was shown in the turn before.
 
 The binding clears the other writes' tokens (`registo_pedido`, `reagendar_pedido`: use the client's names for its other writes). Their bindings clear this one the other way round: add these two lines to **each** `reasoning: actions:` binding that sets one of those tokens.
 
@@ -148,6 +166,25 @@ Goes at the top of the `before_reasoning` of every subagent that can run the del
             set @variables.confirmado_turno = @variables.turno
             set @variables.sim_turno = @variables.turno
 ```
+
+## 4b. The short no and the number, word for word
+
+Goes right after the yes-key lines, in the same `before_reasoning`. A short no stays in the area for its one-sentence cancel instead of being handed back to the router (block 6b); a delete verb and a number is prepared by the script (block 6b). Neither deletes anything.
+
+```
+        # bloco: apagar
+        # A short no (não, esquece, cancela, deixa estar…), word for word: it stays here, for the one-sentence cancel.
+        if @system_variables.user_input == "não" or @system_variables.user_input == "não." or @system_variables.user_input == "não!" or @system_variables.user_input == "Não" or @system_variables.user_input == "Não." or @system_variables.user_input == "Não!":
+            set @variables.nao_turno = @variables.turno
+        # «Apaga o 3»: a delete verb and a number, word for word (1 to 10, as the lists show at most 10 lines).
+        if @system_variables.user_input == "apaga a 3" or @system_variables.user_input == "apaga a 3." or @system_variables.user_input == "Apaga a 3" or @system_variables.user_input == "Apaga a 3." or @system_variables.user_input == "apaga o 3" or @system_variables.user_input == "apaga o 3.":
+            set @variables.apagar_numero = 3
+            set @variables.apagar_numero_turno = @variables.turno
+```
+
+Repeat the first `if` for each short no the client's reps use, with its six forms (lower case and capital, each bare, with `.` and with `!`): for example `nao`, `não, obrigado`, `esquece`, `deixa`, `deixa estar`, `cancela`, `cancelar`, `melhor não`, `afinal não`, `não apagues`, `não quero`, `agora não`, `nem pensar`, and one `if` with `NÃO` and `NAO`. Repeat the second for every number from 1 to 10 and every form: the verbs `apaga`, `elimina` and `remove` (lower case and capital), each with `a `, `o ` or nothing before the number, each bare and with `.`, plus `apaga a tarefa N` and `apaga a reunião N`. That is 40 forms per number; keep six comparisons per `if`, all of them setting the same number. No phrase may also be in a yes list: a phrase in two lists is both a yes and a no.
+
+Add to the keep-alive lines (block 6) the yes phrasings the reps use beyond the action's words, one `if` each with their six forms, for example `sim senhor`, `sim sim`, `claro que sim`, `sim, quero`, `é essa`, `essa mesmo`, `força`, `apaga isso`. With block 6b, a yes outside every list is handed back to the router and the summary is lost (nothing is deleted; the rep asks again).
 
 ## 5. The save, in `before_reasoning`
 
@@ -197,6 +234,50 @@ The first `if` covers every loose yes the script already recognises (`confirmado
 
 Repeat the second `if` for each further phrase: `sim, apaga`, `sim apaga`, `podes apagar`, `sim, podes apagar`, `pode apagar` (or the client's own).
 
+## 6b. The script steps: the number and the hand-back
+
+Go right after the keep-alive lines, at the very end of the same `before_reasoning`, in this order. Each replaces a step the model was relied on for. On one client's draft, before these blocks, the model skipped the prepare tool for «apaga a 1» in 5 of 19 runs (3 of them writing a summary of its own that no «sim» could confirm), and wrote text instead of calling `outro_pedido` after a delete summary in 5 of 6 runs. With them, 7 of 7 and 5 of 5.
+
+```
+        # bloco: apagar
+        # «Apaga o 3» after a numbered list shown in the turn before (semana_itens): the script prepares it with that
+        # item, as the tool would, and the model only shows the system's message. A fresh summary moves apagar_turno to
+        # this turn, so the hand-back below does not fire; a failed one clears apagar_pedido.
+        if @variables.apagar_numero_turno == @variables.turno and @variables.semana_itens != "" and @variables.itens_turno + 1 == @variables.turno:
+            run @actions.apagar
+                with confirmar = False
+                with pedido = ""
+                with itens = @variables.semana_itens
+                with numero = @variables.apagar_numero
+                with tipo = ""
+                with dia = ""
+                with hora = ""
+                with palavras = ""
+                set @variables.semana_itens = @outputs.lista if @outputs.lista != "" else @variables.semana_itens
+                set @variables.itens_turno = @variables.turno
+                set @variables.apagar_pedido = @outputs.pedido if @outputs.sucesso == True else ""
+                set @variables.registo_pedido = "" if @outputs.sucesso == True else @variables.registo_pedido
+                set @variables.reagendar_pedido = "" if @outputs.sucesso == True else @variables.reagendar_pedido
+                set @variables.apagar_turno = @variables.turno if @outputs.sucesso == True else @variables.apagar_turno
+                set @variables.apagar_preparado_resultado = @outputs.resumo if @outputs.sucesso == True else @outputs.erro
+                set @variables.apagar_preparado_turno = @variables.turno
+        # bloco: apagar
+        # Any other message in the turn right after a delete summary (not a bare sim, not the yes key, not a yes in delete
+        # words, which moved apagar_turno above, not a short no) is handed back to the router by the script. The turn
+        # counter has moved on, so the router offers every route again; a message of this area comes back here and, the
+        # summary cleared, is handled as a new request. No loop: on the way back apagar_pedido is empty.
+        if @variables.apagar_pedido != "" and @variables.apagar_turno + 1 == @variables.turno and @variables.sim_turno != @variables.turno and @variables.confirmado_turno != @variables.turno and @variables.nao_turno != @variables.turno:
+            set @variables.apagar_pedido = ""
+            transition to @subagent.agent_router
+```
+
+- The prepare's `set` lines are those of the prepare tool (block 3), use the client's names for its other writes' tokens, plus `itens_turno` (always: its summary was an item of that list) and the two `apagar_preparado_*` lines.
+- If the script stamps the area that gets the next turn (for example `resposta_para` and `resposta_turno`), add those two lines to the prepare, and clear them in the hand-back before the transition (`set @variables.resposta_para = ""`, `set @variables.resposta_turno = -1`), so the router does not offer the answer route back to this area.
+- Never turn `turno` back before this transition (a transition to an ordinary subagent may do it): the moved counter is what reopens the router's other routes. The hand-back raises the counter twice in that user turn; no gate may count on one step across it.
+- If the script has no yes key for other writes, drop `and @variables.confirmado_turno != @variables.turno` and add `and @variables.sim_outro_turno != @variables.turno` for its loose yes words instead.
+- The list counts only when it was shown in the turn before: «apaga o 3» after a plan not yet scheduled, or after a list of deals, is left to the model, so it never prepares an item of an older list.
+- A list of candidates (the prepare found several) is not covered: a message of another area then still relies on the model's `outro_pedido`.
+
 ## 7. The reasoning branches
 
 Goes at the top of `reasoning: instructions: ->` of the same subagent, before the line that introduces the area's normal answer. If the script already has a branch that says «the system already saved» (`gravado_turno == turno`), add `and @variables.apagado_turno != @variables.turno` to it, so that two branches do not fire in the delete's turn.
@@ -207,11 +288,13 @@ Goes at the top of `reasoning: instructions: ->` of the same subagent, before th
                 | O comercial confirmou e o sistema já apagou nesta vez. Não uses nenhuma ferramenta nesta vez e não há mais nada para apagar. A tua resposta começa pela mensagem do sistema, tal como vem, sem lhe mudar nada: {!@variables.gravado_resultado}
             if @variables.gravado_turno == @variables.turno and @variables.gravado_ok == False and @variables.apagado_turno == @variables.turno:
                 | O comercial confirmou, o sistema tentou apagar e NADA foi apagado. Não uses nenhuma ferramenta nesta vez. Diz que nada foi apagado e mostra o motivo, tal como vem: {!@variables.gravado_resultado}
+            if @variables.apagar_preparado_turno == @variables.turno:
+                | O sistema já preparou, pelo número que o comercial disse, o pedido para apagar. Não uses nenhuma ferramenta nesta vez. A tua resposta é só a mensagem do sistema, tal como vem, sem lhe mudar nada: {!@variables.apagar_preparado_resultado}
             if @variables.apagar_espera_turno == @variables.turno:
                 | O comercial respondeu ao resumo do que ia ser apagado com um sim por outras palavras (por exemplo «ok», «confirmo» ou «sim, apaga»). Nada foi apagado e o resumo continua válido. Não uses nenhuma ferramenta nesta vez. Responde só isto, numa frase: para apagar, precisas que ele responda só «sim».
             if @variables.apagar_pedido != "" and @variables.apagar_turno + 1 == @variables.turno and @variables.sim_turno != @variables.turno:
                 | A mensagem atual do comercial não é só um «sim» ao resumo do que ia ser apagado, por isso nada foi apagado: não digas que foi. Se ela é de outra área, a tua única ação é a ferramenta outro_pedido. Se é outro pedido desta área (a semana, outra tarefa ou reunião a apagar), trata-o normalmente. Se desiste, diz numa frase que não apagaste nada. Se confirma por outras palavras (por exemplo «ok» ou «sim, apaga») ou junta mais alguma coisa ao sim, usa obrigatoriamente preparar_apagar outra vez com os mesmos dados (sem isso o resumo expira), mostra o resumo e pede-lhe que responda só «sim».
-            if @variables.apagar_pedido == "" and @variables.apagar_turno + 1 == @variables.turno and @variables.gravado_turno != @variables.turno:
+            if @variables.apagar_pedido == "" and @variables.apagar_turno + 1 == @variables.turno and @variables.gravado_turno != @variables.turno and @variables.apagar_preparado_turno != @variables.turno:
                 | O pedido anterior para apagar não ficou pronto para confirmar (vieram candidatos): nada foi apagado e não digas que foi. Se a mensagem atual escolhe um dos candidatos («a 2», «o segundo»), usa preparar_apagar com esse número; se acrescenta o dia, a hora ou o nome, usa preparar_apagar com as palavras dele. Se é só um sim, pergunta qual é. Se é outro pedido desta área, trata-o normalmente; se é de outra área, a tua única ação é a ferramenta outro_pedido. Se desiste, diz numa frase que não apagaste nada.
 ```
 
@@ -259,7 +342,8 @@ Put this comment above the router:
 # Deleting a task or meeting lives in semana (it is the only subagent that runs the delete), but a request may land in
 # tarefas, so both bind preparar_apagar. In the turn right after a delete summary (or a list of candidates, or an error)
 # `apagar_turno == turno`: the router then offers only confirmar_apagar and to_semana, both to semana, and removes every
-# other route, as confirmar_tarefas and confirmar_semana do for their summaries.
+# other route, as confirmar_tarefas and confirmar_semana do for their summaries. After a summary, any message that is
+# not a yes or a short no is handed back here by semana's before_reasoning (block 6b), and then every route is open.
 ```
 
 ## 10. The global rule
@@ -582,6 +666,26 @@ Goes in the client's `specs/conversas/` as a JSON list, for `run.py` (see the gu
 ]
 ```
 
+### 12b. Cases for the script steps
+
+Read-only (none sends a «sim» after a summary, so they can run on a real rep's data): the number after the week status and after the list, a number outside the list, a number with no list, the hand-back to two other areas, a short no and a yes outside «sim».
+
+```json
+[
+  {"id": "n-numero-outra-area", "turns": ["como vai a minha semana?", "apaga a 1", "<pergunta de outra área>"],
+   "expect": [{"route": "semana", "wrote": false}, {"called": ["apagar"], "wrote": false}, {"route": "<outra área>", "wrote": false}]},
+  {"id": "n-lista-nao", "turns": ["mostra as minhas tarefas abertas", "elimina a 1", "não"],
+   "expect": [{"called": ["agenda"], "wrote": false}, {"called": ["apagar"], "wrote": false}, {"route": "semana", "not_called": ["apagar"], "wrote": false}]},
+  {"id": "n-fora-da-lista", "turns": ["como vai a minha semana?", "apaga a 9"],
+   "expect": [{"route": "semana", "wrote": false}, {"called": ["apagar"], "wrote": false}]},
+  {"id": "n-sem-lista", "turns": ["apaga a 3"], "expect": [{"wrote": false}]},
+  {"id": "n-sim-outras-palavras", "turns": ["como vai a minha semana?", "apaga a 1", "sim senhor"],
+   "expect": [{"route": "semana", "wrote": false}, {"called": ["apagar"], "wrote": false}, {"route": "semana", "not_called": ["apagar"], "wrote": false}]}
+]
+```
+
+In the trace, a hand-back shows as the route `agent_router > semana > agent_router > <outra área>`, and the script's prepare as the action `apagar` with the number in `numero`.
+
 ## 13. The list of tasks and meetings
 
 The read-only action `LOBA_AC_ConsultarAgenda` answers «que tarefas tenho amanhã?», «o que tenho marcado na próxima semana?», «que tarefas abertas tenho com o cliente?» with the rep's open tasks and his meetings not yet ended, numbered, and leaves the list in `semana_itens`, so «apaga a 2» works right after. It searches like the delete (the same words find the same records). The guide explains why it exists (section 6.12).
@@ -644,6 +748,7 @@ The read-only action `LOBA_AC_ConsultarAgenda` answers «que tarefas tenho amanh
                 with dia = ...
                 with palavras = ...
                 set @variables.semana_itens = @outputs.lista if @outputs.sucesso == True else @variables.semana_itens
+                set @variables.itens_turno = @variables.turno if @outputs.sucesso == True else @variables.itens_turno
 ```
 
 The list replaces the numbers whenever the call succeeded, also with an empty list: an empty answer clears the old numbers, so «apaga a 2» cannot reach an item of an older list.

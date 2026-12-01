@@ -186,6 +186,12 @@ A loose yes («ok», «confirmo», «sim, apaga», «apaga», «podes apagar») 
 
 plus one `if` per phrase in the action's own words (six forms of each: lower and capital, bare, «.», «!»). Why the script and not the model: left to prepare the delete again, the model on a live draft run **copied the old summary** without calling the tool, and the next «sim» found the token expired. The script moves `apagar_turno` to this turn, so the token is still the turn before for the next message, and sets `apagar_espera_turno` so that the instructions (6.7) tell the agent to say only «responde só «sim»».
 
+### 6.6b The number and the hand-back, by the script (blocks 4b and 6b)
+
+Two steps the model was relied on for, now in `before_reasoning`. **«Apaga o 3»** (a delete verb and a number, word for word) right after a numbered list is prepared by the script with that list's item, and the model only shows the system's message. **Any other message** right after a delete summary (not a bare «sim», not a yes in other words, not a short no) is handed back to the router by the script. On one client's draft the model had skipped the prepare tool for «apaga a 1» in 5 of 19 runs (3 of them with a summary of its own, which no «sim» could confirm) and had written text instead of handing back in 5 of 6; with the script, 7 of 7 and 5 of 5. Safety is unchanged: the script prepares with `confirmar = False` and an empty `pedido`, so only the bare «sim» of block 5 deletes.
+
+The word lists decide what stays: a short no stays for its one-sentence cancel, a yes in other words keeps the summary one more turn, and a phrase on no list is handed back, so its summary is lost (nothing is deleted; the rep asks again). Put the phrasings the client's reps really use in the lists, and never one phrase in two lists. The script prepares only when the list was shown in the turn before (`itens_turno`); otherwise the model decides, as before.
+
 ### 6.7 The reasoning branches (block 7)
 
 In `reasoning: instructions: ->`, five branches, in this order:
@@ -348,6 +354,9 @@ Each was found by a live run on 2026-11-27 and is already handled in the blocks;
 15. **The model carries an hour over from an earlier request** (live, 2026-11-29: a task created «amanhã às 9h00», then «apaga a tarefa de amanhã» came with 9h00). The rule of block 8 now says to pass the day and hour only from this message. A task's hour is its reminder, and the wider second search ignores an hour a task cannot have, so it is found; a meeting keeps its hour.
 16. **The kind and the day sometimes arrive as words** («task», «tarefa de amanhã»). The wider search reads them as the kind and the day.
 17. **«Que tarefas tenho amanhã?» needs its own tool** (6.12). The plan, the week status and the standard Query Records each led the agent to say «não tens tarefas» while the task existed.
+
+18. **A yes the lists do not know is handed back.** Since blocks 4b and 6b, a reply to a delete summary that is none of the listed yes, short no or «sim» goes back to the router and the summary is cleared. Nothing is deleted, but the rep has to ask again: add his phrasings to the lists (blocks 4b and 6).
+19. **Never turn the counter back before the hand-back.** A transition to an ordinary subagent may set `turno` one back so the target's increment lands on the same turn; the hand-back to the router must not, because the moved counter is what reopens the other routes (with it turned back, the router offers only the delete's area again).
 
 ## 9. What stays in the client's hands
 
