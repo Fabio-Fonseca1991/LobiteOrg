@@ -796,12 +796,44 @@ heroi_controlo = aberta(
     linhas=[["LOBA-CB-02", 1], ["LOBA-CB-03", 1]],
     historia="Troca da máquina de café de 3 grupos e do moinho antes do Natal. Cliente envolvido e a responder.",
 )
-# ---- the rest of the pipeline: 5 high, 8 medium, 13 low ----------------------------------------------------------
-reu = reuniao_padrao
 AT = "Assistencia tecnica"
-aberta("Hotel Mercure Porto Gaia", RT_CONT, "Negociação", 106, -15, 26, sem_decisor=True,
-       tipo_contrato=AT, linhas=[["LOBA-AT-02", 1]], extra={"LOBA_Fim_Contrato_Atual__c": "2026-12-15"},
-       historia="Recuperar o contrato de assistência que está com a Lusoequip e acaba a 15 de dezembro.")
+# Contrato showcase (Fábio, 2026-11-16): the first of «quais são as opps mais urgentes?» (the agent sorts them by close
+# date and this one's passed first), ready for the Quotation Manager: decision-maker, a meeting, the RFP, no proposal.
+MERCURE = "Hotel Mercure Porto Gaia"
+FIM_CONTRATO_MERCURE = HOJE + timedelta(days=29)  # 15 December on 2026-11-16
+# One need, the contract: the kitchen's equipment is what it covers, not something to buy (the Quotation Manager reads
+# every numbered RFP line as a need).
+RFP_MERCURE = (
+    "Pedido de proposta: contrato de assistência técnica para a cozinha do hotel.\n"
+    f"O contrato atual com a Lusoequip acaba a {por_extenso(FIM_CONTRATO_MERCURE)} e não o vamos renovar: em agosto "
+    "esperámos 3 dias por um técnico com o forno combinado parado.\n\n"
+    "1. Contrato de assistência técnica de 2 anos para o equipamento que já temos na cozinha (fornos combinados, "
+    "linha quente, frio, lavagem e gelo), com intervenção em avaria até 24 horas, também ao fim de semana, duas "
+    "visitas preventivas por ano e mão de obra e deslocações incluídas.\n\n"
+    f"Início a {por_extenso(FIM_CONTRATO_MERCURE + timedelta(days=1))}. Não queremos comprar equipamento. Proposta em "
+    "EUR sem IVA."
+)
+heroi_contrato = aberta(
+    MERCURE, RT_CONT, "Renovação", criada_ha=106, fecho_em=-15, ultima=2, heroi="Contrato",
+    tipo_contrato=AT, linhas=[], montante=1650,
+    extra={"LOBA_Fim_Contrato_Atual__c": str(FIM_CONTRATO_MERCURE), "LOBA_RFP_Texto__c": RFP_MERCURE},
+    historia=(f"Recuperar o contrato de assistência que está com a Lusoequip e acaba a "
+              f"{por_extenso(FIM_CONTRATO_MERCURE)}. Pedido de proposta recebido a {por_extenso(ha(2))}; falta a "
+              "proposta."),
+    papeis=[[DEC[MERCURE], "Decisor", True], [SEG[MERCURE], "Influenciador tecnico", False]],
+    eventos=[reuniao(DEC[MERCURE], ha(12), 11, "Reunião: levantamento de necessidades",
+                     "Reunião com a Diretora de F&B e a Chef executiva. O contrato de assistência com a Lusoequip "
+                     f"acaba a {por_extenso(FIM_CONTRATO_MERCURE)} e não o querem renovar: em agosto o forno combinado "
+                     "esteve 3 dias parado à espera do técnico, em plena época alta. Querem intervenção em avaria até "
+                     "24 horas, também ao fim de semana, e duas visitas preventivas por ano, com mão de obra e "
+                     "deslocações incluídas. Contrato de 2 anos. Ficaram de enviar o pedido de proposta por escrito.",
+                     conta(MERCURE).get("BillingCity"))],
+    extra_tarefas=[tarefa(DEC[MERCURE], ha(2), "Call", "Chamada: confirmar o pedido de proposta",
+                          desc="A Diretora de F&B enviou o pedido de proposta por email e quer a proposta antes de "
+                               f"{por_extenso(FIM_CONTRATO_MERCURE)}, para não ficar sem assistência.")],
+)
+# ---- the rest of the pipeline: 4 high, 8 medium, 13 low ----------------------------------------------------------
+reu = reuniao_padrao
 o = aberta("Lx Boutique Hotel", RT_SUB, "Proposta", 75, -8, 28, emails=True, familia="Frio e conservacao")
 aberta("Pousada de Viseu", RT_PROJ, "Proposta", 140, 20, 24, emails=True,
        historia="Cozinha nova para o restaurante da pousada; proposta enviada, sem resposta.")
@@ -1334,7 +1366,7 @@ md = [
     "| Herói | Oportunidade | Fase | Valor | O que tem |",
     "| --- | --- | --- | --- | --- |",
 ]
-for o in sorted([o for o in opps if o["heroi"]], key=lambda o: ["Comercial", "Role-play", "Quotation", "Controlo"].index(o["heroi"])):
+for o in sorted([o for o in opps if o["heroi"]], key=lambda o: ["Comercial", "Role-play", "Quotation", "Contrato", "Controlo"].index(o["heroi"])):
     r = o["risco"]
     md.append(f"| {o['heroi']} | {cel(o['campos']['Name'])} | {o['campos']['StageName']} | {eur(o['_valor'])} | "
               f"última atividade há {r['ultima']} dias; {'2 últimos emails por abrir' if r['emails'] else 'emails abertos'}; "
