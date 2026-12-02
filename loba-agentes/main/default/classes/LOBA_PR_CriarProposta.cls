@@ -16,6 +16,7 @@
  * answers with the org's own message (LOBA_PR_Erros), so nothing is left written. The answer says that the proposal was
  * created and what the org's automation did (LOBA_PR_Resultado).
  *
+ * With «linhas» blank the lines are the deal's own products (LOBA_PR_CriarPropostaNegocio).
  * The discount goes into the org's proposal-level discount field (LOBA_AC_Config.QUOTE_DISCOUNT_FIELD) when it names one;
  * otherwise it becomes the discount of every line that has none of its own. One request per call.
  *
@@ -62,7 +63,7 @@ public with sharing class LOBA_PR_CriarProposta {
     public String registoAberto;
     @InvocableVariable(
       label='Linhas'
-      description='O que o comercial pediu, com as palavras dele: quantidade e produto, separados por «;», por exemplo «3 produto A; 2 produto B»; um desconto da linha escreve-se «@ 5 %» no fim'
+      description='O que o comercial pediu, com as palavras dele: quantidade e produto, separados por «;», por exemplo «3 produto A; 2 produto B»; um desconto da linha escreve-se «@ 5 %» no fim. Sem produtos, usam-se os que a oportunidade já tem'
     )
     public String linhas;
     @InvocableVariable(
@@ -130,7 +131,7 @@ public with sharing class LOBA_PR_CriarProposta {
    */
   @InvocableMethod(
     label='LOBA Criar proposta'
-    description='Cria uma proposta (Quote) com as suas linhas numa oportunidade, ao preço do catálogo. Com o modo «rever» mostra o que seria criado e devolve um pedido, sem gravar nada; com «gravar» e esse pedido cria a proposta em rascunho e diz o que a organização fez. Usa o desconto e as condições que o comercial disse.'
+    description='Cria uma proposta (Quote) com as suas linhas numa oportunidade, ao preço do catálogo. Com o modo «rever» mostra o que seria criado e devolve um pedido, sem gravar nada; com «gravar» e esse pedido cria a proposta em rascunho e diz o que a organização fez. Usa o desconto e as condições que o comercial disse. Sem produtos nas «linhas», usa os produtos que a oportunidade já tem, com os preços, quantidades e descontos dela.'
     category='LOBA'
   )
   public static List<Response> criar(List<Request> requests) {
@@ -198,10 +199,16 @@ public with sharing class LOBA_PR_CriarProposta {
       response.etapaSugerida = check.etapaSugerida;
       return response;
     }
-    List<LOBA_PR_LinhasPedido.Linha> lines = LOBA_PR_LinhasPedido.match(
-      LOBA_PR_LinhasPedido.parse(request.linhas),
-      deal.Pricebook2Id
+    // Products named: matched to the price book. None named: the deal's own, as Salesforce's «New Quote» does.
+    LOBA_PR_CriarPropostaNegocio.Leitura own = LOBA_PR_CriarPropostaNegocio.ler(
+      deal,
+      request.linhas
     );
+    if (own.erro != null) {
+      response.erro = own.erro;
+      return response;
+    }
+    List<LOBA_PR_LinhasPedido.Linha> lines = own.linhas;
     if (lines.isEmpty()) {
       response.erro = System.Label.LOBA_PR_CriarProposta_SemLinhas;
       return response;
@@ -254,7 +261,7 @@ public with sharing class LOBA_PR_CriarProposta {
     response.sucesso = true;
     response.resumo = preview(
       deal,
-      lines,
+      own.texto(),
       conditions,
       discount,
       discountField,
@@ -264,20 +271,20 @@ public with sharing class LOBA_PR_CriarProposta {
       LOBA_PR_Pedido.CRIAR,
       deal.Id,
       deal.SystemModstamp,
-      payload(lines, conditions, discount, discountField, request.nome)
+      payload(own.toPayload(), conditions, discount, discountField, request.nome)
     );
     return response;
   }
 
   private static Map<String, Object> payload(
-    List<LOBA_PR_LinhasPedido.Linha> lines,
+    List<Object> lines,
     LOBA_PR_CamposEscrita.Result conditions,
     Decimal discount,
     String discountField,
     String name
   ) {
     return new Map<String, Object>{
-      KEY_LINES => LOBA_PR_LinhasPedido.toPayload(lines),
+      KEY_LINES => lines,
       KEY_FIELDS => LOBA_PR_CamposEscrita.toPayload(conditions.values),
       KEY_DISCOUNT => discount?.toPlainString(),
       KEY_DISCOUNT_FIELD => discountField,
@@ -288,7 +295,7 @@ public with sharing class LOBA_PR_CriarProposta {
   /** The preview, in order: deal and client, owner note, lines and total, conditions, discount, other proposals, warning, ask. */
   private static String preview(
     Opportunity deal,
-    List<LOBA_PR_LinhasPedido.Linha> lines,
+    String linesText,
     LOBA_PR_CamposEscrita.Result conditions,
     Decimal discount,
     String discountField,
@@ -305,7 +312,7 @@ public with sharing class LOBA_PR_CriarProposta {
       text.add(owner);
       text.add(System.Label.LOBA_PR_CriarProposta_PrevEmTeuNome);
     }
-    text.add(LOBA_PR_LinhasPedido.texto(lines));
+    text.add(linesText);
     text.addAll(conditions.lines);
     if (discount != null) {
       text.add(
@@ -388,8 +395,9 @@ public with sharing class LOBA_PR_CriarProposta {
     Opportunity deal,
     Map<String, Object> carga
   ) {
+    List<Object> rows = (List<Object>) carga.get(KEY_LINES);
     LOBA_PR_LinhasPedido.Leitura lines = LOBA_PR_LinhasPedido.fromPayload(
-      (List<Object>) carga.get(KEY_LINES),
+      rows,
       deal.Pricebook2Id
     );
     if (lines.erro != null || lines.linhas.isEmpty()) {
@@ -431,7 +439,11 @@ public with sharing class LOBA_PR_CriarProposta {
     Savepoint point = Database.setSavepoint();
     try {
       insert as user quote;
-      insert as user LOBA_PR_LinhasPedido.toQuoteLines(lines.linhas, quote.Id);
+      insert as user LOBA_PR_CriarPropostaNegocio.toQuoteLines(
+        lines.linhas,
+        rows,
+        quote.Id
+      );
     } catch (Exception e) {
       Database.rollback(point);
       response.erro = LOBA_PR_Erros.fromException(e);

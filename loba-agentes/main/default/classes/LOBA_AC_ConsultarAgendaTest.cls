@@ -117,6 +117,36 @@ private class LOBA_AC_ConsultarAgendaTest {
   }
 
   @IsTest
+  static void shouldListTheTaskAndTheMeetingOfADeal_ByTheNameOfItsAccount() {
+    LOBA_AC_ConsultarAgenda.Response response;
+    LOBA_AC_ConsultarAgenda.Response other;
+    System.runAs(LOBA_AC_ApagarDados.rep()) {
+      LOBA_AC_ApagarDados.onDeal(
+        'Pousada Aurora',
+        'Projeto cozinha 2027',
+        'Rever orcamento',
+        'Reuniao de obra'
+      );
+      response = consult(null, null, 'pousada aurora');
+      other = consult(null, null, 'pousada aurora hotel');
+    }
+
+    Assert.isTrue(response.sucesso, response.erro);
+    Assert.isTrue(response.resumo.startsWith(header(2)), response.resumo);
+    Assert.isTrue(response.resumo.contains('Rever orcamento'), response.resumo);
+    Assert.isTrue(response.resumo.contains('Reuniao de obra'), response.resumo);
+    Assert.isFalse(
+      response.resumo.contains(LOBA_AC_ApagarDados.CALL_SUN),
+      'A record of another account is not found by this account name'
+    );
+    Assert.areEqual(
+      System.Label.LOBA_AC_Agenda_Nenhuma,
+      other.resumo,
+      'All the words must be found: no record holds both names'
+    );
+  }
+
+  @IsTest
   static void shouldSayWhenNothingIsFound_OrTheDayIsNotUnderstood() {
     LOBA_AC_ConsultarAgenda.Response none;
     LOBA_AC_ConsultarAgenda.Response wrong;

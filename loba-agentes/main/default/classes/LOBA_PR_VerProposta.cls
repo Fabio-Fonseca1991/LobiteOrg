@@ -119,6 +119,7 @@ public with sharing class LOBA_PR_VerProposta {
     if (found.proposta == null) {
       response.erro = found.erro;
       response.candidatas = found.candidatos;
+      nameTheDeal(response, found);
       return response;
     }
     Quote proposal = found.proposta;
@@ -161,6 +162,71 @@ public with sharing class LOBA_PR_VerProposta {
       Date.today()
     );
     return response;
+  }
+
+  /**
+   * A deal that was found but has no proposal to read: the answer carries its Id and name, and «ainda não tem
+   * proposta» names it with its client and stage, so the agent can say which deal is open on the page and offer to
+   * create its proposal. A deal the user cannot read leaves the answer as it was.
+   */
+  private static void nameTheDeal(
+    Response response,
+    LOBA_PR_PropostaLeitura.Encontrada found
+  ) {
+    Opportunity deal = selectDeal(found.negocioId);
+    if (deal == null) {
+      return;
+    }
+    response.oportunidadeId = deal.Id;
+    response.oportunidadeNome = deal.Name ?? '';
+    if (
+      found.erro != LOBA_PR_PropostaLeitura.ERROR_NONE ||
+      String.isBlank(deal.Name)
+    ) {
+      return;
+    }
+    List<String> details = new List<String>();
+    if (deal.isSet('AccountId') && deal.Account?.Name != null) {
+      details.add('cliente ' + deal.Account.Name);
+    }
+    String stage = LOBA_AC_PicklistLabels.labelOf(
+      Opportunity.StageName,
+      deal.StageName
+    );
+    if (String.isNotBlank(stage)) {
+      details.add('fase ' + stage);
+    }
+    response.erro =
+      'A oportunidade «' +
+      deal.Name +
+      '»' +
+      (details.isEmpty() ? '' : ' (' + String.join(details, SEP) + ')') +
+      ' ainda não tem proposta.';
+  }
+
+  /** The deal with its client, in user mode; without the client when the user cannot read accounts; else null. */
+  private static Opportunity selectDeal(Id dealId) {
+    if (dealId == null) {
+      return null;
+    }
+    for (
+      String fields : new List<String>{
+        'Id, Name, StageName, AccountId, Account.Name',
+        'Id, Name, StageName'
+      }
+    ) {
+      try {
+        List<Opportunity> deals = (List<Opportunity>) Database.queryWithBinds(
+          'SELECT ' + fields + ' FROM Opportunity WHERE Id = :dealId LIMIT 1',
+          new Map<String, Object>{ 'dealId' => dealId },
+          AccessLevel.USER_MODE
+        );
+        return deals.isEmpty() ? null : deals[0];
+      } catch (QueryException e) {
+        continue;
+      }
+    }
+    return null;
   }
 
   /**

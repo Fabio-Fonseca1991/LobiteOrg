@@ -244,6 +244,86 @@ private class LOBA_PR_VerPropostaTest {
   }
 
   @IsTest
+  static void shouldNameTheDealOpenOnThePage_WhenItHasNoProposalYet() {
+    Opportunity deal = LOBA_AC_TestData.createDealWithDecisionMaker();
+
+    LOBA_PR_VerProposta.Response response = read(
+      String.valueOf(deal.Id),
+      String.valueOf(deal.Id),
+      null,
+      null
+    );
+
+    Assert.isFalse(response.sucesso, 'There is no proposal to read');
+    Assert.areEqual(deal.Id, response.oportunidadeId, 'The deal');
+    Assert.areEqual(
+      LOBA_AC_TestData.DEAL,
+      response.oportunidadeNome,
+      'Its name, so the agent never answers with an Id'
+    );
+    Assert.areEqual('', response.propostaId, 'No proposal');
+    Assert.isTrue(
+      response.erro.startsWith(
+        'A oportunidade «' + LOBA_AC_TestData.DEAL + '» (cliente ' +
+          LOBA_AC_TestData.ACCOUNT
+      ),
+      response.erro
+    );
+    Assert.isTrue(response.erro.contains(' · fase '), response.erro);
+    Assert.isTrue(
+      response.erro.endsWith(') ainda não tem proposta.'),
+      response.erro
+    );
+    Assert.isFalse(
+      response.erro.contains(String.valueOf(deal.Id).left(15)),
+      'Never the Id: ' + response.erro
+    );
+  }
+
+  @IsTest
+  static void shouldNameTheDealSaidByName_WhenItHasNoProposalYet() {
+    Opportunity deal = LOBA_AC_TestData.createDealWithDecisionMaker();
+
+    LOBA_PR_VerProposta.Response response = read(
+      LOBA_AC_TestData.DEAL,
+      null,
+      null,
+      null
+    );
+
+    Assert.isFalse(response.sucesso, 'There is no proposal to read');
+    Assert.areEqual(deal.Id, response.oportunidadeId, 'The deal');
+    Assert.areEqual(LOBA_AC_TestData.DEAL, response.oportunidadeNome, 'Named');
+    Assert.isTrue(
+      response.erro.startsWith('A oportunidade «' + LOBA_AC_TestData.DEAL),
+      response.erro
+    );
+  }
+
+  @IsTest
+  static void shouldKeepThePlainSentence_ForAnAccountPageWithoutProposals() {
+    Opportunity deal = LOBA_AC_TestData.createDealWithDecisionMaker();
+    Id accountId = [SELECT AccountId FROM Opportunity WHERE Id = :deal.Id]
+    .AccountId;
+
+    LOBA_PR_VerProposta.Response response = read(
+      '',
+      String.valueOf(accountId),
+      null,
+      null
+    );
+
+    Assert.isFalse(response.sucesso, 'Nothing to read');
+    Assert.areEqual(
+      LOBA_PR_PropostaLeitura.ERROR_NONE,
+      response.erro,
+      'An account names no single deal'
+    );
+    Assert.areEqual('', response.oportunidadeId, 'No deal');
+    Assert.areEqual('', response.oportunidadeNome, 'No name');
+  }
+
+  @IsTest
   static void shouldAnswerOneRequestAtATime() {
     LOBA_PR_VerProposta.Request request = new LOBA_PR_VerProposta.Request();
     request.proposta = 'Padaria Inexistente';

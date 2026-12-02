@@ -20,7 +20,7 @@ public with sharing class LOBA_AC_PlanoFontes {
     public List<LOBA_AC_PlanoSemana.Item> candidatos = new List<LOBA_AC_PlanoSemana.Item>();
     /** Reminders (acao Lembrete), dated, never numbered. */
     public List<LOBA_AC_PlanoSemana.Item> lembretes = new List<LOBA_AC_PlanoSemana.Item>();
-    /** Ids of Event and Task records that are the source records of a row (not counted as «already planned»). */
+    /** Ids of Event and Task records read by a row whose action is not Lembrete (not counted as «already planned»). */
     public Set<Id> registosFonte = new Set<Id>();
     /** Rows skipped and why, for the self-check and logs; never shown to the rep. */
     public List<String> avisos = new List<String>();
@@ -59,8 +59,9 @@ public with sharing class LOBA_AC_PlanoFontes {
       List<SObject> records = read(line, found);
       for (SObject record : records) {
         if (
-          record.getSObjectType() == Event.SObjectType ||
-          record.getSObjectType() == Task.SObjectType
+          fonte.acao != LOBA_AC_FontePlano.LEMBRETE &&
+          (record.getSObjectType() == Event.SObjectType ||
+          record.getSObjectType() == Task.SObjectType)
         ) {
           found.registosFonte.add(record.Id);
         }

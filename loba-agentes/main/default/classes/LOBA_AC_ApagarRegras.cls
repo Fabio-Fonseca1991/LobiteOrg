@@ -158,7 +158,9 @@ public with sharing class LOBA_AC_ApagarRegras {
         ' ' +
         (nameOf(record, 'What') ?? '') +
         ' ' +
-        (nameOf(record, 'Who') ?? '')
+        (nameOf(record, 'Who') ?? '') +
+        ' ' +
+        (nameOf(record, 'Account') ?? '')
     );
     for (String word : wanted.words) {
       if (!haystack.contains(word)) {

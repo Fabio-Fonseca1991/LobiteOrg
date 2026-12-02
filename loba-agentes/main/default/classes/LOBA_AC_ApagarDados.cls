@@ -71,6 +71,36 @@ public class LOBA_AC_ApagarDados {
     );
   }
 
+  /**
+   * A new account with a deal whose name does not hold the account's name, then an open task and a meeting on that
+   * deal (no contact), for the rep in System.runAs. Salesforce fills the task's and the meeting's AccountId from the deal.
+   * @param accountName The account
+   * @param dealName The deal
+   * @param taskSubject The task's subject
+   * @param meetingSubject The meeting's subject
+   */
+  public static void onDeal(
+    String accountName,
+    String dealName,
+    String taskSubject,
+    String meetingSubject
+  ) {
+    Account account = LOBA_AC_TestData.newAccount(accountName);
+    insert account;
+    Opportunity deal = LOBA_AC_TestData.newOpportunity(
+      account.Id,
+      dealName,
+      LOBA_AC_Config.STAGE_QUALIFY,
+      1000,
+      today().addDays(40)
+    );
+    insert deal;
+    insert new List<SObject>{
+      task(taskSubject, today().addDays(3), deal.Id, null),
+      meeting(meetingSubject, today().addDays(1), 12, deal.Id)
+    };
+  }
+
   public static Id taskId(String subject) {
     return [SELECT Id FROM Task WHERE Subject = :subject LIMIT 1].Id;
   }

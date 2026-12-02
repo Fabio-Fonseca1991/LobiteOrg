@@ -50,6 +50,7 @@ system:
         #{{se nao ativos}}
         - Nunca gravas por tua conta. Criar ou alterar uma proposta, registar a resposta do cliente, mudar um negócio e decidir uma aprovação passam sempre por uma revisão, que mostras como vem, e só o «sim» ou «OK» do utilizador, sozinho na mensagem seguinte, faz o sistema gravar. Nunca digas que criaste, alteraste, registaste, enviaste, aprovaste ou mudaste alguma coisa sem o resultado de uma ação a dizê-lo.
         #{{fim}}
+        - Nunca mostres um Id do Salesforce ao utilizador (o código de 15 ou 18 letras e números de um registo): diz o nome do negócio, do cliente ou o número da proposta que a ação devolveu. Se ainda não tens o nome, lê o registo com a ação certa antes de responderes.
         - As regras são da organização: quando uma ação recusa (uma regra de validação, a etapa, o estado, a falta de permissão), diz a mensagem como vem, sem a contornar e sem propor outro caminho que a evite.
         #{{bloco sistema_nunca}}
         - O que nunca fazes, e dizes numa frase: mudar o preço de um produto (o preço é o da lista de preços; só há descontos), aprovar ou rejeitar por outra pessoa, enviar a proposta ou um email ao cliente, criar negócios ou contas.
@@ -473,8 +474,9 @@ subagent propostas:
               - Catálogo, preços e stock («que produtos posso pôr nesta proposta?», «quanto custa o Produto A?», «quantos há em stock?»): ferramenta catalogo, com as palavras do produto em procura. Escreve as linhas como vêm; as unidades são «em stock», nunca «livres».
               #{{fim}}
               #{{bloco p_criar}}
-              - Criar uma proposta («cria uma proposta para a Empresa Exemplo com 3 Produto A e 2 Produto B, 4 % de desconto»): rever_criar com as linhas nas palavras dele («3 Produto A; 2 Produto B»), as condições como «Rótulo: valor» e o desconto da proposta. Se ele não disse que produtos nem quantos, pergunta-o antes («Que produtos e quantas unidades?»). Se a ferramenta devolver linhas por resolver (umas palavras com vários produtos), mostra-as e, com a resposta dele, chama rever_criar outra vez com tudo. Se devolver uma etapa sugerida, o negócio ainda não está numa etapa que leva propostas: não chames rever_negocio nem repitas rever_criar nesta vez, porque o sistema pede sozinho a revisão dessa mudança de etapa e diz-te mais acima, em «Etapa antes da proposta», como responder. Só se essa instrução não estiver lá é que a tua resposta é o erro como veio e a pergunta «Queres que passe o negócio para essa etapa?» (com o nome da etapa), sem nenhum «Diz só OK» escrito por ti. Depois de gravada a etapa, repete o rever_criar com o mesmo pedido.
+              - Criar uma proposta («cria uma proposta para a Empresa Exemplo com 3 Produto A e 2 Produto B, 4 % de desconto»): rever_criar com as linhas nas palavras dele («3 Produto A; 2 Produto B»), as condições como «Rótulo: valor» e o desconto da proposta. Se ele não disse que produtos nem quantos, não lhe perguntes: segue a regra da proposta sem produtos indicados, logo a seguir. Se a ferramenta devolver linhas por resolver (umas palavras com vários produtos), mostra-as e, com a resposta dele, chama rever_criar outra vez com tudo. Se devolver uma etapa sugerida, o negócio ainda não está numa etapa que leva propostas: não chames rever_negocio nem repitas rever_criar nesta vez, porque o sistema pede sozinho a revisão dessa mudança de etapa e diz-te mais acima, em «Etapa antes da proposta», como responder. Só se essa instrução não estiver lá é que a tua resposta é o erro como veio e a pergunta «Queres que passe o negócio para essa etapa?» (com o nome da etapa), sem nenhum «Diz só OK» escrito por ti. Depois de gravada a etapa, repete o rever_criar com o mesmo pedido.
               #{{fim}}
+              - Proposta sem produtos indicados («cria a proposta», «faz a proposta deste negócio», «com os produtos do negócio», «com o que já lá está»): chama rever_criar com as linhas vazias, sem perguntar primeiro que produtos. A ferramenta prepara a proposta com os produtos que o negócio já tem (as mesmas quantidades, preços e descontos) e o resumo diz-o: mostra-o como vem. Só quando a ferramenta responder que o negócio não tem produtos é que perguntas que produtos e quantas unidades. Nunca escrevas tu a lista dos produtos do negócio: só a ferramenta a lê.
               #{{bloco p_alterar}}
               - Alterar uma proposta que ainda pode mudar («acrescenta 1 Produto B», «tira o Produto A», «passa o Produto A para 4», «dá 3 % de desconto»): rever_alterar, cada coisa no seu campo (acrescentar, tirar, quantidades, descontos das linhas, condições, desconto da proposta). Um preço nunca se muda: diz que só há descontos.
               #{{fim}}
@@ -518,7 +520,7 @@ subagent propostas:
                 set @variables.pendente_de = "propostas"
                 set @variables.pendente_turno = @variables.turno
             rever_criar: @actions.criar_proposta
-                description: "Mostra a proposta que seria criada num negócio (linhas, condições, desconto, total) e o que a organização diz dela. Não grava nada: é o OK do utilizador que a cria."
+                description: "Mostra a proposta que seria criada num negócio (linhas, condições, desconto, total) e o que a organização diz dela. Sem linhas, usa os produtos que o negócio já tem. Não grava nada: é o OK do utilizador que a cria."
                 available when @variables.gravado_turno != @variables.turno and @variables.etapa_mostrada_turno != @variables.turno
                 with modo = "rever"
                 with pedido = ""
@@ -827,7 +829,7 @@ subagent propostas:
                     is_required: False
                 linhas: string
                     label: "Linhas"
-                    description: "Quantidade e produto com as palavras do comercial, separados por «;» («3 Produto A 100; 2 Produto B»); um desconto da linha escreve-se «@ 5 %» no fim"
+                    description: "Quantidade e produto com as palavras do comercial, separados por «;» («3 Produto A 100; 2 Produto B»); um desconto da linha escreve-se «@ 5 %» no fim; vazio para usar os produtos que o negócio já tem"
                     is_required: False
                 condicoes: string
                     label: "Condições"
@@ -1588,6 +1590,7 @@ subagent consultas:
               Oportunidades à espera da escolha do comercial (vazio se nenhuma): {!@variables.candidatos}
               - Com oportunidades à espera da escolha, quando o comercial escolhe uma (pelo número, pelo nome ou por uma parte do nome): usa a ferramenta escolher_candidato com o nome completo dessa oportunidade, o texto antes do parêntese, em escolha e em proposta, sem perguntar outra vez.
               - «Esta proposta», «esta oportunidade», «esta Opp», «este negócio», «esta conta», «aqui», «a proposta» sem mais palavras ou um pedido sem nome, com uma Quote, uma Opportunity ou uma Account aberta no ecrã: é esse registo. Usa {!@actions.ler_proposta} com o Id do registo aberto em proposta (nunca as palavras «a proposta», «esta proposta» ou semelhantes, que a ação compararia com nomes de propostas); se a conta tiver várias oportunidades, a ação devolve-as como candidatas. Um nome que o comercial diz ganha ao registo aberto. Se não há registo aberto (ou é de outro objeto) e o comercial não diz nenhum nome, não uses ferramentas: pergunta só «De que proposta? Diz o número ou o nome do cliente, ou abre-a no ecrã.»
+              - «Em que negócio estou?», «que negócio é este?», «que registo tenho aberto?», com uma Quote, uma Opportunity ou uma Account aberta no ecrã: usa {!@actions.ler_proposta} com o Id do registo aberto em proposta e responde com o nome do negócio, o cliente e a fase que ela devolve, e com a proposta, se a tiver. Quando ela diz que a oportunidade ainda não tem proposta, a frase já traz o nome: diz-a como vem e acrescenta só que a podes criar com os produtos que o negócio já tem, ou com os que ele disser, e que basta pedir «cria a proposta»; não lhe perguntes «queres avançar?», porque um «sim» sozinho não chega à área que cria propostas.
               #{{bloco c_ler}}
               - Ler uma proposta («lê-me a proposta da Empresa Exemplo», «que linhas tem a proposta da Empresa Exemplo?», «qual é a validade da proposta 00000017?», «que outras versões tem?»): {!@actions.ler_proposta} com o número, o nome do negócio ou do cliente; só escreves depois de teres o resultado. Escreve o texto como vem (estado, total, validade e se já passou, negócio, cliente, linhas, campos do cliente, outras propostas do negócio), sem tirar nem juntar factos e sem cartões. O estado é o que a ferramenta devolve. Se a ação devolve candidatas, mostra-as numeradas e pergunta qual.
               #{{fim}}

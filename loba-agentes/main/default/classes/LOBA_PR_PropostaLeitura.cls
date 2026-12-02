@@ -62,6 +62,8 @@ public with sharing class LOBA_PR_PropostaLeitura {
     public String candidatos = '';
     /** Which rule chose the current proposal, when the deal has several; blank when the rep named one. */
     public String regra = '';
+    /** The one deal the words or the page named, when no proposal of it can be read; null otherwise. */
+    public Id negocioId;
   }
 
   private LOBA_PR_PropostaLeitura() {
@@ -213,9 +215,17 @@ public with sharing class LOBA_PR_PropostaLeitura {
     String filter = type == Opportunity.SObjectType
       ? 'OpportunityId = :record'
       : 'Opportunity.AccountId = :record OR Opportunity.Account.ParentId = :record';
-    return group(
+    Encontrada found = group(
       selectQuotes(filter, new Map<String, Object>{ 'record' => record }, true)
     );
+    if (
+      type == Opportunity.SObjectType &&
+      found.proposta == null &&
+      found.candidatos == ''
+    ) {
+      found.negocioId = record;
+    }
+    return found;
   }
 
   private static Encontrada byNumber(String quoteNumber, String said) {
@@ -254,6 +264,7 @@ public with sharing class LOBA_PR_PropostaLeitura {
       found.erro = ofDeal(deals.ids[0]).isEmpty()
         ? ERROR_NONE
         : ERROR_OTHER_OWNER;
+      found.negocioId = deals.ids[0];
       return found;
     }
     return notFound(text);

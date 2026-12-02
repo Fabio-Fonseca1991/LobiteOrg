@@ -2136,6 +2136,48 @@
         <value>O modo tem de ser «rever» ou «gravar».</value>
     </labels>
     <labels>
+        <fullName>LOBA_PR_CriarProposta_NegocioIgnoradas</fullName>
+        <language>pt_PT</language>
+        <protected>false</protected>
+        <shortDescription>Criar proposta: linhas do negócio que não podem ir</shortDescription>
+        <value>Estes produtos do negócio não podem ir para a proposta (o produto ou a sua entrada na lista de preços está inativa, ou não tens acesso a ela): {0}.</value>
+    </labels>
+    <labels>
+        <fullName>LOBA_PR_CriarProposta_NegocioIntro</fullName>
+        <language>pt_PT</language>
+        <protected>false</protected>
+        <shortDescription>Criar proposta: linhas vindas do negócio</shortDescription>
+        <value>Com os produtos que o negócio já tem:</value>
+    </labels>
+    <labels>
+        <fullName>LOBA_PR_CriarProposta_NegocioMuitas</fullName>
+        <language>pt_PT</language>
+        <protected>false</protected>
+        <shortDescription>Criar proposta: negócio com demasiadas linhas</shortDescription>
+        <value>O negócio tem mais de {0} produtos, demasiados para os passar todos à proposta. Diz que produtos queres na proposta.</value>
+    </labels>
+    <labels>
+        <fullName>LOBA_PR_CriarProposta_NegocioNenhuma</fullName>
+        <language>pt_PT</language>
+        <protected>false</protected>
+        <shortDescription>Criar proposta: nenhuma linha do negócio pode ir</shortDescription>
+        <value>Nenhum dos produtos do negócio pode ir para a proposta (o produto ou a sua entrada na lista de preços está inativa, ou não tens acesso a ela): {0}. Diz que produtos queres na proposta.</value>
+    </labels>
+    <labels>
+        <fullName>LOBA_PR_CriarProposta_NegocioTabela</fullName>
+        <language>pt_PT</language>
+        <protected>false</protected>
+        <shortDescription>Criar proposta: preço de tabela quando difere do do negócio</shortDescription>
+        <value>preço de tabela {0}</value>
+    </labels>
+    <labels>
+        <fullName>LOBA_PR_CriarProposta_NegocioTotal</fullName>
+        <language>pt_PT</language>
+        <protected>false</protected>
+        <shortDescription>Criar proposta: total das linhas do negócio</shortDescription>
+        <value>Total das linhas, depois dos descontos: {0}</value>
+    </labels>
+    <labels>
         <fullName>LOBA_PR_CriarProposta_NomePadrao</fullName>
         <language>pt_PT</language>
         <protected>false</protected>

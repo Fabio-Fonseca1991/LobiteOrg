@@ -174,6 +174,99 @@ private class LOBA_AC_PlanoPercursoTest {
     }
   }
 
+  @IsTest
+  static void shouldLeaveOutADealWithAMeetingInTheWeek_WhenAReminderRowReadsEveryEvent() {
+    LOBA_AC_Config.overrides.put(LOBA_AC_Config.CAPABILITY_PLANNER, 'sim');
+    System.runAs(LOBA_AC_PlanoTestApoio.rep()) {
+      Id me = UserInfo.getUserId();
+      Account porto = LOBA_AC_PlanoTestApoio.conta('Cliente A', 'Porto', me);
+      Opportunity deal = LOBA_AC_PlanoTestApoio.oportunidade(
+        'Negocio A',
+        Date.newInstance(2030, 4, 1),
+        porto.Id,
+        me
+      );
+      LOBA_AC_PlanoTestApoio.evento(
+        'Reuniao com o cliente',
+        Datetime.newInstanceGmt(2030, 3, 6, 12, 0, 0),
+        deal.Id,
+        null,
+        me
+      );
+      LOBA_AC_FontePlano.recordsOverride = new List<LOBA_AC_FontePlano>{
+        row('Visitar', 'Negocio A', LOBA_AC_FontePlano.VISITA, 10, 'Visita'),
+        calendar()
+      };
+
+      LOBA_AC_PlanearSemana.Request ask = new LOBA_AC_PlanearSemana.Request();
+      ask.inicio = INSIDE_THE_WEEK;
+      LOBA_AC_PlanearSemana.Response planned = LOBA_AC_PlanearSemana.planear(
+        new List<LOBA_AC_PlanearSemana.Request>{ ask }
+      )[0];
+
+      Assert.isTrue(planned.sucesso, 'A plan: ' + planned.erro);
+      Assert.areEqual(0, planned.visitas, 'The deal already has its meeting');
+      LOBA_AC_PlanoSemana plan = LOBA_AC_PlanoSemana.fromJson(planned.plano);
+      Assert.areEqual(1, plan.jaMarcadas.size(), 'Named: ' + plan.jaMarcadas);
+      Assert.areEqual(1, plan.lembretes.size(), 'The meeting shows as a reminder');
+    }
+  }
+
+  @IsTest
+  static void shouldNotProposeTheVisitAgain_WhenTheSameWeekIsPlannedAfterScheduling() {
+    LOBA_AC_Config.overrides.put(LOBA_AC_Config.CAPABILITY_PLANNER, 'sim');
+    System.runAs(LOBA_AC_PlanoTestApoio.rep()) {
+      Id me = UserInfo.getUserId();
+      Account porto = LOBA_AC_PlanoTestApoio.conta('Cliente A', 'Porto', me);
+      LOBA_AC_PlanoTestApoio.oportunidade(
+        'Negocio A',
+        Date.newInstance(2030, 4, 1),
+        porto.Id,
+        me
+      );
+      LOBA_AC_FontePlano.recordsOverride = new List<LOBA_AC_FontePlano>{
+        row('Visitar', 'Negocio A', LOBA_AC_FontePlano.VISITA, 10, 'Visita'),
+        calendar()
+      };
+      LOBA_AC_PlanearSemana.Request ask = new LOBA_AC_PlanearSemana.Request();
+      ask.inicio = INSIDE_THE_WEEK;
+      LOBA_AC_PlanearSemana.Response first = LOBA_AC_PlanearSemana.planear(
+        new List<LOBA_AC_PlanearSemana.Request>{ ask }
+      )[0];
+      Assert.areEqual(1, first.visitas, 'The first plan visits: ' + first.erro);
+      LOBA_AC_AgendarSemana.Request schedule = new LOBA_AC_AgendarSemana.Request();
+      schedule.plano = first.plano;
+      LOBA_AC_AgendarSemana.Response done = LOBA_AC_AgendarSemana.agendar(
+        new List<LOBA_AC_AgendarSemana.Request>{ schedule }
+      )[0];
+      Assert.isTrue(done.sucesso, 'Scheduled: ' + done.erro);
+      Assert.areEqual(1, done.visitas, 'The visit is in the calendar');
+
+      LOBA_AC_PlanearSemana.Response again = LOBA_AC_PlanearSemana.planear(
+        new List<LOBA_AC_PlanearSemana.Request>{ ask }
+      )[0];
+
+      Assert.isTrue(again.sucesso, 'A second plan: ' + again.erro);
+      Assert.areEqual(0, again.visitas, 'No second visit for the same deal');
+      LOBA_AC_PlanoSemana plan = LOBA_AC_PlanoSemana.fromJson(again.plano);
+      Assert.areEqual(1, plan.jaMarcadas.size(), 'Named: ' + plan.jaMarcadas);
+    }
+  }
+
+  /** The catch-all reminder row over Event: «the meetings already in the calendar». */
+  private static LOBA_AC_FontePlano calendar() {
+    LOBA_AC_FontePlano source = LOBA_AC_PlanoTestApoio.fonte(
+      'Calendario',
+      'Event',
+      null,
+      LOBA_AC_FontePlano.LEMBRETE
+    );
+    source.ordem = 50;
+    source.campoData = 'StartDateTime';
+    source.assunto = '{Subject}';
+    return source;
+  }
+
   private static LOBA_AC_FontePlano row(
     String id,
     String deal,

@@ -40,6 +40,36 @@ private class LOBA_AC_ApagarAtividadeTest {
   }
 
   @IsTest
+  static void shouldPrepareTheTaskOfADeal_WhenTheWordsAreTheNameOfItsAccount() {
+    LOBA_AC_ApagarAtividade.Response response;
+    LOBA_AC_ApagarAtividade.Response meeting;
+    LOBA_AC_ApagarAtividade.Response otherAccount;
+    System.runAs(LOBA_AC_ApagarDados.rep()) {
+      LOBA_AC_ApagarDados.onDeal(
+        'Pousada Aurora',
+        'Projeto cozinha 2027',
+        'Rever orcamento',
+        'Reuniao de obra'
+      );
+      response = LOBA_AC_ApagarDados.ask('tarefa', null, null, 'pousada aurora');
+      meeting = LOBA_AC_ApagarDados.ask('reuniao', null, null, 'pousada aurora');
+      otherAccount = LOBA_AC_ApagarDados.ask(null, null, null, 'pousada hotel');
+    }
+
+    Assert.isTrue(response.sucesso, response.erro);
+    Assert.areNotEqual('', response.pedido, 'One match: ready to confirm');
+    Assert.isTrue(response.resumo.contains('«Rever orcamento»'), response.resumo);
+    Assert.isTrue(meeting.sucesso, meeting.erro);
+    Assert.areNotEqual('', meeting.pedido);
+    Assert.isTrue(meeting.resumo.contains('«Reuniao de obra»'), meeting.resumo);
+    Assert.areEqual(
+      '',
+      otherAccount.pedido,
+      'Nothing holds both account names: nothing to delete'
+    );
+  }
+
+  @IsTest
   static void shouldDescribeAMeetingWithItsDayHourAndClient_WhenTheDayAndHourAreGiven() {
     LOBA_AC_ApagarAtividade.Response response;
     System.runAs(LOBA_AC_ApagarDados.rep()) {

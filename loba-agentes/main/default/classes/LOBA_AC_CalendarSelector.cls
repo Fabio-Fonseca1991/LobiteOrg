@@ -162,37 +162,22 @@ public inherited sharing class LOBA_AC_CalendarSelector {
     Date firstDay,
     Date lastDay
   ) {
-    return [
-      SELECT
-        Id,
-        Subject,
-        OwnerId,
-        ActivityDate,
-        IsClosed,
-        TaskSubtype,
-        IsReminderSet,
-        ReminderDateTime,
-        IsRecurrence,
-        RecurrenceActivityId,
-        WhatId,
-        What.Name,
-        WhoId,
-        Who.Name,
-        LOBA_Plano_Semana__c,
-        SystemModstamp
-      FROM Task
-      WHERE
-        OwnerId = :ownerId
-        AND IsClosed = FALSE
-        AND (ActivityDate = NULL
-        OR (ActivityDate >= :firstDay
-        AND ActivityDate <= :lastDay))
-        AND TaskSubtype NOT IN ('Email', 'ListEmail')
-        AND Id NOT IN (SELECT ActivityId FROM EmailMessage)
-      WITH USER_MODE
-      ORDER BY ActivityDate NULLS LAST, CreatedDate
-      LIMIT :MAX_ROWS
-    ];
+    return (List<Task>) Database.queryWithBinds(
+      'SELECT ' +
+        deletableTaskFields() +
+        ' FROM Task WHERE OwnerId = :ownerId AND IsClosed = FALSE' +
+        ' AND (ActivityDate = NULL OR (ActivityDate >= :firstDay AND ActivityDate <= :lastDay))' +
+        ' AND TaskSubtype NOT IN (\'Email\', \'ListEmail\')' +
+        ' AND Id NOT IN (SELECT ActivityId FROM EmailMessage)' +
+        ' ORDER BY ActivityDate NULLS LAST, CreatedDate LIMIT :MAX_ROWS',
+      new Map<String, Object>{
+        'ownerId' => ownerId,
+        'firstDay' => firstDay,
+        'lastDay' => lastDay,
+        'MAX_ROWS' => MAX_ROWS
+      },
+      AccessLevel.USER_MODE
+    );
   }
 
   /**
@@ -243,29 +228,13 @@ public inherited sharing class LOBA_AC_CalendarSelector {
     Schema.SObjectType type = recordId.getSobjectType();
     List<SObject> rows;
     if (type == Schema.Task.SObjectType) {
-      rows = [
-        SELECT
-          Id,
-          Subject,
-          OwnerId,
-          ActivityDate,
-          IsClosed,
-          TaskSubtype,
-          IsReminderSet,
-          ReminderDateTime,
-          IsRecurrence,
-          RecurrenceActivityId,
-          WhatId,
-          What.Name,
-          WhoId,
-          Who.Name,
-          LOBA_Plano_Semana__c,
-          SystemModstamp
-        FROM Task
-        WHERE Id = :recordId
-        WITH USER_MODE
-        LIMIT 1
-      ];
+      rows = Database.queryWithBinds(
+        'SELECT ' +
+          deletableTaskFields() +
+          ' FROM Task WHERE Id = :recordId LIMIT 1',
+        new Map<String, Object>{ 'recordId' => recordId },
+        AccessLevel.USER_MODE
+      );
     } else if (type == Schema.Event.SObjectType) {
       rows = Database.queryWithBinds(
         'SELECT ' +
@@ -306,10 +275,26 @@ public inherited sharing class LOBA_AC_CalendarSelector {
   private static String deletableEventFields() {
     String fields =
       'Id, Subject, OwnerId, StartDateTime, EndDateTime, IsAllDayEvent, IsChild, IsGroupEvent, ' +
-      'IsRecurrence, RecurrenceActivityId, WhatId, What.Name, WhoId, Who.Name, LOBA_Plano_Semana__c, SystemModstamp';
+      'IsRecurrence, RecurrenceActivityId, WhatId, What.Name, WhoId, Who.Name, LOBA_Plano_Semana__c, SystemModstamp' +
+      accountName();
     return Schema.SObjectType.Event.fields.getMap().containsKey('IsRecurrence2')
       ? fields + ', IsRecurrence2'
       : fields;
+  }
+
+  /** The Task fields the delete and the search need. */
+  private static String deletableTaskFields() {
+    return 'Id, Subject, OwnerId, ActivityDate, IsClosed, TaskSubtype, IsReminderSet, ReminderDateTime, ' +
+      'IsRecurrence, RecurrenceActivityId, WhatId, What.Name, WhoId, Who.Name, LOBA_Plano_Semana__c, SystemModstamp' +
+      accountName();
+  }
+
+  /**
+   * The account the platform fills from the deal or the contact, so the rep's words can also be compared with its name.
+   * Asked for only when the user can read accounts: a user-mode query fails whole on one field the user cannot read.
+   */
+  private static String accountName() {
+    return Schema.SObjectType.Account.isAccessible() ? ', Account.Name' : '';
   }
 
   /**

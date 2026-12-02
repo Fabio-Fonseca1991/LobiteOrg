@@ -201,6 +201,34 @@ private class LOBA_AC_ApagarRegrasTest {
   }
 
   @IsTest
+  static void shouldMatchTheNameOfTheAccount_AndNeverAnotherAccountsName() {
+    Task onDeal = task('"Account":{"attributes":{"type":"Account"},"Name":"Pousada Aurora"}');
+    Date today = Date.newInstance(2026, 12, 1);
+
+    Assert.isTrue(
+      LOBA_AC_ApagarRegras.matches(
+        onDeal,
+        LOBA_AC_ApagarRegras.criteria(null, null, null, 'pousada aurora', today)
+      ),
+      'The account name is searched'
+    );
+    Assert.isFalse(
+      LOBA_AC_ApagarRegras.matches(
+        onDeal,
+        LOBA_AC_ApagarRegras.criteria(null, null, null, 'hotel aurora', today)
+      ),
+      'Another account name is not found'
+    );
+    Assert.isFalse(
+      LOBA_AC_ApagarRegras.matches(
+        task(null),
+        LOBA_AC_ApagarRegras.criteria(null, null, null, 'pousada aurora', today)
+      ),
+      'A record read without the account, or with none, still matches by its other names only'
+    );
+  }
+
+  @IsTest
   static void shouldKeepOnlyWordsOfThreeLettersOrMore_WithoutAccentsOrPunctuation() {
     LOBA_AC_ApagarRegras.Criteria wanted = LOBA_AC_ApagarRegras.criteria(
       null,

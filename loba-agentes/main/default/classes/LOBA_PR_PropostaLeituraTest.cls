@@ -369,19 +369,30 @@ private class LOBA_PR_PropostaLeituraTest {
 
   @IsTest
   static void shouldFindNothing_ForADealOrAccountPageWithoutProposals() {
+    LOBA_PR_PropostaLeitura.Encontrada ofDeal = LOBA_PR_PropostaLeitura.find(
+      String.valueOf(LOBA_PR_TestData.DEAL_ONE),
+      null
+    );
+    LOBA_PR_PropostaLeitura.Encontrada ofAccount = LOBA_PR_PropostaLeitura.find(
+      '',
+      '001000000000001AAA'
+    );
+
     Assert.areEqual(
       LOBA_PR_PropostaLeitura.ERROR_NONE,
-      LOBA_PR_PropostaLeitura.find(
-          String.valueOf(LOBA_PR_TestData.DEAL_ONE),
-          null
-        )
-        .erro,
+      ofDeal.erro,
       'A deal Id'
     );
     Assert.areEqual(
+      LOBA_PR_TestData.DEAL_ONE,
+      ofDeal.negocioId,
+      'The deal is known, so the reader can name it'
+    );
+    Assert.areEqual(
       LOBA_PR_PropostaLeitura.ERROR_NONE,
-      LOBA_PR_PropostaLeitura.find('', '001000000000001AAA').erro,
+      ofAccount.erro,
       'An account page'
     );
+    Assert.isNull(ofAccount.negocioId, 'An account is not one deal');
   }
 }

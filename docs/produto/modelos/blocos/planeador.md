@@ -277,6 +277,20 @@ Goes in the `before_reasoning` of the planner's area, after `set @variables.turn
 
 Go in the same `before_reasoning`, after the yes-key lines, in this order. They are the only places that write.
 
+**5.0. A numbered delete right after the schedule goes to the delete's area.** Only when the planner has its own area (`plano`) and the delete lives in another (`semana`). «Apaga o 2» right after «Plano agendado» names an item of the list block 5a just filled, but the router sends it to the planner, which cannot delete: the classifier reads a number after a plan as an item to take out of it (first client draft, 2026-12-02: `agent_router > plano`, and the model answered that it could not). A route for it in the router did not help. The script hands it over instead: the number lines of `apagar.md` block 4b set `apagar_numero_turno` here as they do there, and this step, **before** the schedule step, sends the turn to the delete's area.
+
+```
+        # bloco: planeador
+        # «Apaga o 2» in the turn right after the schedule: the list is the one the schedule filled, the delete lives
+        # in semana. The counter goes one back so that semana's own increment lands on this same turn and its block 6b
+        # (itens_turno + 1 == turno) prepares the delete from that list.
+        if @variables.apagar_numero_turno == @variables.turno and @variables.agendado_turno + 1 == @variables.turno and @variables.semana_itens != "":
+            set @variables.turno = @variables.turno - 1
+            transition to @subagent.semana
+```
+
+The counter is turned back here because the target is an ordinary area that raises it again (the hand-back to the **router** never turns it back, `apagar.md` 6b). In the trace the turn shows as `agent_router > plano > semana` with the action `apagar` and `confirmar` false; the bare «sim» that follows deletes. If the planner shares the delete's area, drop this step: block 6b of `apagar.md` already prepares it.
+
 **5a. Schedule.** The script itself runs `LOBA_AC_AgendarSemana`, after a yes in the turn right after the plan. The model has no tool that schedules. The plan is cleared afterwards **whatever the result**: a schedule is never retried by a second yes (the package skips what an earlier run created, but the rep asks again on purpose), and a plan that was scheduled is never held. The records just created go into the numbered-list variable with the numbers of the plan the rep read, so «apaga a 3» works at once (`apagar.md` block 6b prepares it when `itens_turno + 1 == turno`).
 
 ```
@@ -433,7 +447,7 @@ Two parts, as `apagar.md` 9a and 9b.
                 available when @variables.registo_turno != @variables.turno and @variables.reagendar_turno != @variables.turno and @variables.apagar_turno != @variables.turno and @variables.plano_turno != @variables.turno and @variables.anular_turno != @variables.turno
 ```
 
-The delete's route to the area that deletes (`to_semana` in `apagar.md`) carries the same two conditions as every other route: no exception is needed. Block 5a sets `plano_turno = -1` in the scheduling turn, so «apaga o 2» after a schedule is already outside the guard and is routed to `to_semana`, where `apagar.md` 6b prepares it from the list that block 5a just filled. In the scheduling turn itself no list may be consulted.
+The delete's route to the area that deletes (`to_semana` in `apagar.md`) carries the same two conditions as every other route: no exception is needed, and its description must not say what it leaves out (a negative list in a route description is a known cause of the router's refusal: migration guide, section 12). Block 5a sets `plano_turno = -1` in the scheduling turn, so «apaga o 2» after a schedule is already outside the guard and `to_semana` is offered; the classifier still picks `to_plano` for it, which is why block 5.0 hands the turn to the delete's area by script. In the scheduling turn itself no list may be consulted.
 
 Put this comment above the router:
 
@@ -734,6 +748,9 @@ In the trace, the schedule shows as the action `agendar_semana` in the turn of t
 12. **A hidden output is never in the instructions.** `plano`, `itens` and `pedido` stay out of every sentence the model reads; the lint checks the definitions, not the prose.
 13. **Salesforce's input filter** now and then replaces a harmless message by «[REDACTED] ... inappropriate content» and the agent answers that it cannot help: start a new conversation; it is not a script fault.
 14. **A refused or empty result is never «saved».** The planner off, a past week, an empty plan and a failed insert all come back as an error or a message that says nothing was created; show it as it comes (block 6). The test case `plano-sem-escrever-sem-ferramenta` and the error branches check it.
+15. **«Apaga o 2» right after the schedule lands in the planner's area**, which has no delete (first client draft, 2026-12-02). The router offers the delete's route, but the classifier takes a number after a plan for an item of the plan. Block 5.0 hands the turn over by script; the case `w-plano-agenda-e-apaga-o-2` checks it.
+16. **The route to the delete's area was left open after a plan** in the first client script (`to_semana` had only its own guard and a sentence about what it did not cover). A «sim» to the plan could then go to the week area and schedule nothing. Every route but `to_plano` carries the two conditions (block 8b); count them after copying.
+17. **A subject template that ends in an empty field** (`Visita de fecho · {Account.Name}` for a deal with no account) leaves «Visita de fecho ·» in the calendar. Give the field a second choice: `{Account.Name|Name}`.
 
 ## 14. What a client script cannot do with these blocks
 

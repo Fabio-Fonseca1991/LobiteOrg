@@ -744,6 +744,7 @@ The read-only action `LOBA_AC_ConsultarAgenda` answers «que tarefas tenho amanh
             # bloco: apagar
             consultar_agenda: @actions.agenda
                 description: "Lista as tarefas por fazer e as reuniões por acontecer do comercial, de um dia, de uma semana, de um cliente ou todas, numeradas. Só lê."
+                available when @variables.itens_turno != @variables.turno
                 with tipo = ...
                 with dia = ...
                 with palavras = ...
@@ -752,6 +753,15 @@ The read-only action `LOBA_AC_ConsultarAgenda` answers «que tarefas tenho amanh
 ```
 
 The list replaces the numbers whenever the call succeeded, also with an empty list: an empty answer clears the old numbers, so «apaga a 2» cannot reach an item of an older list.
+
+**13c. One numbered list per turn.** The `available when` line above takes the tool away once a list was stored in this turn. Put the same line on **every other tool that stores a numbered list** in the area (the week status's, for example), in its one `available when` line (join with `and` if it has one):
+
+```
+            estado_semana: @actions.estado_semana
+                available when @variables.itens_turno != @variables.turno
+```
+
+Without it the model may call two list tools in one turn: on the first client draft (2026-12-02) «que tarefas tenho na próxima semana?» called the agenda and then the week status, the reply showed the first list while the variable held the second, and «apaga a 1» prepared a task the rep had not seen as number 1. The summary named it and only a bare «sim» deletes, so nothing was lost, but the number was wrong. The prepare tool (block 3) keeps its own line: a list of candidates it returns in the same turn is the one the model then shows.
 
 **13c.** The rules. In the area that holds single tasks and meetings, one bullet in its instructions:
 

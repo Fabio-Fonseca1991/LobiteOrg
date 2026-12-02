@@ -436,10 +436,9 @@ private class LOBA_AC_PlanoFontesTest {
         found.lembretes.size(),
         'Two on the same record are both kept: ' + found.avisos
       );
-      Assert.areEqual(
-        new Set<Id>{ first.Id, second.Id, saturday.Id },
-        found.registosFonte,
-        'The source events, the rep’s own, in the window'
+      Assert.isTrue(
+        found.registosFonte.isEmpty(),
+        'A reminder row’s events are already in the calendar: not source records'
       );
       LOBA_AC_PlanoSemana.Item item = found.lembretes[0];
       Assert.areEqual(LOBA_AC_PlanoSemana.TYPE_REMINDER, item.tipo);
@@ -511,6 +510,83 @@ private class LOBA_AC_PlanoFontesTest {
   }
 
   @IsTest
+  static void shouldKeepOnlyTheRecordsOfActionRows_AsSourceRecords() {
+    User rep = LOBA_AC_PlanoTestApoio.rep();
+    Event remindedOnly = LOBA_AC_PlanoTestApoio.evento(
+      'Lembrar',
+      Datetime.newInstanceGmt(2026, 12, 3, 9, 0, 0),
+      null,
+      null,
+      rep.Id
+    );
+    Event actedOn = LOBA_AC_PlanoTestApoio.evento(
+      'Agir',
+      Datetime.newInstanceGmt(2026, 12, 3, 11, 0, 0),
+      null,
+      null,
+      rep.Id
+    );
+    Event both = LOBA_AC_PlanoTestApoio.evento(
+      'Ambos',
+      Datetime.newInstanceGmt(2026, 12, 3, 13, 0, 0),
+      null,
+      null,
+      rep.Id
+    );
+    Task openTask = LOBA_AC_PlanoTestApoio.tarefa(
+      'Fazer',
+      null,
+      null,
+      rep.Id,
+      'Not Started'
+    );
+
+    System.runAs(rep) {
+      LOBA_AC_FontePlano reminders = source(
+        'Lembretes',
+        1,
+        'Event',
+        'Subject em Lembrar|Ambos',
+        LOBA_AC_FontePlano.LEMBRETE
+      );
+      reminders.campoData = 'StartDateTime';
+      LOBA_AC_FontePlano acts = source(
+        'Agir',
+        2,
+        'Event',
+        'Subject em Agir|Ambos',
+        LOBA_AC_FontePlano.VISITA
+      );
+      LOBA_AC_FontePlano calls = source(
+        'Tarefas',
+        3,
+        'Task',
+        'Subject = Fazer',
+        LOBA_AC_FontePlano.CHAMADA
+      );
+      LOBA_AC_FontePlano.recordsOverride = new List<LOBA_AC_FontePlano>{
+        reminders,
+        acts,
+        calls
+      };
+      LOBA_AC_PlanoFontes.Resultado found = LOBA_AC_PlanoFontes.carregar(
+        LOBA_AC_PlanoTestApoio.janela()
+      );
+
+      Assert.isTrue(found.avisos.isEmpty(), found.avisos.toString());
+      Assert.areEqual(
+        new Set<Id>{ actedOn.Id, both.Id, openTask.Id },
+        found.registosFonte,
+        'Only what an action row reads; the one read by both kinds stays'
+      );
+      Assert.isFalse(
+        found.registosFonte.contains(remindedOnly.Id),
+        'Read only by a reminder row'
+      );
+    }
+  }
+
+  @IsTest
   static void shouldTakeTheLocalDayOfAReminder_NotTheUtcOne() {
     User rep = LOBA_AC_PlanoTestApoio.rep();
     Event late = LOBA_AC_PlanoTestApoio.evento(
@@ -543,7 +619,7 @@ private class LOBA_AC_PlanoFontesTest {
         'Friday in Tokyo'
       );
       Assert.areEqual('07:00', found.lembretes[0].hora);
-      Assert.isTrue(found.registosFonte.contains(late.Id));
+      Assert.isFalse(found.registosFonte.contains(late.Id));
     }
   }
 
