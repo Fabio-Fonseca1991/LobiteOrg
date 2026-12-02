@@ -1,7 +1,7 @@
 /**
- * The Agente Comercial's week plan (Passo 6): visits and tasks, numbered in the order the rep reads them.
- * Built by LOBA_PlaneadorSemana, shown by LOBA_PlanoSemanaTexto, carried between agent actions as JSON
- * (the agent's plano_semana variable) and turned into events and tasks by "LOBA Agendar semana" after the rep's OK.
+ * The week plan: visits, calls, messages and tasks numbered in the order the rep reads them, plus the reminders already
+ * in his calendar. Built by LOBA_AC_PlaneadorSemana, shown by LOBA_AC_PlanoSemanaTexto, carried between agent actions
+ * as JSON (the agent's plan variable) and turned into events and tasks by "LOBA AC Agendar semana" after the rep's OK.
  *
  * @example
  * LOBA_AC_PlanoSemana plan = LOBA_AC_PlanoSemana.fromJson(json);
@@ -9,26 +9,34 @@
  * String adjusted = plan.toJson();
  */
 public with sharing class LOBA_AC_PlanoSemana {
+  /** What an item finally is in the plan: an event. */
   public static final String TYPE_VISIT = 'Visita';
+  /** A task of subtype Call. */
   public static final String TYPE_CALL = 'Ligar';
-  public static final String TYPE_WHATSAPP = 'WhatsApp';
-  public static final String TYPE_CONFIRM_CLOSE = 'Confirmar fecho';
+  /** A task that is a message. */
+  public static final String TYPE_MESSAGE = 'Mensagem';
+  /** A plain task. */
+  public static final String TYPE_TASK = 'Tarefa';
+  /** Shown under "already marked", never numbered or created. */
+  public static final String TYPE_REMINDER = 'Lembrete';
 
   /** ISO week of the plan, e.g. "2026-W43" (tags the records the plan creates). */
   public String semana;
   /** First day planned (Monday, or today when the week has started). */
   public Date inicio;
-  /** Friday of the week. */
+  /** Last configured working day of the week. */
   public Date fim;
-  /** Day the plan was built: its facts (risk, days without activity, signals) are as of that day. */
+  /** Day the plan was built: its facts are as of that day. */
   public Date geradoEm;
-  /** Visits and tasks, in reading order (numero 1, 2, 3…). */
+  /** Visits, calls, messages and tasks, in reading order (numero 1, 2, 3…); never a reminder. */
   public List<Item> itens;
-  /** Holidays between inicio and fim, when nothing is planned. */
+  /** Reminders of the week (already in the calendar): not numbered, never created. */
+  public List<Item> lembretes;
+  /** Holidays on working days between inicio and fim, when nothing is planned. */
   public List<Feriado> feriados;
-  /** Deals left out because they already have an open task or a meeting that week. */
+  /** Names left out because they already have an open task or a meeting that week. */
   public List<String> jaMarcadas;
-  /** Tasks that did not fit (more than the daily maximum on every day). */
+  /** Names of what did not fit (more than the daily maximum on every day). */
   public List<String> naoCabem;
 
   /**
@@ -36,57 +44,81 @@ public with sharing class LOBA_AC_PlanoSemana {
    */
   public LOBA_AC_PlanoSemana() {
     this.itens = new List<Item>();
+    this.lembretes = new List<Item>();
     this.feriados = new List<Feriado>();
     this.jaMarcadas = new List<String>();
     this.naoCabem = new List<String>();
   }
 
   /**
-   * One visit (an event) or one task.
+   * One visit (an event), call, message, task or reminder. The fields are public and in the order of the plan's JSON.
    */
   public class Item {
-    /** Position in the plan, from 1. */
+    /** Position in the plan, from 1; null on reminders and before numbering. */
     public Integer numero;
-    /** TYPE_VISIT, TYPE_CALL, TYPE_WHATSAPP or TYPE_CONFIRM_CLOSE. */
+    /** What it finally is: one of the TYPE_ constants. */
     public String tipo;
+    /** The action resolved before placement: Visita, Chamada, Mensagem, Tarefa or Lembrete, never Auto. A visit that did not fit keeps Visita while its tipo is Ligar. */
+    public String acao;
+    /** Id of the source row (LOBA_Fonte_Plano__mdt DeveloperName). */
+    public String fonte;
+    /** Order of the source row: lower comes first. */
+    public Integer ordem;
+    /** For an undated item, the working day it aims at (1 = first); cleared after placement. */
+    public Integer diaAlvo;
     /** Day of the visit, or due date of the task. */
     public Date dia;
-    /** Visit start, Lisbon time ("10:00"); null for tasks. */
+    /** Start "HH:mm" in the rep's time zone: visits, and reminders that come from a datetime; null otherwise. */
     public String hora;
-    /** Priority group: 1 Alto with escalated alert … 5 Baixo closing; 6 for nearby prospects. */
-    public Integer grupo;
-    /** True for a visit to a nearby prospect (no opportunity). */
-    public Boolean prospecao;
-    /** Opportunity Id; null for prospects. */
-    public Id oportunidadeId;
-    /** Opportunity name. */
-    public String oportunidade;
-    /** Account Id. */
+    /** True when the source dated it. */
+    public Boolean fixo;
+    /** The record the item is linked to (never a Lead or Contact). */
+    public Id whatId;
+    /** The Lead or Contact the item is linked to. */
+    public Id whoId;
+    /** The account of the item. */
     public Id contaId;
-    /** Account name. */
+    /** The account's name. */
     public String conta;
-    /** Account region (label). */
-    public String regiao;
-    /** Decision-maker Id; null when there is none. */
-    public Id contactoId;
-    /** Decision-maker name. */
+    /** Name of the linked record. */
+    public String cliente;
+    /** Name of the person (whoId). */
     public String contacto;
+    /** The place text. */
+    public String local;
+    /** Latitude of the place; null without coordinates. */
+    public Decimal lat;
+    /** Longitude of the place; null without coordinates. */
+    public Decimal lon;
     /** Subject of the event or task. */
     public String assunto;
-    /** Why it is in the plan, short, for the chat (risk, alert, what to do). */
+    /** Why it is in the plan, short, for the chat. */
     public String motivo;
-    /** The full why, for the description of the event or task. */
-    public String detalhe;
-    /** The deal has an alert Por tratar (scheduling it gives the alert its next step). */
-    public Boolean alerta;
-    /** For prospects: straight-line distance in km to that day's visit. */
-    public Decimal distanciaKm;
+    /** The task gets Priority High. */
+    public Boolean alta;
 
     /**
-     * @return True for an event, false for a task
+     * @return True for an event, false for a task or reminder
      */
     public Boolean isVisit() {
       return this.tipo == TYPE_VISIT;
+    }
+
+    /**
+     * @return True for a reminder
+     */
+    public Boolean isReminder() {
+      return this.tipo == TYPE_REMINDER;
+    }
+
+    /**
+     * @return An independent copy (the planner never changes the facts it is given)
+     */
+    public Item copy() {
+      return (Item) System.JSON.deserialize(
+        System.JSON.serialize(this),
+        Item.class
+      );
     }
   }
 
@@ -112,6 +144,7 @@ public with sharing class LOBA_AC_PlanoSemana {
       LOBA_AC_PlanoSemana.class
     );
     plan.itens = plan.itens ?? new List<Item>();
+    plan.lembretes = plan.lembretes ?? new List<Item>();
     plan.feriados = plan.feriados ?? new List<Feriado>();
     plan.jaMarcadas = plan.jaMarcadas ?? new List<String>();
     plan.naoCabem = plan.naoCabem ?? new List<String>();

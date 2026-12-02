@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>LOBA_Acao__c</fullName>
+    <description
+  >O que o item é: Visita, Chamada, Mensagem, Tarefa, Lembrete (só mostrado, nunca criado) ou Auto (pelo canal preferido do contacto).</description>
+    <externalId>false</externalId>
+    <fieldManageability>SubscriberControlled</fieldManageability>
+    <label>Ação</label>
+    <required>false</required>
+    <type>Picklist</type>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value><fullName>Visita</fullName><default>false</default><label>Visita</label></value>
+            <value><fullName>Chamada</fullName><default>false</default><label>Chamada</label></value>
+            <value><fullName>Mensagem</fullName><default>false</default><label>Mensagem</label></value>
+            <value><fullName>Tarefa</fullName><default>false</default><label>Tarefa</label></value>
+            <value><fullName>Lembrete</fullName><default>false</default><label>Lembrete</label></value>
+            <value><fullName>Auto</fullName><default>false</default><label>Auto</label></value>
+        </valueSetDefinition>
+    </valueSet>
+</CustomField>

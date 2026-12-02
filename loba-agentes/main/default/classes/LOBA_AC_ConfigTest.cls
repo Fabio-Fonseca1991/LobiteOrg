@@ -405,4 +405,62 @@ private class LOBA_AC_ConfigTest {
       'Unknown key'
     );
   }
+
+  @IsTest
+  static void shouldKeepThePlannerSwitchedOffAndTheOtherPlannerKeysOn_ByDefault() {
+    Assert.isFalse(
+      LOBA_AC_Config.isOn(LOBA_AC_Config.CAPABILITY_PLANNER),
+      'The planner is off without a record'
+    );
+    Assert.isTrue(
+      LOBA_AC_Config.isOn(LOBA_AC_Config.PLAN_ONE_PLACE_PER_DAY),
+      'One place a day is on'
+    );
+    Assert.isTrue(
+      LOBA_AC_Config.isOn(LOBA_AC_Config.PLAN_SKIP_PLANNED),
+      'Skip planned is on'
+    );
+    Assert.areEqual(
+      '1;2;3;4;5',
+      LOBA_AC_Config.get(LOBA_AC_Config.PLAN_DAYS),
+      'Working days'
+    );
+    Assert.areEqual(
+      new List<String>{ '10:00', '11:30', '14:30', '16:30' },
+      LOBA_AC_Config.getList(LOBA_AC_Config.PLAN_VISIT_SLOTS),
+      'Visit times'
+    );
+    Assert.areEqual(
+      6,
+      LOBA_AC_Config.getPositiveInteger(LOBA_AC_Config.PLAN_TASKS_PER_DAY, 1),
+      'Tasks a day'
+    );
+    Assert.areEqual(
+      '',
+      LOBA_AC_Config.get(LOBA_AC_Config.PLAN_NO_VISIT_PLACES),
+      'No place without visits'
+    );
+  }
+
+  @IsTest
+  static void shouldGiveTheDefaultOfAKey_EvenWhenAnOverrideIsSet() {
+    LOBA_AC_Config.overrides.put(LOBA_AC_Config.PLAN_MAX_KM, '999');
+
+    Assert.areEqual(
+      '50',
+      LOBA_AC_Config.defaultValue(LOBA_AC_Config.PLAN_MAX_KM),
+      'The default, not the override'
+    );
+    Assert.areEqual(
+      '999',
+      LOBA_AC_Config.get(LOBA_AC_Config.PLAN_MAX_KM),
+      'get() still reads the override'
+    );
+    Assert.areEqual(
+      'Draft;Rejected',
+      LOBA_AC_Config.defaultValue(LOBA_AC_Config.QUOTE_EDITABLE_STATUSES),
+      'The derived defaults too'
+    );
+    Assert.isNull(LOBA_AC_Config.defaultValue('Chave_Desconhecida'), 'Unknown');
+  }
 }

@@ -610,6 +610,272 @@
         <value>{0}: falta dizer quando usar o modelo de prompt.</value>
     </labels>
     <labels>
+        <fullName>LOBA_AC_Plano_CfgDias</fullName>
+        <language>pt_PT</language>
+        <protected>false</protected>
+        <shortDescription>Planner key: invalid working days</shortDescription>
+        <value>{0}: «{1}» não é uma lista de dias da semana de 1 (segunda) a 7 (domingo), por ordem e sem repetir, separados por «;»; usam-se {2}.</value>
+    </labels>
+    <labels>
+        <fullName>LOBA_AC_Plano_CfgHoras</fullName>
+        <language>pt_PT</language>
+        <protected>false</protected>
+        <shortDescription>Planner key: invalid visit times</shortDescription>
+        <value>{0}: «{1}» não é uma lista de até 10 horas HH:mm, por ordem e sem repetir, separadas por «;»; usam-se {2}.</value>
+    </labels>
+    <labels>
+        <fullName>LOBA_AC_Plano_CfgKm</fullName>
+        <language>pt_PT</language>
+        <protected>false</protected>
+        <shortDescription>Planner key: invalid distance</shortDescription>
+        <value>{0}: «{1}» não é um número maior que zero; usam-se {2} km.</value>
+    </labels>
+    <labels>
+        <fullName>LOBA_AC_Plano_CfgMaximo</fullName>
+        <language>pt_PT</language>
+        <protected>false</protected>
+        <shortDescription>Planner key: daily visit maximum below the normal number</shortDescription>
+        <value>{0}: «{1}» é menor que o número normal de visitas por dia; usa-se {2}.</value>
+    </labels>
+    <labels>
+        <fullName>LOBA_AC_Plano_CfgNumero</fullName>
+        <language>pt_PT</language>
+        <protected>false</protected>
+        <shortDescription>Planner key: whole number out of range</shortDescription>
+        <value>{0}: «{1}» não é um número inteiro entre {2} e {3}; usa-se {4}.</value>
+    </labels>
+    <labels>
+        <fullName>LOBA_AC_Plano_Desligado</fullName>
+        <language>pt_PT</language>
+        <protected>false</protected>
+        <shortDescription>Planner: switched off</shortDescription>
+        <value>O planeamento da semana não está ligado nesta organização.</value>
+    </labels>
+    <labels>
+        <fullName>LOBA_AC_Plano_FonteAcao</fullName>
+        <language>pt_PT</language>
+        <protected>false</protected>
+        <shortDescription>Fonte do plano: acao invalida</shortDescription>
+        <value>A ação «{0}» não é válida: Visita, Chamada, Mensagem, Tarefa, Lembrete ou Auto.</value>
+    </labels>
+    <labels>
+        <fullName>LOBA_AC_Plano_FonteCaminho</fullName>
+        <language>pt_PT</language>
+        <protected>false</protected>
+        <shortDescription>Fonte do plano: campo desconhecido</shortDescription>
+        <value>O campo «{0}» não existe ou não está acessível em {1}.</value>
+    </labels>
+    <labels>
+        <fullName>LOBA_AC_Plano_FonteCaminhoLongo</fullName>
+        <language>pt_PT</language>
+        <protected>false</protected>
+        <shortDescription>Fonte do plano: caminho com saltos a mais</shortDescription>
+        <value>O caminho «{0}» tem mais de dois saltos de relação.</value>
+    </labels>
+    <labels>
+        <fullName>LOBA_AC_Plano_FonteCaminhoPoli</fullName>
+        <language>pt_PT</language>
+        <protected>false</protected>
+        <shortDescription>Fonte do plano: relacao polimorfica</shortDescription>
+        <value>O caminho «{0}» passa por uma relação que aponta para vários objetos: só pode acabar em Name.</value>
+    </labels>
+    <labels>
+        <fullName>LOBA_AC_Plano_FonteCampoData</fullName>
+        <language>pt_PT</language>
+        <protected>false</protected>
+        <shortDescription>Fonte do plano: campo de data invalido</shortDescription>
+        <value>«{0}» não é um campo de data do objeto {1}.</value>
+    </labels>
+    <labels>
+        <fullName>LOBA_AC_Plano_FonteChave</fullName>
+        <language>pt_PT</language>
+        <protected>false</protected>
+        <shortDescription>Fonte do plano: chave ainda nao suportada</shortDescription>
+        <value>Valores entre chavetas ainda não são suportados no filtro («{0}»).</value>
+    </labels>
+    <labels>
+        <fullName>LOBA_AC_Plano_FonteClasse</fullName>
+        <language>pt_PT</language>
+        <protected>false</protected>
+        <shortDescription>Fonte do plano: extensao</shortDescription>
+        <value>A extensão «{0}» não está disponível.</value>
+    </labels>
+    <labels>
+        <fullName>LOBA_AC_Plano_FonteCondicao</fullName>
+        <language>pt_PT</language>
+        <protected>false</protected>
+        <shortDescription>Fonte do plano: condicao ilegivel</shortDescription>
+        <value>Não percebo a condição «{0}»: falta o caminho, o operador ou o valor.</value>
+    </labels>
+    <labels>
+        <fullName>LOBA_AC_Plano_FonteCondicoes</fullName>
+        <language>pt_PT</language>
+        <protected>false</protected>
+        <shortDescription>Fonte do plano: condicoes a mais</shortDescription>
+        <value>O filtro tem mais de {0} condições.</value>
+    </labels>
+    <labels>
+        <fullName>LOBA_AC_Plano_FonteDataEDia</fullName>
+        <language>pt_PT</language>
+        <protected>false</protected>
+        <shortDescription>Fonte do plano: data e dia alvo</shortDescription>
+        <value>Uma fonte não pode ter ao mesmo tempo um campo de data e um dia alvo.</value>
+    </labels>
+    <labels>
+        <fullName>LOBA_AC_Plano_FonteDemais</fullName>
+        <language>pt_PT</language>
+        <protected>false</protected>
+        <shortDescription>Fonte do plano: fontes ativas a mais</shortDescription>
+        <value>Há mais de {0} fontes ativas: esta não é lida.</value>
+    </labels>
+    <labels>
+        <fullName>LOBA_AC_Plano_FonteDesvio</fullName>
+        <language>pt_PT</language>
+        <protected>false</protected>
+        <shortDescription>Fonte do plano: desvio sem data</shortDescription>
+        <value>O desvio de dias só se usa com um campo de data.</value>
+    </labels>
+    <labels>
+        <fullName>LOBA_AC_Plano_FonteFalhou</fullName>
+        <language>pt_PT</language>
+        <protected>false</protected>
+        <shortDescription>Fonte do plano: consulta falhou</shortDescription>
+        <value>A consulta falhou: {0}</value>
+    </labels>
+    <labels>
+        <fullName>LOBA_AC_Plano_FonteLembrete</fullName>
+        <language>pt_PT</language>
+        <protected>false</protected>
+        <shortDescription>Fonte do plano: lembrete sem data</shortDescription>
+        <value>Um lembrete precisa de um campo de data.</value>
+    </labels>
+    <labels>
+        <fullName>LOBA_AC_Plano_FonteLigacao</fullName>
+        <language>pt_PT</language>
+        <protected>false</protected>
+        <shortDescription>Fonte do plano: ligacao invalida</shortDescription>
+        <value>A ligação «{0}» não se encontra no objeto {1}.</value>
+    </labels>
+    <labels>
+        <fullName>LOBA_AC_Plano_FonteLocal</fullName>
+        <language>pt_PT</language>
+        <protected>false</protected>
+        <shortDescription>Fonte do plano: local invalido</shortDescription>
+        <value>O local «{0}» usa um campo que não existe ou não está acessível.</value>
+    </labels>
+    <labels>
+        <fullName>LOBA_AC_Plano_FonteNao</fullName>
+        <language>pt_PT</language>
+        <protected>false</protected>
+        <shortDescription>Valor falso num texto do plano</shortDescription>
+        <value>não</value>
+    </labels>
+    <labels>
+        <fullName>LOBA_AC_Plano_FonteNaoFiltravel</fullName>
+        <language>pt_PT</language>
+        <protected>false</protected>
+        <shortDescription>Fonte do plano: campo sem filtro</shortDescription>
+        <value>O campo «{0}» não se pode usar num filtro.</value>
+    </labels>
+    <labels>
+        <fullName>LOBA_AC_Plano_FonteObjeto</fullName>
+        <language>pt_PT</language>
+        <protected>false</protected>
+        <shortDescription>Fonte do plano: objeto invalido</shortDescription>
+        <value>O objeto «{0}» não existe, não está acessível ou não se pode consultar.</value>
+    </labels>
+    <labels>
+        <fullName>LOBA_AC_Plano_FonteOperador</fullName>
+        <language>pt_PT</language>
+        <protected>false</protected>
+        <shortDescription>Fonte do plano: operador nao serve</shortDescription>
+        <value>O operador «{0}» não serve para o campo «{1}».</value>
+    </labels>
+    <labels>
+        <fullName>LOBA_AC_Plano_FonteOuVazio</fullName>
+        <language>pt_PT</language>
+        <protected>false</protected>
+        <shortDescription>Fonte do plano: ou vazio mal usado</shortDescription>
+        <value>«ou vazio» não se usa com o operador «{0}».</value>
+    </labels>
+    <labels>
+        <fullName>LOBA_AC_Plano_FontePrefixo</fullName>
+        <language>pt_PT</language>
+        <protected>false</protected>
+        <shortDescription>Prefixo de um problema de uma fonte do plano</shortDescription>
+        <value>Fonte_{0}: {1}</value>
+    </labels>
+    <labels>
+        <fullName>LOBA_AC_Plano_FonteSemDono</fullName>
+        <language>pt_PT</language>
+        <protected>false</protected>
+        <shortDescription>Fonte do plano: objeto sem dono</shortDescription>
+        <value>O objeto «{0}» não tem o campo OwnerId acessível: não se sabe de quem são os registos.</value>
+    </labels>
+    <labels>
+        <fullName>LOBA_AC_Plano_FonteSim</fullName>
+        <language>pt_PT</language>
+        <protected>false</protected>
+        <shortDescription>Valor verdadeiro num texto do plano</shortDescription>
+        <value>sim</value>
+    </labels>
+    <labels>
+        <fullName>LOBA_AC_Plano_FonteTexto</fullName>
+        <language>pt_PT</language>
+        <protected>false</protected>
+        <shortDescription>Fonte do plano: modelo com campo invalido</shortDescription>
+        <value>O texto «{0}» usa «{1}», que não existe ou não está acessível.</value>
+    </labels>
+    <labels>
+        <fullName>LOBA_AC_Plano_FonteToken</fullName>
+        <language>pt_PT</language>
+        <protected>false</protected>
+        <shortDescription>Fonte do plano: simbolo de data noutro campo</shortDescription>
+        <value>«{0}» só se usa em campos de data.</value>
+    </labels>
+    <labels>
+        <fullName>LOBA_AC_Plano_FonteValor</fullName>
+        <language>pt_PT</language>
+        <protected>false</protected>
+        <shortDescription>Fonte do plano: valor invalido</shortDescription>
+        <value>O valor «{0}» não serve para o campo «{1}».</value>
+    </labels>
+    <labels>
+        <fullName>LOBA_AC_Plano_FonteValorLista</fullName>
+        <language>pt_PT</language>
+        <protected>false</protected>
+        <shortDescription>Fonte do plano: valor de lista inexistente</shortDescription>
+        <value>«{0}» não é um valor ativo do campo «{1}».</value>
+    </labels>
+    <labels>
+        <fullName>LOBA_AC_Plano_MarcarVisita</fullName>
+        <language>pt_PT</language>
+        <protected>false</protected>
+        <shortDescription>Planner: call to book a visit that did not fit</shortDescription>
+        <value>Marcar visita · {0}</value>
+    </labels>
+    <labels>
+        <fullName>LOBA_AC_Plano_PedidosDemais</fullName>
+        <language>pt_PT</language>
+        <protected>false</protected>
+        <shortDescription>Planner: too many requests in one call</shortDescription>
+        <value>Só consigo tratar poucos pedidos de cada vez: repete este.</value>
+    </labels>
+    <labels>
+        <fullName>LOBA_AC_Plano_Rodape</fullName>
+        <language>pt_PT</language>
+        <protected>false</protected>
+        <shortDescription>Planner: footer of created events and tasks</shortDescription>
+        <value>Plano da {0} · criado pelo assistente a {1}.</value>
+    </labels>
+    <labels>
+        <fullName>LOBA_AC_Plano_SemanaPassou</fullName>
+        <language>pt_PT</language>
+        <protected>false</protected>
+        <shortDescription>Planner: the requested week is over</shortDescription>
+        <value>A semana de {0} já passou: escolhe esta semana ou uma seguinte.</value>
+    </labels>
+    <labels>
         <fullName>LOBA_AC_Verificar_FusoInvalido</fullName>
         <language>pt_PT</language>
         <protected>false</protected>

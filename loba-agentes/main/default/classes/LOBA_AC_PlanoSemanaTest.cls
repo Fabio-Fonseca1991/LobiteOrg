@@ -1,5 +1,5 @@
 /**
- * Tests for the week plan object (LOBA_AC_PlanoSemana: JSON, numbering, ISO week). The plan text is not in Phase 1.
+ * Tests for the week plan object (LOBA_AC_PlanoSemana: JSON, numbering, ISO week, items).
  * No records: a small plan for Monday 19 to Friday 23 October 2026 built by hand.
  */
 @IsTest
@@ -20,7 +20,40 @@ private class LOBA_AC_PlanoSemanaTest {
     Assert.areEqual('2026-W43', parsed.semana, 'Week');
     Assert.areEqual(3, parsed.itens.size(), 'Items');
     Assert.areEqual('11:30', parsed.itens[1].hora, 'Visit time');
-    Assert.isTrue(parsed.itens[1].prospecao, 'Prospect flag');
+    Assert.isTrue(parsed.itens[1].fixo, 'Fixed flag');
+    Assert.areEqual(1, parsed.lembretes.size(), 'Reminders');
+    Assert.isTrue(parsed.lembretes[0].isReminder(), 'A reminder');
+    Assert.isNull(parsed.lembretes[0].numero, 'Never numbered');
+  }
+
+  @IsTest
+  static void shouldCopyAnItemWithoutSharingIt() {
+    LOBA_AC_PlanoSemana.Item original = samplePlan().itens[0];
+    original.lat = 41.15;
+    original.lon = -8.61;
+
+    LOBA_AC_PlanoSemana.Item copy = original.copy();
+    copy.assunto = 'Outro';
+
+    Assert.areEqual('Visita · Cliente A', original.assunto, 'Original kept');
+    Assert.areEqual(original.dia, copy.dia, 'Day copied');
+    Assert.areEqual(41.15, copy.lat, 'Latitude copied');
+    Assert.isTrue(copy.isVisit(), 'Same type');
+  }
+
+  @IsTest
+  static void shouldCountVisitsByTypeAndTasksAsTheRest() {
+    LOBA_AC_PlanoSemana plan = samplePlan();
+    plan.itens.add(
+      item(LOBA_AC_PlanoSemana.TYPE_MESSAGE, MONDAY, null, 'M', null)
+    );
+    plan.itens.add(
+      item(LOBA_AC_PlanoSemana.TYPE_TASK, MONDAY, null, 'T', null)
+    );
+    plan.renumber();
+
+    Assert.areEqual(2, plan.visits(), 'Visits');
+    Assert.areEqual(3, plan.tasks(), 'A call, a message and a task');
   }
 
   @IsTest
@@ -42,11 +75,7 @@ private class LOBA_AC_PlanoSemanaTest {
     plan.remove(new Set<Integer>{ 2 });
 
     Assert.areEqual(2, plan.itens.size(), 'One removed');
-    Assert.areEqual(
-      'Visita · Grande Real',
-      plan.itens[0].assunto,
-      'First kept'
-    );
+    Assert.areEqual('Visita · Cliente A', plan.itens[0].assunto, 'First kept');
     Assert.areEqual(2, plan.itens[1].numero, 'The task is now number 2');
     Assert.areEqual(1, plan.visits(), 'Visits');
     Assert.areEqual(1, plan.tasks(), 'Tasks');
@@ -114,7 +143,7 @@ private class LOBA_AC_PlanoSemanaTest {
     Assert.isNull(LOBA_AC_PlanoSemana.mondayOfIsoWeek('43'), 'Not a week');
   }
 
-  /** Monday: a deal visit and a prospect visit in the Algarve; Tuesday: a call. */
+  /** Monday: two visits; Tuesday: a call; Wednesday: a reminder. */
   private static LOBA_AC_PlanoSemana samplePlan() {
     LOBA_AC_PlanoSemana plan = new LOBA_AC_PlanoSemana();
     plan.semana = LOBA_AC_PlanoSemana.isoWeek(MONDAY);
@@ -125,7 +154,7 @@ private class LOBA_AC_PlanoSemanaTest {
         LOBA_AC_PlanoSemana.TYPE_VISIT,
         MONDAY,
         '10:00',
-        'Visita · Grande Real',
+        'Visita · Cliente A',
         'Alto 60, alerta escalado'
       )
     );
@@ -133,17 +162,26 @@ private class LOBA_AC_PlanoSemanaTest {
       LOBA_AC_PlanoSemana.TYPE_VISIT,
       MONDAY,
       '11:30',
-      'Prospeção · Holiday Inn',
+      'Visita · Cliente B',
       'Hotel 4 estrelas, Potencial A'
     );
-    prospect.prospecao = true;
+    prospect.fixo = true;
     plan.itens.add(prospect);
+    plan.lembretes.add(
+      item(
+        LOBA_AC_PlanoSemana.TYPE_REMINDER,
+        MONDAY.addDays(2),
+        '15:00',
+        'Evento · Cliente C',
+        null
+      )
+    );
     plan.itens.add(
       item(
         LOBA_AC_PlanoSemana.TYPE_CALL,
         MONDAY.addDays(1),
         null,
-        'Ligar a Rui Matos · Grande Real',
+        'Ligar a Maria · Cliente A',
         null
       )
     );
@@ -164,8 +202,8 @@ private class LOBA_AC_PlanoSemanaTest {
     item.hora = hour;
     item.assunto = subject;
     item.motivo = reason;
-    item.regiao = 'Algarve';
-    item.prospecao = false;
+    item.acao = type == LOBA_AC_PlanoSemana.TYPE_CALL ? 'Chamada' : type;
+    item.fixo = false;
     return item;
   }
 }

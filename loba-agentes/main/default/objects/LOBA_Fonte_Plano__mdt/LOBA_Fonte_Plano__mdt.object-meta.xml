@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<CustomObject xmlns="http://soap.sforce.com/2006/04/metadata">
+    <description
+  >As fontes do plano da semana desta org: um registo por fonte (o Nome é o código da fonte). Cada fonte diz que registos do comercial entram no plano, em que dia, como visita, chamada, mensagem, tarefa ou lembrete, e com que texto. Sem registos o plano fica vazio.</description>
+    <label>LOBA Fonte do plano</label>
+    <pluralLabel>LOBA Fontes do plano</pluralLabel>
+    <visibility>Public</visibility>
+</CustomObject>

@@ -125,6 +125,41 @@ public with sharing class LOBA_AC_Config {
   /** What the delete window is when its key is blank or not a positive whole number. */
   public static final Integer DELETE_WINDOW_DEFAULT = 31;
 
+  // ─── The week planner (read through LOBA_AC_PlanoConfig, which validates every value and falls back) ───
+
+  /** Switch, OFF by default (blank = off): «sim» switches the week planner on; off, its three actions read nothing. Read it with isOn. */
+  public static final String CAPABILITY_PLANNER = 'Capacidade_Planeador';
+  /** ISO weekdays worked (1 Monday to 7 Sunday, ";" between, ascending). Blank: 1;2;3;4;5. Not taken from Business Hours. */
+  public static final String PLAN_DAYS = 'Plano_Dias';
+  /** From this ISO weekday on, an empty request plans next week (1 to 8; 8 = never). Blank: 5. */
+  public static final String PLAN_NEXT_WEEK_DAY = 'Plano_Dia_Proxima_Semana';
+  /** Visit start times, HH:mm in the time zone (";" between, ascending, at most 10). Blank: 10:00;11:30;14:30;16:30. */
+  public static final String PLAN_VISIT_SLOTS = 'Plano_Horas_Visita';
+  /** Minutes per visit (1 to 480). Blank: 60. */
+  public static final String PLAN_VISIT_MINUTES = 'Plano_Duracao_Visita';
+  /** Visits a day, normal (1 to 10). Blank: 3. */
+  public static final String PLAN_VISITS_PER_DAY = 'Plano_Visitas_Dia';
+  /** Visits a day, maximum (never below the normal number). Blank: 4, or the normal number when that is higher. */
+  public static final String PLAN_VISITS_PER_DAY_MAX = 'Plano_Visitas_Dia_Max';
+  /** Tasks a day (1 to 50). Blank: 6. */
+  public static final String PLAN_TASKS_PER_DAY = 'Plano_Tarefas_Dia';
+  /** Switch, ON by default: a day holds the visits of one place only; «não» lets a day take several. Read it with isOn. */
+  public static final String PLAN_ONE_PLACE_PER_DAY = 'Plano_Um_Local_Por_Dia';
+  /** Default place path of a source without its own «Local»; «a|b» takes the first non-blank. Blank: Account.BillingCity. */
+  public static final String PLAN_PLACE = 'Plano_Local';
+  /** Places (";" between) whose visits become calls. Blank: none. */
+  public static final String PLAN_NO_VISIT_PLACES = 'Plano_Sem_Visita';
+  /** Farthest two visits of a day may be, in km (used only when both have coordinates). Blank: 50. */
+  public static final String PLAN_MAX_KM = 'Plano_Km_Max';
+  /** Contact field that holds the preferred channel (how the action «Auto» decides). Blank: LOBA_Canal_Preferido__c. */
+  public static final String PLAN_CHANNEL_FIELD = 'Plano_Campo_Canal';
+  /** Value of that field that means a visit. Blank: Presencial. */
+  public static final String PLAN_CHANNEL_VISIT = 'Plano_Canal_Visita';
+  /** Value of that field that means a message. Blank: WhatsApp. */
+  public static final String PLAN_CHANNEL_MESSAGE = 'Plano_Canal_Mensagem';
+  /** Switch, ON by default: leave out a record that already has an open task or a meeting in the week. Read it with isOn. */
+  public static final String PLAN_SKIP_PLANNED = 'Plano_Saltar_Ja_Marcados';
+
   private static final Map<String, String> DEFAULTS = new Map<String, String>{
     STAGE_QUALIFY => 'Discovery',
     STAGE_DEMO => 'Demonstration',
@@ -167,7 +202,23 @@ public with sharing class LOBA_AC_Config {
     DELETE_WINDOW_DAYS => '31',
     DELETE_PROTECTED_SUBJECTS => '',
     DELETE_MEETING_WITH_GUESTS => '',
-    TIME_ZONE => ''
+    TIME_ZONE => '',
+    CAPABILITY_PLANNER => '',
+    PLAN_DAYS => '1;2;3;4;5',
+    PLAN_NEXT_WEEK_DAY => '5',
+    PLAN_VISIT_SLOTS => '10:00;11:30;14:30;16:30',
+    PLAN_VISIT_MINUTES => '60',
+    PLAN_VISITS_PER_DAY => '3',
+    PLAN_VISITS_PER_DAY_MAX => '',
+    PLAN_TASKS_PER_DAY => '6',
+    PLAN_ONE_PLACE_PER_DAY => 'sim',
+    PLAN_PLACE => 'Account.BillingCity',
+    PLAN_NO_VISIT_PLACES => '',
+    PLAN_MAX_KM => '50',
+    PLAN_CHANNEL_FIELD => 'LOBA_Canal_Preferido__c',
+    PLAN_CHANNEL_VISIT => 'Presencial',
+    PLAN_CHANNEL_MESSAGE => 'WhatsApp',
+    PLAN_SKIP_PLANNED => 'sim'
   };
 
   /** What a switch says when on, as LOBA_AC_Pesquisa.plain writes it. */
@@ -205,6 +256,16 @@ public with sharing class LOBA_AC_Config {
       }
     }
     return cache.containsKey(key) ? cache.get(key) : defaultOf(key);
+  }
+
+  /**
+   * What a key says when its record is missing or blank (never the org's record nor a test override): for the readers
+   * that validate a value and fall back to it, such as LOBA_AC_PlanoConfig.
+   * @param key One of the constants above
+   * @return The default; null for an unknown key
+   */
+  public static String defaultValue(String key) {
+    return defaultOf(key);
   }
 
   /** The default of a key: fixed, except the two lists that follow the status roles above. */

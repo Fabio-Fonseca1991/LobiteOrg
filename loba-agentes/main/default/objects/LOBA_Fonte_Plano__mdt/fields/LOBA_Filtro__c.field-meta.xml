@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>LOBA_Filtro__c</fullName>
+    <description
+  >Condições separadas por «;» (todas têm de ser verdadeiras): caminho operador valor, por exemplo StageName em Proposta|Negociação; CloseDate &lt;= FIM+14 ou vazio. Operadores: = != &lt; &lt;= &gt; &gt;= em fora de vazio preenchido. Datas: HOJE, INICIO, FIM com +N ou -N. Vazio: todos os registos do comercial.</description>
+    <externalId>false</externalId>
+    <fieldManageability>SubscriberControlled</fieldManageability>
+    <label>Filtro</label>
+    <length>4000</length>
+    <visibleLines>4</visibleLines>
+    <required>false</required>
+    <type>LongTextArea</type>
+</CustomField>
