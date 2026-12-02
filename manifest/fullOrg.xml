@@ -1,8 +1,341 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Package xmlns="http://soap.sforce.com/2006/04/metadata">
     <types>
+        <members>std_Abandonment_Score_LOBA_Agente_Comercial</members>
+        <members>std_Abandonment_Score_LOBA_Quotation_Manager</members>
+        <members>std_Deflection_Score_LOBA_Agente_Comercial</members>
+        <members>std_Deflection_Score_LOBA_Quotation_Manager</members>
+        <members>std_Quality_Score_LOBA_Agente_Comercial</members>
+        <members>std_Quality_Score_LOBA_Quotation_Manager</members>
+        <members>std_Session_Notes_LOBA_Agente_Comercial</members>
+        <members>std_Session_Notes_LOBA_Quotation_Manager</members>
+        <name>AiAgentScorerDefinition</name>
+    </types>
+    <types>
+        <members>CommercialAgenteTest_1</members>
+        <members>LOBA_Agente_Comercial_1</members>
+        <members>LOBA_Agente_Comercial_10</members>
+        <members>LOBA_Agente_Comercial_11</members>
+        <members>LOBA_Agente_Comercial_12</members>
+        <members>LOBA_Agente_Comercial_13</members>
+        <members>LOBA_Agente_Comercial_14</members>
+        <members>LOBA_Agente_Comercial_15</members>
+        <members>LOBA_Agente_Comercial_16</members>
+        <members>LOBA_Agente_Comercial_17</members>
+        <members>LOBA_Agente_Comercial_18</members>
+        <members>LOBA_Agente_Comercial_19</members>
+        <members>LOBA_Agente_Comercial_2</members>
+        <members>LOBA_Agente_Comercial_20</members>
+        <members>LOBA_Agente_Comercial_21</members>
+        <members>LOBA_Agente_Comercial_22</members>
+        <members>LOBA_Agente_Comercial_23</members>
+        <members>LOBA_Agente_Comercial_24</members>
+        <members>LOBA_Agente_Comercial_25</members>
+        <members>LOBA_Agente_Comercial_26</members>
+        <members>LOBA_Agente_Comercial_3</members>
+        <members>LOBA_Agente_Comercial_4</members>
+        <members>LOBA_Agente_Comercial_5</members>
+        <members>LOBA_Agente_Comercial_6</members>
+        <members>LOBA_Agente_Comercial_7</members>
+        <members>LOBA_Agente_Comercial_8</members>
+        <members>LOBA_Agente_Comercial_9</members>
+        <members>LOBA_Quotation_Manager_1</members>
+        <members>LOBA_Quotation_Manager_10</members>
+        <members>LOBA_Quotation_Manager_11</members>
+        <members>LOBA_Quotation_Manager_12</members>
+        <members>LOBA_Quotation_Manager_13</members>
+        <members>LOBA_Quotation_Manager_14</members>
+        <members>LOBA_Quotation_Manager_15</members>
+        <members>LOBA_Quotation_Manager_16</members>
+        <members>LOBA_Quotation_Manager_17</members>
+        <members>LOBA_Quotation_Manager_18</members>
+        <members>LOBA_Quotation_Manager_19</members>
+        <members>LOBA_Quotation_Manager_2</members>
+        <members>LOBA_Quotation_Manager_20</members>
+        <members>LOBA_Quotation_Manager_21</members>
+        <members>LOBA_Quotation_Manager_22</members>
+        <members>LOBA_Quotation_Manager_23</members>
+        <members>LOBA_Quotation_Manager_24</members>
+        <members>LOBA_Quotation_Manager_25</members>
+        <members>LOBA_Quotation_Manager_26</members>
+        <members>LOBA_Quotation_Manager_27</members>
+        <members>LOBA_Quotation_Manager_28</members>
+        <members>LOBA_Quotation_Manager_3</members>
+        <members>LOBA_Quotation_Manager_4</members>
+        <members>LOBA_Quotation_Manager_5</members>
+        <members>LOBA_Quotation_Manager_6</members>
+        <members>LOBA_Quotation_Manager_7</members>
+        <members>LOBA_Quotation_Manager_8</members>
+        <members>LOBA_Quotation_Manager_9</members>
+        <members>LOBA_Teste_Padrao_1</members>
+        <name>AiAuthoringBundle</name>
+    </types>
+    <types>
+        <members>ChangePasswordController</members>
+        <members>ChangePasswordControllerTest</members>
+        <members>CommunitiesLandingController</members>
+        <members>CommunitiesLandingControllerTest</members>
+        <members>CommunitiesLoginController</members>
+        <members>CommunitiesLoginControllerTest</members>
+        <members>CommunitiesSelfRegConfirmController</members>
+        <members>CommunitiesSelfRegConfirmControllerTest</members>
+        <members>CommunitiesSelfRegController</members>
+        <members>CommunitiesSelfRegControllerTest</members>
+        <members>ForgotPasswordController</members>
+        <members>ForgotPasswordControllerTest</members>
+        <members>LOBA_AccountSeasonBatch</members>
+        <members>LOBA_AccountSeasonBatchTest</members>
+        <members>LOBA_AceitacaoPropostas</members>
+        <members>LOBA_AcoesPropostaTest</members>
+        <members>LOBA_AcrescentarProdutos</members>
+        <members>LOBA_AcrescentarProdutosTest</members>
+        <members>LOBA_AgendarSemana</members>
+        <members>LOBA_AgendarSemanaTest</members>
+        <members>LOBA_AgentSelector</members>
+        <members>LOBA_AjustesProdutos</members>
+        <members>LOBA_AjustesProdutosTest</members>
+        <members>LOBA_AlertaEnvios</members>
+        <members>LOBA_AlertaTestTransport</members>
+        <members>LOBA_AlertaTransport</members>
+        <members>LOBA_AlertaTransportTest</members>
+        <members>LOBA_AlertasRecuperacaoTest</members>
+        <members>LOBA_AnularPlano</members>
+        <members>LOBA_AnularPlanoTest</members>
+        <members>LOBA_AvaliarProdutos</members>
+        <members>LOBA_AvaliarProdutosTest</members>
+        <members>LOBA_AvancarAlerta</members>
+        <members>LOBA_AvancarAlertaTest</members>
+        <members>LOBA_CalcularRisco</members>
+        <members>LOBA_CalendarSelector</members>
+        <members>LOBA_Cartoes</members>
+        <members>LOBA_CartoesTest</members>
+        <members>LOBA_ComentarioAprovacao</members>
+        <members>LOBA_Comprador</members>
+        <members>LOBA_CompradorTest</members>
+        <members>LOBA_ContextoOportunidade</members>
+        <members>LOBA_ContextoOportunidadeTest</members>
+        <members>LOBA_CorresponderProdutos</members>
+        <members>LOBA_CorresponderProdutosTest</members>
+        <members>LOBA_CozinhaTotais</members>
+        <members>LOBA_CriarProposta</members>
+        <members>LOBA_CriarPropostaTest</members>
+        <members>LOBA_CriarTarefa</members>
+        <members>LOBA_CriarTarefaCliente</members>
+        <members>LOBA_CriarTarefaClienteTest</members>
+        <members>LOBA_CriarTarefaHoraTest</members>
+        <members>LOBA_CriarTarefaPalavras</members>
+        <members>LOBA_CriarTarefaPalavrasTest</members>
+        <members>LOBA_CriarTarefaTest</members>
+        <members>LOBA_CriarTarefaTrabalho</members>
+        <members>LOBA_DataHora</members>
+        <members>LOBA_DataHoraTest</members>
+        <members>LOBA_DescontosProposta</members>
+        <members>LOBA_DescontosPropostaTest</members>
+        <members>LOBA_EmailSelector</members>
+        <members>LOBA_EmailsPorResponder</members>
+        <members>LOBA_EmailsPorResponderTest</members>
+        <members>LOBA_EmailsPrioridade</members>
+        <members>LOBA_EmailsPrioridadeTest</members>
+        <members>LOBA_Equipa</members>
+        <members>LOBA_EstadoProposta</members>
+        <members>LOBA_EstadoSemana</members>
+        <members>LOBA_EstadoSemanaRegras</members>
+        <members>LOBA_EstadoSemanaRegrasTest</members>
+        <members>LOBA_EstadoSemanaSelector</members>
+        <members>LOBA_EstadoSemanaSelectorTest</members>
+        <members>LOBA_EstadoSemanaTest</members>
+        <members>LOBA_FalhasTecnicas</members>
+        <members>LOBA_FalhasTecnicasTest</members>
+        <members>LOBA_FaseOportunidade</members>
+        <members>LOBA_Feriados</members>
+        <members>LOBA_FeriadosTest</members>
+        <members>LOBA_GerarPdf</members>
+        <members>LOBA_GerarPdfTest</members>
+        <members>LOBA_GravarProdutos</members>
+        <members>LOBA_GuardarNecessidades</members>
+        <members>LOBA_GuardarNecessidadesTest</members>
+        <members>LOBA_HighSeason</members>
+        <members>LOBA_HighSeasonTest</members>
+        <members>LOBA_HistoricoPropostas</members>
+        <members>LOBA_ImportacaoTransacaoTest</members>
+        <members>LOBA_ImportarHistoricoTest</members>
+        <members>LOBA_LerProposta</members>
+        <members>LOBA_LerPropostaTest</members>
+        <members>LOBA_ListarOportunidades</members>
+        <members>LOBA_ListarOportunidadesTest</members>
+        <members>LOBA_ListarPropostas</members>
+        <members>LOBA_ListarPropostasTest</members>
+        <members>LOBA_MarcarAlertaTratado</members>
+        <members>LOBA_MarcarAlertaTratadoTest</members>
+        <members>LOBA_Necessidades</members>
+        <members>LOBA_NecessidadesTest</members>
+        <members>LOBA_OfertaQuimico</members>
+        <members>LOBA_OfertaQuimicoTest</members>
+        <members>LOBA_OfertaValidator</members>
+        <members>LOBA_OfertaValidatorTest</members>
+        <members>LOBA_OpportunityContext</members>
+        <members>LOBA_OpportunityContextFormatter</members>
+        <members>LOBA_OpportunityContextFormatterTest</members>
+        <members>LOBA_OpportunityContextGaps</members>
+        <members>LOBA_OpportunityContextProposalTest</members>
+        <members>LOBA_OpportunityContextSelector</members>
+        <members>LOBA_OpportunityContextService</members>
+        <members>LOBA_OpportunityContextServiceTest</members>
+        <members>LOBA_PedidoRegisto</members>
+        <members>LOBA_PercentagemComercial</members>
+        <members>LOBA_Pesquisa</members>
+        <members>LOBA_PesquisaTest</members>
+        <members>LOBA_PicklistLabels</members>
+        <members>LOBA_PicklistLabelsTest</members>
+        <members>LOBA_PipelinePorFase</members>
+        <members>LOBA_Pitch</members>
+        <members>LOBA_PitchArgumentos</members>
+        <members>LOBA_PitchArgumentosTest</members>
+        <members>LOBA_PitchTest</members>
+        <members>LOBA_PlaneadorSemana</members>
+        <members>LOBA_PlaneadorSemanaTest</members>
+        <members>LOBA_PlanearSemana</members>
+        <members>LOBA_PlanearSemanaTest</members>
+        <members>LOBA_PlanoSemana</members>
+        <members>LOBA_PlanoSemanaEntrada</members>
+        <members>LOBA_PlanoSemanaFactos</members>
+        <members>LOBA_PlanoSemanaMotivos</members>
+        <members>LOBA_PlanoSemanaTest</members>
+        <members>LOBA_PlanoSemanaTexto</members>
+        <members>LOBA_PrepararProposta</members>
+        <members>LOBA_Probabilidade</members>
+        <members>LOBA_ProbabilidadeTest</members>
+        <members>LOBA_ProdutoPesquisa</members>
+        <members>LOBA_ProdutoSelector</members>
+        <members>LOBA_ProdutosRegras</members>
+        <members>LOBA_ProdutosRegrasTest</members>
+        <members>LOBA_ProporProdutos</members>
+        <members>LOBA_ProporProdutosTest</members>
+        <members>LOBA_PropostaContexto</members>
+        <members>LOBA_PropostaContextoTest</members>
+        <members>LOBA_PropostaPdfController</members>
+        <members>LOBA_PropostaPdfControllerTest</members>
+        <members>LOBA_PropostaPesquisa</members>
+        <members>LOBA_PropostaResumo</members>
+        <members>LOBA_PropostaSelector</members>
+        <members>LOBA_PropostasEmMassaTest</members>
+        <members>LOBA_ProspectosPerto</members>
+        <members>LOBA_Quantidades</members>
+        <members>LOBA_QuantidadesTest</members>
+        <members>LOBA_QuoteGuard</members>
+        <members>LOBA_QuoteGuardTest</members>
+        <members>LOBA_QuoteHandler</members>
+        <members>LOBA_QuoteLifecycleTest</members>
+        <members>LOBA_Reagendar</members>
+        <members>LOBA_ReagendarTest</members>
+        <members>LOBA_ReconciliarResumos</members>
+        <members>LOBA_RecuperarAlertas</members>
+        <members>LOBA_RegistarResultado</members>
+        <members>LOBA_RegistarResultadoTest</members>
+        <members>LOBA_RegrasProposta</members>
+        <members>LOBA_RegrasPropostaTest</members>
+        <members>LOBA_ResumirReunioes</members>
+        <members>LOBA_ResumoConta</members>
+        <members>LOBA_ResumoContaFactos</members>
+        <members>LOBA_ResumoContaTest</members>
+        <members>LOBA_ResumoContaTexto</members>
+        <members>LOBA_ResumoPropostas</members>
+        <members>LOBA_ResumoPropostasTest</members>
+        <members>LOBA_ResumoReunioes</members>
+        <members>LOBA_ResumoReunioesTest</members>
+        <members>LOBA_ReunioesBatch</members>
+        <members>LOBA_ReunioesBatchTest</members>
+        <members>LOBA_RiscosProposta</members>
+        <members>LOBA_RiscosPropostaTest</members>
+        <members>LOBA_RiskAlertCheck</members>
+        <members>LOBA_RiskAlertCheckTest</members>
+        <members>LOBA_RiskAlertJob</members>
+        <members>LOBA_RiskAlertService</members>
+        <members>LOBA_RiskAlertServiceTest</members>
+        <members>LOBA_RiskAlertText</members>
+        <members>LOBA_RiskAlertTextTest</members>
+        <members>LOBA_RiskRules</members>
+        <members>LOBA_RiskRulesTest</members>
+        <members>LOBA_RiskScoringBatch</members>
+        <members>LOBA_RiskScoringBatchTest</members>
+        <members>LOBA_RiskScoringService</members>
+        <members>LOBA_RiskScoringServiceTest</members>
+        <members>LOBA_RiskTestData</members>
+        <members>LOBA_SimilarDeals</members>
+        <members>LOBA_SinaisConta</members>
+        <members>LOBA_SinaisContaTest</members>
+        <members>LOBA_SinaisOportunidade</members>
+        <members>LOBA_SinaisOportunidadeTest</members>
+        <members>LOBA_SubmeterAprovacao</members>
+        <members>LOBA_TestDataFactory</members>
+        <members>LOBA_TestDataPropostas</members>
+        <members>LOBA_UmaDeCadaVez</members>
+        <members>LOBA_UtilizadorAtual</members>
+        <members>LOBA_UtilizadorAtualTest</members>
+        <members>LOBA_ValidarProposta</members>
+        <members>LOBITE_WebEnquiryController</members>
+        <members>LOBITE_WebEnquiryControllerTest</members>
+        <members>LightningForgotPasswordController</members>
+        <members>LightningForgotPasswordControllerTest</members>
+        <members>LightningLoginFormController</members>
+        <members>LightningLoginFormControllerTest</members>
+        <members>LightningSelfRegisterController</members>
+        <members>LightningSelfRegisterControllerTest</members>
+        <members>MicrobatchSelfRegController</members>
+        <members>MicrobatchSelfRegControllerTest</members>
+        <members>MyProfilePageController</members>
+        <members>MyProfilePageControllerTest</members>
+        <members>SiteLoginController</members>
+        <members>SiteLoginControllerTest</members>
+        <members>SiteRegisterController</members>
+        <members>SiteRegisterControllerTest</members>
+        <name>ApexClass</name>
+    </types>
+    <types>
+        <members>SiteFooter</members>
+        <members>SiteHeader</members>
+        <members>SiteLogin</members>
+        <members>SitePoweredBy</members>
+        <name>ApexComponent</name>
+    </types>
+    <types>
         <members>apexEmailNotifications</members>
         <name>ApexEmailNotifications</name>
+    </types>
+    <types>
+        <members>AnswersHome</members>
+        <members>BandwidthExceeded</members>
+        <members>ChangePassword</members>
+        <members>CommunitiesLanding</members>
+        <members>CommunitiesLogin</members>
+        <members>CommunitiesSelfReg</members>
+        <members>CommunitiesSelfRegConfirm</members>
+        <members>CommunitiesTemplate</members>
+        <members>Exception</members>
+        <members>FileNotFound</members>
+        <members>ForgotPassword</members>
+        <members>ForgotPasswordConfirm</members>
+        <members>IdeasHome</members>
+        <members>InMaintenance</members>
+        <members>LOBA_PropostaPdf</members>
+        <members>MicrobatchSelfReg</members>
+        <members>MyProfilePage</members>
+        <members>SiteLogin</members>
+        <members>SiteRegister</members>
+        <members>SiteRegisterConfirm</members>
+        <members>SiteTemplate</members>
+        <members>StdExceptionTemplate</members>
+        <members>Unauthorized</members>
+        <members>UnderConstruction</members>
+        <name>ApexPage</name>
+    </types>
+    <types>
+        <members>LOBA_EventTrigger</members>
+        <members>LOBA_OpportunityTrigger</members>
+        <members>LOBA_QuoteLineItemTrigger</members>
+        <members>LOBA_QuoteTrigger</members>
+        <members>LOBA_TaskTrigger</members>
+        <name>ApexTrigger</name>
     </types>
     <types>
         <members>AppSwitcher</members>
@@ -12,6 +345,10 @@
     <types>
         <members>default_appointment_scheduling_policy</members>
         <name>AppointmentSchedulingPolicy</name>
+    </types>
+    <types>
+        <members>Quote.LOBA_Aprovacao_Proposta</members>
+        <name>ApprovalProcess</name>
     </types>
     <types>
         <members>Case.Standard</members>
@@ -24,9 +361,97 @@
         <name>AssignmentRules</name>
     </types>
     <types>
+        <members>Default</members>
+        <name>Audience</name>
+    </types>
+    <types>
+        <members>forgotPassword</members>
+        <members>loginForm</members>
+        <members>selfRegister</members>
+        <members>setExpId</members>
+        <members>setStartUrl</members>
+        <name>AuraDefinitionBundle</name>
+    </types>
+    <types>
         <members>Case</members>
         <members>Lead</members>
         <name>AutoResponseRules</name>
+    </types>
+    <types>
+        <members>LOBA_Agente_Comercial</members>
+        <members>LOBA_Quotation_Manager</members>
+        <name>Bot</name>
+    </types>
+    <types>
+        <members>LOBA_Agente_Comercial.v1</members>
+        <members>LOBA_Agente_Comercial.v10</members>
+        <members>LOBA_Agente_Comercial.v11</members>
+        <members>LOBA_Agente_Comercial.v12</members>
+        <members>LOBA_Agente_Comercial.v13</members>
+        <members>LOBA_Agente_Comercial.v14</members>
+        <members>LOBA_Agente_Comercial.v15</members>
+        <members>LOBA_Agente_Comercial.v16</members>
+        <members>LOBA_Agente_Comercial.v17</members>
+        <members>LOBA_Agente_Comercial.v18</members>
+        <members>LOBA_Agente_Comercial.v19</members>
+        <members>LOBA_Agente_Comercial.v2</members>
+        <members>LOBA_Agente_Comercial.v20</members>
+        <members>LOBA_Agente_Comercial.v21</members>
+        <members>LOBA_Agente_Comercial.v22</members>
+        <members>LOBA_Agente_Comercial.v23</members>
+        <members>LOBA_Agente_Comercial.v24</members>
+        <members>LOBA_Agente_Comercial.v25</members>
+        <members>LOBA_Agente_Comercial.v26</members>
+        <members>LOBA_Agente_Comercial.v3</members>
+        <members>LOBA_Agente_Comercial.v4</members>
+        <members>LOBA_Agente_Comercial.v5</members>
+        <members>LOBA_Agente_Comercial.v6</members>
+        <members>LOBA_Agente_Comercial.v7</members>
+        <members>LOBA_Agente_Comercial.v8</members>
+        <members>LOBA_Agente_Comercial.v9</members>
+        <members>LOBA_Quotation_Manager.v1</members>
+        <members>LOBA_Quotation_Manager.v10</members>
+        <members>LOBA_Quotation_Manager.v11</members>
+        <members>LOBA_Quotation_Manager.v12</members>
+        <members>LOBA_Quotation_Manager.v13</members>
+        <members>LOBA_Quotation_Manager.v14</members>
+        <members>LOBA_Quotation_Manager.v15</members>
+        <members>LOBA_Quotation_Manager.v16</members>
+        <members>LOBA_Quotation_Manager.v17</members>
+        <members>LOBA_Quotation_Manager.v18</members>
+        <members>LOBA_Quotation_Manager.v19</members>
+        <members>LOBA_Quotation_Manager.v2</members>
+        <members>LOBA_Quotation_Manager.v20</members>
+        <members>LOBA_Quotation_Manager.v21</members>
+        <members>LOBA_Quotation_Manager.v22</members>
+        <members>LOBA_Quotation_Manager.v23</members>
+        <members>LOBA_Quotation_Manager.v24</members>
+        <members>LOBA_Quotation_Manager.v25</members>
+        <members>LOBA_Quotation_Manager.v26</members>
+        <members>LOBA_Quotation_Manager.v27</members>
+        <members>LOBA_Quotation_Manager.v28</members>
+        <members>LOBA_Quotation_Manager.v3</members>
+        <members>LOBA_Quotation_Manager.v4</members>
+        <members>LOBA_Quotation_Manager.v5</members>
+        <members>LOBA_Quotation_Manager.v6</members>
+        <members>LOBA_Quotation_Manager.v7</members>
+        <members>LOBA_Quotation_Manager.v8</members>
+        <members>LOBA_Quotation_Manager.v9</members>
+        <name>BotVersion</name>
+    </types>
+    <types>
+        <members>LEXTHEMINGLobiteBranding</members>
+        <name>BrandingSet</name>
+    </types>
+    <types>
+        <members>Opportunity.LOBA_Processo_Contrato</members>
+        <members>Opportunity.LOBA_Processo_Projeto</members>
+        <members>Opportunity.LOBA_Processo_Substituicao</members>
+        <name>BusinessProcess</name>
+    </types>
+    <types>
+        <members>SelfSignedCert_14Oct2026_141921</members>
+        <name>Certificate</name>
     </types>
     <types>
         <members>DataCloudGeoLocation</members>
@@ -37,10 +462,20 @@
         <name>Community</name>
     </types>
     <types>
+        <members>Gemini_Generated_Image_agrh5qagrh5q</members>
+        <members>Gemini_Generated_Image_fl7e4bfl7e4b</members>
+        <members>Gemini_Generated_Image_fl7e4bfl7e4b1</members>
+        <members>Logtipo_LOBITE_em_faixa_horizontal</members>
+        <name>ContentAsset</name>
+    </types>
+    <types>
         <members>Slack</members>
+        <members>Voice_https_1791969850544</members>
+        <members>Voice_wss_1791969850544</members>
         <name>CspTrustedSite</name>
     </types>
     <types>
+        <members>Lobite</members>
         <members>standard__AIWorkbench</members>
         <members>standard__AgentforceStudio</members>
         <members>standard__AllTabSet</members>
@@ -77,18 +512,113 @@
     <types>
         <members>Account.Active__c</members>
         <members>Account.CustomerPriority__c</members>
+        <members>Account.LOBA_Ano_Ultima_Remodelacao__c</members>
+        <members>Account.LOBA_Apoio_Financeiro__c</members>
+        <members>Account.LOBA_CAE__c</members>
+        <members>Account.LOBA_Categoria__c</members>
+        <members>Account.LOBA_Classificacao__c</members>
+        <members>Account.LOBA_Colaboradores__c</members>
+        <members>Account.LOBA_Compras_Centralizadas__c</members>
+        <members>Account.LOBA_Dias_Ate_Epoca__c</members>
+        <members>Account.LOBA_Dimensao_UE__c</members>
+        <members>Account.LOBA_Distancia_Armazem_km__c</members>
+        <members>Account.LOBA_Em_Janela_Obras__c</members>
+        <members>Account.LOBA_Estado_Registo__c</members>
+        <members>Account.LOBA_Fim_Contrato_Assistencia__c</members>
+        <members>Account.LOBA_Fornecedor_Atual__c</members>
+        <members>Account.LOBA_Gestao__c</members>
+        <members>Account.LOBA_Lugares__c</members>
+        <members>Account.LOBA_Meses_Epoca_Alta__c</members>
+        <members>Account.LOBA_Meses_Fechado__c</members>
+        <members>Account.LOBA_NIF__c</members>
+        <members>Account.LOBA_Num_Quartos__c</members>
+        <members>Account.LOBA_Num_Unidades__c</members>
+        <members>Account.LOBA_Perfil__c</members>
+        <members>Account.LOBA_Potencial__c</members>
+        <members>Account.LOBA_Prazo_Apoio__c</members>
+        <members>Account.LOBA_Propostas_Recusadas__c</members>
+        <members>Account.LOBA_Refeicoes_Dia__c</members>
+        <members>Account.LOBA_Regiao__c</members>
+        <members>Account.LOBA_Registo_Turismo__c</members>
+        <members>Account.LOBA_Resumo_Recusas__c</members>
+        <members>Account.LOBA_Sazonalidade__c</members>
+        <members>Account.LOBA_Tipo_Estabelecimento__c</members>
+        <members>Account.LOBA_Ultima_Encomenda__c</members>
+        <members>Account.LOBA_Valor_Recusado__c</members>
+        <members>Account.LOBA_Zona__c</members>
         <members>Account.NumberofLocations__c</members>
+        <members>Account.Quote__c</members>
         <members>Account.SLAExpirationDate__c</members>
         <members>Account.SLASerialNumber__c</members>
         <members>Account.SLA__c</members>
         <members>Account.UpsellOpportunity__c</members>
+        <members>Activity.LOBA_Email_Aberto__c</members>
+        <members>Activity.LOBA_Plano_Semana__c</members>
+        <members>Activity.LOBA_Resultado__c</members>
         <members>Case.EngineeringReqNumber__c</members>
         <members>Case.PotentialLiability__c</members>
         <members>Case.Product__c</members>
         <members>Case.SLAViolation__c</members>
+        <members>Contact.LOBA_Canal_Preferido__c</members>
+        <members>Contact.LOBA_Funcao_FB__c</members>
         <members>Contact.Languages__c</members>
         <members>Contact.Level__c</members>
         <members>Goal.OrigGoalId__c</members>
+        <members>LOBA_Alerta__c.LOBA_Comercial__c</members>
+        <members>LOBA_Alerta__c.LOBA_Como_Tratado__c</members>
+        <members>LOBA_Alerta__c.LOBA_Email_Em__c</members>
+        <members>LOBA_Alerta__c.LOBA_Email_Enviado_Em__c</members>
+        <members>LOBA_Alerta__c.LOBA_Escalado_Em__c</members>
+        <members>LOBA_Alerta__c.LOBA_Escalar_Em__c</members>
+        <members>LOBA_Alerta__c.LOBA_Estado__c</members>
+        <members>LOBA_Alerta__c.LOBA_Fase_No_Alerta__c</members>
+        <members>LOBA_Alerta__c.LOBA_Fecho_No_Alerta__c</members>
+        <members>LOBA_Alerta__c.LOBA_Gestor__c</members>
+        <members>LOBA_Alerta__c.LOBA_Minutos_Reacao__c</members>
+        <members>LOBA_Alerta__c.LOBA_Motivos__c</members>
+        <members>LOBA_Alerta__c.LOBA_Nota__c</members>
+        <members>LOBA_Alerta__c.LOBA_Oportunidade__c</members>
+        <members>LOBA_Alerta__c.LOBA_Score__c</members>
+        <members>LOBA_Alerta__c.LOBA_Texto__c</members>
+        <members>LOBA_Alerta__c.LOBA_Tratado_Em__c</members>
+        <members>LOBA_Falha_Tecnica__c.LOBA_Aceite_Em__c</members>
+        <members>LOBA_Falha_Tecnica__c.LOBA_Canal__c</members>
+        <members>LOBA_Falha_Tecnica__c.LOBA_Codigo__c</members>
+        <members>LOBA_Falha_Tecnica__c.LOBA_Destinatario_Id__c</members>
+        <members>LOBA_Falha_Tecnica__c.LOBA_Estado__c</members>
+        <members>LOBA_Falha_Tecnica__c.LOBA_Operacao__c</members>
+        <members>LOBA_Falha_Tecnica__c.LOBA_Passo__c</members>
+        <members>LOBA_Falha_Tecnica__c.LOBA_Registo_Id__c</members>
+        <members>LOBA_Falha_Tecnica__c.LOBA_Resolvida_Em__c</members>
+        <members>LOBA_Falha_Tecnica__c.LOBA_Ultima_Tentativa__c</members>
+        <members>LOBA_Referencia_Regional__mdt.LOBA_Ano__c</members>
+        <members>LOBA_Referencia_Regional__mdt.LOBA_Fonte__c</members>
+        <members>LOBA_Referencia_Regional__mdt.LOBA_Regiao__c</members>
+        <members>LOBA_Referencia_Regional__mdt.LOBA_RevPAR__c</members>
+        <members>LOBA_Referencia_Regional__mdt.LOBA_Taxa_Sazonalidade__c</members>
+        <members>LOBA_Regra_Proposta__mdt.LOBA_Anos_Contrato_Min__c</members>
+        <members>LOBA_Regra_Proposta__mdt.LOBA_Anos_Fidelizacao__c</members>
+        <members>LOBA_Regra_Proposta__mdt.LOBA_Aviso_kW_Pct__c</members>
+        <members>LOBA_Regra_Proposta__mdt.LOBA_Desconto_Contrato__c</members>
+        <members>LOBA_Regra_Proposta__mdt.LOBA_Desconto_Fidelizacao__c</members>
+        <members>LOBA_Regra_Proposta__mdt.LOBA_Desconto_Novo_Cliente_Max__c</members>
+        <members>LOBA_Regra_Proposta__mdt.LOBA_Desconto_Sem_Aprovacao__c</members>
+        <members>LOBA_Regra_Proposta__mdt.LOBA_Empresa_Contactos__c</members>
+        <members>LOBA_Regra_Proposta__mdt.LOBA_Empresa_Morada__c</members>
+        <members>LOBA_Regra_Proposta__mdt.LOBA_Empresa_NIF__c</members>
+        <members>LOBA_Regra_Proposta__mdt.LOBA_Empresa_Nome__c</members>
+        <members>LOBA_Regra_Proposta__mdt.LOBA_Empresa_Registo__c</members>
+        <members>LOBA_Regra_Proposta__mdt.LOBA_Limite_Aprovacao__c</members>
+        <members>LOBA_Regra_Proposta__mdt.LOBA_Meses_Atividade__c</members>
+        <members>LOBA_Regra_Proposta__mdt.LOBA_Minimo_Primeira_Compra__c</members>
+        <members>LOBA_Regra_Proposta__mdt.LOBA_Validade_Dias__c</members>
+        <members>LOBA_Regra_Risco__mdt.LOBA_Ativo__c</members>
+        <members>LOBA_Regra_Risco__mdt.LOBA_Fase__c</members>
+        <members>LOBA_Regra_Risco__mdt.LOBA_Limiar__c</members>
+        <members>LOBA_Regra_Risco__mdt.LOBA_Peso__c</members>
+        <members>LOBA_Regra_Risco__mdt.LOBA_Record_Type__c</members>
+        <members>LOBA_Regra_Risco__mdt.LOBA_Segmento__c</members>
+        <members>LOBA_Regra_Risco__mdt.LOBA_Sinal__c</members>
         <members>Lead.CurrentGenerators__c</members>
         <members>Lead.NumberofLocations__c</members>
         <members>Lead.Primary__c</members>
@@ -97,9 +627,71 @@
         <members>Metric.OrigMetricId__c</members>
         <members>Opportunity.CurrentGenerators__c</members>
         <members>Opportunity.DeliveryInstallationStatus__c</members>
+        <members>Opportunity.LOBA_Area_Cozinha_m2__c</members>
+        <members>Opportunity.LOBA_Concorrente__c</members>
+        <members>Opportunity.LOBA_Data_Abertura__c</members>
+        <members>Opportunity.LOBA_Duracao_Contrato_Anos__c</members>
+        <members>Opportunity.LOBA_Energia__c</members>
+        <members>Opportunity.LOBA_Equipamento_Substituir__c</members>
+        <members>Opportunity.LOBA_Etapa_Proposta__c</members>
+        <members>Opportunity.LOBA_Familia_Substituir__c</members>
+        <members>Opportunity.LOBA_Fim_Contrato_Atual__c</members>
+        <members>Opportunity.LOBA_Motivo_Perda__c</members>
+        <members>Opportunity.LOBA_Necessidades_Validadas_Em__c</members>
+        <members>Opportunity.LOBA_Necessidades_Validadas__c</members>
+        <members>Opportunity.LOBA_Orcamento_Indicado__c</members>
+        <members>Opportunity.LOBA_Potencia_Disponivel_kW__c</members>
+        <members>Opportunity.LOBA_Propostas_Recusadas__c</members>
+        <members>Opportunity.LOBA_Proxima_Reuniao__c</members>
+        <members>Opportunity.LOBA_RFP_Texto__c</members>
+        <members>Opportunity.LOBA_Refeicoes_Dia_Previstas__c</members>
+        <members>Opportunity.LOBA_Resumo_Recusas__c</members>
+        <members>Opportunity.LOBA_Resumo_Reunioes_Em__c</members>
+        <members>Opportunity.LOBA_Resumo_Reunioes__c</members>
+        <members>Opportunity.LOBA_Reunioes_Realizadas__c</members>
+        <members>Opportunity.LOBA_Risco_Motivos__c</members>
+        <members>Opportunity.LOBA_Risco_Nivel__c</members>
+        <members>Opportunity.LOBA_Risco_Score__c</members>
+        <members>Opportunity.LOBA_Tipo_Contrato__c</members>
+        <members>Opportunity.LOBA_Tipo_Servico__c</members>
+        <members>Opportunity.LOBA_Ultima_Recusa__c</members>
+        <members>Opportunity.LOBA_Ultimo_Alerta__c</members>
+        <members>Opportunity.LOBA_Ultimo_Contacto__c</members>
+        <members>Opportunity.LOBA_Valor_Recusado__c</members>
         <members>Opportunity.MainCompetitors__c</members>
         <members>Opportunity.OrderNumber__c</members>
         <members>Opportunity.TrackingNumber__c</members>
+        <members>Product2.LOBA_Area_Ocupada_m2__c</members>
+        <members>Product2.LOBA_Capacidade__c</members>
+        <members>Product2.LOBA_Classe_Linha__c</members>
+        <members>Product2.LOBA_Eficiencia_Energetica__c</members>
+        <members>Product2.LOBA_Energia__c</members>
+        <members>Product2.LOBA_Gama__c</members>
+        <members>Product2.LOBA_Garantia_Anos__c</members>
+        <members>Product2.LOBA_Potencia_kW__c</members>
+        <members>Product2.LOBA_Prazo_Entrega_Dias__c</members>
+        <members>Product2.LOBA_Quimico_Oferta__c</members>
+        <members>Product2.LOBA_Refeicoes_Dia_Max__c</members>
+        <members>Product2.LOBA_Refeicoes_Dia_Min__c</members>
+        <members>Product2.LOBA_Ruido_dB__c</members>
+        <members>Product2.LOBA_Tipos_Plausiveis__c</members>
+        <members>Quote.LOBA_Aprovada_Em__c</members>
+        <members>Quote.LOBA_Aprovada__c</members>
+        <members>Quote.LOBA_Data_Resposta__c</members>
+        <members>Quote.LOBA_Desconto_Comercial__c</members>
+        <members>Quote.LOBA_Desconto_Max__c</members>
+        <members>Quote.LOBA_Desconto_Pct__c</members>
+        <members>Quote.LOBA_Desconto_Regra__c</members>
+        <members>Quote.LOBA_Duvidas__c</members>
+        <members>Quote.LOBA_Motivo_Recusa__c</members>
+        <members>Quote.LOBA_Palavras_Cliente__c</members>
+        <members>Quote.LOBA_Precisa_Aprovacao__c</members>
+        <members>Quote.LOBA_Riscos__c</members>
+        <members>Quote.LOBA_Substituida__c</members>
+        <members>Quote.LOBA_Validada_Em__c</members>
+        <members>Quote.LOBA_Validada_Por__c</members>
+        <members>Quote.LOBA_Validada__c</members>
+        <members>QuoteLineItem.LOBA_Oferta__c</members>
         <name>CustomField</name>
     </types>
     <types>
@@ -107,6 +699,58 @@
         <name>CustomLabels</name>
     </types>
     <types>
+        <members>LOBA_Referencia_Regional.Acores</members>
+        <members>LOBA_Referencia_Regional.Alentejo</members>
+        <members>LOBA_Referencia_Regional.Algarve</members>
+        <members>LOBA_Referencia_Regional.Centro</members>
+        <members>LOBA_Referencia_Regional.Grande_Lisboa</members>
+        <members>LOBA_Referencia_Regional.Madeira</members>
+        <members>LOBA_Referencia_Regional.Norte</members>
+        <members>LOBA_Referencia_Regional.Oeste_Vale_Tejo</members>
+        <members>LOBA_Referencia_Regional.Peninsula_Setubal</members>
+        <members>LOBA_Referencia_Regional.Portugal</members>
+        <members>LOBA_Regra_Proposta.Padrao</members>
+        <members>LOBA_Regra_Risco.Alerta_Email</members>
+        <members>LOBA_Regra_Risco.Alerta_Escalar</members>
+        <members>LOBA_Regra_Risco.Alerta_Proximo_Passo</members>
+        <members>LOBA_Regra_Risco.Alerta_Repetir</members>
+        <members>LOBA_Regra_Risco.Data_Ultrapassada</members>
+        <members>LOBA_Regra_Risco.Emails_Ignorados</members>
+        <members>LOBA_Regra_Risco.Emails_Ignorados_C</members>
+        <members>LOBA_Regra_Risco.Epoca_Alta_Projeto_Levantamento</members>
+        <members>LOBA_Regra_Risco.Epoca_Alta_Projeto_Qualificacao</members>
+        <members>LOBA_Regra_Risco.Epoca_Alta_Substituicao_Qualif</members>
+        <members>LOBA_Regra_Risco.Fase_Parada_Contrato</members>
+        <members>LOBA_Regra_Risco.Fase_Parada_Contrato_A</members>
+        <members>LOBA_Regra_Risco.Fase_Parada_Contrato_Negoc_A</members>
+        <members>LOBA_Regra_Risco.Fase_Parada_Contrato_Negociacao</members>
+        <members>LOBA_Regra_Risco.Fase_Parada_Projeto</members>
+        <members>LOBA_Regra_Risco.Fase_Parada_Projeto_A</members>
+        <members>LOBA_Regra_Risco.Fase_Parada_Projeto_Qualif_A</members>
+        <members>LOBA_Regra_Risco.Fase_Parada_Projeto_Qualificacao</members>
+        <members>LOBA_Regra_Risco.Fase_Parada_Substituicao</members>
+        <members>LOBA_Regra_Risco.Fase_Parada_Substituicao_A</members>
+        <members>LOBA_Regra_Risco.Fase_Parada_Substituicao_Qualif_A</members>
+        <members>LOBA_Regra_Risco.Fase_Parada_Substituicao_Qualificacao</members>
+        <members>LOBA_Regra_Risco.Nivel_Alto</members>
+        <members>LOBA_Regra_Risco.Nivel_Medio</members>
+        <members>LOBA_Regra_Risco.Sem_Atividade_Contrato</members>
+        <members>LOBA_Regra_Risco.Sem_Atividade_Contrato_C</members>
+        <members>LOBA_Regra_Risco.Sem_Atividade_Projeto</members>
+        <members>LOBA_Regra_Risco.Sem_Atividade_Projeto_C</members>
+        <members>LOBA_Regra_Risco.Sem_Atividade_Substituicao</members>
+        <members>LOBA_Regra_Risco.Sem_Atividade_Substituicao_C</members>
+        <members>LOBA_Regra_Risco.Sem_Decisor</members>
+        <members>LOBA_Regra_Risco.Sem_Decisor_A</members>
+        <members>LOBA_Regra_Risco.Sem_Decisor_C</members>
+        <members>LOBA_Regra_Risco.Valor_Minimo_Alerta</members>
+        <members>LOBA_Regra_Risco.Valor_Minimo_Alerta_A</members>
+        <members>LOBA_Regra_Risco.Valor_Minimo_Alerta_C</members>
+        <name>CustomMetadata</name>
+    </types>
+    <types>
+        <members>LOBA_Oportunidade_Em_Risco</members>
+        <members>LOBA_Proposta_Pdf</members>
         <members>enablement_coaching_feedback_ready</members>
         <name>CustomNotificationType</name>
     </types>
@@ -121,6 +765,7 @@
         <members>AIWorksheetColumn</members>
         <members>AIWorksheetRow</members>
         <members>Account</members>
+        <members>AccountBrand</members>
         <members>AccountCleanInfo</members>
         <members>AccountContactRole</members>
         <members>ActivationTarget</members>
@@ -128,6 +773,7 @@
         <members>Activity</members>
         <members>ActvTgtPlatformFieldValue</members>
         <members>Address</members>
+        <members>AgentSession</members>
         <members>AgentWork</members>
         <members>AiEvalCopilotTestCaseRslt</members>
         <members>AiEvalPrmptRagTestCsRslt</members>
@@ -171,6 +817,7 @@
         <members>CartCheckoutSession</members>
         <members>CartDeliveryGroup</members>
         <members>CartDeliveryGroupMethod</members>
+        <members>CartDeliveryGroupMethodAdj</members>
         <members>CartItem</members>
         <members>CartItemPriceAdjustment</members>
         <members>CartRelatedItem</members>
@@ -183,6 +830,9 @@
         <members>ChangeRequest</members>
         <members>ChangeRequestRelatedIssue</members>
         <members>ChangeRequestRelatedItem</members>
+        <members>ChannelProgram</members>
+        <members>ChannelProgramLevel</members>
+        <members>ChannelProgramMember</members>
         <members>ChatterActivity</members>
         <members>CollaborationGroup</members>
         <members>CollaborationGroupMember</members>
@@ -227,6 +877,7 @@
         <members>DataGuidance</members>
         <members>DataGuidanceStep</members>
         <members>DataGuidanceStepGroup</members>
+        <members>DataHarmonizedUserFdbk</members>
         <members>DataKitDeploymentLog</members>
         <members>DataKnowledgeRsrchRpt</members>
         <members>DataKnowledgeRsrchTmpl</members>
@@ -245,6 +896,7 @@
         <members>DataStream</members>
         <members>DataUseLegalBasis</members>
         <members>DataUsePurpose</members>
+        <members>DelegatedAccount</members>
         <members>DeliveryEstimationSetup</members>
         <members>DevopsActivityLog</members>
         <members>DevopsDeployComponent</members>
@@ -317,9 +969,18 @@
         <members>InventoryReservation</members>
         <members>Invoice</members>
         <members>InvoiceLine</members>
+        <members>LOBA_Alerta__c</members>
+        <members>LOBA_Falha_Tecnica__c</members>
+        <members>LOBA_Referencia_Regional__mdt</members>
+        <members>LOBA_Regra_Proposta__mdt</members>
+        <members>LOBA_Regra_Risco__mdt</members>
         <members>Lead</members>
         <members>LeadCleanInfo</members>
         <members>LegalEntity</members>
+        <members>LiveAgentSession</members>
+        <members>LiveChatTranscript</members>
+        <members>LiveChatTranscriptEvent</members>
+        <members>LiveChatVisitor</members>
         <members>Location</members>
         <members>LocationGroup</members>
         <members>LocationGroupAssignment</members>
@@ -342,6 +1003,8 @@
         <members>MktMLModel</members>
         <members>MktMLModelPartitionRun</members>
         <members>MktMLPredictionJob</members>
+        <members>NetworkMember</members>
+        <members>NetworkMemberChunk</members>
         <members>OperatingHours</members>
         <members>OperatingHoursHoliday</members>
         <members>Opportunity</members>
@@ -355,6 +1018,10 @@
         <members>OrgMetricScanSummary</members>
         <members>OutboundEngagementTemplate</members>
         <members>OutboundEngmtContentRsrc</members>
+        <members>PartnerFundAllocation</members>
+        <members>PartnerFundClaim</members>
+        <members>PartnerFundRequest</members>
+        <members>PartnerMarketingBudget</members>
         <members>PartnerRole</members>
         <members>PartyConsent</members>
         <members>Payment</members>
@@ -459,6 +1126,8 @@
         <members>TimeSlot</members>
         <members>Topic</members>
         <members>TopicAssignment</members>
+        <members>UiPageAuthoringConv</members>
+        <members>UiPageAuthoringConvTurn</members>
         <members>UnstructuredStorageSpace</members>
         <members>UnstructuredStorageSpaceLayer</members>
         <members>User</members>
@@ -484,6 +1153,7 @@
         <members>WebStoreBuyerGroup</members>
         <members>WebStoreCatalog</members>
         <members>WebStoreInventorySource</members>
+        <members>WebStoreNetwork</members>
         <members>WorkItem</members>
         <members>WorkItemComponent</members>
         <members>WorkItemComponentList</members>
@@ -501,19 +1171,85 @@
         <name>CustomObject</name>
     </types>
     <types>
+        <members>LOBA_Alerta__c-en_US</members>
+        <members>LOBA_Falha_Tecnica__c-en_US</members>
+        <members>LOBA_Referencia_Regional__mdt-en_US</members>
+        <members>LOBA_Regra_Proposta__mdt-en_US</members>
+        <members>LOBA_Regra_Risco__mdt-en_US</members>
+        <name>CustomObjectTranslation</name>
+    </types>
+    <types>
+        <members>LOBA_Gerir_Falhas_Tecnicas</members>
+        <members>LOBA_Importar_Historico</members>
+        <name>CustomPermission</name>
+    </types>
+    <types>
+        <members>Lobite</members>
+        <name>CustomSite</name>
+    </types>
+    <types>
+        <members>Enablement_Prm_sfdcSESv61/</members>
+        <members>Enablement_Prm_sfdcSESv61/Program_Dashboard_Prm_sfdcSESv61</members>
+        <members>Enablement_Root_Prm_sfdcSES/</members>
         <members>Enablement_sfdcSESv60/</members>
         <members>Enablement_sfdcSESv60/Program_Dashboard_sfdcSESv60</members>
         <members>Enablement_sfdcSESv61/</members>
         <members>Enablement_sfdcSESv61/Program_Dashboard_sfdcSESv61</members>
+        <members>prm_ch_dashboards_sub_folder/</members>
+        <members>prm_channel_dashboard_folder/</members>
+        <members>prm_spring24_dashboardsSPLIT1792576580181/</members>
+        <members>prm_spring24_dashboardsSPLIT1792576580181/prm_spring24_ch_marketing_dashboardSPLIT1792576580181</members>
+        <members>prm_winter24_dashboardsSPLIT1792576580181/</members>
+        <members>prm_winter24_dashboardsSPLIT1792576580181/cmc_spring_24_cmc_home_dashboard</members>
+        <members>prm_winter24_dashboardsSPLIT1792576580181/prm_winter24_ch_sales_dashboardSPLIT1792576580181</members>
         <name>Dashboard</name>
     </types>
     <types>
         <members>enablement/sfdcEnablement_EnablementWorkspace.sfdc_cms__languageSettings/languages</members>
+        <members>site/Lobite1.sfdc_cms__appPage/mainAppPage</members>
+        <members>site/Lobite1.sfdc_cms__brandingSet/Build_Lightning_Out_LWR</members>
+        <members>site/Lobite1.sfdc_cms__languageSettings/languages</members>
+        <members>site/Lobite1.sfdc_cms__mobilePublisherConfig/mobilePublisherConfig</members>
+        <members>site/Lobite1.sfdc_cms__route/Check_Password</members>
+        <members>site/Lobite1.sfdc_cms__route/Error</members>
+        <members>site/Lobite1.sfdc_cms__route/Forgot_Password</members>
+        <members>site/Lobite1.sfdc_cms__route/Home</members>
+        <members>site/Lobite1.sfdc_cms__route/Lightning_Out_2_0</members>
+        <members>site/Lobite1.sfdc_cms__route/Login</members>
+        <members>site/Lobite1.sfdc_cms__route/News_Detail__c</members>
+        <members>site/Lobite1.sfdc_cms__route/Register</members>
+        <members>site/Lobite1.sfdc_cms__route/Service_Not_Available</members>
+        <members>site/Lobite1.sfdc_cms__route/Too_Many_Requests</members>
+        <members>site/Lobite1.sfdc_cms__site/Lobite1</members>
+        <members>site/Lobite1.sfdc_cms__styles/print_css</members>
+        <members>site/Lobite1.sfdc_cms__styles/styles_css</members>
+        <members>site/Lobite1.sfdc_cms__theme/Build_Lightning_Out_LWR</members>
+        <members>site/Lobite1.sfdc_cms__themeLayout/lightningOutFullPage</members>
+        <members>site/Lobite1.sfdc_cms__themeLayout/lobiteTheme</members>
+        <members>site/Lobite1.sfdc_cms__themeLayout/scopedHeaderAndFooter</members>
+        <members>site/Lobite1.sfdc_cms__themeLayout/snaThemeLayout</members>
+        <members>site/Lobite1.sfdc_cms__trustedDomainsForInlineFrames/MCBE67CZMEMJEO5C5IHYAVKFL6NM</members>
+        <members>site/Lobite1.sfdc_cms__trustedSites/trustedSites</members>
+        <members>site/Lobite1.sfdc_cms__view/checkPasswordResetEmail</members>
+        <members>site/Lobite1.sfdc_cms__view/error</members>
+        <members>site/Lobite1.sfdc_cms__view/forgotPassword</members>
+        <members>site/Lobite1.sfdc_cms__view/home</members>
+        <members>site/Lobite1.sfdc_cms__view/lightningOut2</members>
+        <members>site/Lobite1.sfdc_cms__view/login</members>
+        <members>site/Lobite1.sfdc_cms__view/newsDetail</members>
+        <members>site/Lobite1.sfdc_cms__view/register</members>
+        <members>site/Lobite1.sfdc_cms__view/serviceNotAvailable</members>
+        <members>site/Lobite1.sfdc_cms__view/tooManyRequests</members>
         <name>DigitalExperience</name>
     </types>
     <types>
         <members>enablement/sfdcEnablement_EnablementWorkspace</members>
+        <members>site/Lobite1</members>
         <name>DigitalExperienceBundle</name>
+    </types>
+    <types>
+        <members>Lobite1</members>
+        <name>DigitalExperienceConfig</name>
     </types>
     <types>
         <members>Account.Standard_Account_Duplicate_Rule</members>
@@ -524,6 +1260,18 @@
     <types>
         <members>unfiled$public</members>
         <members>unfiled$public/CommerceReorderPortalInvitation</members>
+        <members>unfiled$public/CommunityChangePasswordEmailTemplate</members>
+        <members>unfiled$public/CommunityChgEmailVerNewTemplate</members>
+        <members>unfiled$public/CommunityChgEmailVerOldTemplate</members>
+        <members>unfiled$public/CommunityDeviceActEmailTemplate</members>
+        <members>unfiled$public/CommunityForgotPasswordEmailTemplate</members>
+        <members>unfiled$public/CommunityHeadlessForgotPasswordTemplate</members>
+        <members>unfiled$public/CommunityHeadlessRegistrationTemplate</members>
+        <members>unfiled$public/CommunityLockoutEmailTemplate</members>
+        <members>unfiled$public/CommunityPasswordlessRegistrationEmailTemplate</members>
+        <members>unfiled$public/CommunityVerificationEmailTemplate</members>
+        <members>unfiled$public/CommunityWelcomeEmailTemplate</members>
+        <members>unfiled$public/ExperienceCloudSelfRegMicroBatchSubErrorEmailTemplate</members>
         <members>unfiled$public/MarketingProductInquiryResponse</members>
         <members>unfiled$public/ModifyAppointmentEmailTemplateWithPaymentInfo</members>
         <members>unfiled$public/ModifyAppointmentEmailTemplateWithPaymentInfoForGuest</members>
@@ -566,6 +1314,44 @@
         <name>EscalationRules</name>
     </types>
     <types>
+        <members>Lobite1</members>
+        <name>ExperienceBundle</name>
+    </types>
+    <types>
+        <members>Claude_MCP_Client</members>
+        <name>ExternalClientApplication</name>
+    </types>
+    <types>
+        <members>Claude_MCP_Client_plcy</members>
+        <name>ExtlClntAppConfigurablePolicies</name>
+    </types>
+    <types>
+        <members>Claude_MCP_Client_glbloauth</members>
+        <name>ExtlClntAppGlobalOauthSettings</name>
+    </types>
+    <types>
+        <members>Claude_MCP_Client_oauthPlcy</members>
+        <name>ExtlClntAppOauthConfigurablePolicies</name>
+    </types>
+    <types>
+        <members>Claude_MCP_Client_oauthSecurity</members>
+        <name>ExtlClntAppOauthSecuritySettings</name>
+    </types>
+    <types>
+        <members>Claude_MCP_Client_oauth</members>
+        <name>ExtlClntAppOauthSettings</name>
+    </types>
+    <types>
+        <members>Rule1006c529e2a4b0cc51369b60389b2ddf23abb99f8447deae335056b1a74435ea</members>
+        <members>Rulea5d6fc9ca4d4e43b56087e871b912d98e13ae8024bc8b8a7a4bbd979d7962529</members>
+        <name>FieldRestrictionRule</name>
+    </types>
+    <types>
+        <members>User.Guest_PersonalInfo_EPIM</members>
+        <members>User.PersonalInfo_EPIM</members>
+        <name>FieldSet</name>
+    </types>
+    <types>
         <members>AcademicOperations_UtilityBar</members>
         <members>AdvertisingInventoryCalendar_UtilityBar</members>
         <members>CommandCenterApp_UtilityBar</members>
@@ -574,21 +1360,103 @@
         <members>DataGovernanceConsole_UtilityBar</members>
         <members>ExpressionSetConsole_UtilityBar</members>
         <members>FlowsApp_UtilityBar</members>
+        <members>LOBA_Entidade_Record_Page</members>
+        <members>LOBA_Estabelecimento_Record_Page</members>
+        <members>LOBA_Oportunidade_Record_Page</members>
         <members>LightningSalesConsole_UtilityBar</members>
         <members>LightningSales_UtilityBar</members>
         <members>LightningService_UtilityBar</members>
+        <members>Lobite_UtilityBar</members>
         <members>MediaAdSalesManagement_UtilityBar</members>
         <members>RevenueCloudConsole_UtilityBar</members>
         <members>SalesCloudMobile_UtilityBar</members>
         <name>FlexiPage</name>
     </types>
     <types>
+        <members>LOBA_Escada_Alertas</members>
+        <members>LOBA_Gerar_Pdf</members>
+        <members>LOBA_Marcar_Alerta_Tratado</members>
+        <members>LOBA_Submeter_Aprovacao</members>
+        <members>LOBA_Validar_Proposta</members>
         <members>sfdc_default_ReportExport_Protection_Flow</members>
         <name>Flow</name>
     </types>
     <types>
+        <members>LOBA_Escada_Alertas</members>
+        <members>LOBA_Gerar_Pdf</members>
+        <members>LOBA_Marcar_Alerta_Tratado</members>
+        <members>LOBA_Submeter_Aprovacao</members>
+        <members>LOBA_Validar_Proposta</members>
         <members>sfdc_default_ReportExport_Protection_Flow</members>
         <name>FlowDefinition</name>
+    </types>
+    <types>
+        <members>LOBA_Agente_Comercial_v1</members>
+        <members>LOBA_Agente_Comercial_v10</members>
+        <members>LOBA_Agente_Comercial_v11</members>
+        <members>LOBA_Agente_Comercial_v12</members>
+        <members>LOBA_Agente_Comercial_v13</members>
+        <members>LOBA_Agente_Comercial_v14</members>
+        <members>LOBA_Agente_Comercial_v15</members>
+        <members>LOBA_Agente_Comercial_v16</members>
+        <members>LOBA_Agente_Comercial_v17</members>
+        <members>LOBA_Agente_Comercial_v18</members>
+        <members>LOBA_Agente_Comercial_v19</members>
+        <members>LOBA_Agente_Comercial_v2</members>
+        <members>LOBA_Agente_Comercial_v20</members>
+        <members>LOBA_Agente_Comercial_v21</members>
+        <members>LOBA_Agente_Comercial_v22</members>
+        <members>LOBA_Agente_Comercial_v23</members>
+        <members>LOBA_Agente_Comercial_v24</members>
+        <members>LOBA_Agente_Comercial_v25</members>
+        <members>LOBA_Agente_Comercial_v26</members>
+        <members>LOBA_Agente_Comercial_v3</members>
+        <members>LOBA_Agente_Comercial_v4</members>
+        <members>LOBA_Agente_Comercial_v5</members>
+        <members>LOBA_Agente_Comercial_v6</members>
+        <members>LOBA_Agente_Comercial_v7</members>
+        <members>LOBA_Agente_Comercial_v8</members>
+        <members>LOBA_Agente_Comercial_v9</members>
+        <members>LOBA_Quotation_Manager_v1</members>
+        <members>LOBA_Quotation_Manager_v10</members>
+        <members>LOBA_Quotation_Manager_v11</members>
+        <members>LOBA_Quotation_Manager_v12</members>
+        <members>LOBA_Quotation_Manager_v13</members>
+        <members>LOBA_Quotation_Manager_v14</members>
+        <members>LOBA_Quotation_Manager_v15</members>
+        <members>LOBA_Quotation_Manager_v16</members>
+        <members>LOBA_Quotation_Manager_v17</members>
+        <members>LOBA_Quotation_Manager_v18</members>
+        <members>LOBA_Quotation_Manager_v19</members>
+        <members>LOBA_Quotation_Manager_v2</members>
+        <members>LOBA_Quotation_Manager_v20</members>
+        <members>LOBA_Quotation_Manager_v21</members>
+        <members>LOBA_Quotation_Manager_v22</members>
+        <members>LOBA_Quotation_Manager_v23</members>
+        <members>LOBA_Quotation_Manager_v24</members>
+        <members>LOBA_Quotation_Manager_v25</members>
+        <members>LOBA_Quotation_Manager_v26</members>
+        <members>LOBA_Quotation_Manager_v27</members>
+        <members>LOBA_Quotation_Manager_v28</members>
+        <members>LOBA_Quotation_Manager_v3</members>
+        <members>LOBA_Quotation_Manager_v4</members>
+        <members>LOBA_Quotation_Manager_v5</members>
+        <members>LOBA_Quotation_Manager_v6</members>
+        <members>LOBA_Quotation_Manager_v7</members>
+        <members>LOBA_Quotation_Manager_v8</members>
+        <members>LOBA_Quotation_Manager_v9</members>
+        <name>GenAiPlannerBundle</name>
+    </types>
+    <types>
+        <members>LOBA_Meses</members>
+        <members>LOBA_Motivo_Perda</members>
+        <members>LOBA_Regiao</members>
+        <members>LOBA_Zona</members>
+        <name>GlobalValueSet</name>
+    </types>
+    <types>
+        <members>LOBA_Gestores</members>
+        <name>Group</name>
     </types>
     <types>
         <members>DE Default</members>
@@ -603,10 +1471,18 @@
         <name>InstalledPackage</name>
     </types>
     <types>
+        <members>Lobite.Banned</members>
+        <name>KeywordList</name>
+    </types>
+    <types>
         <members>Account-Account %28Marketing%29 Layout</members>
         <members>Account-Account %28Sales%29 Layout</members>
         <members>Account-Account %28Support%29 Layout</members>
         <members>Account-Account Layout</members>
+        <members>Account-LOBA Entidade</members>
+        <members>Account-LOBA Estabelecimento</members>
+        <members>AccountBrand-Account Brand Layout</members>
+        <members>ActivationTarget-Layout de Destino da ativação</members>
         <members>AlternativePaymentMethod-Alternative Payment Method Layout</members>
         <members>ApiAnomalyEventStore-API Anomaly Event Store Layout</members>
         <members>AppointmentInvitation-Appointment Invitation Layout</members>
@@ -659,8 +1535,12 @@
         <members>CreditMemoLine-Credit Memo Line Layout</members>
         <members>Customer-Customer Layout</members>
         <members>DandBCompany-D%26B Company Layout</members>
+        <members>DataAction-Layout de Ação de dados</members>
         <members>DataUseLegalBasis-Data Use Legal Basis Layout</members>
         <members>DataUsePurpose-Data Use Purpose Layout</members>
+        <members>DelegatedAccount-External Managed Account Layout</members>
+        <members>DevopsRequestInfo-Layout de Informação da solicitação</members>
+        <members>DevopsTestExecution-Layout de Execução de teste</members>
         <members>DigitalWallet-Digital Wallet Layout</members>
         <members>DuplicateRecordSet-Duplicate Record Set Layout</members>
         <members>EmailMessage-Email Message Layout</members>
@@ -671,6 +1551,7 @@
         <members>FeedItem-Feed Item Layout</members>
         <members>FinanceBalanceSnapshot-Finance Balance Snapshot Layout</members>
         <members>FinanceTransaction-Finance Transaction Layout</members>
+        <members>FlowRecord-Flow Layout</members>
         <members>FulfillmentOrder-Fulfillment Order Layout</members>
         <members>FulfillmentOrderItemAdjustment-Fulfillment Order Item Adjustment Layout</members>
         <members>FulfillmentOrderItemTax-Fulfillment Order Item Tax Layout</members>
@@ -681,6 +1562,11 @@
         <members>Individual-Individual Layout</members>
         <members>Invoice-Invoice Layout</members>
         <members>InvoiceLine-Invoice Line Layout</members>
+        <members>LOBA_Alerta__c-Alerta de risco Layout</members>
+        <members>LOBA_Falha_Tecnica__c-Falha tecnica LOBA Layout</members>
+        <members>LOBA_Referencia_Regional__mdt-LOBA Referência Regional Layout</members>
+        <members>LOBA_Regra_Proposta__mdt-LOBA Regra de Proposta Layout</members>
+        <members>LOBA_Regra_Risco__mdt-LOBA Regra de Risco Layout</members>
         <members>Lead-Lead %28Marketing%29 Layout</members>
         <members>Lead-Lead %28Sales%29 Layout</members>
         <members>Lead-Lead %28Support%29 Layout</members>
@@ -693,7 +1579,12 @@
         <members>LocationGroupAssignment-Location Group Assignment Layout</members>
         <members>LoginAnomalyEventStore-Login Anomaly Event Store Layout</members>
         <members>Macro-Macro Layout</members>
+        <members>MessagingChannel-Layout de Canal do Messaging</members>
+        <members>MessagingSession-Layout de Sessão do Messaging</members>
         <members>OperatingHours-Operating Hours Layout</members>
+        <members>Opportunity-LOBA Contrato</members>
+        <members>Opportunity-LOBA Projeto de cozinha</members>
+        <members>Opportunity-LOBA Substituicao de equipamento</members>
         <members>Opportunity-Opportunity %28Marketing%29 Layout</members>
         <members>Opportunity-Opportunity %28Sales%29 Layout</members>
         <members>Opportunity-Opportunity %28Support%29 Layout</members>
@@ -701,6 +1592,7 @@
         <members>OpportunityLineItem-Opportunity Product Layout</members>
         <members>Order-Order Layout</members>
         <members>OrderItem-Order Product Layout</members>
+        <members>PartyConsent-Layout de Consentimento da parte</members>
         <members>Payment-Payment Layout</members>
         <members>PaymentAuthAdjustment-Payment Authorization Adjustment Layout</members>
         <members>PaymentAuthorization-Payment Authorization Layout</members>
@@ -751,14 +1643,18 @@
         <members>TimeSlot-Time Slot Layout</members>
         <members>UniversalAnomalyEventStore-Universal Anomaly Event Store Layout</members>
         <members>User-User Layout</members>
+        <members>UserAlt-User Profile Layout</members>
         <members>UserProvAccount-User Provisioning Account Layout</members>
         <members>UserProvisioningLog-User Provisioning Log Layout</members>
         <members>UserProvisioningRequest-User Provisioning Request Layout</members>
+        <members>VoiceCall-Layout de chamada de voz</members>
         <members>Waitlist-%5F%5FMISSING LABEL%5F%5F PropertyFile - val Waitlist not found in section StandardLayouts</members>
         <members>WebCart-Cart Layout</members>
         <members>WebCartAdjustmentBasis-Cart Adjustment Basis Layout</members>
         <members>WebCartAdjustmentGroup-Cart Adjustment Group Layout</members>
         <members>WebStore-Store Layout</members>
+        <members>WebStoreConfig-Web Store Configuration Layout</members>
+        <members>WorkItem-Layout de Item de trabalho</members>
         <members>WorkOrder-Work Order Layout</members>
         <members>WorkOrderLineItem-Work Order Line Item Layout</members>
         <members>WorkPlan-Work Plan Layout</members>
@@ -772,11 +1668,31 @@
         <name>Layout</name>
     </types>
     <types>
+        <members>lobaEstabelecimentos</members>
+        <members>lobiteEnquiryForm</members>
+        <members>lobiteFooter</members>
+        <members>lobiteHeader</members>
+        <members>lobiteHome</members>
+        <members>lobiteNavigation</members>
+        <members>lobiteThemeLayout</members>
+        <members>lobiteTokens</members>
+        <name>LightningComponentBundle</name>
+    </types>
+    <types>
+        <members>LobiteBranding</members>
+        <name>LightningExperienceTheme</name>
+    </types>
+    <types>
         <members>Account.AllAccounts</members>
+        <members>Account.LOBA_Clientes_Sem_Encomenda</members>
+        <members>Account.LOBA_Entidades</members>
+        <members>Account.LOBA_Estabelecimentos</members>
+        <members>Account.LOBA_Potencial_A</members>
         <members>Account.MyAccounts</members>
         <members>Account.NewLastWeek</members>
         <members>Account.NewThisWeek</members>
         <members>Account.PlatinumandGoldSLACustomers</members>
+        <members>AccountBrand.All_Account_Brands</members>
         <members>ActivationTarget.All_ActivationTargets</members>
         <members>ActivationTarget.My_ActivationTargets</members>
         <members>ActivationTarget.My_MCIS_ActivationTargets</members>
@@ -815,6 +1731,10 @@
         <members>Case.MyCases</members>
         <members>Case.MyOpenCases</members>
         <members>ChangeRequest.AllChangeRequestsDefault</members>
+        <members>ChannelProgram.All_Channel_Programs</members>
+        <members>ChannelProgram.My_Channel_Programs</members>
+        <members>ChannelProgramLevel.All_Channel_Program_Levels</members>
+        <members>ChannelProgramLevel.My_Channel_Program_Levels</members>
         <members>CollaborationGroup.All_ChatterGroups</members>
         <members>CommSubscription.All_CommSubscriptions</members>
         <members>CommSubscriptionChannelType.All_CommSubscriptionChannelTypes</members>
@@ -857,6 +1777,8 @@
         <members>DataStream.All_DataStreams</members>
         <members>DataUseLegalBasis.All_DataUseLegalBases</members>
         <members>DataUsePurpose.All_DataUsePurposes</members>
+        <members>DelegatedAccount.All_External_Managed_Accounts</members>
+        <members>DelegatedAccount.My_External_Managed_Accounts</members>
         <members>DevopsActivityLog.All_DevopsActivityLog_List_View</members>
         <members>DevopsPipeline.All_DevopsPipeline_List_View</members>
         <members>DevopsPipelineStage.All_DevopsPipelineStage_List_View</members>
@@ -925,6 +1847,8 @@
         <members>Opportunity.MyOpportunities</members>
         <members>Opportunity.NewLastWeek</members>
         <members>Opportunity.NewThisWeek</members>
+        <members>Opportunity.Oportunidade_Projeto_de_cozinha</members>
+        <members>Opportunity.Oportunidades_Contratos</members>
         <members>Opportunity.Private</members>
         <members>Opportunity.Won</members>
         <members>Order.AllActivatedOrders</members>
@@ -932,6 +1856,14 @@
         <members>Order.AllOrders</members>
         <members>OutboundEngagementTemplate.All_OutboundEngagementTemplates</members>
         <members>OutboundEngmtContentRsrc.All_OutboundEngmtContentRsrcs</members>
+        <members>PartnerFundAllocation.All_Partner_Fund_Allocations</members>
+        <members>PartnerFundAllocation.My_Partner_Fund_Allocations</members>
+        <members>PartnerFundClaim.All_Partner_Fund_Claims</members>
+        <members>PartnerFundClaim.My_Partner_Fund_Claims</members>
+        <members>PartnerFundRequest.All_Partner_Fund_Requests</members>
+        <members>PartnerFundRequest.My_Partner_Fund_Requests</members>
+        <members>PartnerMarketingBudget.All_Partner_Marketing_Budgets</members>
+        <members>PartnerMarketingBudget.My_Partner_Marketing_Budgets</members>
         <members>PartyConsent.All_PartyConsents</members>
         <members>Payment.Payment</members>
         <members>PaymentAuthAdjustment.PaymentAuthAdjustment</members>
@@ -948,6 +1880,7 @@
         <members>ProductCategory.All_Product_Categories_List_View</members>
         <members>ProductCategory.Category_Hierarchy_SM</members>
         <members>ProductCategory.Org_ProductCategory_Hierarchy</members>
+        <members>Quote.All</members>
         <members>Quote.mine</members>
         <members>Recommendation.All_Recommendations</members>
         <members>Refund.Refund</members>
@@ -974,6 +1907,7 @@
         <members>SocialPersona.AllSocialPersonas</members>
         <members>Solution.AllReviewedSolutions</members>
         <members>Solution.AllUnreviewedSolutions</members>
+        <members>Task.All_Tasks</members>
         <members>Task.CompletedTasks</members>
         <members>Task.DelegatedTasks</members>
         <members>Task.OpenTasks</members>
@@ -1006,6 +1940,10 @@
         <name>ManagedContentType</name>
     </types>
     <types>
+        <members>Lobite</members>
+        <name>ManagedTopics</name>
+    </types>
+    <types>
         <members>Account.Standard_Account_Match_Rule_v1_0</members>
         <members>Contact.Standard_Contact_Match_Rule_v1_1</members>
         <members>Lead.Standard_Lead_Match_Rule_v1_0</members>
@@ -1028,12 +1966,39 @@
         <name>MilestoneType</name>
     </types>
     <types>
+        <members>Lobite.Block_banned_keywords</members>
+        <members>Lobite.Flag_banned</members>
+        <members>Lobite.Freeze_for_frequent_posting</members>
+        <members>Lobite.Replace_banned</members>
+        <members>Lobite.Review_the_first_post</members>
+        <name>ModerationRule</name>
+    </types>
+    <types>
+        <members>SFDC_Default_Navigation_Lobite</members>
+        <name>NavigationMenu</name>
+    </types>
+    <types>
+        <members>Lobite</members>
+        <name>Network</name>
+    </types>
+    <types>
+        <members>cbLobite</members>
+        <name>NetworkBranding</name>
+    </types>
+    <types>
         <members>NotificationTypeConfig</members>
         <name>NotificationTypeConfig</name>
     </types>
     <types>
         <members>AgentforceComercial</members>
         <members>Experience_Profile_Manager</members>
+        <members>LOBA_Administrar_Falhas</members>
+        <members>LOBA_Agentes_Vendas</members>
+        <members>LOBA_Carga_Dados</members>
+        <members>LOBA_Testes_CLI</members>
+        <members>LOBITE_Web_Enquiry</members>
+        <members>NextGen_1bYbm000000hOK1EAM_Permissions</members>
+        <members>Salesforce_Lightning_Experience</members>
         <members>sfdcInternalInt__sfdc_platformmetabolism_slagent</members>
         <members>sfdcInternalInt__sfdc_scrt2</members>
         <members>sfdc_aiplanner_service_permset</members>
@@ -1097,9 +2062,11 @@
         <members>Force%2Ecom - App Subscription User</members>
         <members>Force%2Ecom - Free User</members>
         <members>Gold Partner User</members>
+        <members>Guest License User</members>
         <members>High Volume Customer Portal User</members>
         <members>HighVolumePortal</members>
         <members>Identity User</members>
+        <members>Lobite Profile</members>
         <members>MarketingProfile</members>
         <members>Minimum Access - API Only Integrations</members>
         <members>Minimum Access - Salesforce</members>
@@ -1131,9 +2098,11 @@
         <members>CollaborationGroup.NewGroupMember</members>
         <members>CollaborationGroup.NewGroupRecord</members>
         <members>FeedItem.NewTaskFromFeedItem</members>
+        <members>GuestCommunityCase</members>
         <members>LogACall</members>
         <members>NewAccount</members>
         <members>NewCase</members>
+        <members>NewCommunityCase</members>
         <members>NewContact</members>
         <members>NewEvent</members>
         <members>NewGroup</members>
@@ -1141,6 +2110,9 @@
         <members>NewNote</members>
         <members>NewOpportunity</members>
         <members>NewTask</members>
+        <members>Opportunity.LOBA_Marcar_Tratado</members>
+        <members>Quote.LOBA_Gerar_Pdf</members>
+        <members>Quote.LOBA_Validar_Proposta</members>
         <members>Quote.SendEmail</members>
         <members>SendEmail</members>
         <members>Task.Defer</members>
@@ -1150,8 +2122,13 @@
         <name>QuickAction</name>
     </types>
     <types>
+        <members>Account.LOBA_Entidade</members>
+        <members>Account.LOBA_Estabelecimento</members>
         <members>Metric.Completion</members>
         <members>Metric.Progress</members>
+        <members>Opportunity.LOBA_Contrato</members>
+        <members>Opportunity.LOBA_Projeto_Cozinha</members>
+        <members>Opportunity.LOBA_Substituicao_Equipamento</members>
         <name>RecordType</name>
     </types>
     <types>
@@ -1164,6 +2141,16 @@
         <members>EBotR_v5/</members>
         <members>EinsteinBotReports/</members>
         <members>EinsteinBotReports_v2/</members>
+        <members>EnablementDashboardReports_Prm_sfdcSESv61/</members>
+        <members>EnablementDashboardReports_Prm_sfdcSESv61/PRM_Exercise_Completion_by_User_sfdcSESv61</members>
+        <members>EnablementDashboardReports_Prm_sfdcSESv61/PRM_Milestone_Progress_sfdcSESv61</members>
+        <members>EnablementDashboardReports_Prm_sfdcSESv61/PRM_Outcome_Progress_by_User_sfdcSESv61</members>
+        <members>EnablementDashboardReports_Prm_sfdcSESv61/PRM_Program_Completion_by_Partner_sfdcSESv61</members>
+        <members>EnablementDashboardReports_Prm_sfdcSESv61/PRM_Program_Completion_by_User_sfdcSESv61</members>
+        <members>EnablementDashboardReports_Prm_sfdcSESv61/PRM_Program_Enrollment_by_Account_sfdcSESv61</members>
+        <members>EnablementDashboardReports_Prm_sfdcSESv61/PRM_Program_Overview_by_User_sfdcSESv61</members>
+        <members>EnablementDashboardReports_Prm_sfdcSESv61/PRM_Program_Users_by_Enrollment_Type_sfdcSESv61</members>
+        <members>EnablementDashboardReports_Prm_sfdcSESv61/PRM_Programs_Not_Started_by_User_sfdcSESv61</members>
         <members>EnablementDashboardReports_sfdcSESv60/</members>
         <members>EnablementDashboardReports_sfdcSESv60/Exercise_Completion_Status_by_Section_sfdcSESv60</members>
         <members>EnablementDashboardReports_sfdcSESv60/Exercise_Completion_Status_sfdcSESv60</members>
@@ -1190,6 +2177,30 @@
         <members>EnablementDashboardReports_sfdcSESv61/Program_Exercises_sfdcSESv61</members>
         <members>EnablementDashboardReports_sfdcSESv61/Program_Milestones_sfdcSESv61</members>
         <members>EnablementDashboardReports_sfdcSESv61/Program_Overview_by_User_sfdcSESv61</members>
+        <members>Enablement_Reports_Root_Prm_sfdcSES/</members>
+        <members>LOBA_Relatorios/</members>
+        <members>LOBA_Relatorios/LOBA_Alertas_Estado</members>
+        <members>LOBA_Relatorios/LOBA_Fechadas_Por_Mes</members>
+        <members>prm_ch_reports_sub_folder/</members>
+        <members>prm_channel_reports_folder/</members>
+        <members>prm_spring24_ch_marketing_reports_folderSPLIT1792576580181/</members>
+        <members>prm_spring24_ch_marketing_reports_folderSPLIT1792576580181/prm_approved_claim_by_partnerSPLIT1792576580181</members>
+        <members>prm_spring24_ch_marketing_reports_folderSPLIT1792576580181/prm_mdf_approved_request_by_partnerSPLIT1792576580181</members>
+        <members>prm_spring24_ch_marketing_reports_folderSPLIT1792576580181/prm_mdf_submitted_request_by_partnerSPLIT1792576580181</members>
+        <members>prm_spring24_ch_marketing_reports_folderSPLIT1792576580181/prm_submitted_claim_by_partnerSPLIT1792576580181</members>
+        <members>prm_spring24_ch_marketing_reports_folderSPLIT1792576580181/prm_total_marketing_budgetSPLIT1792576580181</members>
+        <members>prm_spring24_pt_engagement_reports_folderSPLIT1792576580181/</members>
+        <members>prm_spring24_pt_engagement_reports_folderSPLIT1792576580181/prm_total_portal_login_reportSPLIT1792576580181</members>
+        <members>prm_spring24_pt_engagement_reports_folderSPLIT1792576580181/prm_unique_portal_login_reportSPLIT1792576580181</members>
+        <members>prm_spring24_reportsSPLIT1792576580181/</members>
+        <members>prm_winter24_ch_prod_reports_folderSPLIT1792576580181/</members>
+        <members>prm_winter24_ch_sales_reports_folderSPLIT1792576580181/</members>
+        <members>prm_winter24_ch_sales_reports_folderSPLIT1792576580181/prm_lead_conversionSPLIT1792576580181</members>
+        <members>prm_winter24_ch_sales_reports_folderSPLIT1792576580181/prm_open_opportunity_by_partnerSPLIT1792576580181</members>
+        <members>prm_winter24_ch_sales_reports_folderSPLIT1792576580181/prm_open_opportunity_by_stageSPLIT1792576580181</members>
+        <members>prm_winter24_ch_sales_reports_folderSPLIT1792576580181/prm_opportunity_by_amountSPLIT1792576580181</members>
+        <members>prm_winter24_ch_sales_reports_folderSPLIT1792576580181/prm_revenue_closedSPLIT1792576580181</members>
+        <members>prm_winter24_reportsSPLIT1792576580181/</members>
         <members>unfiled$public/</members>
         <members>unfiled$public/flow_orchestration_log_ootb_report_two_four_eight</members>
         <members>unfiled$public/flow_orchestration_run_ootb_report_two_four_eight</members>
@@ -1200,6 +2211,10 @@
         <name>Report</name>
     </types>
     <types>
+        <members>LOBA_Alertas</members>
+        <members>MDF_Claim_Request_Crt</members>
+        <members>PRM_Program_Progress_sfdcSESv61</members>
+        <members>PRM_Program_Task_Progress_sfdcSESv61</members>
         <members>Program_Definition_sfdcSESv60</members>
         <members>Program_Definition_sfdcSESv61</members>
         <members>Program_Progress_sfdcSESv60</members>
@@ -1211,6 +2226,10 @@
         <members>flow_orchestration_stage_run_ootb_crt_two_four_eight</members>
         <members>flow_orchestration_step_run_ootb_crt_two_four_eight</members>
         <members>flow_orchestration_work_item_ootb_crt_two_four_eight</members>
+        <members>prm_partner_fund_request_crt</members>
+        <members>prm_partner_marketing_budget_crt</members>
+        <members>prm_total_portal_login_crt</members>
+        <members>prm_unique_portal_crt</members>
         <members>screen_flows_prebuilt_crt</members>
         <name>ReportType</name>
     </types>
@@ -1417,12 +2436,14 @@
         <members>AITestSuiteWorkbookAssoc</members>
         <members>AIWorkbook</members>
         <members>Account</members>
+        <members>AccountBrand</members>
         <members>ActivationTarget</members>
         <members>ActivationTargetPlatform</members>
         <members>ActivationTrgtIntOrgAccess</members>
         <members>ActivityRecurrence2</members>
         <members>ActivityRecurrence2Exception</members>
         <members>ActvTgtPlatformFieldValue</members>
+        <members>AgentSession</members>
         <members>AgentWork</members>
         <members>AiEvaluation</members>
         <members>AiGroundingFileRef</members>
@@ -1450,6 +2471,7 @@
         <members>Campaign</members>
         <members>Case</members>
         <members>ChangeRequest</members>
+        <members>ChannelProgram</members>
         <members>CleanLeadBackup</members>
         <members>CommSubscription</members>
         <members>CommSubscriptionChannelType</members>
@@ -1488,6 +2510,7 @@
         <members>DataSourceBundle</members>
         <members>DataUseLegalBasis</members>
         <members>DataUsePurpose</members>
+        <members>DelegatedAccount</members>
         <members>DeliveryEstimationSetup</members>
         <members>DevopsActivityLog</members>
         <members>DevopsEnvironment</members>
@@ -1526,9 +2549,12 @@
         <members>Individual</members>
         <members>InventoryReservation</members>
         <members>Invoice</members>
+        <members>LOBA_Falha_Tecnica__c</members>
         <members>Lead</members>
         <members>LegalEntity</members>
         <members>ListEmail</members>
+        <members>LiveAgentSession</members>
+        <members>LiveChatTranscript</members>
         <members>Location</members>
         <members>LocationGroup</members>
         <members>LocationShippingCarrierMethod</members>
@@ -1539,12 +2565,17 @@
         <members>MktDataTransform</members>
         <members>MktDataTransformSvcLocator</members>
         <members>MktMLModel</members>
+        <members>NetworkMemberChunk</members>
         <members>NotifDeliveryUserPref</members>
         <members>OperatingHours</members>
         <members>Opportunity</members>
         <members>Order</members>
         <members>OutboundEngagementTemplate</members>
         <members>OutboundEngmtContentRsrc</members>
+        <members>PartnerFundAllocation</members>
+        <members>PartnerFundClaim</members>
+        <members>PartnerFundRequest</members>
+        <members>PartnerMarketingBudget</members>
         <members>PartyConsent</members>
         <members>PendingServiceRouting</members>
         <members>PrivacyJobSession</members>
@@ -1590,6 +2621,7 @@
         <members>TableauHostMapping</members>
         <members>TenantConsumptionAlert</members>
         <members>TodayGoal</members>
+        <members>UiPageAuthoringConv</members>
         <members>UnstructuredStorageSpace</members>
         <members>User</members>
         <members>UserAppMenuCustomization</members>
@@ -1617,6 +2649,10 @@
         <members>WorkTypeGroup</members>
         <members>WorkflowSLAAction</members>
         <name>SharingRules</name>
+    </types>
+    <types>
+        <members>Lobite1</members>
+        <name>SiteDotCom</name>
     </types>
     <types>
         <members>AccountContactRole</members>
@@ -1718,20 +2754,34 @@
         <name>StandardValueSetTranslation</name>
     </types>
     <types>
+        <members>LOBA_Logo</members>
+        <members>SiteSamples</members>
+        <members>lobiteBrand</members>
+        <name>StaticResource</name>
+    </types>
+    <types>
         <members>Account</members>
         <members>Asset</members>
         <members>AssociatedLocation</members>
         <members>Campaign</members>
         <members>Case</members>
         <members>ChangeRequest</members>
+        <members>ChannelProgram</members>
+        <members>ChannelProgramLevel</members>
         <members>Contact</members>
         <members>ContentDocument</members>
         <members>Contract</members>
         <members>Event</members>
         <members>Incident</members>
+        <members>LOBA_Alerta__c</members>
+        <members>LOBA_Falha_Tecnica__c</members>
         <members>Lead</members>
         <members>Opportunity</members>
         <members>Order</members>
+        <members>PartnerFundAllocation</members>
+        <members>PartnerFundClaim</members>
+        <members>PartnerFundRequest</members>
+        <members>PartnerMarketingBudget</members>
         <members>Problem</members>
         <members>ResourceAbsence</members>
         <members>ResourcePreference</members>
@@ -1764,6 +2814,42 @@
         <name>Translations</name>
     </types>
     <types>
+        <members>LOBA_Entidade_Record_Page</members>
+        <members>LOBA_Estabelecimento_Record_Page</members>
+        <members>LOBA_Oportunidade_Record_Page</members>
+        <name>UiViewDefinition</name>
+    </types>
+    <types>
+        <members>Lobite.Customer_Members</members>
+        <members>Lobite.Members_without_contribution</members>
+        <members>Lobite.Partner_and_Customer_members</members>
+        <name>UserCriteria</name>
+    </types>
+    <types>
+        <members>Account.LOBA_Capacidade_Por_Categoria</members>
+        <members>Account.LOBA_Conta_Mae_Entidade</members>
+        <members>Account.LOBA_Estrelas_Por_Tipo</members>
+        <members>Account.LOBA_Fechado_Exige_Meses</members>
+        <members>Account.LOBA_NIF_Valido</members>
+        <members>Account.LOBA_Registo_Obrigatorio</members>
+        <members>Account.LOBA_Sazonal_Exige_Calendario</members>
+        <members>Opportunity.LOBA_Conta_Com_Tipologia</members>
+        <members>Opportunity.LOBA_Contrato_Exige_Duracao</members>
+        <members>Opportunity.LOBA_Contrato_Exige_Tipo</members>
+        <members>Opportunity.LOBA_Motivo_Perda_Obrigatorio</members>
+        <members>Opportunity.LOBA_Orcamento_Em_Proposta</members>
+        <members>Opportunity.LOBA_Projeto_Dados_Tecnicos</members>
+        <members>Opportunity.LOBA_Registo_Cancelado</members>
+        <members>Quote.LOBA_Apresentar_Exige_Validacao</members>
+        <members>Quote.LOBA_Criacao_Exige_Rascunho</members>
+        <members>Quote.LOBA_Estado_Via_Aprovacao</members>
+        <members>Quote.LOBA_Proposta_Validada</members>
+        <members>Quote.LOBA_Recusa_Exige_Motivo</members>
+        <members>Quote.LOBA_Resposta_Apos_Apresentada</members>
+        <members>QuoteLineItem.LOBA_Oferta_So_Consumivel</members>
+        <name>ValidationRule</name>
+    </types>
+    <types>
         <members>Account.Billing</members>
         <members>Campaign.ViewCampaignInfluenceReport</members>
         <members>Case.UpsellCrosssellOpportunity</members>
@@ -1773,13 +2859,25 @@
     </types>
     <types>
         <members>Case</members>
+        <members>Quote</members>
         <name>Workflow</name>
     </types>
     <types>
         <members>Case.ChangePriorityToHigh</members>
+        <members>Quote.LOBA_Aprovada_Agora</members>
+        <members>Quote.LOBA_Estado_Aprovada</members>
+        <members>Quote.LOBA_Estado_Em_Revisao</members>
+        <members>Quote.LOBA_Estado_Rascunho</members>
+        <members>Quote.LOBA_Limpa_Validada</members>
+        <members>Quote.LOBA_Marca_Aprovada</members>
         <name>WorkflowFieldUpdate</name>
     </types>
     <types>
+        <members>LOBA_Escada_Alertas</members>
+        <members>LOBA_Gerar_Pdf</members>
+        <members>LOBA_Marcar_Alerta_Tratado</members>
+        <members>LOBA_Submeter_Aprovacao</members>
+        <members>LOBA_Validar_Proposta</members>
         <members>sfdc_default_ReportExport_Protection_Flow</members>
         <name>WorkflowFlowAutomation</name>
     </types>
