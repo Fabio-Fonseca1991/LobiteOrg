@@ -2,7 +2,7 @@
 
 **Read it to:** let a client's rep say «apaga a reunião de quinta» and have the agent delete one task or meeting of his own, safely: a summary first, the delete only after a bare «sim».
 
-**Written for:** version 0.3.1 of the package (not released yet). The Apex side (`LOBA_AC_ApagarAtividade`) ships in the package. **The agent side does not**: Agent Script agents are not packaged, so each client's script lives in the client's repo and the blocks below are added to it by hand. The blocks to copy are in `modelos/blocos/apagar.md`; this guide says where each goes, why, and how to prove it works.
+**Written for:** version 0.3.1 of the package (not released yet). The Apex side (`LOBA_AC_ApagarAtividade`, and the read-only list `LOBA_AC_ConsultarAgenda` of 6.12) ships in the package. **The agent side does not**: Agent Script agents are not packaged, so each client's script lives in the client's repo and the blocks below are added to it by hand. The blocks to copy are in `modelos/blocos/apagar.md`; this guide says where each goes, why, and how to prove it works.
 
 Two scripts have it today, both proven on live runs on 2026-11-27, and both are worked examples (read them, copy from the first):
 
@@ -13,7 +13,7 @@ Terms. **Token**: the JSON the prepare call returns and the script keeps in `apa
 
 ## 1. What the rep says and sees
 
-1. The rep asks, by number or in words: «apaga a 3» (after a numbered list the agent showed), «apaga a reunião de quinta às 10h», «apaga a tarefa de ligar ao <contacto>», «apaga as tarefas de amanhã». He says the type (task or meeting) only if he wants to, the day and the hour as he says them (the action reads them), and words of the subject, the client or the contact.
+1. The rep asks, by number or in words: «apaga a 3» (after a numbered list the agent showed), «apaga a reunião de quinta às 10h», «apaga a tarefa de ligar ao <contacto>», «apaga as tarefas de amanhã». He says the type (task or meeting) only if he wants to, the day and the hour as he says them (the action reads them), and words of the subject, the client or the contact. A meeting's hour is its start; a task's hour is its reminder (the package's create action sets none, another org's may), so a task without a reminder never matches an hour, and a task whose reminder is on its due day is shown with that hour («para quinta 03/12 às 09:00», label `LOBA_AC_Apagar_QuandoTarefaHora`). When his words find nothing, the action looks once more in the same records, more widely: words that only name the kind or the day («tarefa», «task», «amanhã», «tomorrow», «quinta») count as the kind and the day, a week among the words («tarefas da próxima semana», «semana que vem», «semana passada»; «semana» alone is this one) counts as its seven days, and a weekday with a week as that week's day («quinta da próxima semana»); words that say nothing («marcada», «tenho») are left out, and words of a time that is not a day («feira passada», «horas») are left out too but never widen the search on their own; and an hour no longer leaves out a task when a day or a word still says which one. A meeting must still be at the hour he said, and an hour said alone is never widened. What it finds is shown the same way: a summary, or the numbered question.
 2. The agent calls the **prepare** tool (`preparar_apagar`, which is the action with `confirmar` false). Nothing is deleted. It shows one of three answers, text of the action as it comes:
    - **A summary**: «Vou apagar a tarefa «…» (para sexta, cliente …). Fica 15 dias na Reciclagem. Confirmas? Responde só «sim».»
    - **A numbered question** when several records fit (at most 10, soonest first): «Encontrei 3 tarefas e reuniões que podem ser essa. Qual queres apagar? Diz só o número.» The rep answers «a 2» and the agent prepares that one.
@@ -79,7 +79,7 @@ All live in the settings type `LOBA_Config_Org__mdt` (one record per key; see `c
 
 The action is an Apex class: a rep who has no access to it has the tool **silently dropped** from the agent (no error; the model just does not have the tool and answers that it cannot). Two things are needed.
 
-1. **Class access to `LOBA_AC_ApagarAtividade`.** The permission set `LOBA_Assistente_Comercial` of the package carries it. Assign it to every rep (`guia-migracao-passo-a-passo.md`, 4.2). A client that built its own permission set for the agent must add the class to it.
+1. **Class access to `LOBA_AC_ApagarAtividade`** (and to `LOBA_AC_ConsultarAgenda`, the list of 6.12). The permission set `LOBA_Assistente_Comercial` of the package carries both. Assign it to every rep (`guia-migracao-passo-a-passo.md`, 4.2). A client that built its own permission set for the agent must add the class to it.
 2. **The object rights.** The action deletes as the user (`with sharing`, user mode), so the rep needs the **Delete right on Task and Event** in the profile or a permission set (what the self-check tests; the Edit Tasks and Edit Events permissions normally give it). The action refuses with `RecusaMudou` when the record is no longer within the rep's reach.
 
 Check both for a rep, read-only, with three queries. **An administrator runs all of them** (the third names the rep's id; it does not need to run as him):
@@ -186,6 +186,12 @@ A loose yes («ok», «confirmo», «sim, apaga», «apaga», «podes apagar») 
 
 plus one `if` per phrase in the action's own words (six forms of each: lower and capital, bare, «.», «!»). Why the script and not the model: left to prepare the delete again, the model on a live draft run **copied the old summary** without calling the tool, and the next «sim» found the token expired. The script moves `apagar_turno` to this turn, so the token is still the turn before for the next message, and sets `apagar_espera_turno` so that the instructions (6.7) tell the agent to say only «responde só «sim»».
 
+### 6.6b The number and the hand-back, by the script (blocks 4b and 6b)
+
+Two steps the model was relied on for, now in `before_reasoning`. **«Apaga o 3»** (a delete verb and a number, word for word) right after a numbered list is prepared by the script with that list's item, and the model only shows the system's message. **Any other message** right after a delete summary (not a bare «sim», not a yes in other words, not a short no) is handed back to the router by the script. On one client's draft the model had skipped the prepare tool for «apaga a 1» in 5 of 19 runs (3 of them with a summary of its own, which no «sim» could confirm) and had written text instead of handing back in 5 of 6; with the script, 7 of 7 and 5 of 5. Safety is unchanged: the script prepares with `confirmar = False` and an empty `pedido`, so only the bare «sim» of block 5 deletes.
+
+The word lists decide what stays: a short no stays for its one-sentence cancel, a yes in other words keeps the summary one more turn, and a phrase on no list is handed back, so its summary is lost (nothing is deleted; the rep asks again). Put the phrasings the client's reps really use in the lists, and never one phrase in two lists. The script prepares only when the list was shown in the turn before (`itens_turno`); otherwise the model decides, as before.
+
 ### 6.7 The reasoning branches (block 7)
 
 In `reasoning: instructions: ->`, five branches, in this order:
@@ -230,6 +236,18 @@ One sentence in the system instructions: the agent deletes only a task or meetin
 - The route to the delete's area names the request: «apagar, eliminar ou remover uma tarefa ou reunião do próprio comercial (pelo número de uma lista, pelo dia ou pelo cliente), e a escolha ou o cancelamento desse pedido». Without it a delete request may go to the area for single tasks and be answered as a new task.
 - The subagent's description adds the delete.
 - The `outro_pedido` descriptions (the hand-back to the router) list the areas the rep may want instead: the other areas' hand-backs name the week area, so a delete asked in the wrong place is sent where it is run.
+
+### 6.12 The list of tasks and meetings (block 13)
+
+The rep also asks what he has: «que tarefas tenho amanhã?», «o que tenho marcado na próxima semana?», «mostra as minhas tarefas abertas», «que tarefas abertas tenho com o cliente?». Without a tool for it the agent answers from what it has, and gets it wrong: on a live run it answered «não tens tarefas» from the week plan (which shows only what is new to plan), from the week status (on a weekend, the week that is ending), and from the standard Query Records, which found none of the rep's tasks in four phrasings. Once it even answered through the delete, ending with «responde só «sim»».
+
+The package's answer is the read-only action `LOBA_AC_ConsultarAgenda` («LOBA AC Tarefas e reuniões marcadas»): the rep's open tasks and his meetings not yet ended, of a day, a week, a client or all, found with the delete's own search (`LOBA_AC_AgendaProcura`, the same window: `Apagar_Janela_Dias` days before and after today, so an open task overdue by more is neither listed nor deletable), at most 10 numbered lines after the line with the count, and the hidden `lista`, which the binding keeps in `semana_itens` so that «apaga a 2» or «passa a 2 para quinta» takes the number. It has no switch: like the week status, it only reads what the rep may see.
+
+- **13a**, the action definition, in every area that binds it (the areas that hold the delete), identical copies (lint R1).
+- **13b**, the tool `consultar_agenda`, which keeps `lista` in `semana_itens` when the call succeeded (an empty list then clears the old numbers), with the follow-up stamps the area's other tools set.
+- **13c**, the rules: questions about tasks and meetings he already has go to `consultar_agenda`, never to the plan or the week status, and no «não tens» without its result in that turn. The week status keeps «como vai» or «como correu» this week, «o que me falta», «o que falhei» and the detail asked right after a status; the list takes a named day, a client, «marcadas», «abertas» or another week. The delete's paragraph also says: the day and the hour go to `preparar_apagar` only if he says them in this message, never those of an earlier request (the task he has just created), and the numbered lists a bare number can refer to include the list's. The delete's paragraph (block 8) gains: a delete that names nothing («podes apagar uma tarefa?») goes to `preparar_apagar` with the kind, never to the week status.
+
+Check the declaration as in 6.2, with the class name `LOBA_AC_ConsultarAgenda`: three inputs (`tipo`, `dia`, `palavras`) and four outputs (`sucesso`, `erro`, `resumo`, `lista`).
 
 ### An org with a different structure
 
@@ -288,6 +306,8 @@ sf agent validate authoring-bundle --api-name <SalesAgent> --target-org <Client>
 - **Refusals**: a deal, a contact, an account; an invitee's meeting; a recurring one; a done task. The action's reply must be the label's text.
 - **The week status stays what it was**: «apaga a tarefa X» must call `apagar` (confirmar false) and **not** the status action.
 - The reference numbering: «mostra a semana» then «apaga a 2» then «sim» (it needs a status with at least two items).
+- **The list**: «que tarefas tenho para amanhã?» and «o que tenho marcado na próxima semana?» call `agenda` and neither the plan nor the status action; «podes apagar uma tarefa?» calls `apagar` with `confirmar` false; «mostra as minhas tarefas abertas» then «apaga a 1» prepares the first item.
+- **An hour carried over**: create a test task «para amanhã às 9h00», answer «sim», then «apaga a tarefa de amanhã»: the summary must name that task (block 12, `w-apagar-depois-de-criar-com-hora`).
 
 The cases file lives in the **client's** repo (block 12 has the shapes). The draft runs **as an administrator** (an authoring-bundle preview needs the authoring API, which a rep does not have), with real actions. Run it **from the client repo**, calling `run.py` by its absolute path, or the bundle is not found (migration guide, 9.4):
 
@@ -331,6 +351,12 @@ Each was found by a live run on 2026-11-27 and is already handled in the blocks;
 12. **A draft preview strips the «1.» list numbers** that the published agent keeps. Check numbered lists on the published run.
 13. **The confirmation route's description has no quotation marks** (lint R5); the classifier answered a bare «sim» with its refusal when the route did not exist.
 14. **A task created from an email, a done task, an ended meeting and a recurring series are refused**, so a test that tries to delete one must expect the refusal, not a delete.
+15. **The model carries an hour over from an earlier request** (live, 2026-11-29: a task created «amanhã às 9h00», then «apaga a tarefa de amanhã» came with 9h00). The rule of block 8 now says to pass the day and hour only from this message. A task's hour is its reminder, and the wider second search ignores an hour a task cannot have, so it is found; a meeting keeps its hour.
+16. **The kind and the day sometimes arrive as words** («task», «tarefa de amanhã»). The wider search reads them as the kind and the day.
+17. **«Que tarefas tenho amanhã?» needs its own tool** (6.12). The plan, the week status and the standard Query Records each led the agent to say «não tens tarefas» while the task existed.
+
+18. **A yes the lists do not know is handed back.** Since blocks 4b and 6b, a reply to a delete summary that is none of the listed yes, short no or «sim» goes back to the router and the summary is cleared. Nothing is deleted, but the rep has to ask again: add his phrasings to the lists (blocks 4b and 6).
+19. **Never turn the counter back before the hand-back.** A transition to an ordinary subagent may set `turno` one back so the target's increment lands on the same turn; the hand-back to the router must not, because the moved counter is what reopens the other routes (with it turned back, the router offers only the delete's area again).
 
 ## 9. What stays in the client's hands
 
