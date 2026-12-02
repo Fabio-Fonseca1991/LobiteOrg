@@ -2,7 +2,9 @@
 
 Newest first.
 
-## 0.4.0 (not released yet)
+## 0.4.0 (released 2026-12-02, build 0.4.0.2)
+
+Subscriber version `04tak000000yvhlAAA`, alias `LOBA Agentes@0.4.0-2`, coverage 95 %, git tag `loba-agentes-0.4.0`. Built from the committed source (`3d0e69a`), installed over build 0.4.0.1 in a scratch org, promoted, and installed the same day over 0.3.0 in two test client orgs. In each, the self-check and the package's actions were run afterwards. Build 0.4.0.1 (`04tak000000yoOXAAY`) stays a beta and was never released.
 
 Fábio decided on 2026-12-02 that the next version is 0.4.0, not 0.3.1: it holds a new capability (the week planner) next to the delete and the agenda list. The number 0.3.1 was never released.
 
@@ -38,7 +40,12 @@ Build 0.4.0.1 was installed in a test client org on 2026-12-02 and its sales age
 - **Planner, not built:** the extension point (a class named in `LOBA_Classe__c`; a row with it filled is invalid) and the `{Key}` token in a filter (a `{` makes the row invalid). **Prospects** (nearby places that fill free slots) are not ported from Lobite. A row **reads stored fields only**: what Lobite computes live (its risk, for example) is, here, the last value stored on the record. `em` and `fora de` are refused on date-and-time fields.
 - **Planner, as built:** a record counts as «already planned» only through the deal or contact an open task or a meeting is linked to (a task on a contact does not flag the contact's account). The plan is text, with no record cards. One plan is held at a time. Moving an item after scheduling is the reschedule action, deleting one is the delete. `LOBA_AC_AgendarSemana` (499 lines) and `LOBA_AC_AnularPlano` (500) are at the 500-line rule for classes: the next change to either needs a split first.
 - **Planner, proven in one test client org only** (2026-12-02, its published agent, 39 conversations): the plan, the schedule, the cancel and the delete by number worked. Open in the agent blocks, for a next script version: after a plan, «sim, agenda» or «obrigado» get «responde só sim», but by then the plan's yes is no longer valid, so that «sim» schedules nothing and the rep has to ask for the plan again; «anula o plano» with no plan and then «ok» is answered as if a cancel were waiting; «o que tenho marcado esta semana?» goes to the week status (counts) and not to the agenda list. Open in the Apex: the next week's plan can propose a closing visit for a deal whose close date fell in this week.
+- **Amounts are written with «€»** in the actions' texts, whatever the org's currency is (seen in a test org whose currency is the dollar: the action said «24 000 €», the org's own PDF «$24,000.00»). To fix: take the symbol from the org's currency.
 - **A proposal from the deal's products:** when the user cannot read `OpportunityLineItem.Discount`, the discount is worked out from the line's total and rounded to two decimals, so a total can differ by a cent from the deal's.
+
+### Tests
+
+1 533 Apex tests pass in a scratch org (coverage 95 %, run `707Ek00003XiK93` of 2026-12-02).
 
 ### Upgrade from 0.3.0
 

@@ -6,7 +6,7 @@
     },
     {
       "versionName": "ver 0.4",
-      "versionNumber": "0.4.0.NEXT",
+      "versionNumber": "0.4.1.NEXT",
       "path": "loba-agentes",
       "default": false,
       "package": "LOBA Agentes",
