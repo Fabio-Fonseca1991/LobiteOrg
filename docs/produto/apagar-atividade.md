@@ -2,7 +2,7 @@
 
 **Read it to:** let a client's rep say «apaga a reunião de quinta» and have the agent delete one task or meeting of his own, safely: a summary first, the delete only after a bare «sim».
 
-**Written for:** version 0.3.1 of the package (not released yet). The Apex side (`LOBA_AC_ApagarAtividade`, and the read-only list `LOBA_AC_ConsultarAgenda` of 6.12) ships in the package. **The agent side does not**: Agent Script agents are not packaged, so each client's script lives in the client's repo and the blocks below are added to it by hand. The blocks to copy are in `modelos/blocos/apagar.md`; this guide says where each goes, why, and how to prove it works.
+**Written for:** version 0.4.0 of the package (not released yet). The Apex side (`LOBA_AC_ApagarAtividade`, and the read-only list `LOBA_AC_ConsultarAgenda` of 6.12) ships in the package. **The agent side does not**: Agent Script agents are not packaged, so each client's script lives in the client's repo and the blocks below are added to it by hand. The blocks to copy are in `modelos/blocos/apagar.md`; this guide says where each goes, why, and how to prove it works.
 
 Two scripts have it today, both proven on live runs on 2026-11-27, and both are worked examples (read them, copy from the first):
 
@@ -47,7 +47,7 @@ It never deletes deals, leads, accounts, contacts or proposals: no code path in 
 
 ## 3. Prerequisites
 
-- The package (0.3.1 or later) installed, or its source deployed (`guia-migracao-passo-a-passo.md`, section 3).
+- The package (0.4.0 or later) installed, or its source deployed (`guia-migracao-passo-a-passo.md`, section 3).
 - A working sales agent derived from the reference script, with a router, an area for the week and the **yes key already in the script** for its other writes (section 7 of the migration guide). The delete adds to that mechanism; it does not replace it. That includes the **loose-yes lines** (`ok`, `okay`, `yes`, `confirmo`...) that set `confirmado_turno` alone: no block of this guide supplies them, and without them an «ok» to a delete summary gets no keep-alive (6.6), so the summary expires and the agent does not ask for «sim». It is safe, but not what section 1 promises.
 - The names the blocks assume the script already has. Rename them to the client's; **a line for a write the client does not have is deleted, not renamed**.
 

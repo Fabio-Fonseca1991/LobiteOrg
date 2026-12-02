@@ -122,6 +122,8 @@ public with sharing class LOBA_AC_VerificarConfig {
     checkPage(found);
     checkBusinessHours(found);
     checkPromptTemplates(found);
+    found.addAll(LOBA_AC_PlanoConfig.problems());
+    LOBA_AC_VerificarPlano.check(found);
     return keep(found, onlyKey);
   }
 

@@ -23,7 +23,7 @@ private class LOBA_AC_VerificarCapacidadesTest {
     List<String> lines = LOBA_AC_VerificarCapacidades.lines();
 
     Assert.areEqual(System.Label.LOBA_AC_Capacidades_Titulo, lines[0]);
-    Assert.areEqual(25, lines.size());
+    Assert.areEqual(27, lines.size());
   }
 
   @IsTest
@@ -282,6 +282,23 @@ private class LOBA_AC_VerificarCapacidadesTest {
         )
       ),
       String.join(withoutEvents, '\n')
+    );
+  }
+
+  @IsTest
+  static void shouldEndWithThePlannerLines() {
+    LOBA_AC_Config.overrides.put(LOBA_AC_Config.CAPABILITY_PLANNER, 'sim');
+    LOBA_AC_FontePlano.recordsOverride = new List<LOBA_AC_FontePlano>();
+
+    List<String> lines = LOBA_AC_VerificarCapacidades.lines();
+
+    Assert.areEqual(
+      LOBA_AC_VerificarPlano.capabilityLines(),
+      new List<String>{ lines[lines.size() - 2], lines[lines.size() - 1] }
+    );
+    Assert.isTrue(
+      lines[lines.size() - 2].startsWith('Planear a semana: sim'),
+      lines[lines.size() - 2]
     );
   }
 }

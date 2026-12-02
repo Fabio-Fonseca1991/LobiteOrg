@@ -28,7 +28,9 @@ public with sharing class LOBA_AC_PlanoCondicao {
   private static final Pattern ISO_DATE = Pattern.compile(
     '^[0-9]{4}-[0-9]{2}-[0-9]{2}$'
   );
-  private static final Pattern NUMERIC = Pattern.compile('^-?[0-9]+(\\.[0-9]+)?$');
+  private static final Pattern NUMERIC = Pattern.compile(
+    '^-?[0-9]+(\\.[0-9]+)?$'
+  );
   private static final Pattern RECORD_ID = Pattern.compile(
     '^[A-Za-z0-9]{15}([A-Za-z0-9]{3})?$'
   );
@@ -90,7 +92,10 @@ public with sharing class LOBA_AC_PlanoCondicao {
     }
     checkOperator(operator, orEmpty, field, path);
     if (noValue) {
-      return '(' + field.soql + (operator == 'vazio' ? ' = ' : ' != ') + 'null)';
+      return '(' +
+        field.soql +
+        (operator == 'vazio' ? ' = ' : ' != ') +
+        'null)';
     }
     return build(operator, orEmpty, value, field, path, janela, eu, binds);
   }
@@ -112,13 +117,15 @@ public with sharing class LOBA_AC_PlanoCondicao {
     LOBA_AC_PlanoCaminho.Resolvido field,
     String path
   ) {
-    Boolean ordered = operator == '<' ||
+    Boolean ordered =
+      operator == '<' ||
       operator == '<=' ||
       operator == '>' ||
       operator == '>=';
     Boolean isList = operator == 'em' || operator == 'fora de';
     LOBA_AC_PlanoCaminho.TipoCampo type = field.tipo;
-    Boolean orderedType = type == LOBA_AC_PlanoCaminho.TipoCampo.NUMERO ||
+    Boolean orderedType =
+      type == LOBA_AC_PlanoCaminho.TipoCampo.NUMERO ||
       type == LOBA_AC_PlanoCaminho.TipoCampo.DATA ||
       type == LOBA_AC_PlanoCaminho.TipoCampo.DATAHORA;
     if (
@@ -167,17 +174,16 @@ public with sharing class LOBA_AC_PlanoCondicao {
         throw failure(System.Label.LOBA_AC_Plano_FonteValor, value, path);
       }
       String bind = bind(binds, typedList(field.tipo, items));
-      clause =
-        name +
-        (operator == 'em' ? ' IN ' : ' NOT IN ') +
-        bind;
+      clause = name + (operator == 'em' ? ' IN ' : ' NOT IN ') + bind;
     } else {
       Object typed = convert(value, field, path, janela, eu);
       clause = field.tipo == LOBA_AC_PlanoCaminho.TipoCampo.DATAHORA
         ? dateTimeClause(name, operator, (Date) typed, binds)
         : name + ' ' + operator + ' ' + bind(binds, typed);
     }
-    return orEmpty ? '(' + clause + ' OR ' + name + ' = null)' : '(' + clause + ')';
+    return orEmpty
+      ? '(' + clause + ' OR ' + name + ' = null)'
+      : '(' + clause + ')';
   }
 
   /** A datetime compared with a local day: the day's bounds, in the rep's zone. */
@@ -209,7 +215,9 @@ public with sharing class LOBA_AC_PlanoCondicao {
         name +
         ' >= ' +
         bind(binds, next) +
-        ')';
+        ' OR ' +
+        name +
+        ' = null)';
     }
     if (operator == '>=') {
       return name + ' >= ' + bind(binds, first);
@@ -242,7 +250,8 @@ public with sharing class LOBA_AC_PlanoCondicao {
       throw failure(System.Label.LOBA_AC_Plano_FonteValor, raw, path);
     }
     LOBA_AC_PlanoCaminho.TipoCampo type = field.tipo;
-    Boolean isDate = type == LOBA_AC_PlanoCaminho.TipoCampo.DATA ||
+    Boolean isDate =
+      type == LOBA_AC_PlanoCaminho.TipoCampo.DATA ||
       type == LOBA_AC_PlanoCaminho.TipoCampo.DATAHORA;
     if (!isDate && DATE_TOKEN.matcher(raw).matches()) {
       throw failure(System.Label.LOBA_AC_Plano_FonteToken, raw);
@@ -287,7 +296,11 @@ public with sharing class LOBA_AC_PlanoCondicao {
     throw failure(System.Label.LOBA_AC_Plano_FonteValor, raw, path);
   }
 
-  private static Date toDate(String raw, String path, LOBA_AC_PlanoJanela janela) {
+  private static Date toDate(
+    String raw,
+    String path,
+    LOBA_AC_PlanoJanela janela
+  ) {
     Matcher token = DATE_TOKEN.matcher(raw);
     if (token.matches()) {
       Date base = token.group(1) == 'HOJE'

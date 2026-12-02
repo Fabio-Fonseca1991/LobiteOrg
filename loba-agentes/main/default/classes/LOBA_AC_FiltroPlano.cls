@@ -141,10 +141,10 @@ public with sharing class LOBA_AC_FiltroPlano {
     while (found.find()) {
       result +=
         modelo.substring(position, found.start()) +
-        LOBA_AC_PlanoCaminho.primeiro(registo, found.group(1));
+        LOBA_AC_PlanoValor.primeiro(registo, found.group(1));
       position = found.end();
     }
-    return LOBA_AC_PlanoCaminho.cortar(result + modelo.substring(position));
+    return LOBA_AC_PlanoValor.cortar(result + modelo.substring(position));
   }
 
   /**
@@ -154,7 +154,7 @@ public with sharing class LOBA_AC_FiltroPlano {
    * @return The place; '' when none
    */
   public static String local(SObject registo, String caminhos) {
-    return LOBA_AC_PlanoCaminho.primeiro(registo, caminhos);
+    return LOBA_AC_PlanoValor.primeiro(registo, caminhos);
   }
 
   /**
@@ -213,7 +213,7 @@ public with sharing class LOBA_AC_FiltroPlano {
         try {
           LOBA_AC_PlanoCaminho.resolver(
             root,
-            LOBA_AC_PlanoCaminho.caminhosDe(adjusted)[0]
+            LOBA_AC_PlanoValor.caminhosDe(adjusted)[0]
           );
           usable.add(adjusted);
         } catch (LOBA_AC_PlanoCaminho.FonteException e) {
@@ -275,11 +275,7 @@ public with sharing class LOBA_AC_FiltroPlano {
     if (fonte.acao == LOBA_AC_FontePlano.LEMBRETE && !hasDate) {
       found.erros.add(System.Label.LOBA_AC_Plano_FonteLembrete);
     }
-    if (
-      !hasDate &&
-      fonte.desvioDias != null &&
-      fonte.desvioDias != 0
-    ) {
+    if (!hasDate && fonte.desvioDias != null && fonte.desvioDias != 0) {
       found.erros.add(System.Label.LOBA_AC_Plano_FonteDesvio);
     }
     if (hasDate && fonte.diaAlvo != null) {
@@ -295,7 +291,8 @@ public with sharing class LOBA_AC_FiltroPlano {
           fonte.campoData
         );
         Boolean isDate = field.tipo == LOBA_AC_PlanoCaminho.TipoCampo.DATA;
-        Boolean isDateTime = field.tipo == LOBA_AC_PlanoCaminho.TipoCampo.DATAHORA;
+        Boolean isDateTime =
+          field.tipo == LOBA_AC_PlanoCaminho.TipoCampo.DATAHORA;
         if (
           fonte.campoData.contains('.') ||
           !(isDate || isDateTime) ||
@@ -304,6 +301,7 @@ public with sharing class LOBA_AC_FiltroPlano {
           throw new LOBA_AC_PlanoCaminho.FonteException('');
         }
         found.campoData = field.soql;
+        found.vistos.add(field.soql.toLowerCase());
         found.dataHora = isDateTime;
       } catch (LOBA_AC_PlanoCaminho.FonteException e) {
         found.erros.add(
@@ -389,11 +387,9 @@ public with sharing class LOBA_AC_FiltroPlano {
       while (placeholders.find()) {
         try {
           for (
-            String path : LOBA_AC_PlanoCaminho.caminhosDe(placeholders.group(1))
+            String path : LOBA_AC_PlanoValor.caminhosDe(placeholders.group(1))
           ) {
-            found.caminho(
-              LOBA_AC_PlanoCaminho.resolver(found.raiz, path).soql
-            );
+            found.caminho(LOBA_AC_PlanoCaminho.resolver(found.raiz, path).soql);
           }
         } catch (LOBA_AC_PlanoCaminho.FonteException e) {
           found.erros.add(
@@ -413,7 +409,7 @@ public with sharing class LOBA_AC_FiltroPlano {
       return;
     }
     try {
-      for (String path : LOBA_AC_PlanoCaminho.caminhosDe(expression)) {
+      for (String path : LOBA_AC_PlanoValor.caminhosDe(expression)) {
         found.caminho(LOBA_AC_PlanoCaminho.resolver(found.raiz, path).soql);
       }
     } catch (LOBA_AC_PlanoCaminho.FonteException e) {

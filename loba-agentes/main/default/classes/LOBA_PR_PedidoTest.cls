@@ -490,4 +490,29 @@ private class LOBA_PR_PedidoTest {
       'Another kind does not delete'
     );
   }
+
+  @IsTest
+  static void shouldBuildParseAndCheckTheCancelPlanKind_AndRefuseOtherKinds() {
+    String token = LOBA_PR_Pedido.build(
+      LOBA_PR_Pedido.ANULAR_PLANO,
+      null,
+      null,
+      new Map<String, Object>{ 's' => new List<String>{ '2030-W10' } }
+    );
+
+    LOBA_PR_Pedido.Partes parts = LOBA_PR_Pedido.parse(token);
+
+    Assert.isTrue(parts.ok(), 'No refusal: ' + parts.erro);
+    Assert.areEqual('anularplano', LOBA_PR_Pedido.ANULAR_PLANO, 'Kind word');
+    Assert.areEqual(LOBA_PR_Pedido.ANULAR_PLANO, parts.acao, 'Kind');
+    Assert.isNull(
+      LOBA_PR_Pedido.check(parts, LOBA_PR_Pedido.ANULAR_PLANO),
+      'Valid for the cancel kind'
+    );
+    Assert.areEqual(
+      LOBA_PR_Pedido.ERROR_OTHER_KIND,
+      LOBA_PR_Pedido.check(parts, LOBA_PR_Pedido.APAGAR),
+      'A cancel token does not delete one record'
+    );
+  }
 }

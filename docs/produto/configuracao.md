@@ -91,7 +91,7 @@ The two defaults that depend on other keys follow them: set `Estado_Proposta_Ras
 
 ### Switches
 
-A switch key is **on** when its value is `sim`, `s`, `true`, `1` or `yes`, ignoring case and accents (`Sim`, `SIM`, `Yes`). Blank, any other word and a missing record are **off**. `LOBA_AC_Config.isOn(key)` reads it. There are four switches today:
+A switch key is **on** when its value is `sim`, `s`, `true`, `1` or `yes`, ignoring case and accents (`Sim`, `SIM`, `Yes`). Blank, any other word and a missing record are **off**. `LOBA_AC_Config.isOn(key)` reads it. There are four switches in this group (the planner adds three more: `Capacidade_Planeador`, `Plano_Um_Local_Por_Dia` and `Plano_Saltar_Ja_Marcados`, in «The week planner» below):
 
 | Key                             | What it turns on                                                                                                                                                                                    | Example |
 | ------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------- |
@@ -135,9 +135,136 @@ Rendering is "Label: value", with the field's own label:
 | Lookup to one object                                                        | The related record's `Name`                                                             |
 | Anything else (formula of an unsupported type, rich text, geolocation, ...) | Not shown                                                                               |
 
+## The week planner (version 0.4.0)
+
+The planner builds a rep's week from rows the client writes, with no code. It ships **switched off**: with no setting, its three actions (plan the week, schedule it, cancel it) answer that the planner is not switched on and read nothing. The contract it was built to, with every rule numbered, is `planeador.md`; the Agent Script lines are `modelos/blocos/planeador.md`; the step in the migration guide is 7.7.
+
+Terms used here. **Source row**: one record of `LOBA_Fonte_Plano__mdt`, a rule that says what the planner reads («the open deals that close this week») and what each record becomes. **Filter**: the conditions of a row, in the small language below. **Plan**: the numbered list of visits, calls, messages and tasks, shown to the rep before anything is saved. **Place**: the text that groups visits (a city, usually): a day holds the visits of one place.
+
+### Switching it on
+
+1. Add the setting `Capacidade_Planeador` with the value `Sim` (any yes word of "Switches" above).
+2. Add at least one **active** source row. With none, the plan is empty.
+3. Check the company Business Hours and its holidays (below).
+4. Run the self-check (`LOBA_AC_VerificarConfig`) as a rep and read the planner lines.
+5. Add the planner blocks to the client's sales agent (`modelos/blocos/planeador.md`). Agent Script is not packaged.
+
+An org that does nothing keeps the planner off. Upgrading from 0.3.0 changes nothing for it.
+
+### The keys
+
+All optional. A blank key, or a missing record, gives the default. A value the planner cannot read never breaks an action: the default is used and the self-check names the key and the value.
+
+| Key                        | What it changes                                                                                                                                             | Default                                        | Blank or invalid means                                   |
+| -------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------- | -------------------------------------------------------- |
+| `Capacidade_Planeador`     | **Switch.** The planner is on                                                                                                                               | blank (off)                                    | Off                                                      |
+| `Plano_Dias`               | ISO weekdays worked, `;` between them (1 Monday ... 7 Sunday), ascending, no repeats. It is not read from Business Hours: an org may store weekends as 24 h | `1;2;3;4;5`                                    | The default. Invalid: the default, and a self-check line |
+| `Plano_Dia_Proxima_Semana` | From this weekday on, a request with no day plans **next** week. 8 means never                                                                              | `5` (Friday)                                   | 5. Not 1 to 8: 5, and a line                             |
+| `Plano_Horas_Visita`       | Start times of a visit, `HH:mm`, `;` between them, ascending, at most 10, in the time zone                                                                  | `10:00;11:30;14:30;16:30`                      | The default. Invalid: the default, and a line            |
+| `Plano_Duracao_Visita`     | Minutes a visit takes (1 to 480): the length of the calendar event and of the busy period it needs                                                          | `60`                                           | 60. Invalid: 60, and a line                              |
+| `Plano_Visitas_Dia`        | Visits a day, normal (1 to 10)                                                                                                                              | `3`                                            | 3. Invalid: 3, and a line                                |
+| `Plano_Visitas_Dia_Max`    | Visits a day at most. Allowed when a place has more visits that must happen than the normal number                                                          | blank: the larger of 4 and `Plano_Visitas_Dia` | That. Below the normal number: that, and a line          |
+| `Plano_Tarefas_Dia`        | Calls, messages and tasks a day (1 to 50)                                                                                                                   | `6`                                            | 6. Invalid: 6, and a line                                |
+| `Plano_Um_Local_Por_Dia`   | **Switch.** A day holds the visits of one place only. `Não` lets a day take several                                                                         | `sim` (on)                                     | On                                                       |
+| `Plano_Local`              | Where a row finds its place when the row has no `Local` of its own. A path, or paths with `\|` between them (the first filled one wins)                     | `Account.BillingCity`                          | The default                                              |
+| `Plano_Sem_Visita`         | Places (`;` between them, compared without case or accents) where a visit becomes a call: islands, for example                                              | blank (none)                                   | None                                                     |
+| `Plano_Km_Max`             | The most two visits of a day may be apart, in km. Used only when both have coordinates                                                                      | `50`                                           | 50. Not a number above zero: 50, and a line              |
+| `Plano_Campo_Canal`        | Contact field that holds the contact's preferred channel; how an `Auto` row decides                                                                         | `LOBA_Canal_Preferido__c`                      | The default                                              |
+| `Plano_Canal_Visita`       | The channel's **API value** that means a visit                                                                                                              | `Presencial`                                   | The default                                              |
+| `Plano_Canal_Mensagem`     | The channel's API value that means a message                                                                                                                | `WhatsApp`                                     | The default                                              |
+| `Plano_Saltar_Ja_Marcados` | **Switch.** Leave out a record that already has an open task or a meeting this week                                                                         | `sim` (on)                                     | On                                                       |
+| `Fuso_Horario`             | Time zone of every day and hour the planner reads and writes (see the table above)                                                                          | blank: the rep's own time zone                 | The rep's                                                |
+
+A switch value that is neither a yes word nor a no word (`talvez`) is reported by the self-check like any other switch.
+
+### The rows: the type `LOBA_Fonte_Plano__mdt`
+
+Label «LOBA Fonte do plano». It ships **with no records**: the rows are the client's, in the client's repo, deployed like the settings (the file is `customMetadata/LOBA_Fonte_Plano.<Id>.md-meta.xml`). The record's name (`DeveloperName`) is the row's id and appears in every message about it; its label is the fallback subject. At most **20 active rows** are read; the extra ones are named by the self-check and ignored.
+
+| Field (API name)            | Type           | What it holds                                                                                                                                                                                                                                                                                          |
+| --------------------------- | -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `LOBA_Ativa__c`             | Checkbox, off  | The row runs only when ticked                                                                                                                                                                                                                                                                          |
+| `LOBA_Ordem__c`             | Number 5       | Priority. Lower comes first, wins a duplicate and orders the items. Blank counts as last                                                                                                                                                                                                               |
+| `LOBA_Objeto__c`            | Text 80        | API name of the object read (`Opportunity`). It must have a readable `OwnerId`                                                                                                                                                                                                                         |
+| `LOBA_Filtro__c`            | Long text 4000 | The conditions (next section). Blank: only «the record is the rep's»                                                                                                                                                                                                                                   |
+| `LOBA_Campo_Data__c`        | Text 80        | A Date or Datetime field **of the object itself** (no path). The item falls on that day. Blank: the row has no date                                                                                                                                                                                    |
+| `LOBA_Desvio_Dias__c`       | Number 3       | Days added to that date; `-1` is the day before. Only with a date field                                                                                                                                                                                                                                |
+| `LOBA_Dia_Alvo__c`          | Number 2       | For a row with no date: 1 is the first working day, 2 the second, N the Nth (the last when there are fewer). Blank: the lightest day, from the third working day on                                                                                                                                    |
+| `LOBA_Acao__c`              | Picklist       | `Visita`, `Chamada`, `Mensagem`, `Tarefa`, `Lembrete` or `Auto`. `Auto` picks by the contact's channel: `Plano_Canal_Visita` gives a visit, `Plano_Canal_Mensagem` a message, anything else (or no contact) a call. `Lembrete` is only shown under «Já marcado», never created, and needs a date field |
+| `LOBA_Ligacao__c`           | Text 80        | Path to the record the item is linked to (`Opportunity` on a quote). Blank: the record itself; on an Event or Task row, its own deal or contact. A Lead or Contact is linked as the person, anything else as the record                                                                                |
+| `LOBA_Local__c`             | Text 255       | The place: paths with `\|` between them (the first filled wins), optionally `:N` for the first N characters, for example `Account.BillingPostalCode:4`. Blank: `Plano_Local`                                                                                                                           |
+| `LOBA_Assunto__c`           | Text 255       | The subject, with `{path}` placeholders. Blank: the row's label                                                                                                                                                                                                                                        |
+| `LOBA_Motivo__c`            | Text 255       | The short why shown in the chat and written in the description. Blank: none                                                                                                                                                                                                                            |
+| `LOBA_Sem_Proximo_Passo__c` | Checkbox, off  | Keep only the records whose linked record has no open task and no future event                                                                                                                                                                                                                         |
+| `LOBA_Prioridade_Alta__c`   | Checkbox, off  | The task gets Priority High                                                                                                                                                                                                                                                                            |
+| `LOBA_Classe__c`            | Text 80        | Reserved for an extension class. **Not built in 0.4.0: a row with it filled is invalid** («a extensão não está disponível»)                                                                                                                                                                            |
+
+**Subject and reason templates.** `{Account.Name}`, `{Name}`, `{Company|Name}` (the first filled one wins), `{Account.BillingPostalCode:4}` (the first 4 characters). A date shows as `dd/MM`, a date and time as `dd/MM HH:mm` in the time zone, a picklist by its label, a checkbox as sim or não. A blank placeholder shows nothing. The text is trimmed and cut at 255 characters.
+
+### The filter language
+
+A filter is conditions separated by `;`, **joined with AND**: `IsClosed = false; StageName em Negociação|Proposta`. At most 10 conditions. A condition is `path operator value`.
+
+- **Paths.** A field (`StageName`), or a field through a relationship (`Account.Type`), at most **two** relationship hops. The name may be written in any case; the platform's spelling is used. A relationship that can point to several objects (`What`, `Who`, `Owner`) allows only `.Name` at its end.
+- **Operators.** `=`, `!=`, `<`, `<=`, `>`, `>=` (the order operators only on numbers, currency, percent, dates), `em` and `fora de` (a list with `|` between the values, optionally in parentheses; not on a date-and-time field), `vazio` and `preenchido` (no value).
+- **`ou vazio`** after the value of `=`, `<`, `<=`, `>`, `>=` or `em` also accepts a blank field: `CloseDate <= FIM+14 ou vazio`. It is refused after `!=` and `fora de`, which already include blanks.
+- **Values are read as the field's own type**, never as typed. A picklist value must be an active one (a different case is accepted); a checkbox takes `true`, `false`, `sim`, `não`; a reference takes `$EU` or a record Id of the right kind; a number takes digits with `.`. A value cannot contain `;` or `|`, and has at most 255 characters.
+- **Tokens**, in capitals, **for date and date-and-time fields only**: `HOJE`, `HOJE+N`, `HOJE-N` (today); `INICIO±N` (the plan's Monday); `FIM±N` (the last working day of the plan's week); and `$EU` (the running user, for a reference field). On a date-and-time field, a day means that whole day in the time zone.
+- **What cannot be filtered:** multi-select picklists, long text, addresses, locations, encrypted fields, a field the rep cannot read or the platform will not filter.
+- **Added by the planner, never by the row:** the record belongs to the rep (`OwnerId`), the query runs as the rep, at most 200 records a row. A row can never read another person's records, and a value can never become part of the query text: it is always passed as a value. `OwnerId != null` is therefore invalid (`null` is not an Id); write `OwnerId preenchido`.
+
+**What makes a row invalid.** The object unknown, unreachable or without `OwnerId`; a filter that does not parse, has more than 10 conditions, names an unknown, unreachable or unfilterable field, has a value that does not fit the field, an operator the type does not allow or a token on a field that is not a date; a `{` anywhere in the filter (the `{Key}` form is not built in 0.4.0); a date field that is not a Date or Datetime of the object; a date offset (other than 0) with no date field; a date field **and** a target day together; an action outside the six; `Lembrete` with no date; a link, place or template path that cannot be read; `LOBA_Classe__c` filled; a row beyond the twentieth active one. An invalid row is skipped, the other rows still run, and the rep never sees why. The self-check prints one line per problem, starting `Fonte_<id>: `.
+
+**Where an item lands.** With a date field, the item falls on its date plus the offset. Before today it is dropped; after the week's Sunday it is dropped; before the first working day it goes to that day; after the last working day it goes to the last one; on a weekend, a day outside `Plano_Dias` or a holiday it goes to the previous working day (else the next). Such an item is fixed: the planner never moves it. Without a date, `LOBA_Dia_Alvo__c` chooses. Two rows that give the same record keep the one with the lower order and add the other's reason to it.
+
+### Five example rows
+
+All on standard objects and fields. Each is a row to copy and adapt; each is invalid in an org where a field or value does not exist. Leave `LOBA_Ativa__c` off until the self-check is clean. In the table `\|` stands for the `|` character.
+
+| Id                    | Object        | Filter                                               | Date field, offset     | Action   | Link          | Subject                           | Reason                      | Order |
+| --------------------- | ------------- | ---------------------------------------------------- | ---------------------- | -------- | ------------- | --------------------------------- | --------------------------- | ----- |
+| `Eventos_Calendario`  | `Event`       | (blank)                                              | `StartDateTime`, 0     | Lembrete | (blank)       | `{Subject}`                       |                             | 5     |
+| `Negocios_A_Fechar`   | `Opportunity` | `IsClosed = false`                                   | `CloseDate`, 0         | Chamada  | (blank)       | `Fecho a aproximar-se · {Name}`   | `Fecha a {CloseDate}`       | 20    |
+| `Propostas_A_Expirar` | `Quote`       | `Status fora de Accepted\|Denied`                    | `ExpirationDate`, -1   | Chamada  | `Opportunity` | `Proposta a expirar · {Name}`     | `Expira a {ExpirationDate}` | 25    |
+| `Negocios_Sem_Passo`  | `Opportunity` | `IsClosed = false`                                   | none; target day blank | Tarefa   | (blank)       | `Marcar o próximo passo · {Name}` |                             | 30    |
+| `Leads_Por_Contactar` | `Lead`        | `IsConverted = false; Status = Open - Not Contacted` | none; target day 1     | Chamada  | (blank)       | `Contactar o lead · {Name}`       |                             | 40    |
+
+Notes. `Negocios_Sem_Passo` also has `LOBA_Sem_Proximo_Passo__c` ticked. `Leads_Por_Contactar` has `LOBA_Local__c` set to `City`: a lead has no account, so the default place path (`Account.BillingCity`) does not exist on it. Use the lead status values the org really has. `scripts/produto/propor_config.py` drafts rows like these from the org, all marked REVER and inactive.
+
+### The holidays
+
+The planner takes holidays from the **Business Hours** named by `Horario_Empresa` (else the org's default): a holiday on a working day is listed in the plan, takes no item, and moves a dated item to another day. **It does not invent holidays.** Many orgs have none entered.
+
+- With no holiday in the next 12 months, the self-check says `Horario_Empresa: não há nenhum feriado nos próximos 12 meses no horário de expediente; o plano marcaria visitas em dias feriados.` The plan still works; it books visits on public holidays.
+- The Business Hours' opening times are used by the self-check only: it warns when a visit slot, or the slot plus the visit length, falls outside them on a working day, or on a day the company is closed. The planner itself uses `Plano_Dias`, `Plano_Horas_Visita` and `Plano_Duracao_Visita`, not the opening times.
+- The default Business Hours of a new org may store Saturday and Sunday as open 24 hours. That is why the working days are a setting.
+
+### Coordinates
+
+Visits are grouped by place first (one place a day when `Plano_Um_Local_Por_Dia` is on). Within a day, **coordinates decide the order and who may share a day**:
+
+- With coordinates on the record (an Account's billing latitude and longitude; a Lead's latitude and longitude; for another object, those of its account), two visits of a day must be at most `Plano_Km_Max` km apart in a straight line, and the day's route starts with the highest priority and then always goes to the nearest one left.
+- Without them, that check is skipped (a visit with no coordinates counts as near everything) and the route is just the row order. Nothing fails.
+- The self-check says which case the org is in: `Distância entre visitas: sim (N contas com coordenadas).` or `... não (0 contas com coordenadas).` Geocoding addresses is Salesforce's setting, not the planner's.
+
+### What the self-check says
+
+`LOBA_AC_VerificarConfig` runs the planner's checks when the switch is on or any row is active (it stays silent otherwise). Each line starts with the key or the row:
+
+| Starts with                                    | Says                                                                                                                                     |
+| ---------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| `Plano_Dias:` and the other `Plano_*` keys     | The value cannot be read, and which default is used instead                                                                              |
+| `Fonte_<id>:`                                  | The row's problems (the list above); a row beyond the twentieth                                                                          |
+| `Plano_Horas_Visita:`, `Plano_Duracao_Visita:` | A slot outside the opening times, or on a closed day; a visit length longer than the gap between two slots                               |
+| `Plano_Campo_Canal:`                           | Not a Contact field the rep can read; when it is a picklist, `Plano_Canal_Visita` or `Plano_Canal_Mensagem` is not an active value of it |
+| `Horario_Empresa:`                             | No holiday in the next 12 months                                                                                                         |
+| `Fuso_Horario:`                                | The time zone does not exist (reported by the delete's check, whatever the planner state)                                                |
+
+And two lines in the capabilities list: `Planear a semana: sim|não (Capacidade_Planeador; N fontes ativas).` and the distance line above.
+
 ## What configuration cannot do today
 
-Words and filters only. The keys of the proposal-writing side name the org's own statuses, fields and stages; they do not change what the actions do (see `propostas-escrita.md`). Not configurable (later phases, not built): risk, probability and the rich deal analysis; account summary, signals, pitch, role-play and the week planner. Also not configurable: the keywords the email priority recognises (they are Portuguese words in the code), the agents' wording (that is the `.agent` script), and a client whose process does not fit the four stage keys. Data gaps are not fixable by configuration either (no incoming emails, no contact roles, quotes not synced to their deals); see `../lobauto/migracao-2026-11-24.md`.
+Words and filters only. The keys of the proposal-writing side name the org's own statuses, fields and stages; they do not change what the actions do (see `propostas-escrita.md`). Not configurable (later phases, not built): risk, probability and the rich deal analysis; account summary, signals, pitch and role-play. (The week planner is configurable since 0.4.0: «The week planner» above.) Also not configurable: the keywords the email priority recognises (they are Portuguese words in the code), the agents' wording (that is the `.agent` script), and a client whose process does not fit the four stage keys. Data gaps are not fixable by configuration either (no incoming emails, no contact roles, quotes not synced to their deals); see `../lobauto/migracao-2026-11-24.md`.
 
 ## Prompt templates are records, not keys
 

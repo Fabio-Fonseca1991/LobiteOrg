@@ -188,7 +188,7 @@ public with sharing class LOBA_AC_PlanoFontes {
     item.alta = fonte.prioridadeAlta == true;
     item.fixo = false;
     if (line.nomeCampoData != null) {
-      Object source = LOBA_AC_PlanoCaminho.ler(record, line.nomeCampoData);
+      Object source = LOBA_AC_PlanoValor.ler(record, line.nomeCampoData);
       if (source == null) {
         return null;
       }
@@ -245,14 +245,14 @@ public with sharing class LOBA_AC_PlanoFontes {
     Linha line
   ) {
     for (LOBA_AC_PlanoCaminho.Ligacao link : line.ligacoes) {
-      Object value = LOBA_AC_PlanoCaminho.ler(record, link.idCaminho);
+      Object value = LOBA_AC_PlanoValor.ler(record, link.idCaminho);
       if (value == null) {
         continue;
       }
       Id target = Id.valueOf(String.valueOf(value));
       String name = link.nomeCaminho == null
         ? null
-        : (String) LOBA_AC_PlanoCaminho.ler(record, link.nomeCaminho);
+        : (String) LOBA_AC_PlanoValor.ler(record, link.nomeCaminho);
       Schema.SObjectType type = target.getSObjectType();
       if (type == Lead.SObjectType || type == Contact.SObjectType) {
         item.whoId = target;
@@ -264,11 +264,11 @@ public with sharing class LOBA_AC_PlanoFontes {
       }
     }
     if (line.conta.size() == 2) {
-      Object accountId = LOBA_AC_PlanoCaminho.ler(record, line.conta[0]);
+      Object accountId = LOBA_AC_PlanoValor.ler(record, line.conta[0]);
       item.contaId = accountId == null
         ? null
         : Id.valueOf(String.valueOf(accountId));
-      item.conta = (String) LOBA_AC_PlanoCaminho.ler(record, line.conta[1]);
+      item.conta = (String) LOBA_AC_PlanoValor.ler(record, line.conta[1]);
     }
   }
 
@@ -277,10 +277,11 @@ public with sharing class LOBA_AC_PlanoFontes {
     SObject record,
     Linha line
   ) {
-    item.local = LOBA_AC_FiltroPlano.local(record, line.local);
+    String place = LOBA_AC_FiltroPlano.local(record, line.local);
+    item.local = String.isBlank(place) ? null : place;
     if (line.geo.size() == 2) {
-      Object latitude = LOBA_AC_PlanoCaminho.ler(record, line.geo[0]);
-      Object longitude = LOBA_AC_PlanoCaminho.ler(record, line.geo[1]);
+      Object latitude = LOBA_AC_PlanoValor.ler(record, line.geo[0]);
+      Object longitude = LOBA_AC_PlanoValor.ler(record, line.geo[1]);
       if (latitude != null && longitude != null) {
         item.lat = Decimal.valueOf(String.valueOf(latitude));
         item.lon = Decimal.valueOf(String.valueOf(longitude));
@@ -296,8 +297,9 @@ public with sharing class LOBA_AC_PlanoFontes {
     String subject = LOBA_AC_FiltroPlano.preencher(fonte.assunto, record);
     item.assunto = String.isNotBlank(subject)
       ? subject
-      : LOBA_AC_PlanoCaminho.cortar(fonte.nome ?? fonte.id);
-    item.motivo = LOBA_AC_FiltroPlano.preencher(fonte.motivo, record);
+      : LOBA_AC_PlanoValor.cortar(fonte.nome ?? fonte.id);
+    String reason = LOBA_AC_FiltroPlano.preencher(fonte.motivo, record);
+    item.motivo = String.isBlank(reason) ? null : reason;
   }
 
   // ─── Days ────────────────────────────────────────────────────────────
@@ -309,7 +311,9 @@ public with sharing class LOBA_AC_PlanoFontes {
     }
     List<Integer> days = LOBA_AC_PlanoConfig.workDays();
     Date firstDay = null;
-    for (Date day = janela.primeiroDia; day <= janela.fim; day = day.addDays(1)) {
+    for (
+      Date day = janela.primeiroDia; day <= janela.fim; day = day.addDays(1)
+    ) {
       if (days.contains(LOBA_AC_PlanoSemana.weekdayIndex(day) + 1)) {
         firstDay = day;
         break;
@@ -400,7 +404,9 @@ public with sharing class LOBA_AC_PlanoFontes {
         String reason = item.motivo;
         String own = winner.motivo;
         if (String.isNotBlank(reason) && reason != own) {
-          winner.motivo = String.isBlank(own) ? reason : own + SEPARATOR + reason;
+          winner.motivo = String.isBlank(own)
+            ? reason
+            : own + SEPARATOR + reason;
         }
       }
     }

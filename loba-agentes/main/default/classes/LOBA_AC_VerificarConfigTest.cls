@@ -738,4 +738,41 @@ private class LOBA_AC_VerificarConfigTest {
     LOBA_AC_Config.overrides.put(LOBA_AC_Config.TIME_ZONE, 'Europe/Lisbon');
     Assert.isTrue(LOBA_AC_VerificarConfig.problems(null).isEmpty(), 'Valid');
   }
+
+  @IsTest
+  static void shouldReportAPlannerKeyThatCannotBeRead_WithItsKey() {
+    useValidSettings();
+    LOBA_AC_Config.overrides.put(LOBA_AC_Config.PLAN_VISIT_MINUTES, 'abc');
+
+    List<String> found = LOBA_AC_VerificarConfig.problems(null);
+
+    Assert.areEqual(1, found.size(), joined(found));
+    Assert.isTrue(
+      found[0].startsWith(LOBA_AC_Config.PLAN_VISIT_MINUTES + ': '),
+      found[0]
+    );
+    Assert.areEqual(
+      found,
+      LOBA_AC_VerificarConfig.problems(LOBA_AC_Config.PLAN_VISIT_MINUTES),
+      'The check of one key finds it'
+    );
+  }
+
+  @IsTest
+  static void shouldReportTheProblemsOfAnActiveSourceRow_WithItsPrefix() {
+    useValidSettings();
+    LOBA_AC_FontePlano row = new LOBA_AC_FontePlano();
+    row.id = 'Estragada';
+    row.nome = 'Estragada';
+    row.ativa = true;
+    row.objeto = 'Objeto_Que_Nao_Existe__c';
+    row.acao = LOBA_AC_FontePlano.TAREFA;
+    row.diaAlvo = 1;
+    LOBA_AC_FontePlano.recordsOverride = new List<LOBA_AC_FontePlano>{ row };
+
+    List<String> found = LOBA_AC_VerificarConfig.problems(null);
+
+    Assert.isFalse(found.isEmpty(), 'The invalid row is reported');
+    Assert.isTrue(found[0].startsWith('Fonte_Estragada: '), found[0]);
+  }
 }

@@ -28,7 +28,7 @@ public with sharing class LOBA_AC_VerificarCapacidades {
       items.isCreateable() &&
       items.isUpdateable() &&
       items.isDeletable();
-    return new List<String>{
+    List<String> result = new List<String>{
       System.Label.LOBA_AC_Capacidades_Titulo,
       byAccess(
         System.Label.LOBA_AC_Capacidades_Ler,
@@ -129,6 +129,8 @@ public with sharing class LOBA_AC_VerificarCapacidades {
       ),
       deleteActivity()
     };
+    result.addAll(LOBA_AC_VerificarPlano.capabilityLines());
+    return result;
   }
 
   /**

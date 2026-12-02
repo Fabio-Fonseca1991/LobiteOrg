@@ -891,6 +891,351 @@ private class LOBA_AC_PlaneadorSemanaTest {
     Assert.isTrue(km > 150 && km < 250, 'About 200 km: ' + km);
   }
 
+  // ─── More of R5, R12 to R22 ──────────────────────────────────────────
+
+  @IsTest
+  static void shouldMoveADatedItemToTheNextWorkingDay_WhenNoneComesBefore() {
+    LOBA_AC_Config.overrides.put(LOBA_AC_Config.PLAN_DAYS, '1;3;5');
+    LOBA_AC_PlanoFactos.Entrada input = entrada(
+      new List<LOBA_AC_PlanoSemana.Item>{
+        datedTask('Feriado', MONDAY),
+        datedTask('Terca', MONDAY.addDays(1)),
+        datedTask('Quinta', MONDAY.addDays(3))
+      }
+    );
+    input.feriados.put(MONDAY, 'Feriado');
+
+    LOBA_AC_PlanoSemana plan = plan(input);
+
+    Assert.areEqual(
+      MONDAY.addDays(2),
+      itemOf(plan, 'Feriado').dia,
+      'A holiday on the first day: the next working day'
+    );
+    Assert.areEqual(
+      MONDAY.addDays(2),
+      itemOf(plan, 'Terca').dia,
+      'Tuesday is not worked and Monday is a holiday: the next one'
+    );
+    Assert.areEqual(
+      MONDAY.addDays(2),
+      itemOf(plan, 'Quinta').dia,
+      'Thursday is not worked: the previous working day'
+    );
+    Assert.isTrue(itemOf(plan, 'Quinta').fixo, 'Still dated by its source');
+    Assert.areEqual(
+      1,
+      plan.feriados.size(),
+      'Only the working holiday is listed'
+    );
+  }
+
+  @IsTest
+  static void shouldDropWhatIsBeforeToday_WhenThePlanStartsMidWeek() {
+    LOBA_AC_PlanoFactos.Entrada input = entrada(
+      new List<LOBA_AC_PlanoSemana.Item>{
+        datedTask('Hoje', MONDAY.addDays(2)),
+        datedTask('Ontem', MONDAY.addDays(1))
+      }
+    );
+    input.janela = LOBA_AC_PlanoJanela.de(
+      MONDAY,
+      false,
+      MONDAY.addDays(2),
+      NOW.addDays(5)
+    );
+
+    LOBA_AC_PlanoSemana plan = plan(input);
+
+    Assert.areEqual(1, plan.itens.size(), 'Only today is left');
+    Assert.areEqual('Hoje', plan.itens[0].cliente, 'Today kept');
+    Assert.areEqual(MONDAY.addDays(2), plan.inicio, 'The plan starts today');
+  }
+
+  @IsTest
+  static void shouldGiveDatedVisitsTheSlotsInRowOrder_AndSkipABusyOne() {
+    LOBA_AC_PlanoSemana.Item late = visit('Cliente Tarde', 'Cidade A', 5);
+    late.dia = MONDAY;
+    LOBA_AC_PlanoSemana.Item early = visit('Cliente Cedo', 'Cidade B', 2);
+    early.dia = MONDAY;
+    LOBA_AC_PlanoFactos.Entrada input = entrada(
+      new List<LOBA_AC_PlanoSemana.Item>{ late, early }
+    );
+    Datetime ten = LOBA_AC_PlaneadorSemana.slotStart(MONDAY, '10:00');
+    input.ocupados.add(busy(ten, ten.addMinutes(60)));
+
+    LOBA_AC_PlanoSemana plan = plan(input);
+
+    Assert.areEqual('11:30', itemOf(plan, 'Cliente Cedo').hora, 'Row 2 first');
+    Assert.areEqual('14:30', itemOf(plan, 'Cliente Tarde').hora, 'Row 5 next');
+  }
+
+  @IsTest
+  static void shouldNotCountABusyPeriodThatOnlyTouchesASlot() {
+    List<LOBA_AC_PlanoFactos.Ocupado> busy = new List<LOBA_AC_PlanoFactos.Ocupado>{
+      busy(
+        LOBA_AC_PlaneadorSemana.slotStart(MONDAY, '09:00'),
+        LOBA_AC_PlaneadorSemana.slotStart(MONDAY, '10:00')
+      ),
+      busy(
+        LOBA_AC_PlaneadorSemana.slotStart(MONDAY, '11:00'),
+        LOBA_AC_PlaneadorSemana.slotStart(MONDAY, '11:30')
+      )
+    };
+
+    List<String> free = LOBA_AC_PlaneadorSemana.freeSlots(MONDAY, NOW, busy);
+
+    Assert.areEqual(
+      new List<String>{ '10:00', '11:30', '14:30', '16:30' },
+      free,
+      'Ending at 10:00 and starting at 11:00 take no slot (10:00 to 11:00)'
+    );
+  }
+
+  @IsTest
+  static void shouldTakeTheVisitsPerDayFromTheSettings() {
+    LOBA_AC_Config.overrides.put(LOBA_AC_Config.PLAN_VISITS_PER_DAY, '2');
+    LOBA_AC_Config.overrides.put(LOBA_AC_Config.PLAN_VISITS_PER_DAY_MAX, '3');
+
+    LOBA_AC_PlanoSemana two = plan(entrada(visits(2, 'Lisboa')));
+    LOBA_AC_PlanoSemana four = plan(entrada(visits(4, 'Lisboa')));
+
+    Assert.areEqual(
+      2,
+      itemsOn(two, MONDAY).size(),
+      'Two fit the normal number'
+    );
+    Assert.areEqual(
+      3,
+      itemsOn(four, MONDAY).size(),
+      'More must-visits than two: the maximum of three'
+    );
+    Assert.areEqual(
+      1,
+      itemsOn(four, MONDAY.addDays(1)).size(),
+      'The fourth on the next day'
+    );
+  }
+
+  @IsTest
+  static void shouldNeverGoOverTheFreeSlots_WhateverTheDailyNumber() {
+    LOBA_AC_Config.overrides.put(LOBA_AC_Config.PLAN_VISITS_PER_DAY, '4');
+    LOBA_AC_PlanoFactos.Entrada input = entrada(visits(4, 'Lisboa'));
+    Datetime ten = LOBA_AC_PlaneadorSemana.slotStart(MONDAY, '10:00');
+    input.ocupados.add(busy(ten, ten.addMinutes(30)));
+
+    LOBA_AC_PlanoSemana plan = plan(input);
+
+    Assert.areEqual(
+      new List<String>{ '11:30', '14:30', '16:30' },
+      hoursOn(plan, MONDAY),
+      'Three free slots on Monday'
+    );
+    Assert.areEqual(
+      new List<String>{ '10:00' },
+      hoursOn(plan, MONDAY.addDays(1)),
+      'The fourth on Tuesday'
+    );
+  }
+
+  @IsTest
+  static void shouldPutADatedTaskOnTheNextDay_WhenItsDayIsFull() {
+    LOBA_AC_Config.overrides.put(LOBA_AC_Config.PLAN_TASKS_PER_DAY, '1');
+    LOBA_AC_PlanoSemana.Item first = datedTask('Primeira', MONDAY.addDays(2));
+    LOBA_AC_PlanoSemana.Item second = datedTask('Segunda', MONDAY.addDays(2));
+    second.ordem = 2;
+
+    LOBA_AC_PlanoSemana plan = plan(
+      entrada(new List<LOBA_AC_PlanoSemana.Item>{ first, second })
+    );
+
+    Assert.areEqual(MONDAY.addDays(2), itemOf(plan, 'Primeira').dia, 'Its day');
+    Assert.areEqual(MONDAY.addDays(3), itemOf(plan, 'Segunda').dia, 'The next');
+  }
+
+  @IsTest
+  static void shouldNameWhatDoesNotFit_ByLinkedRecordThenAccountThenSubject() {
+    LOBA_AC_Config.overrides.put(LOBA_AC_Config.PLAN_DAYS, '1');
+    LOBA_AC_Config.overrides.put(LOBA_AC_Config.PLAN_TASKS_PER_DAY, '1');
+    LOBA_AC_PlanoSemana.Item kept = task(
+      'Cabe',
+      LOBA_AC_FontePlano.TAREFA,
+      1,
+      1
+    );
+    LOBA_AC_PlanoSemana.Item byClient = task(
+      'X',
+      LOBA_AC_FontePlano.TAREFA,
+      2,
+      1
+    );
+    LOBA_AC_PlanoSemana.Item byAccount = task(
+      'Y',
+      LOBA_AC_FontePlano.TAREFA,
+      3,
+      1
+    );
+    byAccount.cliente = null;
+    byAccount.conta = 'Conta Y';
+    LOBA_AC_PlanoSemana.Item bySubject = task(
+      'Z',
+      LOBA_AC_FontePlano.TAREFA,
+      4,
+      1
+    );
+    bySubject.cliente = null;
+    bySubject.conta = null;
+    bySubject.assunto = 'Assunto Z';
+
+    LOBA_AC_PlanoSemana plan = plan(
+      entrada(
+        new List<LOBA_AC_PlanoSemana.Item>{
+          kept,
+          byClient,
+          byAccount,
+          bySubject
+        }
+      )
+    );
+
+    Assert.areEqual(1, plan.itens.size(), 'One a day, one day');
+    Assert.areEqual(
+      new List<String>{ 'X', 'Conta Y', 'Assunto Z' },
+      plan.naoCabem,
+      'Linked record, else account, else subject'
+    );
+  }
+
+  @IsTest
+  static void shouldNameWhatIsAlreadyPlanned_ByAccountThenSubject() {
+    LOBA_AC_PlanoSemana.Item byAccount = task(
+      'A',
+      LOBA_AC_FontePlano.TAREFA,
+      1,
+      1
+    );
+    byAccount.cliente = null;
+    byAccount.conta = 'Conta A';
+    LOBA_AC_PlanoSemana.Item bySubject = task(
+      'B',
+      LOBA_AC_FontePlano.TAREFA,
+      2,
+      1
+    );
+    bySubject.cliente = null;
+    bySubject.conta = null;
+    bySubject.assunto = 'Assunto B';
+    LOBA_AC_PlanoFactos.Entrada input = entrada(
+      new List<LOBA_AC_PlanoSemana.Item>{ byAccount, bySubject }
+    );
+    input.jaMarcados.add(byAccount.whatId);
+    input.jaMarcados.add(bySubject.whatId);
+
+    LOBA_AC_PlanoSemana plan = plan(input);
+
+    Assert.areEqual(
+      new List<String>{ 'Conta A', 'Assunto B' },
+      plan.jaMarcadas,
+      'The name the rep knows it by'
+    );
+  }
+
+  @IsTest
+  static void shouldNotNameAnItemTheDateAlreadyDropped_AsAlreadyPlanned() {
+    LOBA_AC_PlanoSemana.Item past = datedTask('Passado', TODAY.addDays(-1));
+    LOBA_AC_PlanoFactos.Entrada input = entrada(
+      new List<LOBA_AC_PlanoSemana.Item>{ past }
+    );
+    input.jaMarcados.add(past.whatId);
+
+    LOBA_AC_PlanoSemana plan = plan(input);
+
+    Assert.isTrue(plan.jaMarcadas.isEmpty(), 'Dropped by its date, not listed');
+  }
+
+  @IsTest
+  static void shouldTakeRemindersFromTheCandidatesToo_AndNeverPlaceThem() {
+    LOBA_AC_PlanoSemana.Item inCandidates = reminder(
+      'Do candidato',
+      MONDAY.addDays(1),
+      '09:30',
+      4
+    );
+    LOBA_AC_PlanoSemana.Item undated = reminder('Sem dia', null, null, 5);
+    LOBA_AC_PlanoFactos.Entrada input = entrada(
+      new List<LOBA_AC_PlanoSemana.Item>{
+        inCandidates,
+        undated,
+        task('Tarefa', LOBA_AC_FontePlano.TAREFA, 1, 1)
+      }
+    );
+
+    LOBA_AC_PlanoSemana plan = plan(input);
+
+    Assert.areEqual(
+      new List<String>{ 'Do candidato' },
+      names(plan.lembretes),
+      'Dated reminders only'
+    );
+    Assert.areEqual(1, plan.itens.size(), 'Only the task is planned');
+    Assert.areEqual(1, plan.tasks(), 'Reminders are never counted');
+    Assert.areEqual(0, plan.visits(), 'Nor as visits');
+    Assert.areEqual(1, plan.itens[0].numero, 'The task is number 1');
+  }
+
+  @IsTest
+  static void shouldTurnAVisitIntoACall_WhenTodaysSlotsArePastAndItIsTheOnlyDay() {
+    LOBA_AC_PlanoFactos.Entrada input = entrada(visits(1, 'Lisboa'));
+    input.janela = LOBA_AC_PlanoJanela.de(
+      MONDAY,
+      false,
+      MONDAY,
+      LOBA_AC_PlaneadorSemana.slotStart(MONDAY, '17:00')
+    );
+    LOBA_AC_Config.overrides.put(LOBA_AC_Config.PLAN_DAYS, '1');
+
+    LOBA_AC_PlanoSemana plan = plan(input);
+
+    Assert.areEqual(1, plan.itens.size(), 'The visit is still in the plan');
+    Assert.areEqual(
+      LOBA_AC_PlanoSemana.TYPE_CALL,
+      plan.itens[0].tipo,
+      'No slot left today: a call to book it'
+    );
+    Assert.areEqual(MONDAY, plan.itens[0].dia, 'On the only day');
+  }
+
+  @IsTest
+  static void shouldKeepADatedVisitOfAListedPlaceOnItsDay_AsACall() {
+    LOBA_AC_Config.overrides.put(LOBA_AC_Config.PLAN_NO_VISIT_PLACES, 'Ilhas');
+    LOBA_AC_PlanoSemana.Item island = visit('Cliente Ilha', 'Ilhas', 1);
+    island.dia = MONDAY.addDays(2);
+
+    LOBA_AC_PlanoSemana plan = plan(
+      entrada(new List<LOBA_AC_PlanoSemana.Item>{ island })
+    );
+
+    LOBA_AC_PlanoSemana.Item placed = itemOf(plan, 'Cliente Ilha');
+    Assert.areEqual(LOBA_AC_PlanoSemana.TYPE_CALL, placed.tipo, 'A call');
+    Assert.areEqual(MONDAY.addDays(2), placed.dia, 'On its own day');
+    Assert.isTrue(placed.fixo, 'Dated by its source');
+    Assert.isNull(placed.hora, 'No hour');
+  }
+
+  @IsTest
+  static void shouldPutAVisitWithoutCoordinatesLastOnTheRoute() {
+    List<LOBA_AC_PlanoSemana.Item> items = visits(3, 'Algarve');
+    at(items[0], CITY_B);
+    at(items[2], new List<Decimal>{ CITY_B[0] + 0.05, CITY_B[1] });
+    // items[1] has no coordinates: it goes last on the route.
+
+    LOBA_AC_PlanoSemana plan = plan(entrada(items));
+
+    Assert.areEqual('10:00', itemOf(plan, 'Cliente 1').hora, 'Row order first');
+    Assert.areEqual('11:30', itemOf(plan, 'Cliente 3').hora, 'Nearest known');
+    Assert.areEqual('14:30', itemOf(plan, 'Cliente 2').hora, 'Unknown last');
+  }
+
   // ─── Helpers ─────────────────────────────────────────────────────────
 
   private static LOBA_AC_PlanoSemana plan(LOBA_AC_PlanoFactos.Entrada input) {

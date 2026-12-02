@@ -22,6 +22,279 @@
         <value>Não encontrei nenhuma tarefa por fazer nem reunião por acontecer com isso. Diz-me outro dia, outra semana ou outras palavras.</value>
     </labels>
     <labels>
+        <fullName>LOBA_AC_Agendar_Agendei</fullName>
+        <language>pt_PT</language>
+        <protected>false</protected>
+        <shortDescription>Agendar: what was created; {0} visits, {1} tasks, {2} week label</shortDescription>
+        <value>Agendei {0} e {1} da {2}: as visitas estão no teu Calendário e as tarefas nas tuas Tarefas, cada uma com o motivo.</value>
+    </labels>
+    <labels>
+        <fullName>LOBA_AC_Agendar_Desfazer</fullName>
+        <language>pt_PT</language>
+        <protected>false</protected>
+        <shortDescription>Agendar: how to undo; {0} dd/MM of the plan's Monday</shortDescription>
+        <value>Para desfazer, diz «anula o plano da semana de {0}».</value>
+    </labels>
+    <labels>
+        <fullName>LOBA_AC_Agendar_Falharam</fullName>
+        <language>pt_PT</language>
+        <protected>false</protected>
+        <shortDescription>Agendar: several items failed; {0} count, {1} first reason</shortDescription>
+        <value>{0} itens não foram criados, por exemplo: {1}.</value>
+    </labels>
+    <labels>
+        <fullName>LOBA_AC_Agendar_Falhou</fullName>
+        <language>pt_PT</language>
+        <protected>false</protected>
+        <shortDescription>Agendar: one item failed; {0} the reason</shortDescription>
+        <value>1 item não foi criado: {0}.</value>
+    </labels>
+    <labels>
+        <fullName>LOBA_AC_Agendar_NadaNovo</fullName>
+        <language>pt_PT</language>
+        <protected>false</protected>
+        <shortDescription>Agendar: nothing new; {0} week label</shortDescription>
+        <value>Nada novo para agendar da {0}.</value>
+    </labels>
+    <labels>
+        <fullName>LOBA_AC_Agendar_NaoConsegui</fullName>
+        <language>pt_PT</language>
+        <protected>false</protected>
+        <shortDescription>Agendar: nothing created, first failure; {0} the reason</shortDescription>
+        <value>Não consegui agendar: {0}</value>
+    </labels>
+    <labels>
+        <fullName>LOBA_AC_Agendar_Passado</fullName>
+        <language>pt_PT</language>
+        <protected>false</protected>
+        <shortDescription>Agendar: one item in the past</shortDescription>
+        <value>1 item já tinha passado e não foi agendado.</value>
+    </labels>
+    <labels>
+        <fullName>LOBA_AC_Agendar_Passados</fullName>
+        <language>pt_PT</language>
+        <protected>false</protected>
+        <shortDescription>Agendar: several items in the past; {0} count</shortDescription>
+        <value>{0} itens já tinham passado e não foram agendados.</value>
+    </labels>
+    <labels>
+        <fullName>LOBA_AC_Agendar_PlanoDeOutroDia</fullName>
+        <language>pt_PT</language>
+        <protected>false</protected>
+        <shortDescription>Agendar: plan made on another day; {0} the day</shortDescription>
+        <value>Este plano foi preparado a {0}: pede um plano novo para usar os dados de hoje.</value>
+    </labels>
+    <labels>
+        <fullName>LOBA_AC_Agendar_PlanoInvalido</fullName>
+        <language>pt_PT</language>
+        <protected>false</protected>
+        <shortDescription>Agendar: the plan text does not parse</shortDescription>
+        <value>O plano não é válido: pede um plano novo.</value>
+    </labels>
+    <labels>
+        <fullName>LOBA_AC_Agendar_PlanoSemData</fullName>
+        <language>pt_PT</language>
+        <protected>false</protected>
+        <shortDescription>Agendar: plan without a day it was made</shortDescription>
+        <value>Este plano foi preparado noutro dia: pede um plano novo para usar os dados de hoje.</value>
+    </labels>
+    <labels>
+        <fullName>LOBA_AC_Agendar_PlanoVazio</fullName>
+        <language>pt_PT</language>
+        <protected>false</protected>
+        <shortDescription>Agendar: plan has no items</shortDescription>
+        <value>O plano não tem nada para agendar.</value>
+    </labels>
+    <labels>
+        <fullName>LOBA_AC_Agendar_Repetido</fullName>
+        <language>pt_PT</language>
+        <protected>false</protected>
+        <shortDescription>Agendar: one item already scheduled</shortDescription>
+        <value>1 item já estava agendado e não o repeti.</value>
+    </labels>
+    <labels>
+        <fullName>LOBA_AC_Agendar_Repetidos</fullName>
+        <language>pt_PT</language>
+        <protected>false</protected>
+        <shortDescription>Agendar: several items already scheduled; {0} count</shortDescription>
+        <value>{0} itens já estavam agendados e não os repeti.</value>
+    </labels>
+    <labels>
+        <fullName>LOBA_AC_Agendar_SemHora</fullName>
+        <language>pt_PT</language>
+        <protected>false</protected>
+        <shortDescription>Agendar: a visit without a usable hour; {0} subject</shortDescription>
+        <value>{0}: a visita não tem uma hora válida.</value>
+    </labels>
+    <labels>
+        <fullName>LOBA_AC_Agendar_SemPlano</fullName>
+        <language>pt_PT</language>
+        <protected>false</protected>
+        <shortDescription>Agendar: no plan was given</shortDescription>
+        <value>Não tenho nenhum plano para agendar: pede primeiro o plano da semana.</value>
+    </labels>
+    <labels>
+        <fullName>LOBA_AC_Anular_AlteradoUm</fullName>
+        <language>pt_PT</language>
+        <protected>false</protected>
+        <shortDescription>Anular: note, one record changed by the rep stays; {0} counts</shortDescription>
+        <value>Fica também {0} que alteraste depois de agendar.</value>
+    </labels>
+    <labels>
+        <fullName>LOBA_AC_Anular_AlteradoVarios</fullName>
+        <language>pt_PT</language>
+        <protected>false</protected>
+        <shortDescription>Anular: note, records changed by the rep stay; {0} counts</shortDescription>
+        <value>Ficam também {0} que alteraste depois de agendar.</value>
+    </labels>
+    <labels>
+        <fullName>LOBA_AC_Anular_Apaguei</fullName>
+        <language>pt_PT</language>
+        <protected>false</protected>
+        <shortDescription>Anular: what was deleted; {0} week label, {1} counts</shortDescription>
+        <value>Apaguei do plano da {0}: {1}.</value>
+    </labels>
+    <labels>
+        <fullName>LOBA_AC_Anular_Confirmas</fullName>
+        <language>pt_PT</language>
+        <protected>false</protected>
+        <shortDescription>Anular: closing question of the preview</shortDescription>
+        <value>Confirmas?</value>
+    </labels>
+    <labels>
+        <fullName>LOBA_AC_Anular_E</fullName>
+        <language>pt_PT</language>
+        <protected>false</protected>
+        <shortDescription>Anular: two counts joined</shortDescription>
+        <value>{0} e {1}</value>
+    </labels>
+    <labels>
+        <fullName>LOBA_AC_Anular_Falhas</fullName>
+        <language>pt_PT</language>
+        <protected>false</protected>
+        <shortDescription>Anular: delete failures; {0} first reason</shortDescription>
+        <value>Alguns itens não foram apagados: {0}.</value>
+    </labels>
+    <labels>
+        <fullName>LOBA_AC_Anular_JaNaoServe</fullName>
+        <language>pt_PT</language>
+        <protected>false</protected>
+        <shortDescription>Anular: one token Id no longer qualifies</shortDescription>
+        <value>1 item já não se podia apagar (mudou desde o pedido) e ficou.</value>
+    </labels>
+    <labels>
+        <fullName>LOBA_AC_Anular_JaNaoServem</fullName>
+        <language>pt_PT</language>
+        <protected>false</protected>
+        <shortDescription>Anular: token Ids no longer qualify; {0} count</shortDescription>
+        <value>{0} itens já não se podiam apagar (mudaram desde o pedido) e ficaram.</value>
+    </labels>
+    <labels>
+        <fullName>LOBA_AC_Anular_Limite</fullName>
+        <language>pt_PT</language>
+        <protected>false</protected>
+        <shortDescription>Anular: more than the token holds; {0} the limit</shortDescription>
+        <value>O plano tem mais itens do que apago de uma vez: apago já os primeiros {0}; depois de confirmares, repete o pedido para apagar o resto.</value>
+    </labels>
+    <labels>
+        <fullName>LOBA_AC_Anular_NadaAAnular</fullName>
+        <language>pt_PT</language>
+        <protected>false</protected>
+        <shortDescription>Anular: nothing left in that week; {0} week label</shortDescription>
+        <value>O plano da {0} não tem visitas futuras nem tarefas por fazer: nada a anular.</value>
+    </labels>
+    <labels>
+        <fullName>LOBA_AC_Anular_NadaParaApagar</fullName>
+        <language>pt_PT</language>
+        <protected>false</protected>
+        <shortDescription>Anular: confirm found nothing that still qualifies</shortDescription>
+        <value>Nada do que o pedido dizia ainda se pode apagar: tudo mudou ou já passou.</value>
+    </labels>
+    <labels>
+        <fullName>LOBA_AC_Anular_NaoConsegui</fullName>
+        <language>pt_PT</language>
+        <protected>false</protected>
+        <shortDescription>Anular: nothing deleted, first failure; {0} the reason</shortDescription>
+        <value>Não consegui apagar o plano: {0}</value>
+    </labels>
+    <labels>
+        <fullName>LOBA_AC_Anular_PedidoInvalido</fullName>
+        <language>pt_PT</language>
+        <protected>false</protected>
+        <shortDescription>Anular: token cut, edited or unreadable</shortDescription>
+        <value>O pedido para anular está incompleto ou foi alterado. Diz-me outra vez que plano queres anular.</value>
+    </labels>
+    <labels>
+        <fullName>LOBA_AC_Anular_PedidoNenhum</fullName>
+        <language>pt_PT</language>
+        <protected>false</protected>
+        <shortDescription>Anular: confirm without a token</shortDescription>
+        <value>Não há nada preparado para anular. Diz-me primeiro que plano queres anular.</value>
+    </labels>
+    <labels>
+        <fullName>LOBA_AC_Anular_PedidoOutraCoisa</fullName>
+        <language>pt_PT</language>
+        <protected>false</protected>
+        <shortDescription>Anular: token of another kind</shortDescription>
+        <value>Esse pedido era para outra coisa. Diz-me que plano queres anular.</value>
+    </labels>
+    <labels>
+        <fullName>LOBA_AC_Anular_PedidoOutraPessoa</fullName>
+        <language>pt_PT</language>
+        <protected>false</protected>
+        <shortDescription>Anular: token of another user</shortDescription>
+        <value>Esse pedido foi preparado por outra pessoa. Pede o teu.</value>
+    </labels>
+    <labels>
+        <fullName>LOBA_AC_Anular_Previa</fullName>
+        <language>pt_PT</language>
+        <protected>false</protected>
+        <shortDescription>Anular: what would go; {0} week label, {1} counts</shortDescription>
+        <value>Vou apagar do plano da {0}: {1} por fazer. As tarefas feitas e as visitas que já passaram ficam, tal como o que criaste à mão.</value>
+    </labels>
+    <labels>
+        <fullName>LOBA_AC_Anular_SemanaInvalida</fullName>
+        <language>pt_PT</language>
+        <protected>false</protected>
+        <shortDescription>Anular: the week could not be read; {0} what the rep said</shortDescription>
+        <value>Não percebi a semana «{0}»: diz por exemplo «esta semana», «a próxima semana» ou um dia dela, como 30/11.</value>
+    </labels>
+    <labels>
+        <fullName>LOBA_AC_Anular_SemPlanos</fullName>
+        <language>pt_PT</language>
+        <protected>false</protected>
+        <shortDescription>Anular: no plan has anything left</shortDescription>
+        <value>Não tens nenhum plano do assistente com visitas ou tarefas por fazer.</value>
+    </labels>
+    <labels>
+        <fullName>LOBA_AC_Anular_SoAlterado</fullName>
+        <language>pt_PT</language>
+        <protected>false</protected>
+        <shortDescription>Anular: only one record, changed by the rep; {0} week label, {1} counts</shortDescription>
+        <value>O plano da {0} só tem {1} que alteraste depois de agendar: fica, nada a anular.</value>
+    </labels>
+    <labels>
+        <fullName>LOBA_AC_Anular_SoAlterados</fullName>
+        <language>pt_PT</language>
+        <protected>false</protected>
+        <shortDescription>Anular: only records changed by the rep; {0} week label, {1} counts</shortDescription>
+        <value>O plano da {0} só tem {1} que alteraste depois de agendar: ficam, nada a anular.</value>
+    </labels>
+    <labels>
+        <fullName>LOBA_AC_Anular_VisitaFutura</fullName>
+        <language>pt_PT</language>
+        <protected>false</protected>
+        <shortDescription>Anular: count, one future visit</shortDescription>
+        <value>{0} visita futura</value>
+    </labels>
+    <labels>
+        <fullName>LOBA_AC_Anular_VisitasFuturas</fullName>
+        <language>pt_PT</language>
+        <protected>false</protected>
+        <shortDescription>Anular: count, future visits</shortDescription>
+        <value>{0} visitas futuras</value>
+    </labels>
+    <labels>
         <fullName>LOBA_AC_Apagar_ArtigoReuniao</fullName>
         <language>pt_PT</language>
         <protected>false</protected>
@@ -638,6 +911,41 @@
         <value>{0}: falta dizer quando usar o modelo de prompt.</value>
     </labels>
     <labels>
+        <fullName>LOBA_AC_Plano_Cabecalho</fullName>
+        <language>pt_PT</language>
+        <protected>false</protected>
+        <shortDescription>Plan text: header with the counts; {0} week label</shortDescription>
+        <value>Plano da {0}: {1} e {2}.</value>
+    </labels>
+    <labels>
+        <fullName>LOBA_AC_Plano_CapDistNao</fullName>
+        <language>pt_PT</language>
+        <protected>false</protected>
+        <shortDescription>Capability line: distance off</shortDescription>
+        <value>Distância entre visitas: não ({0} contas com coordenadas).</value>
+    </labels>
+    <labels>
+        <fullName>LOBA_AC_Plano_CapDistSim</fullName>
+        <language>pt_PT</language>
+        <protected>false</protected>
+        <shortDescription>Capability line: distance on</shortDescription>
+        <value>Distância entre visitas: sim ({0} contas com coordenadas).</value>
+    </labels>
+    <labels>
+        <fullName>LOBA_AC_Plano_CapNao</fullName>
+        <language>pt_PT</language>
+        <protected>false</protected>
+        <shortDescription>Capability line: planner off</shortDescription>
+        <value>Planear a semana: não ({0}; {1} fontes ativas).</value>
+    </labels>
+    <labels>
+        <fullName>LOBA_AC_Plano_CapSim</fullName>
+        <language>pt_PT</language>
+        <protected>false</protected>
+        <shortDescription>Capability line: planner on</shortDescription>
+        <value>Planear a semana: sim ({0}; {1} fontes ativas).</value>
+    </labels>
+    <labels>
         <fullName>LOBA_AC_Plano_CfgDias</fullName>
         <language>pt_PT</language>
         <protected>false</protected>
@@ -678,6 +986,34 @@
         <protected>false</protected>
         <shortDescription>Planner: switched off</shortDescription>
         <value>O planeamento da semana não está ligado nesta organização.</value>
+    </labels>
+    <labels>
+        <fullName>LOBA_AC_Plano_DiaInvalido</fullName>
+        <language>pt_PT</language>
+        <protected>false</protected>
+        <shortDescription>Planner: the requested day cannot be read</shortDescription>
+        <value>Não percebi o dia «{0}»: indica-o como 30 de novembro ou 30/11.</value>
+    </labels>
+    <labels>
+        <fullName>LOBA_AC_Plano_EMais</fullName>
+        <language>pt_PT</language>
+        <protected>false</protected>
+        <shortDescription>Plan text: end of a long list of names</shortDescription>
+        <value>e mais {0}</value>
+    </labels>
+    <labels>
+        <fullName>LOBA_AC_Plano_FalhaPreparar</fullName>
+        <language>pt_PT</language>
+        <protected>false</protected>
+        <shortDescription>Planner: reading failed; {0} is the platform message</shortDescription>
+        <value>Não foi possível preparar o plano: {0}</value>
+    </labels>
+    <labels>
+        <fullName>LOBA_AC_Plano_Feriados</fullName>
+        <language>pt_PT</language>
+        <protected>false</protected>
+        <shortDescription>Plan text: holidays</shortDescription>
+        <value>Feriados, sem nada marcado: {0}.</value>
     </labels>
     <labels>
         <fullName>LOBA_AC_Plano_FonteAcao</fullName>
@@ -876,11 +1212,53 @@
         <value>«{0}» não é um valor ativo do campo «{1}».</value>
     </labels>
     <labels>
+        <fullName>LOBA_AC_Plano_ItemDesconhecido</fullName>
+        <language>pt_PT</language>
+        <protected>false</protected>
+        <shortDescription>Planner: one unknown item number; {1} is the plan size</shortDescription>
+        <value>O plano não tem o item {0}. Tem {1} itens.</value>
+    </labels>
+    <labels>
+        <fullName>LOBA_AC_Plano_ItensDesconhecidos</fullName>
+        <language>pt_PT</language>
+        <protected>false</protected>
+        <shortDescription>Planner: several unknown item numbers; {1} is the plan size</shortDescription>
+        <value>O plano não tem os itens {0}. Tem {1} itens.</value>
+    </labels>
+    <labels>
+        <fullName>LOBA_AC_Plano_JaMarcadas</fullName>
+        <language>pt_PT</language>
+        <protected>false</protected>
+        <shortDescription>Plan text: names left out because already planned</shortDescription>
+        <value>Já têm algo marcado esta semana (fora do plano): {0}.</value>
+    </labels>
+    <labels>
+        <fullName>LOBA_AC_Plano_JaMarcado</fullName>
+        <language>pt_PT</language>
+        <protected>false</protected>
+        <shortDescription>Plan text: heading of the reminders</shortDescription>
+        <value>Já marcado:</value>
+    </labels>
+    <labels>
         <fullName>LOBA_AC_Plano_MarcarVisita</fullName>
         <language>pt_PT</language>
         <protected>false</protected>
         <shortDescription>Planner: call to book a visit that did not fit</shortDescription>
         <value>Marcar visita · {0}</value>
+    </labels>
+    <labels>
+        <fullName>LOBA_AC_Plano_NaoCouberam</fullName>
+        <language>pt_PT</language>
+        <protected>false</protected>
+        <shortDescription>Plan text: names that did not fit; {0} tasks per day</shortDescription>
+        <value>Não couberam (máximo {0} tarefas por dia): {1}.</value>
+    </labels>
+    <labels>
+        <fullName>LOBA_AC_Plano_NotaDados</fullName>
+        <language>pt_PT</language>
+        <protected>false</protected>
+        <shortDescription>Plan text: plan for a week far ahead</shortDescription>
+        <value>Feito com os dados de {0}: até lá, as datas podem mudar.</value>
     </labels>
     <labels>
         <fullName>LOBA_AC_Plano_PedidosDemais</fullName>
@@ -890,6 +1268,20 @@
         <value>Só consigo tratar poucos pedidos de cada vez: repete este.</value>
     </labels>
     <labels>
+        <fullName>LOBA_AC_Plano_Periodo</fullName>
+        <language>pt_PT</language>
+        <protected>false</protected>
+        <shortDescription>Plan text: period from a day to a day</shortDescription>
+        <value>{0} a {1}</value>
+    </labels>
+    <labels>
+        <fullName>LOBA_AC_Plano_PlanoInvalido</fullName>
+        <language>pt_PT</language>
+        <protected>false</protected>
+        <shortDescription>Planner: previous plan is not valid JSON</shortDescription>
+        <value>O plano anterior não é válido: pede um plano novo.</value>
+    </labels>
+    <labels>
         <fullName>LOBA_AC_Plano_Rodape</fullName>
         <language>pt_PT</language>
         <protected>false</protected>
@@ -897,11 +1289,116 @@
         <value>Plano da {0} · criado pelo assistente a {1}.</value>
     </labels>
     <labels>
+        <fullName>LOBA_AC_Plano_Semana</fullName>
+        <language>pt_PT</language>
+        <protected>false</protected>
+        <shortDescription>Plan text: week label; {0} week number, {1} period</shortDescription>
+        <value>semana {0} · {1}</value>
+    </labels>
+    <labels>
         <fullName>LOBA_AC_Plano_SemanaPassou</fullName>
         <language>pt_PT</language>
         <protected>false</protected>
         <shortDescription>Planner: the requested week is over</shortDescription>
         <value>A semana de {0} já passou: escolhe esta semana ou uma seguinte.</value>
+    </labels>
+    <labels>
+        <fullName>LOBA_AC_Plano_SemNumeros</fullName>
+        <language>pt_PT</language>
+        <protected>false</protected>
+        <shortDescription>Planner: no item numbers to remove</shortDescription>
+        <value>Indica os números dos itens a tirar, por exemplo «3, 7».</value>
+    </labels>
+    <labels>
+        <fullName>LOBA_AC_Plano_SemPlanoAnterior</fullName>
+        <language>pt_PT</language>
+        <protected>false</protected>
+        <shortDescription>Planner: no previous plan to adjust</shortDescription>
+        <value>Não tenho o plano anterior para ajustar: pede um plano novo.</value>
+    </labels>
+    <labels>
+        <fullName>LOBA_AC_Plano_Tarefa</fullName>
+        <language>pt_PT</language>
+        <protected>false</protected>
+        <shortDescription>Plan text: one task</shortDescription>
+        <value>{0} tarefa</value>
+    </labels>
+    <labels>
+        <fullName>LOBA_AC_Plano_Tarefas</fullName>
+        <language>pt_PT</language>
+        <protected>false</protected>
+        <shortDescription>Plan text: several tasks</shortDescription>
+        <value>{0} tarefas</value>
+    </labels>
+    <labels>
+        <fullName>LOBA_AC_Plano_Vazio</fullName>
+        <language>pt_PT</language>
+        <protected>false</protected>
+        <shortDescription>Plan text: empty plan</shortDescription>
+        <value>Plano da {0}: nada a planear com as fontes configuradas.</value>
+    </labels>
+    <labels>
+        <fullName>LOBA_AC_Plano_VazioMarcado</fullName>
+        <language>pt_PT</language>
+        <protected>false</protected>
+        <shortDescription>Plan text: empty plan because all is already planned</shortDescription>
+        <value>Plano da {0}: nada novo a planear, o que havia já tem algo marcado esta semana.</value>
+    </labels>
+    <labels>
+        <fullName>LOBA_AC_Plano_VerCanalCampo</fullName>
+        <language>pt_PT</language>
+        <protected>false</protected>
+        <shortDescription>Self-check: channel field not readable</shortDescription>
+        <value>{0}: «{1}» não é um campo de contacto que possas ler; a escolha de canal em «Auto» ficaria sempre em chamada.</value>
+    </labels>
+    <labels>
+        <fullName>LOBA_AC_Plano_VerCanalValor</fullName>
+        <language>pt_PT</language>
+        <protected>false</protected>
+        <shortDescription>Self-check: channel value not in the picklist</shortDescription>
+        <value>{0}: «{1}» não é um valor ativo do campo «{2}»; o canal nunca coincidiria.</value>
+    </labels>
+    <labels>
+        <fullName>LOBA_AC_Plano_VerDuracao</fullName>
+        <language>pt_PT</language>
+        <protected>false</protected>
+        <shortDescription>Self-check: visit length does not fit between slots</shortDescription>
+        <value>{0}: {1} minutos não cabem entre as horas «{2}» e «{3}» de {4}; duas visitas sobrepor-se-iam.</value>
+    </labels>
+    <labels>
+        <fullName>LOBA_AC_Plano_VerSemFeriados</fullName>
+        <language>pt_PT</language>
+        <protected>false</protected>
+        <shortDescription>Self-check: no holiday in 12 months</shortDescription>
+        <value>{0}: não há nenhum feriado nos próximos 12 meses no horário de expediente; o plano marcaria visitas em dias feriados.</value>
+    </labels>
+    <labels>
+        <fullName>LOBA_AC_Plano_VerSlotFechado</fullName>
+        <language>pt_PT</language>
+        <protected>false</protected>
+        <shortDescription>Self-check: visit slot on a closed day</shortDescription>
+        <value>{0}: «{1}» cai num dia de trabalho ({2}) em que o horário de expediente está fechado; o plano marcaria visitas fora de horas.</value>
+    </labels>
+    <labels>
+        <fullName>LOBA_AC_Plano_VerSlotFora</fullName>
+        <language>pt_PT</language>
+        <protected>false</protected>
+        <shortDescription>Self-check: visit slot outside business hours</shortDescription>
+        <value>{0}: «{1}» não cabe no horário de expediente de {2} ({3}); o plano marcaria visitas fora de horas.</value>
+    </labels>
+    <labels>
+        <fullName>LOBA_AC_Plano_Visita</fullName>
+        <language>pt_PT</language>
+        <protected>false</protected>
+        <shortDescription>Plan text: one visit</shortDescription>
+        <value>{0} visita</value>
+    </labels>
+    <labels>
+        <fullName>LOBA_AC_Plano_Visitas</fullName>
+        <language>pt_PT</language>
+        <protected>false</protected>
+        <shortDescription>Plan text: several visits</shortDescription>
+        <value>{0} visitas</value>
     </labels>
     <labels>
         <fullName>LOBA_AC_Verificar_FusoInvalido</fullName>
