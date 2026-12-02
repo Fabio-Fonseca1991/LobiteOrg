@@ -71,6 +71,14 @@ private class LOBA_AC_PlanoSemanaTextoTest {
       ),
       'Year end'
     );
+    Assert.areEqual(
+      '04/12/2026',
+      LOBA_AC_PlanoSemanaTexto.period(
+        Date.newInstance(2026, 12, 4),
+        Date.newInstance(2026, 12, 4)
+      ),
+      'One day: not repeated'
+    );
   }
 
   @IsTest
@@ -178,7 +186,7 @@ private class LOBA_AC_PlanoSemanaTextoTest {
     );
     Assert.isTrue(
       text.contains(
-        'Já têm algo marcado esta semana (fora do plano): Cliente D; Cliente E.'
+        'Já têm algo marcado nessa semana (fora do plano): Cliente D; Cliente E.'
       ),
       'Already planned: ' + text
     );
@@ -304,7 +312,7 @@ private class LOBA_AC_PlanoSemanaTextoTest {
     List<String> lines = LOBA_AC_PlanoSemanaTexto.summary(plan).split('\n');
 
     Assert.areEqual(
-      'Plano da semana 50 · 07 a 11/12/2026: nada novo a planear, o que havia já tem algo marcado esta semana.',
+      'Plano da semana 50 · 07 a 11/12/2026: nada novo a planear, o que havia já tem algo marcado nessa semana.',
       lines[0],
       'The reason is said'
     );

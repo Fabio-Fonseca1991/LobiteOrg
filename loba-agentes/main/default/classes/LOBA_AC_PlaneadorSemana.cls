@@ -77,6 +77,9 @@ public with sharing class LOBA_AC_PlaneadorSemana {
     tasks.sort();
     week.placeTasks(tasks, plan);
     plan.itens = week.items();
+    for (LOBA_AC_PlanoSemana.Item placed : plan.itens) {
+      placed.diaAlvo = null; // a target day is only an aim, cleared once the item is placed
+    }
     plan.renumber();
     return plan;
   }
@@ -355,14 +358,14 @@ public with sharing class LOBA_AC_PlaneadorSemana {
           candidate.hasRoom() &&
           candidate.isNear(item, maxKm)
         ) {
-          candidate.add(item, key, 0);
+          candidate.add(item, key, capacityFor(key));
           return true;
         }
       }
       for (Date day : days) {
         LOBA_AC_PlaneadorDia candidate = byDate.get(day);
         Boolean room = candidate.isEmpty()
-          ? !candidate.livres.isEmpty()
+          ? !candidate.livres.isEmpty() && !(onePlace && candidate.hasFixed())
           : !onePlace && candidate.hasRoom();
         if (room && candidate.isNear(item, maxKm)) {
           candidate.add(item, key, capacityFor(key));

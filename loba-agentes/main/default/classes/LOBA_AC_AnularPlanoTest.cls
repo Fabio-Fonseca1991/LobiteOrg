@@ -111,6 +111,16 @@ private class LOBA_AC_AnularPlanoTest {
       'Próxima'
     );
     Assert.areEqual(
+      '2030-W10',
+      LOBA_AC_AnularPlano.weekOf('semana de 07/03', today),
+      'The words the assistant says: «semana de dd/MM»'
+    );
+    Assert.areEqual(
+      '2030-W10',
+      LOBA_AC_AnularPlano.weekOf('da semana de 2030-03-07', today),
+      'The same with an ISO day'
+    );
+    Assert.areEqual(
       '2030-W11',
       LOBA_AC_AnularPlano.weekOf('proxima', today),
       'Without the accent'

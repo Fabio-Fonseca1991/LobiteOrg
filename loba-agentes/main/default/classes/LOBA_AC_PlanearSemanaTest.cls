@@ -303,6 +303,7 @@ private class LOBA_AC_PlanearSemanaTest {
     List<String> errors = new List<String>{
       plan(request(null, null, '1', null)).erro,
       plan(request(null, null, '1', 'isto não é um plano')).erro,
+      plan(request(null, null, '1', 'null')).erro,
       plan(request(null, null, 'o primeiro', valid)).erro,
       plan(request(null, null, '7', valid)).erro,
       plan(request(null, null, '7 e 8', valid)).erro
@@ -319,8 +320,13 @@ private class LOBA_AC_PlanearSemanaTest {
       'An invalid plan'
     );
     Assert.areEqual(
-      System.Label.LOBA_AC_Plano_SemNumeros,
+      System.Label.LOBA_AC_Plano_PlanoInvalido,
       errors[2],
+      'The text null is an invalid plan, not a fault'
+    );
+    Assert.areEqual(
+      System.Label.LOBA_AC_Plano_SemNumeros,
+      errors[3],
       'No numbers'
     );
     Assert.areEqual(
@@ -328,7 +334,7 @@ private class LOBA_AC_PlanearSemanaTest {
         System.Label.LOBA_AC_Plano_ItemDesconhecido,
         new List<String>{ '7', '2' }
       ),
-      errors[3],
+      errors[4],
       'One unknown number, with the size of the plan'
     );
     Assert.areEqual(
@@ -336,7 +342,7 @@ private class LOBA_AC_PlanearSemanaTest {
         System.Label.LOBA_AC_Plano_ItensDesconhecidos,
         new List<String>{ '7, 8', '2' }
       ),
-      errors[4],
+      errors[5],
       'Several unknown numbers'
     );
     Assert.areEqual(

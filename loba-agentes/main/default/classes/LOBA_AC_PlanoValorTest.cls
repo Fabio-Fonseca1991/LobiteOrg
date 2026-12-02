@@ -206,6 +206,7 @@ private class LOBA_AC_PlanoValorTest {
       'a b',
       'Name:0',
       'Name:x',
+      'Name:99999999999',
       '|Name',
       '',
       '1Name',

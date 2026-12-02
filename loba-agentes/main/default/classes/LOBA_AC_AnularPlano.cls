@@ -378,7 +378,7 @@ public with sharing class LOBA_AC_AnularPlano {
         deletedTasks += isEvent ? 0 : 1;
       } else {
         failed++;
-        failure = failure ?? result.getErrors()[0].getMessage();
+        failure = failure ?? LOBA_PR_Erros.fromDelete(result);
       }
     }
 

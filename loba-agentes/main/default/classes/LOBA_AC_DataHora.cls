@@ -35,6 +35,8 @@ public with sharing class LOBA_AC_DataHora {
     'nov',
     'dez'
   };
+  /** The words of «anula o plano da semana de dd/MM»: «semana de» before a numeric day names the same day. */
+  private static final String WEEK_OF = '(?i:(?:a |da )?semana de )?';
   /** "30 de novembro", "30 nov", "30 de novembro de 2026", inside other words ("a semana de 30 de novembro"). */
   private static final Pattern MONTH_NAME = Pattern.compile(
     '\\b(\\d{1,2}) (?:de )?(jan|fev|mar|abr|mai|jun|jul|ago|set|out|nov|dez)[a-z]*(?: (?:de )?(\\d{4}))?\\b'
@@ -124,13 +126,15 @@ public with sharing class LOBA_AC_DataHora {
       return null;
     }
     String value = text.trim();
-    Matcher iso = Pattern.compile('^(\\d{4})-(\\d{1,2})-(\\d{1,2})')
+    Matcher iso = Pattern.compile(
+        '^' + WEEK_OF + '(\\d{4})-(\\d{1,2})-(\\d{1,2})'
+      )
       .matcher(value);
     if (iso.find()) {
       return validDay(iso.group(1), iso.group(2), iso.group(3), text);
     }
     Matcher numeric = Pattern.compile(
-        '^(?:dia )?(\\d{1,2})/(\\d{1,2})(?:/(\\d{2}|\\d{4}))?$'
+        '^' + WEEK_OF + '(?:dia )?(\\d{1,2})/(\\d{1,2})(?:/(\\d{2}|\\d{4}))?$'
       )
       .matcher(value.toLowerCase());
     if (numeric.find()) {
@@ -345,9 +349,10 @@ public with sharing class LOBA_AC_DataHora {
    */
   public static Datetime inZone(Date day, Time localTime) {
     Datetime asGmt = Datetime.newInstanceGmt(day, localTime);
-    return asGmt.addSeconds(
-      -TimeZone.getTimeZone(zone()).getOffset(asGmt) / 1000
-    );
+    TimeZone zoneOf = TimeZone.getTimeZone(zone());
+    // The offset belongs to the real instant, which is not asGmt: correct once, so a change of summer time is right.
+    Datetime guess = asGmt.addSeconds(-zoneOf.getOffset(asGmt) / 1000);
+    return asGmt.addSeconds(-zoneOf.getOffset(guess) / 1000);
   }
 
   /** The day of an instant in {@link #zone}. */

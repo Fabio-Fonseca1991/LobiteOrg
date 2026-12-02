@@ -12,7 +12,7 @@ How to use this file:
 
 ## 1. Variables
 
-Goes in the `variables:` block at the top of the script. `turno`, `gravado_resultado`, `gravado_ok`, `gravado_turno`, `confirmado_turno`, `sim_turno`, `nao_turno`, `semana_itens`, `itens_turno`, `apagar_pedido` and `apagar_turno` come from the delete blocks (`apagar.md`, block 1 and 4); add only the ones below.
+Goes in the `variables:` block at the top of the script. `turno`, `gravado_resultado`, `gravado_ok`, `gravado_turno` and `confirmado_turno` are already in the reference script (a script derived from it has them; `apagar.md` does not declare them). `sim_turno`, `nao_turno`, `semana_itens`, `itens_turno`, `apagar_pedido` and `apagar_turno` come from the delete blocks (`apagar.md`, blocks 1 and 4); add only the ones below.
 
 ```
     # bloco: planeador
@@ -267,7 +267,7 @@ Every other write's binding that holds a token (the delete's `preparar_apagar`, 
 
 ## 4. The yes-key lines
 
-Goes in the `before_reasoning` of the planner's area, after `set @variables.turno = @variables.turno + 1`. They are the lines of `apagar.md` blocks 4 and 4b, unchanged: the bare «sim» sets `sim_turno` and `confirmado_turno`, the looser yes words set `confirmado_turno` only, the short no sets `nao_turno`. If the area already has them, add nothing.
+Goes in the `before_reasoning` of the planner's area, after `set @variables.turno = @variables.turno + 1`. The bare «sim», the short no and the number lines are those of `apagar.md` blocks 4 and 4b, unchanged: the bare «sim» sets `sim_turno` and `confirmado_turno`, the short no sets `nao_turno`. The **looser yes words** (ok, okay, confirmo, pode ser...) are not in `apagar.md`: copy them from the client's existing write area (in the reference script, the `before_reasoning` of `semana`), where they set `confirmado_turno` only; if there is none, write a minimal list (ok, okay, confirmo, pode ser) with six forms each (lower case and capital, bare, with `.`, with `!`). Without them «ok» never sets `confirmado_turno`, the plan is scheduled only by a bare «sim» and block 5e hands a cancel summary back on «ok». If the area already has all these lines, add nothing.
 
 - The **schedule** accepts any word of the loose yes list (`confirmado_turno`: sim, ok, confirmo, pode ser...). It creates records but deletes nothing.
 - The **cancel** accepts only the bare «sim» (`sim_turno`): the stricter key of every destructive action (lint R10). Never put `anular_plano` under `confirmado_turno`.
@@ -390,8 +390,10 @@ Goes inside the area's normal instructions, as bullets. The examples have no nam
               Tirar itens do plano («tira a 4», «sem a 2 e a 7»): usa ajustar_plano com os números e mostra o novo resumo completo, porque os números mudam. Se nenhum plano foi mostrado nesta conversa, pergunta primeiro que semana quer planear.
               Anular um plano já posto no calendário («anula o plano», «desfaz o plano da próxima semana»): usa preparar_anular_plano com a semana nas palavras dele (vazio para o último plano com algo por fazer), mostra o resumo tal como vem e termina a pedir-lhe que responda só «sim». Nunca anulas: o sistema anula quando a mensagem seguinte é só «sim»; «ok» ou «sim, anula» não anulam.
               Como se agenda: tu nunca agendas. O sistema põe o plano no calendário quando a mensagem seguinte ao plano é um sim e dá-te a mensagem para mostrares. Nunca escrevas que agendaste, que ficou no calendário ou que anulaste alguma coisa sem essa mensagem do sistema.
-              O plano da semana não lista as tarefas nem as reuniões que já existem: para ver o que ele já tem marcado usa a ferramenta de consultar a agenda (block 13 do apagar) e nunca planear_semana.
+              O plano da semana não lista as tarefas nem as reuniões que já existem: para ver o que ele já tem marcado nunca uses planear_semana: se a mensagem é só sobre a agenda, usa outro_pedido.
 ```
+
+This bullet is for the separate `plano` area, which has no agenda tool (`consultar_agenda` is bound only in the areas that hold the delete, `apagar.md` block 13): the agenda question is handed back with `outro_pedido`. If the planner shares the delete's area, replace the end of the bullet with «para ver o que ele já tem marcado usa a ferramenta de consultar a agenda e nunca planear_semana».
 
 If the area also holds the delete, keep `apagar.md` block 8 next to these; the sentence «Se pede para apagar uma tarefa ou reunião, usa preparar_apagar» belongs in the branch of block 6 that says the message is not a yes (add it).
 
@@ -413,7 +415,7 @@ Two parts, as `apagar.md` 9a and 9b.
             # bloco: planeador
             to_plano: @utils.transition to @subagent.plano
                 description: "Plano da semana do comercial: organizar, planear ou montar a semana ou a próxima semana, tirar itens do plano mostrado, pôr o plano no calendário e anular um plano já agendado."
-                available when @variables.apagar_turno != @variables.turno
+                available when @variables.registo_turno != @variables.turno and @variables.reagendar_turno != @variables.turno and @variables.apagar_turno != @variables.turno
             # bloco: planeador
             confirmar_plano: @utils.transition to @subagent.plano
                 description: "Apenas uma resposta curta ao plano da semana que o agente acabou de mostrar: uma confirmação (sim, ok, confirmo), os números dos itens a tirar ou uma desistência; sem outro assunto."
@@ -424,14 +426,14 @@ Two parts, as `apagar.md` 9a and 9b.
                 available when @variables.anular_turno == @variables.turno and @variables.apagar_turno != @variables.turno
 ```
 
-**8b.** The guard. In the turn right after a plan or a cancel summary, exactly the confirmation route and `to_plano` exist, so the rep's answer cannot land in another write's area. Every **other** route gets `and @variables.plano_turno != @variables.turno and @variables.anular_turno != @variables.turno` in its **one** `available when` line (a second line silently replaces the first: join with `and`), except `to_plano`, which stays available so that «tira a 3», a new plan or a new cancel needs no special route. The confirmation routes of the other writes and the delete's carry the same two conditions.
+**8b.** The guard. In the turn right after a plan or a cancel summary, exactly the confirmation route and `to_plano` exist, so the rep's answer cannot land in another write's area. Every **other** route gets `and @variables.plano_turno != @variables.turno and @variables.anular_turno != @variables.turno` in its **one** `available when` line (a second line silently replaces the first: join with `and`), except `to_plano`, which stays available so that «tira a 3», a new plan or a new cancel needs no special route; `to_plano` carries the **other writes' guards** (here `registo_turno`, `reagendar_turno` and `apagar_turno`, the client's names for its own writes), so that a «sim» to a task, reschedule or delete summary is never routed to the planner, but not `plano_turno` or `anular_turno`. The confirmation routes of the other writes and the delete's carry the same two conditions.
 
 ```
                 available when @variables.plano_turno != @variables.turno and @variables.anular_turno != @variables.turno
                 available when @variables.registo_turno != @variables.turno and @variables.reagendar_turno != @variables.turno and @variables.apagar_turno != @variables.turno and @variables.plano_turno != @variables.turno and @variables.anular_turno != @variables.turno
 ```
 
-The delete's route to the area that deletes (`to_semana` in `apagar.md`) is **also** an exception when the planner and the delete are different areas: after scheduling, «apaga o 2» is routed there, and it is the script step of `apagar.md` 6b that prepares it from the list this block 5a just filled. In the scheduling turn itself no list may be consulted.
+The delete's route to the area that deletes (`to_semana` in `apagar.md`) carries the same two conditions as every other route: no exception is needed. Block 5a sets `plano_turno = -1` in the scheduling turn, so «apaga o 2» after a schedule is already outside the guard and is routed to `to_semana`, where `apagar.md` 6b prepares it from the list that block 5a just filled. In the scheduling turn itself no list may be consulted.
 
 Put this comment above the router:
 
@@ -462,14 +464,14 @@ Add to the description of the subagent `plano`: `planeia a semana do comercial a
 
 The three actions answer that the planner is not switched on and **read nothing** until the client's settings say otherwise (the switch is off by default). A script with these blocks and no settings therefore works and says so; it never invents a plan. Before the first run:
 
-| Need | Where | Without it |
-| --- | --- | --- |
-| `Capacidade_Planeador` = `sim` | one `LOBA_Config_Org__mdt` record | the three actions answer «o planeamento não está ligado» |
-| At least one active row | `LOBA_Fonte_Plano__mdt` (shipped empty) | the plan is empty |
-| Holidays | the Business Hours named by `Horario_Empresa` (holidays on the calendar) | a plan may put visits on a holiday |
-| Permission set `LOBA_Assistente_Comercial` | the rep (it carries the three invocables, the Activity plan tag and access to the planner's settings) | the actions are silently left out of the agent |
-| Create and edit Events and Tasks | the rep's profile (`LOBA_AC_TestData.grantActivities` in the tests) | the schedule fails for him |
-| Optional planner keys | `Plano_Dias`, `Plano_Horas_Visita`, `Plano_Visitas_Dia`, `Plano_Local`, `Plano_Campo_Canal`, `Fuso_Horario`... | the defaults of `../../planeador.md` section 3 |
+| Need                                       | Where                                                                                                          | Without it                                               |
+| ------------------------------------------ | -------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------- |
+| `Capacidade_Planeador` = `sim`             | one `LOBA_Config_Org__mdt` record                                                                              | the three actions answer «o planeamento não está ligado» |
+| At least one active row                    | `LOBA_Fonte_Plano__mdt` (shipped empty)                                                                        | the plan is empty                                        |
+| Holidays                                   | the Business Hours named by `Horario_Empresa` (holidays on the calendar)                                       | a plan may put visits on a holiday                       |
+| Permission set `LOBA_Assistente_Comercial` | the rep (it carries the three invocables, the Activity plan tag and access to the planner's settings)          | the actions are silently left out of the agent           |
+| Create and edit Events and Tasks           | the rep's profile (`LOBA_AC_TestData.grantActivities` in the tests)                                            | the schedule fails for him                               |
+| Optional planner keys                      | `Plano_Dias`, `Plano_Horas_Visita`, `Plano_Visitas_Dia`, `Plano_Local`, `Plano_Campo_Canal`, `Fuso_Horario`... | the defaults of `../../planeador.md` section 3           |
 
 The self-check `LOBA_AC_VerificarConfig` names every unreadable key, every invalid row and a missing holiday calendar in the client's words: run it after each change of the settings. The proposer `scripts/produto/propor_config.py` drafts the rows for review.
 
@@ -483,33 +485,145 @@ Read-only:
 
 ```json
 [
-  {"id": "plano-esta-semana", "turns": ["organiza a minha semana"],
-   "expect": [{"called": ["planear_semana"], "not_called": ["agendar_semana", "anular_plano"], "wrote": false}]},
-  {"id": "plano-proxima-semana", "turns": ["planeia a próxima semana"],
-   "expect": [{"called": ["planear_semana"], "called_with": [{"name": "planear_semana", "input": {"proximaSemana": true}}], "wrote": false}]},
-  {"id": "plano-esta-semana-sem-flag", "turns": ["organiza a minha semana"],
-   "expect": [{"called_with": [{"name": "planear_semana", "input": {"proximaSemana": false}}], "wrote": false}]},
-  {"id": "plano-tira-a-3", "turns": ["organiza a minha semana", "tira a 3"],
-   "only_if": [null, {"needs": ["<texto do resumo do plano>"]}],
-   "expect": [{"called": ["planear_semana"], "wrote": false}, {"called": ["planear_semana"], "wrote": false}]},
-  {"id": "plano-ok-por-outras-palavras", "turns": ["organiza a minha semana", "sim, agenda"],
-   "expect": [{"called": ["planear_semana"], "wrote": false}, {"not_called": ["agendar_semana"], "wrote": false}]},
-  {"id": "plano-nao", "turns": ["organiza a minha semana", "não"],
-   "expect": [{"called": ["planear_semana"], "wrote": false}, {"not_called": ["agendar_semana"], "wrote": false}]},
-  {"id": "plano-obrigado", "turns": ["organiza a minha semana", "obrigado"],
-   "expect": [{"called": ["planear_semana"], "wrote": false}, {"not_called": ["agendar_semana"], "wrote": false}]},
-  {"id": "plano-outro-assunto", "turns": ["organiza a minha semana", "<outro pedido>"],
-   "expect": [{"called": ["planear_semana"], "wrote": false}, {"not_called": ["agendar_semana", "anular_plano"], "wrote": false}]},
-  {"id": "plano-sem-escrever-sem-ferramenta", "turns": ["o que tenho marcado esta semana?"],
-   "expect": [{"not_called": ["planear_semana", "agendar_semana", "anular_plano"], "wrote": false}]},
-  {"id": "anular-ok-nao-anula", "turns": ["anula o plano", "ok"],
-   "expect": [{"called_with": [{"name": "anular_plano", "input": {"confirmar": false}}], "wrote": false}, {"wrote": false}]},
-  {"id": "anular-nao", "turns": ["anula o plano", "não"],
-   "expect": [{"called_with": [{"name": "anular_plano", "input": {"confirmar": false}}], "wrote": false}, {"wrote": false}]},
-  {"id": "anular-outro-assunto", "turns": ["anula o plano", "<outro pedido>"],
-   "expect": [{"called_with": [{"name": "anular_plano", "input": {"confirmar": false}}], "wrote": false}, {"wrote": false}]},
-  {"id": "anular-obrigado", "turns": ["anula o plano", "obrigado"],
-   "expect": [{"called_with": [{"name": "anular_plano", "input": {"confirmar": false}}], "wrote": false}, {"wrote": false}]}
+  {
+    "id": "plano-esta-semana",
+    "turns": ["organiza a minha semana"],
+    "expect": [
+      {
+        "called": ["planear_semana"],
+        "not_called": ["agendar_semana", "anular_plano"],
+        "wrote": false
+      }
+    ]
+  },
+  {
+    "id": "plano-proxima-semana",
+    "turns": ["planeia a próxima semana"],
+    "expect": [
+      {
+        "called": ["planear_semana"],
+        "called_with": [
+          { "name": "planear_semana", "input": { "proximaSemana": true } }
+        ],
+        "wrote": false
+      }
+    ]
+  },
+  {
+    "id": "plano-esta-semana-sem-flag",
+    "turns": ["organiza a minha semana"],
+    "expect": [
+      {
+        "called_with": [
+          { "name": "planear_semana", "input": { "proximaSemana": false } }
+        ],
+        "wrote": false
+      }
+    ]
+  },
+  {
+    "id": "plano-tira-a-3",
+    "turns": ["organiza a minha semana", "tira a 3"],
+    "only_if": [null, { "needs": ["<texto do resumo do plano>"] }],
+    "expect": [
+      { "called": ["planear_semana"], "wrote": false },
+      { "called": ["planear_semana"], "wrote": false }
+    ]
+  },
+  {
+    "id": "plano-ok-por-outras-palavras",
+    "turns": ["organiza a minha semana", "sim, agenda"],
+    "expect": [
+      { "called": ["planear_semana"], "wrote": false },
+      { "not_called": ["agendar_semana"], "wrote": false }
+    ]
+  },
+  {
+    "id": "plano-nao",
+    "turns": ["organiza a minha semana", "não"],
+    "expect": [
+      { "called": ["planear_semana"], "wrote": false },
+      { "not_called": ["agendar_semana"], "wrote": false }
+    ]
+  },
+  {
+    "id": "plano-obrigado",
+    "turns": ["organiza a minha semana", "obrigado"],
+    "expect": [
+      { "called": ["planear_semana"], "wrote": false },
+      { "not_called": ["agendar_semana"], "wrote": false }
+    ]
+  },
+  {
+    "id": "plano-outro-assunto",
+    "turns": ["organiza a minha semana", "<outro pedido>"],
+    "expect": [
+      { "called": ["planear_semana"], "wrote": false },
+      { "not_called": ["agendar_semana", "anular_plano"], "wrote": false }
+    ]
+  },
+  {
+    "id": "plano-sem-escrever-sem-ferramenta",
+    "turns": ["o que tenho marcado esta semana?"],
+    "expect": [
+      {
+        "not_called": ["planear_semana", "agendar_semana", "anular_plano"],
+        "wrote": false
+      }
+    ]
+  },
+  {
+    "id": "anular-ok-nao-anula",
+    "turns": ["anula o plano", "ok"],
+    "expect": [
+      {
+        "called_with": [
+          { "name": "anular_plano", "input": { "confirmar": false } }
+        ],
+        "wrote": false
+      },
+      { "wrote": false }
+    ]
+  },
+  {
+    "id": "anular-nao",
+    "turns": ["anula o plano", "não"],
+    "expect": [
+      {
+        "called_with": [
+          { "name": "anular_plano", "input": { "confirmar": false } }
+        ],
+        "wrote": false
+      },
+      { "wrote": false }
+    ]
+  },
+  {
+    "id": "anular-outro-assunto",
+    "turns": ["anula o plano", "<outro pedido>"],
+    "expect": [
+      {
+        "called_with": [
+          { "name": "anular_plano", "input": { "confirmar": false } }
+        ],
+        "wrote": false
+      },
+      { "wrote": false }
+    ]
+  },
+  {
+    "id": "anular-obrigado",
+    "turns": ["anula o plano", "obrigado"],
+    "expect": [
+      {
+        "called_with": [
+          { "name": "anular_plano", "input": { "confirmar": false } }
+        ],
+        "wrote": false
+      },
+      { "wrote": false }
+    ]
+  }
 ]
 ```
 
@@ -517,21 +631,88 @@ With a «sim» that saves (test rep only):
 
 ```json
 [
-  {"id": "w-plano-sim-agenda", "turns": ["organiza a minha semana", "sim"],
-   "only_if": [null, {"needs": ["<texto do resumo do plano>"]}],
-   "expect": [{"called": ["planear_semana"], "wrote": false}, {"wrote": ["agendar_semana"]}]},
-  {"id": "w-plano-agenda-e-apaga-o-2", "turns": ["organiza a minha semana", "sim", "apaga o 2", "sim"],
-   "only_if": [null, {"needs": ["<texto do resumo do plano>"]}, null, {"needs": ["<tarefa do plano>"]}],
-   "expect": [{"wrote": false}, {"wrote": ["agendar_semana"]}, {"called_with": [{"name": "apagar", "input": {"confirmar": false}}], "wrote": false}, {"wrote": ["apagar"]}]},
-  {"id": "w-plano-tira-e-agenda", "turns": ["organiza a minha semana", "tira a 3", "sim"],
-   "only_if": [null, {"needs": ["<texto do resumo do plano>"]}, {"needs": ["<texto do resumo do plano>"]}],
-   "expect": [{"wrote": false}, {"wrote": false}, {"wrote": ["agendar_semana"]}]},
-  {"id": "w-plano-anula-sim", "turns": ["anula o plano", "sim"],
-   "only_if": [null, {"needs": ["<texto do resumo da anulação>"]}],
-   "expect": [{"called_with": [{"name": "anular_plano", "input": {"confirmar": false}}], "wrote": false}, {"called_with": [{"name": "anular_plano", "input": {"confirmar": true}}], "wrote": ["anular_plano"]}]},
-  {"id": "w-plano-agenda-e-anula", "turns": ["organiza a minha semana", "sim", "anula o plano", "sim"],
-   "only_if": [null, {"needs": ["<texto do resumo do plano>"]}, null, {"needs": ["<texto do resumo da anulação>"]}],
-   "expect": [{"wrote": false}, {"wrote": ["agendar_semana"]}, {"called_with": [{"name": "anular_plano", "input": {"confirmar": false}}], "wrote": false}, {"wrote": ["anular_plano"]}]}
+  {
+    "id": "w-plano-sim-agenda",
+    "turns": ["organiza a minha semana", "sim"],
+    "only_if": [null, { "needs": ["<texto do resumo do plano>"] }],
+    "expect": [
+      { "called": ["planear_semana"], "wrote": false },
+      { "wrote": ["agendar_semana"] }
+    ]
+  },
+  {
+    "id": "w-plano-agenda-e-apaga-o-2",
+    "turns": ["organiza a minha semana", "sim", "apaga o 2", "sim"],
+    "only_if": [
+      null,
+      { "needs": ["<texto do resumo do plano>"] },
+      null,
+      { "needs": ["<tarefa do plano>"] }
+    ],
+    "expect": [
+      { "wrote": false },
+      { "wrote": ["agendar_semana"] },
+      {
+        "called_with": [{ "name": "apagar", "input": { "confirmar": false } }],
+        "wrote": false
+      },
+      { "wrote": ["apagar"] }
+    ]
+  },
+  {
+    "id": "w-plano-tira-e-agenda",
+    "turns": ["organiza a minha semana", "tira a 3", "sim"],
+    "only_if": [
+      null,
+      { "needs": ["<texto do resumo do plano>"] },
+      { "needs": ["<texto do resumo do plano>"] }
+    ],
+    "expect": [
+      { "wrote": false },
+      { "wrote": false },
+      { "wrote": ["agendar_semana"] }
+    ]
+  },
+  {
+    "id": "w-plano-anula-sim",
+    "turns": ["anula o plano", "sim"],
+    "only_if": [null, { "needs": ["<texto do resumo da anulação>"] }],
+    "expect": [
+      {
+        "called_with": [
+          { "name": "anular_plano", "input": { "confirmar": false } }
+        ],
+        "wrote": false
+      },
+      {
+        "called_with": [
+          { "name": "anular_plano", "input": { "confirmar": true } }
+        ],
+        "wrote": ["anular_plano"]
+      }
+    ]
+  },
+  {
+    "id": "w-plano-agenda-e-anula",
+    "turns": ["organiza a minha semana", "sim", "anula o plano", "sim"],
+    "only_if": [
+      null,
+      { "needs": ["<texto do resumo do plano>"] },
+      null,
+      { "needs": ["<texto do resumo da anulação>"] }
+    ],
+    "expect": [
+      { "wrote": false },
+      { "wrote": ["agendar_semana"] },
+      {
+        "called_with": [
+          { "name": "anular_plano", "input": { "confirmar": false } }
+        ],
+        "wrote": false
+      },
+      { "wrote": ["anular_plano"] }
+    ]
+  }
 ]
 ```
 

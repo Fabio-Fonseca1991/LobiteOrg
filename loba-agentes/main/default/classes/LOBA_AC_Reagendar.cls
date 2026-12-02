@@ -369,11 +369,10 @@ public with sharing class LOBA_AC_Reagendar {
           dayMonth(old.StartDateTime.date()) +
           ' ' +
           LOBA_AC_DataHora.lisbonTime(old.StartDateTime) +
-          '.',
-      LOBA_Plano_Semana__c = old.LOBA_Plano_Semana__c == null
-        ? null
-        : LOBA_AC_PlanoSemana.isoWeek(pedido.dia)
+          '.'
     );
+    // No plan week on the new meeting: it is the rep's own decision, so cancelling a plan keeps it and it is never
+    // taken for a plan of another week.
     Savepoint before = Database.setSavepoint();
     try {
       Database.insert(fresh, true, AccessLevel.USER_MODE);

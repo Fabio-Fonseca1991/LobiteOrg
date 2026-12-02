@@ -267,6 +267,27 @@ private class LOBA_AC_PlaneadorSemanaTest {
   }
 
   @IsTest
+  static void shouldReadTheSlotsInTheConfiguredZone_NotInGmtNorTheUsers() {
+    LOBA_AC_Config.overrides.put(LOBA_AC_Config.TIME_ZONE, 'Pacific/Auckland');
+    LOBA_AC_PlanoFactos.Entrada input = entrada(visits(1, 'Lisboa'));
+    // Summer time in Auckland (+13) on 4 March 2030: 10:00 local is 21:00 GMT of the 3rd.
+    input.ocupados.add(
+      busy(
+        Datetime.newInstanceGmt(2030, 3, 3, 21, 0, 0),
+        Datetime.newInstanceGmt(2030, 3, 3, 21, 30, 0)
+      )
+    );
+
+    LOBA_AC_PlanoSemana plan = plan(input);
+
+    Assert.areEqual(
+      new List<String>{ '11:30' },
+      hoursOn(plan, MONDAY),
+      'The 10:00 of that zone is taken; the hour shown is still local'
+    );
+  }
+
+  @IsTest
   static void shouldSkipSlotsAlreadyPast() {
     LOBA_AC_PlanoFactos.Entrada input = entrada(visits(1, 'Lisboa'));
     input.janela = LOBA_AC_PlanoJanela.de(
@@ -482,7 +503,7 @@ private class LOBA_AC_PlaneadorSemanaTest {
     LOBA_AC_PlanoSemana.Item dated = visit('Cliente Fixo', 'Cidade B', 9);
     dated.dia = MONDAY;
     List<LOBA_AC_PlanoSemana.Item> items = new List<LOBA_AC_PlanoSemana.Item>{
-      visit('Cliente Livre', 'Cidade A', 1),
+      visit('Cliente Livre', 'Cidade B', 1),
       dated
     };
 
@@ -499,6 +520,71 @@ private class LOBA_AC_PlaneadorSemanaTest {
       'The other takes the next'
     );
     Assert.areEqual(MONDAY, itemOf(plan, 'Cliente Livre').dia, 'Same day');
+  }
+
+  @IsTest
+  static void shouldNotShareADayWithADatedVisitOfAnotherPlace_AndJoinOneOfTheSamePlace() {
+    LOBA_AC_PlanoSemana.Item dated = visit('Cliente Fixo', 'Cidade C', 9);
+    dated.dia = MONDAY;
+    at(dated, CITY_C);
+    LOBA_AC_PlanoSemana.Item far = visit('Cliente Longe', 'Cidade B', 1);
+    at(far, CITY_B);
+    LOBA_AC_PlanoSemana.Item same = visit('Cliente Perto', 'Cidade C', 2);
+    at(same, new List<Decimal>{ CITY_C[0] + 0.05, CITY_C[1] });
+
+    LOBA_AC_PlanoSemana plan = plan(
+      entrada(new List<LOBA_AC_PlanoSemana.Item>{ far, same, dated })
+    );
+
+    Assert.areEqual(MONDAY, itemOf(plan, 'Cliente Fixo').dia, 'The dated one');
+    Assert.areEqual(
+      MONDAY,
+      itemOf(plan, 'Cliente Perto').dia,
+      'The same place joins the dated visit'
+    );
+    Assert.areEqual(
+      '11:30',
+      itemOf(plan, 'Cliente Perto').hora,
+      'On the next slot'
+    );
+    Assert.areNotEqual(
+      MONDAY,
+      itemOf(plan, 'Cliente Longe').dia,
+      'Another place, 200 km away, is not on the dated visit day'
+    );
+  }
+
+  @IsTest
+  static void shouldKeepAVisitAwayFromADatedVisitFarAway_EvenWithSeveralPlacesADay() {
+    LOBA_AC_Config.overrides.put(LOBA_AC_Config.PLAN_ONE_PLACE_PER_DAY, 'não');
+    LOBA_AC_PlanoSemana.Item dated = visit('Cliente Fixo', 'Cidade C', 9);
+    dated.dia = MONDAY;
+    at(dated, CITY_C);
+    LOBA_AC_PlanoSemana.Item far = visit('Cliente Longe', 'Cidade B', 1);
+    at(far, CITY_B);
+
+    LOBA_AC_PlanoSemana plan = plan(
+      entrada(new List<LOBA_AC_PlanoSemana.Item>{ far, dated })
+    );
+
+    Assert.areNotEqual(
+      MONDAY,
+      itemOf(plan, 'Cliente Longe').dia,
+      'Farther than the limit from the dated visit'
+    );
+  }
+
+  @IsTest
+  static void shouldClearTheTargetDay_OfAPlacedVisit() {
+    LOBA_AC_PlanoSemana.Item item = visit('Cliente A', 'Cidade A', 1);
+    item.diaAlvo = 2;
+
+    LOBA_AC_PlanoSemana plan = plan(
+      entrada(new List<LOBA_AC_PlanoSemana.Item>{ item })
+    );
+
+    Assert.isNotNull(itemOf(plan, 'Cliente A').dia, 'Placed');
+    Assert.isNull(itemOf(plan, 'Cliente A').diaAlvo, 'The target is cleared');
   }
 
   // ─── One place a day or several (R17, R18) ───────────────────────────

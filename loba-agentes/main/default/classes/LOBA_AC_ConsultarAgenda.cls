@@ -4,7 +4,7 @@
  * (lista, in the shape of the week status). Read-only, in user mode, with the delete's search (LOBA_AC_AgendaProcura):
  * the same words find the same records, from Apagar_Janela_Dias days before today to as many after, at most 10 shown.
  *
- * Custom Apex because the standard Query Records found none of a rep's tasks (Lobite draft, 2026-11-29: «my Tasks for
+ * Custom Apex because the standard Query Records found none of a rep's tasks (a draft agent, 2026-11-29: «my Tasks for
  * tomorrow», «my Tasks for next week» and «My tasks and meetings for Monday» came back empty while he had a task due
  * the next day), and the week status only covers the current week (on a weekend, the one that is ending). Without it
  * the agent answered «não tens tarefas» from the week plan, and once listed a task through the delete. It has no

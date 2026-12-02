@@ -9,7 +9,7 @@
  */
 public with sharing class LOBA_AC_PlanoValor {
   private static final Pattern PLACE_ALTERNATIVE = Pattern.compile(
-    '^([A-Za-z][A-Za-z0-9_.]*)(?::([0-9]+))?$'
+    '^([A-Za-z][A-Za-z0-9_.]*)(?::([0-9]{1,4}))?$'
   );
   private static final Integer MAX_TEXT = 255;
 

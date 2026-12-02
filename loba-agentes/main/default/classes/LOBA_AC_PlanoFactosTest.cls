@@ -378,6 +378,53 @@ private class LOBA_AC_PlanoFactosTest {
   }
 
   @IsTest
+  static void shouldNotFlagTheAccountOfAContactsTask_NorWhatIsOutsideMondayToTheLastDay() {
+    User rep = rep();
+    Account ofContact;
+    Account weekend;
+    Account before;
+    Account afterByEvent;
+    Contact person;
+    System.runAs(rep) {
+      ofContact = account();
+      weekend = account();
+      before = account();
+      afterByEvent = account();
+      person = contact(ofContact.Id, 'Rui Matos', null);
+      insert new List<Task>{
+        task(null, person.Id, MONDAY.addDays(1), false),
+        task(weekend.Id, null, MONDAY.addDays(5), false),
+        task(before.Id, null, MONDAY.addDays(-1), false)
+      };
+      // The first instant after the plan's last day (Friday): Saturday 00:00 local.
+      insert meeting(afterByEvent.Id, 'Sábado', MONDAY.addDays(5), 0, 'Busy');
+    }
+
+    LOBA_AC_PlanoFactos.Entrada input = load(
+      rep,
+      new List<LOBA_AC_PlanoSemana.Item>()
+    );
+
+    Assert.isTrue(
+      input.jaMarcados.contains(person.Id),
+      'The contact is flagged'
+    );
+    Assert.isFalse(
+      input.jaMarcados.contains(ofContact.Id),
+      'A task on a contact does not flag the contact’s account'
+    );
+    Assert.isFalse(
+      input.jaMarcados.contains(weekend.Id),
+      'Due after the last day'
+    );
+    Assert.isFalse(input.jaMarcados.contains(before.Id), 'Due before Monday');
+    Assert.isFalse(
+      input.jaMarcados.contains(afterByEvent.Id),
+      'A meeting starting after the last day'
+    );
+  }
+
+  @IsTest
   static void shouldIgnoreTheRecordsThatAreSourceRows() {
     User rep = rep();
     Event sourceEvent;

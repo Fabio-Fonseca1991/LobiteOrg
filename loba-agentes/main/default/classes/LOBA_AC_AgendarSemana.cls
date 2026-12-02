@@ -355,7 +355,7 @@ public with sharing class LOBA_AC_AgendarSemana {
     ) {
       if (!result.isSuccess()) {
         failureTexts.add(
-          (item.assunto ?? '') + ': ' + result.getErrors()[0].getMessage()
+          (item.assunto ?? '') + ': ' + LOBA_PR_Erros.fromSave(result)
         );
         return;
       }

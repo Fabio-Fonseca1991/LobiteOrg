@@ -402,6 +402,35 @@ def lint(path):
             findings.append("R7b line %d: %s confirms without pedido = @variables.%s_pedido" % (i + 1, run, x))
         if destructive(action, all_defs) and SIM_KEY not in conditions:
             findings.append("R10 line %d: %s deletes without %s as a condition of its if" % (i + 1, run, SIM_KEY))
+    # R11: the schedule creates records from the plan held alone (it has no confirmar): its `run` sits in an if of exactly
+    # `<plan> != ""`, the plan's own turn plus one and one yes key, with no `or`
+    for i, line in enumerate(lines):
+        if not line.strip().startswith("run @actions."):
+            continue
+        run, action = line.strip(), line.strip()[len("run @actions."):].strip()
+        body = all_defs.get(action, [])
+        schedules = has_input(body, "plano") and not has_input(body, "confirmar") and not has_input(body, "modo") and (
+            "agendar" in action.lower() or any(re.match(r'^\s*target: ".*Agendar', b_) for b_ in body)
+        )
+        if not schedules:
+            continue
+        bound = run_inputs(lines, i)
+        plan_var = re.fullmatch(r"@variables\.(\w+)", bound.get("plano", ""))
+        p = parent_line(lines, i)
+        guard = lines[p].strip() if p >= 0 else ""
+        conditions = [c.strip() for c in guard[3:-1].split(" and ")] if guard.startswith("if ") and guard.endswith(":") else []
+        yes_keys = [c for c in conditions if ANY_YES_KEY.fullmatch(c)]
+        turns = [c for c in conditions if re.fullmatch(r"@variables\.\w+_turno \+ 1 == @variables\.turno", c)]
+        ok = (
+            plan_var is not None
+            and (plan_var.group(0) + ' != ""') in conditions
+            and len(turns) == 1
+            and len(yes_keys) == 1
+            and len(conditions) == 3
+            and " or " not in guard
+        )
+        if not ok:
+            findings.append("R11 line %d: %s schedules without exactly the plan held, the preview turn and one yes key as the conditions of its if (no `or`)" % (i + 1, run))
     for i, line in enumerate(lines):
         if not re.match(r"^\s*set @variables\.sim_turno = ", line):
             continue
@@ -439,6 +468,15 @@ subagent semana:
                 lista: string
                     label: "Lista"
                     filter_from_agent: True
+        agendar_semana:
+            description: "x"
+            target: "apex://LOBA_AC_AgendarSemana"
+            inputs:
+                plano: string
+                    label: "Plano"
+            outputs:
+                sucesso: boolean
+                    label: "Sucesso"
         listar:
             description: "x"
             inputs:
@@ -458,6 +496,10 @@ subagent semana:
                 with confirmar = True
                 with pedido = @variables.apagar_pedido
                 set @variables.apagar_pedido = ""
+        if @variables.plano_semana != "" and @variables.plano_turno + 1 == @variables.turno and @variables.confirmado_turno == @variables.turno:
+            run @actions.agendar_semana
+                with plano = @variables.plano_semana
+                set @variables.plano_semana = ""
 
     reasoning:
         instructions: ->
@@ -514,6 +556,11 @@ def selftest():
         ("R8: plano shown in an action with confirmar", [("                lista: string\n" + lista_hidden, "                plano: string\n" + lista_hidden.replace("True", "False"))], "R8"),
         ("R8: plano hidden in an action with confirmar", [("                lista: string\n", "                plano: string\n")], None),
         ("a plain listing action shows its lista", [], None),
+        ("R11: schedule without the yes key", [(" and @variables.plano_turno + 1 == @variables.turno and @variables.confirmado_turno == @variables.turno:", " and @variables.plano_turno + 1 == @variables.turno:")], "R11"),
+        ("R11: schedule without the preview turn", [(" and @variables.plano_turno + 1 == @variables.turno and @variables.confirmado_turno", " and @variables.confirmado_turno")], "R11"),
+        ("R11: schedule without the plan held", [('@variables.plano_semana != "" and @variables.plano_turno', "@variables.plano_turno")], "R11"),
+        ("R11: schedule with an or", [("and @variables.confirmado_turno == @variables.turno:" + chr(10) + "            run @actions.agendar_semana", "or @variables.confirmado_turno == @variables.turno:" + chr(10) + "            run @actions.agendar_semana")], "R11"),
+        ("R11: schedule with a plan the model wrote", [("with plano = @variables.plano_semana", 'with plano = "x"')], "R11"),
     ]
     failures = []
     for name, edits, expected in cases:

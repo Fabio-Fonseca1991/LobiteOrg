@@ -607,6 +607,70 @@ private class LOBA_AC_AgendarSemanaTest {
   }
 
   @IsTest
+  static void shouldSkipAVisitOfTodayWhoseHourHasPassed() {
+    switchOn();
+    LOBA_AC_AgendarSemana.Response response;
+    System.runAs(LOBA_AC_PlanoTestApoio.rep()) {
+      Data data = makeData();
+      // 00:00 today has passed whatever the clock says (but the first second of the day).
+      LOBA_AC_PlanoSemana.Item early = newVisit(
+        1,
+        'Visita cedo',
+        '00:00',
+        data
+      );
+      early.dia = LOBA_AC_DataHora.localDay(Datetime.now());
+      response = schedule(
+        plan(
+          new List<LOBA_AC_PlanoSemana.Item>{
+            early,
+            newTask(2, 'Futura', data)
+          }
+        )
+      );
+      Assert.areEqual(
+        0,
+        [SELECT COUNT() FROM Event],
+        'A visit today at an hour that has passed is not created'
+      );
+    }
+
+    Assert.isTrue(response.sucesso, response.erro);
+    Assert.areEqual(0, response.visitas, 'Counted as past, not created');
+    Assert.isTrue(
+      response.mensagem.contains(System.Label.LOBA_AC_Agendar_Passado),
+      response.mensagem
+    );
+  }
+
+  @IsTest
+  static void shouldCreateNothing_ForAUserWithoutAccessToThePlanFields() {
+    switchOn();
+    // A user without the package's permission set cannot write the field that tags the plan: user mode refuses.
+    User plain = LOBA_AC_TestData.createUser('Standard User', null);
+    Boolean refused = false;
+    System.runAs(plain) {
+      try {
+        schedule(
+          plan(new List<LOBA_AC_PlanoSemana.Item>{ newTask(1, 'Futura', null) })
+        );
+      } catch (QueryException e) {
+        refused = true; // user mode: the plan's field is not readable for him
+      }
+      Assert.areEqual(
+        0,
+        [SELECT COUNT() FROM Task WHERE Subject = 'Futura'],
+        'Nothing is created without access'
+      );
+    }
+
+    Assert.isTrue(
+      refused,
+      'The read of the plan field is refused, not made as the system'
+    );
+  }
+
+  @IsTest
   static void shouldCountOnePastItemInTheSingular() {
     switchOn();
     LOBA_AC_AgendarSemana.Response response;

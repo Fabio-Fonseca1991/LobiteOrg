@@ -141,6 +141,23 @@ private class LOBA_AC_FontePlanoTest {
   }
 
   @IsTest
+  static void shouldReadTheOrgRowsBySoql_NotByGetAll() {
+    // A test cannot create custom metadata, so this proves the query is valid and reads once; that long text is not
+    // cut to 255 characters is the reason for SOQL (getAll() cuts it) and cannot be proven here.
+    LOBA_AC_FontePlano.recordsOverride = null;
+
+    List<LOBA_AC_FontePlano> first = LOBA_AC_FontePlano.todas();
+    List<LOBA_AC_FontePlano> second = LOBA_AC_FontePlano.todas();
+
+    Assert.areEqual(
+      [SELECT COUNT() FROM LOBA_Fonte_Plano__mdt],
+      first.size(),
+      'Every row of the org'
+    );
+    Assert.areEqual(first.size(), second.size(), 'Same rows when read again');
+  }
+
+  @IsTest
   static void shouldReadAtMostTheMaximumOfActiveRows() {
     List<LOBA_AC_FontePlano> rows = new List<LOBA_AC_FontePlano>();
     for (Integer i = 0; i < LOBA_AC_FontePlano.MAX_ACTIVE + 3; i++) {

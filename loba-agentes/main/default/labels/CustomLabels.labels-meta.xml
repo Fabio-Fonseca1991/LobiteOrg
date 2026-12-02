@@ -1230,7 +1230,7 @@
         <language>pt_PT</language>
         <protected>false</protected>
         <shortDescription>Plan text: names left out because already planned</shortDescription>
-        <value>Já têm algo marcado esta semana (fora do plano): {0}.</value>
+        <value>Já têm algo marcado nessa semana (fora do plano): {0}.</value>
     </labels>
     <labels>
         <fullName>LOBA_AC_Plano_JaMarcado</fullName>
@@ -1342,7 +1342,7 @@
         <language>pt_PT</language>
         <protected>false</protected>
         <shortDescription>Plan text: empty plan because all is already planned</shortDescription>
-        <value>Plano da {0}: nada novo a planear, o que havia já tem algo marcado esta semana.</value>
+        <value>Plano da {0}: nada novo a planear, o que havia já tem algo marcado nessa semana.</value>
     </labels>
     <labels>
         <fullName>LOBA_AC_Plano_VerCanalCampo</fullName>

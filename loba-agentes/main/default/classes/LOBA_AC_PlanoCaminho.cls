@@ -34,6 +34,8 @@ public with sharing class LOBA_AC_PlanoCaminho {
     /** The path as describe spells it, ready for a query. */
     public String soql;
     public TipoCampo tipo = TipoCampo.OUTRO;
+    /** INTEGER or LONG for a whole-number field (a query binds it as Integer or Long, not Decimal); null otherwise. */
+    public Schema.DisplayType inteiro;
     /** The final field can be used in a filter. */
     public Boolean filtravel = false;
     /** The path ends in the Name of a relationship that points to several objects. */
@@ -144,6 +146,14 @@ public with sharing class LOBA_AC_PlanoCaminho {
         links.add(link(raiz, 'WhatId'));
         links.add(link(raiz, 'WhoId'));
       } else {
+        if (!linkable().contains(raiz.getSObjectType())) {
+          throw new FonteException(
+            String.format(
+              System.Label.LOBA_AC_Plano_FonteLigacao,
+              new List<String>{ 'Id', raiz.getName() }
+            )
+          );
+        }
         Ligacao own = new Ligacao();
         own.idCaminho = 'Id';
         own.nomeCaminho = readable(raiz, 'Name') ? 'Name' : null;
@@ -190,6 +200,11 @@ public with sharing class LOBA_AC_PlanoCaminho {
       new List<String>{ 'Account.BillingLatitude', 'Account.BillingLongitude' }
     };
     for (List<String> option : options) {
+      // An object other than an Account has no billing address of its own that counts (a Quote's is its own, often
+      // blank): its coordinates are its account's.
+      if (option[0] == 'BillingLatitude' && raiz.getName() != 'Account') {
+        continue;
+      }
       if (readable(raiz, option[0]) && readable(raiz, option[1])) {
         return option;
       }
@@ -278,6 +293,12 @@ public with sharing class LOBA_AC_PlanoCaminho {
     Resolvido result = new Resolvido();
     result.soql = soql;
     result.tipo = tipoDe(field.getType());
+    if (
+      field.getType() == Schema.DisplayType.INTEGER ||
+      field.getType() == Schema.DisplayType.LONG
+    ) {
+      result.inteiro = field.getType();
+    }
     result.filtravel = field.isFilterable() && result.tipo != TipoCampo.OUTRO;
     if (result.tipo == TipoCampo.REFERENCIA) {
       result.relacao = field.getRelationshipName();
@@ -371,10 +392,29 @@ public with sharing class LOBA_AC_PlanoCaminho {
 
   // ─── Links ───────────────────────────────────────────────────────────
 
+  private static Set<Schema.SObjectType> linkableTypes;
+
+  /** What a task or event can be linked to: its WhatId targets, and a contact or lead for the person. */
+  private static Set<Schema.SObjectType> linkable() {
+    if (linkableTypes == null) {
+      linkableTypes = new Set<Schema.SObjectType>{
+        Contact.SObjectType,
+        Lead.SObjectType
+      };
+      linkableTypes.addAll(Task.WhatId.getDescribe().getReferenceTo());
+    }
+    return linkableTypes;
+  }
+
   private static Ligacao link(Schema.DescribeSObjectResult raiz, String path) {
     Resolvido id = resolver(raiz, path);
     if (id.tipo != TipoCampo.REFERENCIA) {
       throw fieldError(path, raiz);
+    }
+    for (Schema.SObjectType target : id.alvos) {
+      if (!linkable().contains(target)) {
+        throw fieldError(path, raiz);
+      }
     }
     Ligacao link = new Ligacao();
     link.idCaminho = id.soql;

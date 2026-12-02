@@ -14,7 +14,7 @@ public with sharing class LOBA_AC_PlaneadorDia {
   public List<LOBA_AC_PlanoSemana.Item> visitas = new List<LOBA_AC_PlanoSemana.Item>();
   /** Calls, messages and tasks of the day, in placement order. */
   public List<LOBA_AC_PlanoSemana.Item> tarefas = new List<LOBA_AC_PlanoSemana.Item>();
-  /** Place keys of the undated visits (a blank place is never held). */
+  /** Place keys of the dated and undated visits (a blank place is never held). */
   public Set<String> locais = new Set<String>();
   /** How many undated visits the day may take; set by the first one. */
   public Integer capacidade = 0;
@@ -36,23 +36,40 @@ public with sharing class LOBA_AC_PlaneadorDia {
   }
 
   /**
-   * @return True when the day can take one more undated visit
+   * @return True when a dated visit holds the day
    */
-  public Boolean hasRoom() {
-    return visitas.size() < capacidade;
+  public Boolean hasFixed() {
+    return !fixas.isEmpty();
   }
 
   /**
-   * Whether an item is near every undated visit of the day: either place unknown counts as near.
+   * @return True when the day can take one more undated visit (the first one, on a day with only dated visits, when
+   * a slot is left)
+   */
+  public Boolean hasRoom() {
+    return visitas.isEmpty()
+      ? !livres.isEmpty() && hasFixed()
+      : visitas.size() < capacidade;
+  }
+
+  /**
+   * Whether an item is near every visit of the day, dated or not: either place unknown counts as near.
    * @param item The candidate visit
    * @param maxKm Farthest apart two visits of a day may be, km in a straight line
    * @return True when it can share the day
    */
   public Boolean isNear(LOBA_AC_PlanoSemana.Item item, Decimal maxKm) {
-    for (LOBA_AC_PlanoSemana.Item visit : visitas) {
-      Decimal km = kmBetween(visit, item);
-      if (km != null && km > maxKm) {
-        return false;
+    for (
+      List<LOBA_AC_PlanoSemana.Item> known : new List<List<LOBA_AC_PlanoSemana.Item>>{
+        fixas,
+        visitas
+      }
+    ) {
+      for (LOBA_AC_PlanoSemana.Item visit : known) {
+        Decimal km = kmBetween(visit, item);
+        if (km != null && km > maxKm) {
+          return false;
+        }
       }
     }
     return true;
@@ -70,6 +87,10 @@ public with sharing class LOBA_AC_PlaneadorDia {
     item.hora = livres.remove(0);
     item.dia = dia;
     fixas.add(item);
+    String key = LOBA_AC_Pesquisa.plain(item.local);
+    if (String.isNotBlank(key)) {
+      locais.add(key);
+    }
     return true;
   }
 

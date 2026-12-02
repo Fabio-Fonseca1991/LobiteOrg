@@ -249,7 +249,7 @@ Visits are grouped by place first (one place a day when `Plano_Um_Local_Por_Dia`
 
 ### What the self-check says
 
-`LOBA_AC_VerificarConfig` runs the planner's checks when the switch is on or any row is active (it stays silent otherwise). Each line starts with the key or the row:
+`LOBA_AC_VerificarConfig` always reports a planner key that cannot be read (`Plano_*`, `Capacidade_Planeador`), even with the switch off; the checks of the rows, the visit slots, the channels and the holidays run only when the switch is on or any row is active (with neither, the planner adds no line). Each line starts with the key or the row:
 
 | Starts with                                    | Says                                                                                                                                     |
 | ---------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |

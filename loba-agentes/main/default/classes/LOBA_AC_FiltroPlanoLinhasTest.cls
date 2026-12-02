@@ -123,7 +123,7 @@ private class LOBA_AC_FiltroPlanoLinhasTest {
       Assert.isTrue(query.valida, 'Valid: ' + query.erro);
       Assert.isTrue(
         query.soql.contains(
-          '(StartDateTime >= :dFrom AND StartDateTime < :dTo) ORDER BY StartDateTime ASC NULLS LAST, Id LIMIT 200'
+          '(StartDateTime >= :dFrom AND StartDateTime < :dTo) OR (IsAllDayEvent = true AND ActivityDate >= :dFromDay AND ActivityDate <= :dToDay)) ORDER BY StartDateTime ASC NULLS LAST, Id LIMIT 200'
         ),
         'Exclusive upper bound for a datetime: ' + query.soql
       );

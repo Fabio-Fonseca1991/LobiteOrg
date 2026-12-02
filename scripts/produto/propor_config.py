@@ -548,7 +548,7 @@ def selftest():
             {"ApiName": "Ganho", "MasterLabel": "Ganho", "IsClosed": True, "IsWon": True},
             {"ApiName": "Closed Lost", "MasterLabel": "Closed Lost", "IsClosed": True, "IsWon": False},
         ],
-        "record_types": [{"DeveloperName": "Frota", "Name": "Frota"}],
+        "record_types": [{"DeveloperName": "Projeto", "Name": "Projeto"}],
         "processes": [{"DeveloperName": "Aprovar", "State": "Active"}],
         "pages": [{"Name": "Minha_Quote"}, {"Name": "Outra"}],
         "fields": {
@@ -605,7 +605,7 @@ def selftest_planner(field):
         hours[day + "StartTime"], hours[day + "EndTime"] = ("00:00:00.000Z", "00:00:00.000Z") if day in ("Saturday", "Sunday") else ("09:00:00.000Z", "13:00:00.000Z")
     hours["FridayStartTime"] = hours["FridayEndTime"] = None
     org = {
-        "record_types": [{"DeveloperName": "Frota", "Name": "Frota"}],
+        "record_types": [{"DeveloperName": "Projeto", "Name": "Projeto"}],
         "fields": {
             "Opportunity": [owner, field("IsClosed", "boolean"), field("CloseDate", "date"), field("Name", "string"), field("Data_Teste__c", "date"), field("Hora_Teste__c", "datetime"), field("Outra__c", "date"), field("Mais__c", "date"), field("Ultima__c", "date"),
                             dict(field("Account", "reference"), name="AccountId", relationshipName="Account", referenceTo=["Account"])],
@@ -617,7 +617,7 @@ def selftest_planner(field):
         "planner": {
             "business_hours": [hours], "holidays": 0, "holidays_ahead": 0, "accounts": 100, "geocoded": 0, "account_city": 10, "leads": 5, "lead_city": 5,
             "person_accounts": 60, "person_city": 55, "lead_statuses": [{"ApiName": "Novo", "MasterLabel": "Novo", "IsConverted": False, "IsDefault": True}, {"ApiName": "Qualificado", "MasterLabel": "Qualificado", "IsConverted": True, "IsDefault": False}],
-            "lead_record_types": [], "event_subjects": ["Test Drive", "Test Drive", "Reunião"], "time_zones": [("Europe/Lisbon", 3), ("Atlantic/Azores", 1)], "unread": ["Holiday x"],
+            "lead_record_types": [], "event_subjects": ["Reunião de venda", "Reunião de venda", "Reunião"], "time_zones": [("Europe/Lisbon", 3), ("Atlantic/Azores", 1)], "unread": ["Holiday x"],
         },
     }
     result = propose_planner(org)
@@ -639,7 +639,7 @@ def selftest_planner(field):
     text = " ".join(result["warnings"])
     for word in ("Saturday and Sunday", "no holiday", "0 of 100 accounts", "2 time zones", "Holiday x"):
         expect("warning about " + word, word in text, True)
-    expect("event subjects listed", any("«Test Drive» 2" in n for n in result["notes"]), True)
+    expect("event subjects listed", any("«Reunião de venda» 2" in n for n in result["notes"]), True)
     # a rep's filter value is never taken from a name that could break the grammar
     org["fields"]["Lead"][4] = field("Status", "picklist", picklistValues=[{"value": "A;B", "active": True}])
     org["planner"]["lead_statuses"][0]["ApiName"] = "A;B"

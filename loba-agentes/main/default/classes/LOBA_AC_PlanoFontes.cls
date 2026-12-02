@@ -192,14 +192,21 @@ public with sharing class LOBA_AC_PlanoFontes {
       if (source == null) {
         return null;
       }
-      Date sourceDay = line.dataHora
-        ? LOBA_AC_DataHora.localDay((Datetime) source)
-        : (Date) source;
+      // An all-day event is stored at 00:00 GMT: its day is ActivityDate and it has no hour.
+      Boolean allDay =
+        line.dataHora &&
+        record.getSObjectType() == Event.SObjectType &&
+        record.get('IsAllDayEvent') == true;
+      Date sourceDay = allDay
+        ? (Date) record.get('ActivityDate')
+        : line.dataHora
+            ? LOBA_AC_DataHora.localDay((Datetime) source)
+            : (Date) source;
       Integer shift = fonte.desvioDias == null ? 0 : fonte.desvioDias;
       item.fixo = true;
       if (fonte.acao == LOBA_AC_FontePlano.LEMBRETE) {
         item.dia = sourceDay.addDays(shift);
-        item.hora = line.dataHora
+        item.hora = line.dataHora && !allDay
           ? LOBA_AC_DataHora.localTime((Datetime) source)
           : null;
         if (item.dia < janela.hoje || item.dia > janela.domingo) {

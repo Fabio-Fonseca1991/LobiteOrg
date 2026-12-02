@@ -75,14 +75,23 @@ public with sharing class LOBA_AC_FiltroPlano {
     if (found.campoData != null) {
       columns.add(found.campoData);
       window(fonte, janela, found, query.binds);
-      found.condicoes.add(
+      String inWindow =
         '(' +
-          found.campoData +
-          ' >= :dFrom AND ' +
-          found.campoData +
-          (found.dataHora ? ' < ' : ' <= ') +
-          ':dTo)'
-      );
+        found.campoData +
+        ' >= :dFrom AND ' +
+        found.campoData +
+        (found.dataHora ? ' < ' : ' <= ') +
+        ':dTo)';
+      if (allDayEvents(found)) {
+        // An all-day event is stored at 00:00 GMT whatever the zone: its day is ActivityDate, read as the date it is.
+        found.caminho('IsAllDayEvent');
+        found.caminho('ActivityDate');
+        inWindow =
+          '(' +
+          inWindow +
+          ' OR (IsAllDayEvent = true AND ActivityDate >= :dFromDay AND ActivityDate <= :dToDay))';
+      }
+      found.condicoes.add(inWindow);
     }
     columns.addAll(found.caminhos);
     query.soql =
@@ -419,6 +428,13 @@ public with sharing class LOBA_AC_FiltroPlano {
     }
   }
 
+  /** An Event row read by its start: the all-day events have their own day. */
+  private static Boolean allDayEvents(Analise found) {
+    return found.dataHora &&
+      found.raiz.getName() == 'Event' &&
+      found.campoData.equalsIgnoreCase('StartDateTime');
+  }
+
   /** The source dates that land between today and Sunday once the offset is added. */
   private static void window(
     LOBA_AC_FontePlano fonte,
@@ -432,6 +448,8 @@ public with sharing class LOBA_AC_FiltroPlano {
     if (found.dataHora) {
       binds.put('dFrom', LOBA_AC_PlanoCondicao.startOf(first));
       binds.put('dTo', LOBA_AC_PlanoCondicao.startOf(last.addDays(1)));
+      binds.put('dFromDay', first);
+      binds.put('dToDay', last);
     } else {
       binds.put('dFrom', first);
       binds.put('dTo', last);

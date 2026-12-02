@@ -469,6 +469,48 @@ private class LOBA_AC_PlanoFontesTest {
   }
 
   @IsTest
+  static void shouldReadAnAllDayEventOnItsOwnDay_WithNoHour_InAZoneWestOfGreenwich() {
+    User rep = LOBA_AC_PlanoTestApoio.rep();
+    // Stored at 00:00 GMT of its day, which is the evening before in Sao Paulo.
+    Event allDay = new Event(
+      Subject = 'Feira',
+      IsAllDayEvent = true,
+      ActivityDate = Date.newInstance(2026, 12, 4),
+      StartDateTime = Datetime.newInstanceGmt(2026, 12, 4, 0, 0, 0),
+      EndDateTime = Datetime.newInstanceGmt(2026, 12, 4, 23, 59, 0),
+      OwnerId = rep.Id
+    );
+    insert allDay;
+
+    System.runAs(rep) {
+      LOBA_AC_Config.overrides.put(
+        LOBA_AC_Config.TIME_ZONE,
+        'America/Sao_Paulo'
+      );
+      LOBA_AC_FontePlano row = source(
+        'Dia todo',
+        3,
+        'Event',
+        'Subject = Feira',
+        LOBA_AC_FontePlano.LEMBRETE
+      );
+      row.campoData = 'StartDateTime';
+      LOBA_AC_PlanoFontes.Resultado found = run(
+        row,
+        LOBA_AC_PlanoTestApoio.janela()
+      );
+
+      Assert.areEqual(1, found.lembretes.size(), 'Read: ' + found.avisos);
+      Assert.areEqual(
+        Date.newInstance(2026, 12, 4),
+        found.lembretes[0].dia,
+        'Its own day, not the evening before'
+      );
+      Assert.isNull(found.lembretes[0].hora, 'An all-day event has no hour');
+    }
+  }
+
+  @IsTest
   static void shouldTakeTheLocalDayOfAReminder_NotTheUtcOne() {
     User rep = LOBA_AC_PlanoTestApoio.rep();
     Event late = LOBA_AC_PlanoTestApoio.evento(

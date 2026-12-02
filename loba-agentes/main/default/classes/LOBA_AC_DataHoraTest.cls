@@ -406,6 +406,29 @@ private class LOBA_AC_DataHoraTest {
   }
 
   @IsTest
+  static void shouldUseTheOffsetOfTheRealInstant_OnTheDayBeforeASummerTimeChange() {
+    LOBA_AC_Config.overrides.put(LOBA_AC_Config.TIME_ZONE, 'Australia/Sydney');
+    // Summer time starts at 02:00 on Sunday 4 October 2026: that Saturday is still +10.
+    Assert.areEqual(
+      Datetime.newInstanceGmt(2026, 10, 3, 6, 30, 0),
+      LOBA_AC_DataHora.inZone(
+        Date.newInstance(2026, 10, 3),
+        Time.newInstance(16, 30, 0, 0)
+      ),
+      'Saturday before the change: +10'
+    );
+    // It ends at 03:00 on Sunday 4 April 2027: that Saturday is still +11.
+    Assert.areEqual(
+      Datetime.newInstanceGmt(2027, 4, 3, 5, 30, 0),
+      LOBA_AC_DataHora.inZone(
+        Date.newInstance(2027, 4, 3),
+        Time.newInstance(16, 30, 0, 0)
+      ),
+      'Saturday before the change back: +11'
+    );
+  }
+
+  @IsTest
   static void shouldUseTheConfiguredZone_ElseTheUsersOwn() {
     Assert.areEqual(
       UserInfo.getTimeZone().getID(),

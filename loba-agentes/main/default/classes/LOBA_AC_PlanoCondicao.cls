@@ -173,7 +173,7 @@ public with sharing class LOBA_AC_PlanoCondicao {
       if (items.size() > MAX_LIST) {
         throw failure(System.Label.LOBA_AC_Plano_FonteValor, value, path);
       }
-      String bind = bind(binds, typedList(field.tipo, items));
+      String bind = bind(binds, typedList(field, items));
       clause = name + (operator == 'em' ? ' IN ' : ' NOT IN ') + bind;
     } else {
       Object typed = convert(value, field, path, janela, eu);
@@ -274,7 +274,7 @@ public with sharing class LOBA_AC_PlanoCondicao {
         if (!NUMERIC.matcher(raw).matches()) {
           throw failure(System.Label.LOBA_AC_Plano_FonteValor, raw, path);
         }
-        return Decimal.valueOf(raw);
+        return toNumber(raw, field, path);
       }
       when DATA, DATAHORA {
         return toDate(raw, path, janela);
@@ -283,6 +283,27 @@ public with sharing class LOBA_AC_PlanoCondicao {
         return toId(raw, field, path, eu);
       }
     }
+  }
+
+  /** A Decimal, or an Integer or Long for a whole-number field (a query refuses a Decimal bound to those). */
+  private static Object toNumber(
+    String raw,
+    LOBA_AC_PlanoCaminho.Resolvido field,
+    String path
+  ) {
+    Decimal amount = Decimal.valueOf(raw);
+    if (field.inteiro == null) {
+      return amount;
+    }
+    Boolean isLong = field.inteiro == Schema.DisplayType.LONG;
+    if (
+      amount.setScale(0, RoundingMode.DOWN) != amount ||
+      (!isLong && Math.abs(amount) > 2147483647) ||
+      (isLong && Math.abs(amount) > 9223372036854775807L)
+    ) {
+      throw failure(System.Label.LOBA_AC_Plano_FonteValor, raw, path);
+    }
+    return isLong ? (Object) amount.longValue() : (Object) amount.intValue();
   }
 
   private static Boolean toBoolean(String raw, String path) {
@@ -346,10 +367,24 @@ public with sharing class LOBA_AC_PlanoCondicao {
   }
 
   private static Object typedList(
-    LOBA_AC_PlanoCaminho.TipoCampo type,
+    LOBA_AC_PlanoCaminho.Resolvido field,
     List<Object> items
   ) {
-    switch on type {
+    if (field.inteiro == Schema.DisplayType.INTEGER) {
+      List<Integer> whole = new List<Integer>();
+      for (Object item : items) {
+        whole.add((Integer) item);
+      }
+      return whole;
+    }
+    if (field.inteiro == Schema.DisplayType.LONG) {
+      List<Long> whole = new List<Long>();
+      for (Object item : items) {
+        whole.add((Long) item);
+      }
+      return whole;
+    }
+    switch on field.tipo {
       when BOOLEANO {
         List<Boolean> flags = new List<Boolean>();
         for (Object item : items) {

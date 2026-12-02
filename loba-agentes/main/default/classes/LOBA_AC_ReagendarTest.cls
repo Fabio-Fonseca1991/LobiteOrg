@@ -347,7 +347,7 @@ private class LOBA_AC_ReagendarTest {
   }
 
   @IsTest
-  static void shouldKeepTheNotesAndTagTheNewWeek_WhenThePlannedMeetingMoves() {
+  static void shouldKeepTheNotesAndLeaveTheNewMeetingOutOfAnyPlan_WhenThePlannedMeetingMoves() {
     Event missed = [SELECT Id FROM Event WHERE Subject = :MEETING];
     missed.Description = 'Levar o catálogo.';
     missed.LOBA_Plano_Semana__c = LOBA_AC_PlanoSemana.isoWeek(
@@ -368,16 +368,9 @@ private class LOBA_AC_ReagendarTest {
       fresh.Description.startsWith('Levar o catálogo.\n\nReagendada de '),
       fresh.Description
     );
-    Assert.areEqual(
-      LOBA_AC_PlanoSemana.isoWeek(
-        LOBA_AC_DataHora.parseDay(
-          'quinta',
-          Date.today(),
-          LOBA_AC_DataHora.Direction.FUTURE
-        )
-      ),
+    Assert.isNull(
       fresh.LOBA_Plano_Semana__c,
-      'Tagged with the new week'
+      'The moved meeting belongs to no plan: cancelling one keeps it'
     );
   }
 

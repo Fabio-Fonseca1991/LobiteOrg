@@ -11,7 +11,7 @@
  * and an hour said alone is never widened. The delete shows what it finds as usual: one record as the summary that
  * only a bare «sim» confirms, several as the numbered question.
  *
- * Why (Lobite, live, 2026-11-29): after «marca-me uma tarefa para amanhã às 9h00», the model sent «apaga a tarefa de
+ * Why (a live agent, 2026-11-29): after «marca-me uma tarefa para amanhã às 9h00», the model sent «apaga a tarefa de
  * amanhã» with the hour 9h00 of the earlier request, and the words «task» and «tarefa de amanhã» as words of the
  * subject. Each found nothing, so the rep was told he had no such task. The word lists are Portuguese and English,
  * the languages the agent is spoken to in; they name no client.

@@ -96,9 +96,11 @@ public with sharing class LOBA_AC_PlanoFactos {
       : LOBA_AC_CalendarSelector.selectDecisionMakers(deals);
     Set<Id> contacts = new Set<Id>();
     for (LOBA_AC_PlanoSemana.Item item : items) {
-      if (item.whoId == null && makers.containsKey(item.whatId)) {
-        item.whoId = makers.get(item.whatId).Id;
-        item.contacto = makers.get(item.whatId).Name;
+      // A role whose contact the rep cannot read is stored as null: no contact then, never a failure.
+      Contact maker = makers.get(item.whatId);
+      if (item.whoId == null && maker != null) {
+        item.whoId = maker.Id;
+        item.contacto = maker.Name;
       }
       if (
         isKind(item.whoId, CONTACT_PREFIX) &&

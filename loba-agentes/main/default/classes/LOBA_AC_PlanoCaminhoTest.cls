@@ -366,7 +366,9 @@ private class LOBA_AC_PlanoCaminhoTest {
           'Opportunity',
           'Contact',
           'Task',
-          'Event'
+          'Event',
+          'Quote',
+          'Contract'
         }
       ) {
         Assert.areEqual(
@@ -380,6 +382,34 @@ private class LOBA_AC_PlanoCaminhoTest {
           .isEmpty(),
         'A Lead has no account'
       );
+    }
+  }
+
+  @IsTest
+  static void shouldRefuseALinkAnActivityCannotHold() {
+    System.runAs(LOBA_AC_PlanoTestApoio.rep()) {
+      for (
+        String text : new List<String>{ 'OwnerId', 'Pricebook2Id', 'Owner' }
+      ) {
+        try {
+          LOBA_AC_PlanoCaminho.ligacoes(
+            LOBA_AC_PlanoCaminho.objeto('Opportunity'),
+            text
+          );
+          Assert.fail('Should be refused: ' + text);
+        } catch (LOBA_AC_PlanoCaminho.FonteException e) {
+          Assert.isTrue(e.getMessage().contains(text), e.getMessage());
+        }
+      }
+    }
+    // As an administrator, who can read these objects: the rep could not, which is another refusal.
+    for (String name : new List<String>{ 'Group', 'ContentVersion' }) {
+      try {
+        LOBA_AC_PlanoCaminho.ligacoes(LOBA_AC_PlanoCaminho.objeto(name), '');
+        Assert.fail('The record itself cannot be linked: ' + name);
+      } catch (LOBA_AC_PlanoCaminho.FonteException e) {
+        Assert.isTrue(e.getMessage().contains(name), e.getMessage());
+      }
     }
   }
 

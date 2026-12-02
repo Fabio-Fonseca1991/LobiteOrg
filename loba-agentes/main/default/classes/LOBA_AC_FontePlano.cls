@@ -84,14 +84,47 @@ public with sharing class LOBA_AC_FontePlano implements Comparable {
     if (recordsOverride != null) {
       rows.addAll(recordsOverride);
     } else {
-      for (
-        LOBA_Fonte_Plano__mdt record : LOBA_Fonte_Plano__mdt.getAll().values()
-      ) {
+      for (LOBA_Fonte_Plano__mdt record : lerDaOrg()) {
         rows.add(de(record));
       }
     }
     rows.sort();
     return rows;
+  }
+
+  /** The org's rows, read once per transaction. */
+  private static List<LOBA_Fonte_Plano__mdt> orgRows;
+
+  /**
+   * SOQL, not getAll(): getAll() cuts long text fields (the filter) to 255 characters. System mode: the rows are the
+   * organisation's settings, read like the other LOBA settings; the plan itself reads as the user.
+   */
+  private static List<LOBA_Fonte_Plano__mdt> lerDaOrg() {
+    if (orgRows == null) {
+      orgRows = [
+        SELECT
+          DeveloperName,
+          MasterLabel,
+          LOBA_Ativa__c,
+          LOBA_Ordem__c,
+          LOBA_Objeto__c,
+          LOBA_Filtro__c,
+          LOBA_Campo_Data__c,
+          LOBA_Desvio_Dias__c,
+          LOBA_Dia_Alvo__c,
+          LOBA_Acao__c,
+          LOBA_Ligacao__c,
+          LOBA_Local__c,
+          LOBA_Assunto__c,
+          LOBA_Motivo__c,
+          LOBA_Sem_Proximo_Passo__c,
+          LOBA_Prioridade_Alta__c,
+          LOBA_Classe__c
+        FROM LOBA_Fonte_Plano__mdt
+        WITH SYSTEM_MODE
+      ];
+    }
+    return orgRows;
   }
 
   /**

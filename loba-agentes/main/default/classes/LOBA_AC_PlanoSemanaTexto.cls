@@ -96,6 +96,9 @@ public with sharing class LOBA_AC_PlanoSemanaTexto {
    * @return The period
    */
   public static String period(Date fromDay, Date toDay) {
+    if (fromDay == toDay) {
+      return fullDate(toDay);
+    }
     String first = fromDay.year() != toDay.year()
       ? fullDate(fromDay)
       : fromDay.month() != toDay.month()

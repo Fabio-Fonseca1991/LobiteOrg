@@ -136,7 +136,7 @@ public with sharing class LOBA_AC_PlanearSemana {
           LOBA_AC_PlanoFactos.carregar(window, sources)
         )
       );
-    } catch (QueryException e) {
+    } catch (Exception e) {
       return failure(
         String.format(
           System.Label.LOBA_AC_Plano_FalhaPreparar,
@@ -154,7 +154,8 @@ public with sharing class LOBA_AC_PlanearSemana {
     LOBA_AC_PlanoSemana plan;
     try {
       plan = LOBA_AC_PlanoSemana.fromJson(request.planoAnterior);
-    } catch (JSONException e) {
+    } catch (Exception e) {
+      // JSONException, or the NullPointerException of the text «null»
       return failure(System.Label.LOBA_AC_Plano_PlanoInvalido);
     }
     Set<Integer> numbers = numbersIn(request.remover);

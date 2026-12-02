@@ -491,4 +491,69 @@ private class LOBA_AC_FiltroPlanoTest {
       );
     }
   }
+
+  @IsTest
+  static void shouldBindWholeNumberFieldsAsIntegers_AndRunTheQuery() {
+    System.runAs(LOBA_AC_PlanoTestApoio.rep()) {
+      for (
+        String filter : new List<String>{
+          'NumberOfEmployees > 10',
+          'NumberOfEmployees em 10|20',
+          'NumberOfEmployees = 10'
+        }
+      ) {
+        LOBA_AC_FiltroPlano.Consulta query = valid('Account', filter);
+        List<SObject> rows = Database.queryWithBinds(
+          query.soql,
+          query.binds,
+          AccessLevel.USER_MODE
+        );
+        Assert.isNotNull(rows, 'The query runs: ' + filter);
+      }
+      Assert.isTrue(
+        valid('Account', 'NumberOfEmployees em 10|20')
+          .binds.get('b0') instanceof List<Integer>,
+        'A list of Integer'
+      );
+      invalid('Account', 'NumberOfEmployees > 10.5');
+      invalid('Account', 'NumberOfEmployees > 99999999999');
+    }
+  }
+
+  @IsTest
+  static void shouldRefuseARow_WhoseTextLimitIsAbsurd_WithoutThrowing() {
+    System.runAs(LOBA_AC_PlanoTestApoio.rep()) {
+      LOBA_AC_FontePlano place = LOBA_AC_PlanoTestApoio.fonte(
+        'Fx',
+        'Opportunity',
+        '',
+        'Visita'
+      );
+      place.local = 'Account.BillingCity:99999999999';
+      LOBA_AC_FontePlano template = LOBA_AC_PlanoTestApoio.fonte(
+        'Fy',
+        'Opportunity',
+        '',
+        'Tarefa'
+      );
+      template.assunto = 'X {Name:99999999999}';
+      for (
+        LOBA_AC_FontePlano source : new List<LOBA_AC_FontePlano>{
+          place,
+          template
+        }
+      ) {
+        LOBA_AC_FiltroPlano.Consulta query = LOBA_AC_FiltroPlano.compilar(
+          source,
+          LOBA_AC_PlanoTestApoio.janela(),
+          UserInfo.getUserId()
+        );
+        Assert.isFalse(query.valida, 'Refused: ' + source.id);
+        Assert.isTrue(
+          LOBA_AC_FiltroPlano.problemas(source).size() > 0,
+          'The self-check names it: ' + source.id
+        );
+      }
+    }
+  }
 }

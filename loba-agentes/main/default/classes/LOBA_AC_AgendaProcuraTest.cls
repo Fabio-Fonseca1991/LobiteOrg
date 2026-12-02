@@ -1,6 +1,6 @@
 /**
  * Tests for the search of the rep's agenda (LOBA_AC_AgendaProcura), its wider second search, and for a task's hour,
- * its reminder. Lobite, live, 2026-11-29: after «marca-me uma tarefa para amanhã às 9h00», «apaga a tarefa de amanhã»
+ * its reminder. A live agent, 2026-11-29: after «marca-me uma tarefa para amanhã às 9h00», «apaga a tarefa de amanhã»
  * reached the delete with the hour 9h00 of the earlier request and found nothing, because a task never matched an
  * hour; the words «task» and «tarefa de amanhã» found nothing either. Through the delete as the rep
  * (LOBA_AC_ApagarDados: two tasks due in two days, one with no date, two meetings tomorrow at 10:00 and 15:00), then

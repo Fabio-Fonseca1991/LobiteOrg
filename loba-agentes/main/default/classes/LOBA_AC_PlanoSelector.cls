@@ -33,7 +33,10 @@ public inherited sharing class LOBA_AC_PlanoSelector {
         CreatedDate,
         LastModifiedDate
       FROM Event
-      WHERE OwnerId = :owner AND LOBA_Plano_Semana__c IN :weeks
+      WHERE
+        OwnerId = :owner
+        AND IsChild = FALSE
+        AND LOBA_Plano_Semana__c IN :weeks
       WITH USER_MODE
       ORDER BY StartDateTime
       LIMIT :MAX_ROWS
@@ -87,7 +90,11 @@ public inherited sharing class LOBA_AC_PlanoSelector {
         CreatedDate,
         LastModifiedDate
       FROM Event
-      WHERE Id IN :ids AND OwnerId = :owner AND LOBA_Plano_Semana__c != NULL
+      WHERE
+        Id IN :ids
+        AND OwnerId = :owner
+        AND IsChild = FALSE
+        AND LOBA_Plano_Semana__c != NULL
       WITH USER_MODE
       LIMIT :MAX_ROWS
     ];
@@ -132,6 +139,7 @@ public inherited sharing class LOBA_AC_PlanoSelector {
       FROM Event
       WHERE
         OwnerId = :owner
+        AND IsChild = FALSE
         AND LOBA_Plano_Semana__c != NULL
         AND StartDateTime >= :now
       WITH USER_MODE
