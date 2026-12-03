@@ -11,12 +11,15 @@ for (Opportunity o : [SELECT Id, Description FROM Opportunity WHERE IsDeleted = 
 List<Contact> cs = [SELECT Id FROM Contact WHERE IsDeleted = true AND Email LIKE '%@exemplo.invalid' ALL ROWS];
 List<EmailMessage> es = [SELECT Id FROM EmailMessage WHERE IsDeleted = true
     AND (FromAddress LIKE '%@exemplo.invalid' OR ToAddress LIKE '%@exemplo.invalid') ALL ROWS];
-Integer falhas = 0;
+// A row already emptied from the bin stays listed by ALL ROWS until Salesforce removes it physically, and is refused
+// here: so the count that matters is the one purged now. Storage (sf org list limits) also catches up later.
+Integer feitos = 0;
+Integer recusados = 0;
 for (List<SObject> lote : new List<List<SObject>>{ os, cs, es }) {
     if (lote.isEmpty()) { continue; }
     for (Database.EmptyRecycleBinResult r : Database.emptyRecycleBin(lote)) {
-        if (!r.isSuccess()) { falhas++; }
+        if (r.isSuccess()) { feitos++; } else { recusados++; }
     }
 }
-System.debug(LoggingLevel.ERROR, 'RESULT purged ' + os.size() + ' oportunidades, ' + cs.size() + ' contactos, '
-    + es.size() + ' emails; ' + falhas + ' falhas');
+System.debug(LoggingLevel.ERROR, 'RESULT purged ' + feitos + ' records now (' + os.size() + ' oportunidades, '
+    + cs.size() + ' contactos, ' + es.size() + ' emails listed; ' + recusados + ' refused, already purged before)');

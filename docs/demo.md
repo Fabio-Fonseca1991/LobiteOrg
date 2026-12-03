@@ -4,18 +4,41 @@ How to get LobiteOrg ready for a demo, the story to show (both agents, one deal 
 
 ## The day before
 
-- **Storage.** Setup → Storage Usage. The org has 5 MB of data storage and testing stops at 4.5 MB used (Fábio, 2026-11-02). A reload needs about 1.7 MB more while the old history sits in the Recycle Bin, so start it with 2.8 MB used or less: delete the old runs in Setup → Testing Center (about 1.2 MB per round of the 4 suites) and empty the Recycle Bin first.
-- **Code and agents.** `git pull`; both agents active (Agente Comercial v24, Quotation Manager v25, or later). Publishing and activating are Fábio's (`docs/passo6/build-notes.md`, release steps).
+- **Storage.** Setup → Storage Usage. The org has 5 MB of data storage and testing stops at 4.5 MB used (Fábio, 2026-11-02). A reload needs about 1.7 MB more while the old history sits in the Recycle Bin, so start it with 2.8 MB used or less: delete the old runs in Setup → Testing Center (about 1.2 MB per round of the 4 suites) and empty the Recycle Bin first (`scripts/demo/esvaziar-reciclagem.apex` empties only the simulated history; see «The reset by hand»).
+- **Code and agents.** `git pull`; both agents active (Agente Comercial v33 and Quotation Manager v33 on 2026-12-03, or later). Publishing and activating are Fábio's (`docs/passo6/build-notes.md`, release steps).
 - **Two browsers.** Ricardo Quaresma (the sales rep: Minimum Access profile, `LOBA_Agentes_Vendas`) in one, Fábio (Ricardo's Manager, who approves) in the other.
 
 ## On the demo day
 
-1. **Reset the data for today**: `npm run demo:reset` (or `.\scripts\demo\Repor-Demo.ps1 -Org <alias>`). It checks the storage first, rebuilds the Passo 3 history with today's date, deletes the old history (`0-limpar.apex`), runs the loaders in order (contacts, deals with lines, quotes, tasks, meetings, the demo emails) and runs the risk batch, which opens the alerts. It asks before deleting; `-Sim` skips the question. The risk signals are "days since", so data loaded on another day drifts: always reset on the day.
+1. **Reset the data for today**: `npm run demo:reset` (or `.\scripts\demo\Repor-Demo.ps1 -Org <alias>`). It checks the storage first, rebuilds the Passo 3 history with today's date, deletes the old history (`0-limpar.apex`), runs the loaders in order (contacts, deals with lines, quotes, tasks, meetings, the demo emails) and runs the risk batch, which opens the alerts. It asks before deleting; `-Sim` skips the question. The risk signals are "days since", so data loaded on another day drifts: always reset on the day. If the antivirus blocks the script, do the same steps with «The reset by hand» below.
 2. **Wait about 10 minutes** for the search index (the agents find accounts and deals by name).
 3. **Empty the Recycle Bin**: the deleted history keeps counting until then.
 4. **Check in two minutes**: risk 6 Alto, 10 Médio, 14 Baixo; Grande Real Alto 60; A Brasileira (the healthy deal) 0; Vila Galé Ponte de Lima at «1 · Necessidades por validar» with no quote; the new alerts in **Alertas de risco**; six client emails waiting for Ricardo.
 
 The new alerts send Ricardo the bell at once, the «ALERTA» email 6 hours later and the escalation to the manager after 24 hours, unless the rep treats them. To show the ladder in minutes, see `docs/passo5/alertas-design.md` (Demo).
+
+## The reset by hand
+
+`Repor-Demo.ps1` only wraps the steps below, and on Fábio's machine the antivirus blocks it (a false positive). Run them from the repository folder, each naming the org: never rely on a folder's default org (on 2026-12-03 this folder pointed at another client's org, and the machine-wide default is a different org too). This is how the reset of 2026-12-03 ran.
+
+```bash
+# 1. Free the storage the reload needs: empty the previous reload's deleted history from the Recycle Bin (permanent)
+python -I scripts/demo/correr_apex.py <org> scripts/demo/esvaziar-reciclagem.apex
+# 2. Build the history for the demo day (local files only)
+python -I scripts/passo3/build_historico.py data/passo1/contas-exemplo.json data/passo2/catalogo.json data/passo3 <AAAA-MM-DD>
+# 3. Delete the old history and load the new one: the folder's numbered scripts in numeric order
+python -I scripts/demo/correr_apex.py <org> data/passo3/apex
+# 4. Score the risk and open the alerts, then check as in «On the demo day», step 4
+python -I scripts/demo/correr_apex.py <org> scripts/demo/risco.apex
+# 5. Only when the check passes: empty the bin again
+python -I scripts/demo/correr_apex.py <org> scripts/demo/esvaziar-reciclagem.apex
+```
+
+- `correr_apex.py` stops at the first script that fails. Each script is one transaction, so a failed one left nothing: fix the cause and go on from that script (give the remaining files by name). Never repeat a script that printed OK, it would load its records twice; to start over, run `0-limpar.apex` first.
+- After `0-limpar.apex` the org must hold no opportunity, quote or alert (it prints how many deals and contacts it deleted: 93 and 47 with today's data). A deal that survives would get a twin from the loaders.
+- Until step 5 the deleted history in the Recycle Bin is the way back if the load fails; after it there is none.
+- A record emptied from the bin still shows in queries with deleted rows for a while, and the storage figure of `sf org list limits` (whole megabytes) catches up minutes later: trust the script's «purged N records now».
+- The emails are timed from the moment `15-emails.apex` runs (the breakdown email arrives «3 hours ago»), so load on the day and as close to the demo as the 10 minutes of search index allow.
 
 ## The story (about 15 minutes)
 
