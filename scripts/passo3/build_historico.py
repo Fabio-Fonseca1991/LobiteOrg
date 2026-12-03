@@ -35,6 +35,9 @@ def por_extenso(d):
 MARCA = "Histórico simulado (Passo 3)"
 # The Vila Galé group asked for the proposal by this day (31 October on the first reference day, 15 October).
 PRAZO_PROPOSTA_VGPL = HOJE + timedelta(days=16)
+# The month's end that the Vila Galé RFP, two meeting notes and the Guimarães contract quote (30 November on the
+# first reference day). It follows the build date: a fixed "novembro" read as already past in a December demo.
+FIM_MES_LIMITE = ((HOJE + timedelta(days=27)).replace(day=28) + timedelta(days=4)).replace(day=1) - timedelta(days=1)
 EMAIL_DOMINIO = "exemplo.invalid"  # reserved TLD: nothing can ever be sent
 ALVO_FECHADAS = 60  # halved on 2026-10-29: the org has 5 MB of data storage
 MAX_CHUNK = 19000  # anonymous Apex fails to compile somewhere between 20 and 40 KB
@@ -748,7 +751,8 @@ heroi_roleplay = aberta(
     eventos=[reuniao(DEC[RAMIRO], ha(15), 16, "Reunião: negociação da proposta",
                      "Reunião com o Chef e a responsável de compras. Gostam dos fornos a gás e da câmara modular, mas "
                      "a Frio Atlântico (concorrente atual) ofereceu cerca de 10 % menos e entrega em 3 semanas. Pedem "
-                     "revisão de preço ou mais garantia. Decisão até ao fim de novembro.", "Lisboa")],
+                     f"revisão de preço ou mais garantia. Decisão até ao fim de {MESES[FIM_MES_LIMITE.month]}.",
+                     "Lisboa")],
 )
 RFP_VGPL = (
     "Caderno de encargos: remodelação da cozinha do restaurante e da zona de pequenos-almoços.\n"
@@ -761,7 +765,7 @@ RFP_VGPL = (
     "6. Sistema de extração e tratamento de fumos (hotte de 3 m com filtros e motor), incluindo instalação.\n\n"
     "Condições: potência elétrica disponível de 60 kW, sem gás canalizado; entrega e instalação até 31 de janeiro "
     "de 2027; proposta em EUR sem IVA, com prazo de entrega por equipamento. Decisão das compras centrais do grupo "
-    "até 30 de novembro de 2026."
+    f"até {por_extenso(FIM_MES_LIMITE)} de {FIM_MES_LIMITE.year}."
 )
 heroi_quotation = aberta(
     VGPL, RT_PROJ, "Levantamento técnico", criada_ha=30, fecho_em=61, ultima=5, heroi="Quotation",
@@ -780,7 +784,7 @@ heroi_quotation = aberta(
                 "ao fim de semana. Querem uma cozinha só elétrica (indução e forno combinado) e produzir com "
                 "antecedência para os eventos, por isso pedem um abatedor. A lavagem atual não aguenta os eventos. "
                 "Orçamento indicado: cerca de 75 000 € sem IVA. A decisão é das compras centrais do grupo Vila Galé, "
-                "até ao fim de novembro.", "Ponte de Lima"),
+                f"até ao fim de {MESES[FIM_MES_LIMITE.month]}.", "Ponte de Lima"),
         reuniao(SEG[VGPL], ha(7), 15, "Reunião: visita técnica à cozinha",
                 "Visita técnica com o Chef. Cozinha com 48 m² e 60 kW de potência elétrica disponível; o edifício não "
                 "tem gás canalizado. A hotte atual tem 15 anos e tem de ser substituída: o cliente incluiu-a no RFP. "
@@ -810,8 +814,8 @@ aberta("Telepizza Braga", RT_SUB, "Qualificação", 50, -5, 30, sem_decisor=True
 aberta("Hotel Vila Galé Santa Cruz", RT_PROJ, "Levantamento técnico", 60, -3, 16, emails=True, linhas=[],
        historia="Remodelação da cozinha de banquetes; frete para a Madeira incluído.")
 aberta("Pousada Mosteiro de Guimarães", RT_CONT, "Renovação", 56, 41, 25,
-       tipo_contrato=AT, linhas=[["LOBA-AT-02", 1]], extra={"LOBA_Fim_Contrato_Atual__c": "2026-11-30"},
-       historia="Renovação do contrato de assistência que acaba a 30 de novembro.")
+       tipo_contrato=AT, linhas=[["LOBA-AT-02", 1]], extra={"LOBA_Fim_Contrato_Atual__c": FIM_MES_LIMITE.isoformat()},
+       historia=f"Renovação do contrato de assistência que acaba a {por_extenso(FIM_MES_LIMITE)}.")
 aberta("Restaurante Fialho", RT_PROJ, "Qualificação", 40, 75, 9, emails=True, sem_decisor=True, linhas=[],
        historia="Interesse numa cozinha nova depois de ter perdido o projeto em maio para a concorrência.")
 aberta("Casas da Lapa", RT_SUB, "Proposta", 48, -6, 15, familia="Frio e conservacao")
