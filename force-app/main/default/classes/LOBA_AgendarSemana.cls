@@ -52,6 +52,11 @@ public with sharing class LOBA_AgendarSemana {
     public Integer visitas;
     @InvocableVariable(label='Tarefas criadas')
     public Integer tarefas;
+    @InvocableVariable(
+      label='Itens'
+      description='Escondido: o que acabou de ser criado (JSON), com os números do plano que o comercial viu, para apagar um item pelo número; vazio quando nada foi criado'
+    )
+    public String itens = '';
   }
 
   /**
@@ -137,11 +142,11 @@ public with sharing class LOBA_AgendarSemana {
       if (batch.error != null) {
         continue;
       }
-      for (LOBA_PlanoSemana.Item item : batch.eventItems) {
-        batch.record(results[index++], item, true);
+      for (Integer i = 0; i < batch.eventItems.size(); i++) {
+        batch.record(results[index++], batch.eventItems[i], batch.events[i]);
       }
-      for (LOBA_PlanoSemana.Item item : batch.taskItems) {
-        batch.record(results[index++], item, false);
+      for (Integer i = 0; i < batch.taskItems.size(); i++) {
+        batch.record(results[index++], batch.taskItems[i], batch.tasks[i]);
       }
     }
   }
@@ -164,6 +169,8 @@ public with sharing class LOBA_AgendarSemana {
     List<String> lateAlertAccounts = new List<String>();
     /** The last day a new item may be due and still treat an alert (LOBA_RiskAlertCheck.nextStepDays). */
     Date nextStepLimit;
+    /** What was created, as the week status describes it, with the plan's own numbers (Response.itens). */
+    List<LOBA_EstadoSemanaRegras.Item> created = new List<LOBA_EstadoSemanaRegras.Item>();
     Integer visits = 0;
     Integer taskCount = 0;
     Integer past = 0;
@@ -285,18 +292,42 @@ public with sharing class LOBA_AgendarSemana {
     void record(
       Database.SaveResult result,
       LOBA_PlanoSemana.Item item,
-      Boolean isEvent
+      SObject inserted
     ) {
       if (!result.isSuccess()) {
         failures.add(item.assunto + ': ' + result.getErrors()[0].getMessage());
         return;
       }
-      if (isEvent) {
+      if (inserted instanceof Event) {
         visits++;
       } else {
         taskCount++;
       }
+      created.add(listedItem(item, inserted));
       noteAlert(item);
+    }
+
+    /** The item as the week status lists it (POR_FAZER), numbered as the plan the rep read in the chat. */
+    LOBA_EstadoSemanaRegras.Item listedItem(
+      LOBA_PlanoSemana.Item item,
+      SObject inserted
+    ) {
+      LOBA_EstadoSemanaRegras.Item listed = new LOBA_EstadoSemanaRegras.Item();
+      listed.numero = item.numero;
+      listed.estado = LOBA_EstadoSemanaRegras.POR_FAZER;
+      listed.recordId = inserted.Id;
+      listed.assunto = item.assunto;
+      listed.cliente = item.oportunidade ?? item.conta;
+      if (inserted instanceof Event) {
+        Datetime starts = ((Event) inserted).ActivityDateTime;
+        listed.tipo = LOBA_EstadoSemanaRegras.TIPO_REUNIAO;
+        listed.quando = starts;
+        listed.dia = starts.date();
+      } else {
+        listed.tipo = LOBA_EstadoSemanaRegras.TIPO_TAREFA;
+        listed.dia = item.dia;
+      }
+      return listed;
     }
 
     /** LOBA_RiskAlertCheck treats an alert with a new task or meeting on the deal due within «Próximo passo (dias)». */
@@ -328,6 +359,7 @@ public with sharing class LOBA_AgendarSemana {
       }
       response.sucesso = true;
       response.mensagem = message();
+      response.itens = created.isEmpty() ? '' : JSON.serialize(created);
       return response;
     }
 

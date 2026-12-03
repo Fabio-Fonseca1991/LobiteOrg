@@ -241,6 +241,171 @@ public inherited sharing class LOBA_CalendarSelector {
   }
 
   /**
+   * The user's open tasks that «LOBA Apagar tarefa ou reunião» may offer: not done, not the tasks Salesforce creates
+   * for emails, due within a window around today or with no due date. Recurring and protected ones are still returned:
+   * the action explains why it refuses them.
+   * @param ownerId The rep
+   * @param firstDay Earliest due date
+   * @param lastDay Latest due date
+   * @return Tasks with what the refusals and the summary need, by due date (no date last)
+   */
+  public static List<Task> selectDeletableTasks(
+    Id ownerId,
+    Date firstDay,
+    Date lastDay
+  ) {
+    return [
+      SELECT
+        Id,
+        Subject,
+        OwnerId,
+        ActivityDate,
+        IsClosed,
+        TaskSubtype,
+        IsReminderSet,
+        ReminderDateTime,
+        IsRecurrence,
+        RecurrenceActivityId,
+        WhatId,
+        What.Name,
+        WhoId,
+        Who.Name,
+        LOBA_Plano_Semana__c,
+        SystemModstamp
+      FROM Task
+      WHERE
+        OwnerId = :ownerId
+        AND IsClosed = FALSE
+        AND (ActivityDate = NULL
+        OR (ActivityDate >= :firstDay
+        AND ActivityDate <= :lastDay))
+        AND TaskSubtype NOT IN ('Email', 'ListEmail')
+        AND Id NOT IN (SELECT ActivityId FROM EmailMessage)
+      WITH USER_MODE
+      ORDER BY ActivityDate NULLS LAST, CreatedDate
+      LIMIT :MAX_ROWS
+    ];
+  }
+
+  /**
+   * The user's own meetings not yet ended and starting before a day, not an invitee's copy.
+   * @param ownerId The rep
+   * @param now Now: meetings that have ended are left out
+   * @param today Today in the company's zone: an all-day meeting of today has not ended (it is stored at midnight GMT
+   * of its day)
+   * @param until Latest start (excluded)
+   * @return Events with what the refusals and the summary need, by start
+   */
+  public static List<Event> selectDeletableEvents(
+    Id ownerId,
+    Datetime now,
+    Date today,
+    Datetime until
+  ) {
+    return (List<Event>) Database.queryWithBinds(
+      'SELECT ' +
+        deletableEventFields() +
+        ' FROM Event WHERE OwnerId = :ownerId AND IsChild = FALSE' +
+        ' AND (EndDateTime > :now OR (IsAllDayEvent = TRUE AND EndDateTime >= :dayStart))' +
+        ' AND StartDateTime < :until' +
+        ' ORDER BY StartDateTime LIMIT :MAX_ROWS',
+      new Map<String, Object>{
+        'ownerId' => ownerId,
+        'now' => now,
+        'dayStart' => Datetime.newInstanceGmt(
+          today,
+          Time.newInstance(0, 0, 0, 0)
+        ),
+        'until' => until,
+        'MAX_ROWS' => MAX_ROWS
+      },
+      AccessLevel.USER_MODE
+    );
+  }
+
+  /**
+   * One task or one meeting, read again by Id with every field the refusals need.
+   * @param recordId A Task or Event Id
+   * @return The record; null when it is gone, not visible or neither a task nor a meeting
+   */
+  public static SObject selectActivity(Id recordId) {
+    if (recordId == null) {
+      return null;
+    }
+    Schema.SObjectType type = recordId.getSobjectType();
+    List<SObject> rows;
+    if (type == Schema.Task.SObjectType) {
+      rows = [
+        SELECT
+          Id,
+          Subject,
+          OwnerId,
+          ActivityDate,
+          IsClosed,
+          TaskSubtype,
+          IsReminderSet,
+          ReminderDateTime,
+          IsRecurrence,
+          RecurrenceActivityId,
+          WhatId,
+          What.Name,
+          WhoId,
+          Who.Name,
+          LOBA_Plano_Semana__c,
+          SystemModstamp
+        FROM Task
+        WHERE Id = :recordId
+        WITH USER_MODE
+        LIMIT 1
+      ];
+    } else if (type == Schema.Event.SObjectType) {
+      rows = Database.queryWithBinds(
+        'SELECT ' +
+          deletableEventFields() +
+          ' FROM Event WHERE Id = :recordId LIMIT 1',
+        new Map<String, Object>{ 'recordId' => recordId },
+        AccessLevel.USER_MODE
+      );
+    } else {
+      return null;
+    }
+    return rows.isEmpty() ? null : rows[0];
+  }
+
+  /**
+   * Whether an email is saved on a task (what Salesforce does for a logged email).
+   * @param taskId A task Id
+   * @return True when an EmailMessage points at it
+   */
+  public static Boolean hasEmail(Id taskId) {
+    if (taskId == null) {
+      return false;
+    }
+    return ![
+        SELECT Id
+        FROM EmailMessage
+        WHERE ActivityId = :taskId
+        WITH USER_MODE
+        LIMIT 1
+      ]
+      .isEmpty();
+  }
+
+  /**
+   * The Event fields the delete needs, and the week status's Resultado that numbers the candidates. IsRecurrence2
+   * exists only in orgs with Lightning recurrence, so the query is dynamic and asks for it only when the org has it.
+   */
+  private static String deletableEventFields() {
+    String fields =
+      'Id, Subject, OwnerId, StartDateTime, EndDateTime, IsAllDayEvent, IsChild, IsGroupEvent, ' +
+      'IsRecurrence, RecurrenceActivityId, WhatId, What.Name, WhoId, Who.Name, LOBA_Plano_Semana__c, ' +
+      'LOBA_Resultado__c, SystemModstamp';
+    return Schema.SObjectType.Event.fields.getMap().containsKey('IsRecurrence2')
+      ? fields + ', IsRecurrence2'
+      : fields;
+  }
+
+  /**
    * A one-line address for the calendar: "Rua …, 8200-001 Albufeira".
    * @param record Account with billing address fields
    * @return The address; null when it has none
