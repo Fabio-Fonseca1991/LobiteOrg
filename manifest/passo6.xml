@@ -13,9 +13,24 @@
         <members>LOBA_AgentSelector</members>
         <members>LOBA_AnularPlano</members>
         <members>LOBA_AnularPlanoTest</members>
+        <members>LOBA_ApagarAtividade</members>
+        <members>LOBA_ApagarAtividadeTest</members>
+        <members>LOBA_ApagarDados</members>
+        <members>LOBA_ApagarPedido</members>
+        <members>LOBA_ApagarPedidoTest</members>
+        <members>LOBA_AgendaProcura</members>
+        <members>LOBA_AgendaProcuraTest</members>
+        <members>LOBA_ConsultarAgenda</members>
+        <members>LOBA_ConsultarAgendaTest</members>
+        <members>LOBA_ApagarRecusasTest</members>
+        <members>LOBA_ApagarRegras</members>
+        <members>LOBA_ApagarRegrasTest</members>
+        <members>LOBA_ApagarTextos</members>
         <members>LOBA_AvaliarProdutos</members>
         <members>LOBA_AvaliarProdutosTest</members>
         <members>LOBA_CalendarSelector</members>
+        <members>LOBA_Capacidades</members>
+        <members>LOBA_CapacidadesTest</members>
         <members>LOBA_Cartoes</members>
         <members>LOBA_CartoesTest</members>
         <members>LOBA_ContextoOportunidade</members>

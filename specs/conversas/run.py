@@ -25,8 +25,8 @@ Usage: python -I specs/conversas/run.py <cases.json> <out.json> [--live] [--publ
               A case may also hold "only_if": a list, one entry per turn (null for none), each {"needs": [texts],
               "forbids": [texts]}. On a run that can write (--live or --published) a turn is sent only when the
               reply before it holds one of "needs" and none of "forbids"; otherwise the conversation stops there
-              and the case fails as STOPPED. Use it on every scripted yes: a yes saves whatever the reply before
-              it showed, and that is not always what the case asked for.
+              and the case fails as STOPPED. Use it on every scripted yes: a yes deletes or saves whatever the reply
+              before it showed, and that is not always what the case asked for.
   --published the published, active agent instead of the local draft (a baseline to compare a draft with).
               Its traces also tell whether an answer showed record cards (expectation "cards": true or false).
   --live      the actions really run as the logged-in user (default: simulated, nothing is read or written).
@@ -402,7 +402,7 @@ def main():
         guards = case.get("only_if") or []
         for index, utterance in enumerate(case["turns"]):
             guard = guards[index] if index < len(guards) else None
-            # Only where a yes can really save: a simulated draft run invents its replies and writes nothing.
+            # Only where a yes can really write: a simulated draft run invents its replies and writes nothing.
             if guard and replies and ("--live" in args or "--published" in args) and not guard_passes(guard, replies[-1]):
                 stopped = index + 1
                 break

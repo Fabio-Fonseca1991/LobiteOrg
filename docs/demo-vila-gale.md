@@ -24,9 +24,9 @@ A preparação do org (reset dos dados, armazenamento, agentes ativos) está em 
 
 ## Antes de começar (5 minutos, depois do reset do dia)
 
-Depois de `npm run demo:reset` e dos 10 minutos do índice de pesquisa ([demo.md](demo.md), «On the demo day»):
+Depois de `npm run demo:reset` e dos 15 minutos do índice de pesquisa ([demo.md](demo.md), «On the demo day»):
 
-- [ ] Oportunidade do Vila Galé Ponte de Lima (a de 2026-10) em **Levantamento técnico**, proposta em **«1 · Necessidades por validar»**, sem Quote.
+- [ ] Oportunidade do Vila Galé Ponte de Lima (a aberta: o nome acaba no mês em que foi criada, 30 dias antes do reset, por isso «2026-11» num reset de 3 de dezembro) em **Levantamento técnico**, proposta em **«1 · Necessidades por validar»**, sem Quote.
 - [ ] O email da Patrícia Monteiro «Proposta para a cozinha de Ponte de Lima» está **por responder** (carregado com 8 horas).
 - [ ] Browser 1 como Ricardo, na app Lobite, com o painel Agentforce no **Agente Comercial LOBA**. Conversa nova.
 - [ ] Browser 2 como Fábio, com o sino de notificações à vista.
@@ -81,7 +81,7 @@ Se perguntar o resultado de uma reunião que já acabou, responde «Realizada»:
 | --------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | «Analisa a oportunidade do Vila Galé Ponte de Lima» | Levantamento técnico, 75 000 €, sem proposta; abertura da cozinha a 01/03/2027, 220 refeições/dia, 60 kW disponíveis; decisora Helena Cardoso; risco Baixo 0; **probabilidade 48 %** com os fatores; semelhantes: 2 de 5 ganhas (40 %); o **email da Patrícia por responder**; e 1 a 3 próximos passos ligados a factos. Com o **cartão clicável** da oportunidade. |
 
-Se aparecerem candidatos com o mesmo nome, escolhe o de **2026-10** (o aberto).
+Se aparecerem candidatos com o mesmo nome, escolhe o **aberto**: é o único em Levantamento técnico, e o nome acaba no mês em que foi criado («2026-11» num reset de 3 de dezembro).
 
 **Dizer:** o risco é calculado por regras de negócio (Passo 5) e cada passo sugerido vem de um facto, não de uma opinião.
 
@@ -203,7 +203,7 @@ Abre a oportunidade no ecrã: fase **Ganha**, a Quote **Accepted** sincronizada,
 | --------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | «Desculpe, não posso ajudar com esse pedido»              | Verificação de segurança do Salesforce: repete a frase (no treino, diz a fala outra vez).                                                                  |
 | O agente não encontra o Vila Galé pelo nome               | O índice de pesquisa ainda não atualizou depois do reset: abre a oportunidade no ecrã e diz «esta oportunidade» (o Quotation Manager lê o registo aberto). |
-| Aparecem vários Vila Galé Ponte de Lima                   | Escolhe o de 2026-10 (o aberto), pelo número ou pelo nome.                                                                                                 |
+| Aparecem vários Vila Galé Ponte de Lima                   | Escolhe o aberto (o nome acaba em «2026-11» num reset de 3 de dezembro), pelo número ou pelo nome.                                                         |
 | O pedido de aprovação não aparece ao Fábio                | Abre a Quote → Approval History. Confirma que o Ricardo tem o Fábio como Manager.                                                                          |
 | A proposta já existe ou as necessidades já estão gravadas | Houve um ensaio com «OK» depois do reset: `npm run demo:reset` outra vez.                                                                                  |
 

@@ -83,4 +83,25 @@ private class LOBA_CapacidadesTest {
 
     Assert.isNull(LOBA_Capacidades.refusal('Nao_Existe'));
   }
+
+  @IsTest
+  static void theAgenteComercialsCapabilityIsKnownAndOnButNotInTheQuotationManagersList() {
+    Assert.isTrue(LOBA_Capacidades.isKnown('apagar_atividade'));
+    Assert.isTrue(LOBA_Capacidades.isOn(LOBA_Capacidades.DELETE_ACTIVITY));
+    Assert.isNull(LOBA_Capacidades.refusal(LOBA_Capacidades.DELETE_ACTIVITY));
+    Assert.isFalse(
+      LOBA_Capacidades.names().contains(LOBA_Capacidades.DELETE_ACTIVITY)
+    );
+    Assert.isFalse(
+      LOBA_Capacidades.active().contains(LOBA_Capacidades.DELETE_ACTIVITY)
+    );
+
+    LOBA_Config.setSwitch(LOBA_Capacidades.DELETE_ACTIVITY, false);
+
+    Assert.isFalse(LOBA_Capacidades.isOn(LOBA_Capacidades.DELETE_ACTIVITY));
+    Assert.areEqual(
+      'Esta organização não permite apagar tarefas e reuniões pelo agente.',
+      LOBA_Capacidades.refusal('APAGAR_ATIVIDADE')
+    );
+  }
 }

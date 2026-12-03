@@ -4,7 +4,9 @@
  * the rep's history), and nothing he created by hand is touched: only records tagged with the plan's week
  * (LOBA_Plano_Semana__c) and owned by him. Nor is anything he changed after it was scheduled (a visit moved, notes
  * added to a task): it is his now, so it stays and the summary says how many (Fábio, 2026-10-16: nothing the rep
- * created or edited is ever deleted).
+ * created or edited is ever deleted). That rule holds for «anular plano»; the one exception is an explicit request to
+ * delete one task or meeting, answered «sim» after its summary (LOBA_ApagarAtividade), which may delete a record the
+ * rep created or edited.
  *
  * Two steps, so a wrong word never deletes anything: without confirmar it says what would go; with confirmar (the
  * week the agent showed, in the next turn) it deletes. User mode.
