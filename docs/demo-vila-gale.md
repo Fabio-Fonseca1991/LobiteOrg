@@ -24,7 +24,7 @@ A preparação do org (reset dos dados, armazenamento, agentes ativos) está em 
 
 ## Antes de começar (5 minutos, depois do reset do dia)
 
-Depois de `npm run demo:reset` e dos 10 minutos do índice de pesquisa ([demo.md](demo.md), «On the demo day»):
+Depois de `npm run demo:reset` e dos 15 minutos do índice de pesquisa ([demo.md](demo.md), «On the demo day»):
 
 - [ ] Oportunidade do Vila Galé Ponte de Lima (a aberta: o nome acaba no mês em que foi criada, 30 dias antes do reset, por isso «2026-11» num reset de 3 de dezembro) em **Levantamento técnico**, proposta em **«1 · Necessidades por validar»**, sem Quote.
 - [ ] O email da Patrícia Monteiro «Proposta para a cozinha de Ponte de Lima» está **por responder** (carregado com 8 horas).
