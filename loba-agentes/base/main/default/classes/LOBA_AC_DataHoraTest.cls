@@ -305,13 +305,13 @@ private class LOBA_AC_DataHoraTest {
     };
 
     Datetime mondayEvening = LOBA_AC_DataHora.nextWorkingHour(
-      LOBA_AC_DataHora.lisbon(
+      LOBA_AC_DataHora.inZone(
         Date.newInstance(2026, 11, 30),
         Time.newInstance(20, 0, 0, 0)
       )
     );
     Datetime holidayMorning = LOBA_AC_DataHora.nextWorkingHour(
-      LOBA_AC_DataHora.lisbon(
+      LOBA_AC_DataHora.inZone(
         Date.newInstance(2026, 12, 1),
         Time.newInstance(10, 0, 0, 0)
       )
@@ -322,10 +322,10 @@ private class LOBA_AC_DataHoraTest {
     ) {
       Assert.areEqual(
         Date.newInstance(2026, 12, 2),
-        LOBA_AC_DataHora.lisbonDay(soonest),
+        LOBA_AC_DataHora.localDay(soonest),
         'Wednesday'
       );
-      Assert.areEqual('09:00', LOBA_AC_DataHora.lisbonTime(soonest), '09:00');
+      Assert.areEqual('09:00', LOBA_AC_DataHora.localTime(soonest), '09:00');
     }
   }
 
@@ -346,10 +346,10 @@ private class LOBA_AC_DataHoraTest {
     Date holiday = days[0];
 
     Datetime soonest = LOBA_AC_DataHora.nextWorkingHour(
-      LOBA_AC_DataHora.lisbon(holiday, Time.newInstance(10, 0, 0, 0))
+      LOBA_AC_DataHora.inZone(holiday, Time.newInstance(10, 0, 0, 0))
     );
 
-    Date landed = LOBA_AC_DataHora.lisbonDay(soonest);
+    Date landed = LOBA_AC_DataHora.localDay(soonest);
     Assert.isTrue(landed > holiday, 'A later day: ' + landed);
     Assert.isTrue(
       LOBA_AC_PlanoSemana.weekdayIndex(landed) < 5,
@@ -359,7 +359,7 @@ private class LOBA_AC_DataHoraTest {
       LOBA_AC_Feriados.holidays(landed, landed).containsKey(landed),
       'Not another holiday: ' + landed
     );
-    Assert.areEqual('09:00', LOBA_AC_DataHora.lisbonTime(soonest), '09:00');
+    Assert.areEqual('09:00', LOBA_AC_DataHora.localTime(soonest), '09:00');
   }
 
   @IsTest
@@ -376,15 +376,17 @@ private class LOBA_AC_DataHoraTest {
 
   @IsTest
   static void shouldConvertLisbonTime_InWinterAndSummer() {
+    // Set, not assumed: whoever runs the tests has a time zone of their own.
+    LOBA_AC_Config.overrides.put(LOBA_AC_Config.TIME_ZONE, 'Europe/Lisbon');
     Assert.areEqual(
       Datetime.newInstanceGmt(2026, 12, 1, 15, 0, 0),
-      LOBA_AC_DataHora.lisbon(
+      LOBA_AC_DataHora.inZone(
         Date.newInstance(2026, 12, 1),
         Time.newInstance(15, 0, 0, 0)
       ),
       'Winter: GMT'
     );
-    Datetime summer = LOBA_AC_DataHora.lisbon(
+    Datetime summer = LOBA_AC_DataHora.inZone(
       Date.newInstance(2026, 7, 1),
       Time.newInstance(15, 0, 0, 0)
     );
@@ -395,7 +397,7 @@ private class LOBA_AC_DataHoraTest {
     );
     Assert.areEqual(
       '15:00',
-      LOBA_AC_DataHora.lisbonTime(summer),
+      LOBA_AC_DataHora.localTime(summer),
       'Back to Lisbon time'
     );
     Assert.areEqual(
@@ -488,10 +490,45 @@ private class LOBA_AC_DataHoraTest {
       LOBA_AC_DataHora.localDay(late),
       'Still the 1st there'
     );
+  }
+
+  @IsTest
+  static void shouldKeepTheNamesOfVersion04_InTheConfiguredZone() {
+    // While an org upgrades, the base installs before the agents and their 0.4 classes still call these names.
+    LOBA_AC_Config.overrides.put(LOBA_AC_Config.TIME_ZONE, 'America/New_York');
+    Date day = Date.newInstance(2026, 7, 1);
+
+    Datetime late = LOBA_AC_DataHora.lisbon(day, Time.newInstance(22, 0, 0, 0));
+
     Assert.areEqual(
-      Datetime.newInstanceGmt(2026, 7, 1, 14, 0, 0),
-      LOBA_AC_DataHora.lisbon(day, Time.newInstance(15, 0, 0, 0)),
-      'The Lisbon helper is untouched'
+      Datetime.newInstanceGmt(2026, 7, 2, 2, 0, 0),
+      late,
+      'lisbon() is inZone()'
     );
+    Assert.areEqual(day, LOBA_AC_DataHora.lisbonDay(late), 'lisbonDay()');
+    Assert.areEqual('22:00', LOBA_AC_DataHora.lisbonTime(late), 'lisbonTime()');
+  }
+
+  @IsTest
+  static void shouldTellTodayInTheConfiguredZone() {
+    // 24 hours apart, so at any moment the two are on different days: only the setting can tell them apart.
+    Map<String, Date> todayIn = new Map<String, Date>();
+    for (String zoneId : new List<String>{ 'Pacific/Kiritimati', 'Pacific/Honolulu' }) {
+      Assert.isTrue(LOBA_AC_DataHora.isValidZone(zoneId), zoneId);
+      LOBA_AC_Config.overrides.put(LOBA_AC_Config.TIME_ZONE, zoneId);
+      todayIn.put(zoneId, LOBA_AC_DataHora.today());
+    }
+
+    Assert.areEqual(
+      todayIn.get('Pacific/Honolulu').addDays(1),
+      todayIn.get('Pacific/Kiritimati'),
+      'A day ahead: ' + todayIn
+    );
+  }
+
+  @IsTest
+  static void shouldGiveNoDayOrTime_ForNoMoment() {
+    Assert.isNull(LOBA_AC_DataHora.localDay(null), 'No day');
+    Assert.isNull(LOBA_AC_DataHora.localTime(null), 'No time');
   }
 }

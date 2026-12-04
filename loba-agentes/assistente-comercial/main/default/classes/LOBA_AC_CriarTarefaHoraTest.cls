@@ -172,6 +172,6 @@ private class LOBA_AC_CriarTarefaHoraTest {
   }
 
   private static Datetime at(Date day, Integer hour, Integer minute) {
-    return LOBA_AC_DataHora.lisbon(day, Time.newInstance(hour, minute, 0, 0));
+    return LOBA_AC_DataHora.inZone(day, Time.newInstance(hour, minute, 0, 0));
   }
 }

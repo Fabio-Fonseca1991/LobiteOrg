@@ -8,7 +8,7 @@
  */
 @IsTest
 private class LOBA_AC_AgendarSemanaTest {
-  private static final Date TODAY = LOBA_AC_DataHora.localDay(Datetime.now());
+  private static final Date TODAY = LOBA_AC_DataHora.today();
   private static final Date MONDAY = LOBA_AC_PlanoSemana.mondayOf(TODAY)
     .addDays(7);
   private static final String ADDRESS = 'Rua Um, 1, 4000-001 Porto';
@@ -619,7 +619,7 @@ private class LOBA_AC_AgendarSemanaTest {
         '00:00',
         data
       );
-      early.dia = LOBA_AC_DataHora.localDay(Datetime.now());
+      early.dia = LOBA_AC_DataHora.today();
       response = schedule(
         plan(
           new List<LOBA_AC_PlanoSemana.Item>{

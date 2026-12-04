@@ -77,7 +77,7 @@ public with sharing class LOBA_AC_PedidoRegisto {
   public Datetime starts() {
     return hora == null
       ? null
-      : LOBA_AC_DataHora.lisbon(dia, LOBA_AC_DataHora.parseTime(hora));
+      : LOBA_AC_DataHora.inZone(dia, LOBA_AC_DataHora.parseTime(hora));
   }
 
   /**
@@ -132,7 +132,7 @@ public with sharing class LOBA_AC_PedidoRegisto {
         ', das ' +
         hora +
         ' às ' +
-        LOBA_AC_DataHora.lisbonTime(starts().addMinutes(MEETING_MINUTES)) +
+        LOBA_AC_DataHora.localTime(starts().addMinutes(MEETING_MINUTES)) +
         (String.isBlank(local) ? '' : ', em ' + local);
     } else if (tipo == KIND_LOG) {
       text = 'Vou registar «' + assunto + '» como feita ' + dayText(today);

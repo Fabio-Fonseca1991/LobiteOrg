@@ -123,6 +123,8 @@ private class LOBA_AC_CamposExtraTest {
 
   @IsTest
   static void shouldFormatADatetimeAndShortenALongText() {
+    // Shown in the configured zone (Lisbon is on GMT in December), whatever the zone of whoever runs the tests.
+    LOBA_AC_Config.overrides.put(LOBA_AC_Config.TIME_ZONE, 'Europe/Lisbon');
     Datetime moment = Datetime.newInstanceGmt(2026, 12, 5, 10, 30, 0);
 
     String formatted = LOBA_AC_CamposExtra.format(

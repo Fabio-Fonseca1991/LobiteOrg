@@ -141,7 +141,7 @@ public with sharing class LOBA_PR_ConsultarPropostas {
       statuses,
       team,
       maxLines,
-      Date.today()
+      LOBA_AC_DataHora.today()
     );
     response.registos = new List<Quote>();
     for (Quote proposal : listed) {
@@ -390,7 +390,7 @@ public with sharing class LOBA_PR_ConsultarPropostas {
 
   /** The day a proposal was created, in Lisbon like the neighbours' dates; null for none. */
   public static Date createdDay(Datetime created) {
-    return created == null ? null : LOBA_AC_DataHora.lisbonDay(created);
+    return created == null ? null : LOBA_AC_DataHora.localDay(created);
   }
 
   /** E.g. "Por estado: Em Aprovação 1 · 216 000 €; Apresentada 3 · 407 126 €; Aceite 8 · 1 662 000 €". */

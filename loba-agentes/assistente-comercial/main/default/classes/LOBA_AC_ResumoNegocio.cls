@@ -85,7 +85,7 @@ public with sharing class LOBA_AC_ResumoNegocio {
         response.candidatas = String.join(matches.labels, '\n');
       } else {
         try {
-          summarise(matches.ids[0], response, Date.today());
+          summarise(matches.ids[0], response, LOBA_AC_DataHora.today());
         } catch (QueryException e) {
           response.erro =
             'Não foi possível ler a oportunidade: ' + e.getMessage();
@@ -120,7 +120,7 @@ public with sharing class LOBA_AC_ResumoNegocio {
     if (deal.LastStageChangeDate != null) {
       stage +=
         ' há ' +
-        deal.LastStageChangeDate.date().daysBetween(today) +
+        LOBA_AC_DataHora.localDay(deal.LastStageChangeDate).daysBetween(today) +
         ' dias';
     }
     lines.add(
@@ -291,7 +291,7 @@ public with sharing class LOBA_AC_ResumoNegocio {
       LIMIT 50
     ]) {
       Date day = item.IsClosed && item.CompletedDateTime != null
-        ? item.CompletedDateTime.date()
+        ? LOBA_AC_DataHora.localDay(item.CompletedDateTime)
         : item.ActivityDate;
       if (day == null) {
         continue;
@@ -320,7 +320,7 @@ public with sharing class LOBA_AC_ResumoNegocio {
       if (item.StartDateTime == null) {
         continue;
       }
-      Date day = LOBA_AC_DataHora.lisbonDay(item.StartDateTime);
+      Date day = LOBA_AC_DataHora.localDay(item.StartDateTime);
       if (
         item.StartDateTime <= Datetime.now() &&
         (lastDay == null ||
@@ -337,7 +337,7 @@ public with sharing class LOBA_AC_ResumoNegocio {
         next =
           item.Subject +
           ' às ' +
-          LOBA_AC_DataHora.lisbonTime(item.StartDateTime);
+          LOBA_AC_DataHora.localTime(item.StartDateTime);
       }
     }
     if (lastDay == null) {
@@ -393,7 +393,7 @@ public with sharing class LOBA_AC_ResumoNegocio {
         email.FromName +
         ', ' +
         LOBA_AC_OpportunityContextFormatter.formatDate(
-          email.MessageDate?.date()
+          LOBA_AC_DataHora.localDay(email.MessageDate)
         ) +
         (email.Status == '2' ? ' (respondido)' : ' (por responder)')
     );

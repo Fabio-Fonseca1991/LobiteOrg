@@ -91,7 +91,7 @@ public with sharing class LOBA_AC_EstadoSemanaRegras {
     for (Event record : events ?? new List<Event>()) {
       Item item = base(record, TIPO_REUNIAO);
       item.quando = record.StartDateTime;
-      item.dia = record.StartDateTime?.date();
+      item.dia = LOBA_AC_DataHora.localDay(record.StartDateTime);
       Datetime ends = record.EndDateTime ?? record.StartDateTime;
       if (ends == null || ends > now) {
         item.estado = POR_FAZER;
@@ -150,7 +150,7 @@ public with sharing class LOBA_AC_EstadoSemanaRegras {
       this.moment = item.quando ??
         (item.dia == null
           ? null
-          : Datetime.newInstance(item.dia, Time.newInstance(0, 0, 0, 0)));
+          : LOBA_AC_DataHora.inZone(item.dia, Time.newInstance(0, 0, 0, 0)));
     }
 
     public Integer compareTo(Object other) {

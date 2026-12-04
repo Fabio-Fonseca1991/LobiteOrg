@@ -212,7 +212,7 @@ public with sharing class LOBA_PR_Pdf {
           proposal.QuoteNumber,
           latest.Name,
           LOBA_AC_OpportunityContextFormatter.formatDate(
-            latest.CreatedDate.date()
+            LOBA_AC_DataHora.localDay(latest.CreatedDate)
           )
         }
       )

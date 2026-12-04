@@ -321,7 +321,7 @@ public with sharing class LOBA_PR_HistoricoAprovacao {
     return moment == null
       ? 'data desconhecida'
       : LOBA_AC_OpportunityContextFormatter.formatDate(
-          LOBA_AC_DataHora.lisbonDay(moment)
+          LOBA_AC_DataHora.localDay(moment)
         );
   }
 

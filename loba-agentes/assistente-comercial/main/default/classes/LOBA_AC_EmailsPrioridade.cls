@@ -147,7 +147,7 @@ public with sharing class LOBA_AC_EmailsPrioridade {
           '»'
       );
     }
-    String dealDeadline = dealDeadline(email, now.date());
+    String dealDeadline = dealDeadline(email, LOBA_AC_DataHora.localDay(now));
     if (dealDeadline != null) {
       email.urgency += DEAL_DEADLINE_POINTS;
       urgencyReasons.add(dealDeadline);
@@ -341,7 +341,7 @@ public with sharing class LOBA_AC_EmailsPrioridade {
       sender(email),
       dealPhrase(email),
       'recebido ' +
-      email.received.format('dd/MM HH:mm', 'Europe/Lisbon') +
+      email.received.format('dd/MM HH:mm', LOBA_AC_DataHora.zone()) +
       ', há ' +
       waitPhrase(hoursWaiting(email.received, now)),
       'assunto: «' +
@@ -386,7 +386,7 @@ public with sharing class LOBA_AC_EmailsPrioridade {
       'EMAIL POR RESPONDER de ' +
       email.senderName +
       ', recebido ' +
-      email.received.format('dd/MM HH:mm', 'Europe/Lisbon') +
+      email.received.format('dd/MM HH:mm', LOBA_AC_DataHora.zone()) +
       ' (há ' +
       waitPhrase(hoursWaiting(email.received, now)) +
       ')';

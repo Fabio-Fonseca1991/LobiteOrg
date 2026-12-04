@@ -159,7 +159,7 @@ public with sharing class LOBA_PR_VerProposta {
       found,
       LOBA_AC_CamposExtra.lines(proposal, LOBA_PR_PropostaLeitura.extras()),
       response.aprovacao,
-      Date.today()
+      LOBA_AC_DataHora.today()
     );
     return response;
   }

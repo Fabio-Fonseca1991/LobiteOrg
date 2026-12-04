@@ -200,10 +200,10 @@ public with sharing class LOBA_AC_CamposExtra {
     if (type == Schema.DisplayType.DATETIME) {
       Datetime moment = (Datetime) value;
       return LOBA_AC_OpportunityContextFormatter.formatDate(
-          LOBA_AC_DataHora.lisbonDay(moment)
+          LOBA_AC_DataHora.localDay(moment)
         ) +
         ' ' +
-        LOBA_AC_DataHora.lisbonTime(moment);
+        LOBA_AC_DataHora.localTime(moment);
     }
     Decimal amount = toDecimal(value);
     if (amount == null) {

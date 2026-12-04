@@ -31,6 +31,11 @@ private class LOBA_PR_HistoricoAprovacaoTest {
     return step;
   }
 
+  /** The dates below are Lisbon's (SUBMITTED is 20:47 there): set, since whoever runs the tests has a zone of their own. */
+  private static void inLisbon() {
+    LOBA_AC_Config.overrides.put(LOBA_AC_Config.TIME_ZONE, 'Europe/Lisbon');
+  }
+
   private static LOBA_PR_HistoricoAprovacao.Processo process(
     String status,
     List<LOBA_PR_HistoricoAprovacao.Passo> steps
@@ -70,6 +75,7 @@ private class LOBA_PR_HistoricoAprovacaoTest {
 
   @IsTest
   static void shouldNotCallAProposalApproved_WhenOnlyTheFirstStepApproved() {
+    inLisbon();
     List<LOBA_PR_HistoricoAprovacao.Processo> processes = new List<LOBA_PR_HistoricoAprovacao.Processo>{
       twoStepsPending()
     };
@@ -106,6 +112,7 @@ private class LOBA_PR_HistoricoAprovacaoTest {
 
   @IsTest
   static void shouldSayApproved_OnlyWhenTheProcessStatusIsApproved() {
+    inLisbon();
     LOBA_PR_HistoricoAprovacao.Processo done = twoStepsPending();
     done.estado = 'Approved';
     done.passos[2] = step(
@@ -161,6 +168,7 @@ private class LOBA_PR_HistoricoAprovacaoTest {
 
   @IsTest
   static void shouldSayRemoved_AndListEarlierSubmissions() {
+    inLisbon();
     LOBA_PR_HistoricoAprovacao.Processo removed = process(
       'Removed',
       new List<LOBA_PR_HistoricoAprovacao.Passo>{

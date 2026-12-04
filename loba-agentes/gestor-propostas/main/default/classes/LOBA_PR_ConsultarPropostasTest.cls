@@ -383,7 +383,8 @@ private class LOBA_PR_ConsultarPropostasTest {
 
   @IsTest
   static void shouldReadTheCreationDayInLisbon() {
-    // 23:30 GMT in July is already the next day in Lisbon (UTC+1).
+    // 23:30 GMT in July is already the next day in Lisbon (UTC+1), the configured zone.
+    LOBA_AC_Config.overrides.put(LOBA_AC_Config.TIME_ZONE, 'Europe/Lisbon');
     Date day = LOBA_PR_ConsultarPropostas.createdDay(
       Datetime.newInstanceGmt(2026, 7, 1, 23, 30, 0)
     );

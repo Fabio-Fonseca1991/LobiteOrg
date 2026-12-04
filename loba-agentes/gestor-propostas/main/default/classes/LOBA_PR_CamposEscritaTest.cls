@@ -162,7 +162,7 @@ private class LOBA_PR_CamposEscritaTest {
 
   @IsTest
   static void shouldReadDates_InIsoNumericAndWordForms() {
-    Date tomorrow = LOBA_AC_DataHora.lisbonDay(Datetime.now()).addDays(1);
+    Date tomorrow = LOBA_AC_DataHora.today().addDays(1);
     Map<String, Date> wanted = new Map<String, Date>{
       '2030-12-15' => Date.newInstance(2030, 12, 15),
       '15/12/2030' => Date.newInstance(2030, 12, 15),
@@ -191,7 +191,7 @@ private class LOBA_PR_CamposEscritaTest {
 
   @IsTest
   static void shouldReadADatetime_WithItsTime() {
-    Datetime expected = LOBA_AC_DataHora.lisbon(
+    Datetime expected = LOBA_AC_DataHora.inZone(
       Date.newInstance(2030, 12, 15),
       Time.newInstance(10, 30, 0, 0)
     );
@@ -719,7 +719,7 @@ private class LOBA_PR_CamposEscritaTest {
 
   @IsTest
   static void shouldReadADatetime_WhenOnlyASpaceSeparatesDayAndTime() {
-    Datetime expected = LOBA_AC_DataHora.lisbon(
+    Datetime expected = LOBA_AC_DataHora.inZone(
       Date.newInstance(2030, 12, 15),
       Time.newInstance(10, 30, 0, 0)
     );

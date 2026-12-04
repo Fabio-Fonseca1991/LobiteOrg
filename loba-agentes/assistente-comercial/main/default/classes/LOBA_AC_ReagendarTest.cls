@@ -67,7 +67,7 @@ private class LOBA_AC_ReagendarTest {
       FROM Event
       WHERE Subject = :MEETING AND Id != :old.Id
     ];
-    Datetime expected = LOBA_AC_DataHora.lisbon(
+    Datetime expected = LOBA_AC_DataHora.inZone(
       LOBA_AC_DataHora.parseDay(
         'quinta',
         Date.today(),
@@ -75,7 +75,7 @@ private class LOBA_AC_ReagendarTest {
       ),
       Time.newInstance(10, 0, 0, 0)
     );
-    Assert.areEqual(expected, fresh.StartDateTime, 'Thursday 10:00 Lisbon');
+    Assert.areEqual(expected, fresh.StartDateTime, 'Thursday 10:00 local');
     Assert.areEqual(
       expected.addMinutes(90),
       fresh.EndDateTime,
@@ -115,8 +115,11 @@ private class LOBA_AC_ReagendarTest {
     );
     // Prepared for a time that was ahead, confirmed when it is already behind.
     Datetime fiveMinutesAgo = Datetime.now().addMinutes(-5);
-    pedido.put('dia', fiveMinutesAgo.format('yyyy-MM-dd', 'Europe/Lisbon'));
-    pedido.put('hora', LOBA_AC_DataHora.lisbonTime(fiveMinutesAgo));
+    pedido.put(
+      'dia',
+      String.valueOf(LOBA_AC_DataHora.localDay(fiveMinutesAgo))
+    );
+    pedido.put('hora', LOBA_AC_DataHora.localTime(fiveMinutesAgo));
 
     LOBA_AC_Reagendar.Response response = confirm(JSON.serialize(pedido));
 
@@ -145,7 +148,7 @@ private class LOBA_AC_ReagendarTest {
     LOBA_AC_Feriados.fixedHolidays = new Map<Date, String>{
       Date.newInstance(2027, 12, 1) => 'Restauração da Independência'
     };
-    Datetime slot = LOBA_AC_DataHora.lisbon(
+    Datetime slot = LOBA_AC_DataHora.inZone(
       Date.newInstance(2027, 12, 1),
       Time.newInstance(10, 30, 0, 0)
     );
@@ -340,7 +343,7 @@ private class LOBA_AC_ReagendarTest {
     Date tomorrow = Date.today().addDays(1);
     Assert.areEqual(tomorrow, moved.ActivityDate, 'Due tomorrow');
     Assert.areEqual(
-      LOBA_AC_DataHora.lisbon(tomorrow, Time.newInstance(9, 0, 0, 0)),
+      LOBA_AC_DataHora.inZone(tomorrow, Time.newInstance(9, 0, 0, 0)),
       moved.ReminderDateTime,
       'Reminder at 09:00 on the new day'
     );
@@ -377,7 +380,7 @@ private class LOBA_AC_ReagendarTest {
   @IsTest
   static void shouldWarnAboutAWeekendAndAtMostTwoClashes() {
     // Thursday 2 December 2027, 10:00 in Lisbon: three meetings overlap it.
-    Datetime slot = LOBA_AC_DataHora.lisbon(
+    Datetime slot = LOBA_AC_DataHora.inZone(
       Date.newInstance(2027, 12, 2),
       Time.newInstance(10, 0, 0, 0)
     );

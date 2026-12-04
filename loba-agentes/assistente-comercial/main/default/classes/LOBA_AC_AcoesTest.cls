@@ -117,7 +117,7 @@ private class LOBA_AC_AcoesTest {
     );
     Assert.areEqual(UserInfo.getUserId(), meeting.OwnerId, 'In his calendar');
     Assert.areEqual(
-      LOBA_AC_DataHora.lisbon(tomorrow, Time.newInstance(15, 0, 0, 0)),
+      LOBA_AC_DataHora.inZone(tomorrow, Time.newInstance(15, 0, 0, 0)),
       meeting.StartDateTime,
       '15h in Lisbon'
     );
@@ -141,7 +141,7 @@ private class LOBA_AC_AcoesTest {
 
   @IsTest
   static void shouldWarnOfAClash_WhenTheCalendarIsBusyAtThatHour() {
-    Datetime busyFrom = LOBA_AC_DataHora.lisbon(
+    Datetime busyFrom = LOBA_AC_DataHora.inZone(
       Date.today().addDays(1),
       Time.newInstance(15, 30, 0, 0)
     );

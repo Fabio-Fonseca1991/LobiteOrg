@@ -132,7 +132,7 @@ public inherited sharing class LOBA_AC_EmailSelector {
       WHERE
         WhoId IN :contactIds
         AND IsClosed = TRUE
-        AND ActivityDate >= :since.date()
+        AND ActivityDate >= :LOBA_AC_DataHora.localDay(since)
         AND Id NOT IN (
           SELECT ActivityId
           FROM EmailMessage
@@ -225,16 +225,16 @@ public inherited sharing class LOBA_AC_EmailSelector {
   }
 
   /**
-   * A task's moment: when it was logged if that was on its day, else the end of its day (logged later).
+   * A task's moment: when it was logged if that was on its day, else the end of its local day (logged later).
    */
   private static Datetime momentOf(Task done) {
     if (
       done.CreatedDate != null &&
-      done.CreatedDate.date() == done.ActivityDate
+      LOBA_AC_DataHora.localDay(done.CreatedDate) == done.ActivityDate
     ) {
       return done.CreatedDate;
     }
-    return Datetime.newInstance(
+    return LOBA_AC_DataHora.inZone(
       done.ActivityDate,
       Time.newInstance(23, 59, 0, 0)
     );

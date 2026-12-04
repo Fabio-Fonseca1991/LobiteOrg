@@ -99,7 +99,7 @@ public with sharing class LOBA_AC_ListarOportunidades {
     category='LOBA'
   )
   public static List<Response> listar(List<Request> requests) {
-    Date today = Date.today();
+    Date today = LOBA_AC_DataHora.today();
     List<Response> responses = new List<Response>();
     List<Opportunity> deals;
     String error;

@@ -51,7 +51,7 @@ public with sharing class LOBA_PR_DecidirTexto {
     return moment == null
       ? System.Label.LOBA_PR_Resultado_SemData
       : LOBA_AC_OpportunityContextFormatter.formatDate(
-          LOBA_AC_DataHora.lisbonDay(moment)
+          LOBA_AC_DataHora.localDay(moment)
         );
   }
 

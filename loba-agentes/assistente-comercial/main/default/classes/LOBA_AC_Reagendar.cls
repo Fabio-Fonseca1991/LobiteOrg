@@ -133,7 +133,7 @@ public with sharing class LOBA_AC_Reagendar {
       return response;
     }
     Boolean meeting = item.tipo == LOBA_AC_EstadoSemanaRegras.TIPO_REUNIAO;
-    Date today = Date.today();
+    Date today = LOBA_AC_DataHora.today();
     Date day;
     Time clock;
     try {
@@ -201,7 +201,7 @@ public with sharing class LOBA_AC_Reagendar {
     if (pedido.tipo != LOBA_AC_EstadoSemanaRegras.TIPO_REUNIAO) {
       return warnings;
     }
-    Datetime starts = LOBA_AC_DataHora.lisbon(pedido.dia, clock);
+    Datetime starts = LOBA_AC_DataHora.inZone(pedido.dia, clock);
     Datetime ends = starts.addMinutes(DEFAULT_MINUTES);
     Integer clashes = 0;
     for (
@@ -220,9 +220,9 @@ public with sharing class LOBA_AC_Reagendar {
           '» (' +
           (busy.IsAllDayEvent
             ? 'dia inteiro'
-            : LOBA_AC_DataHora.lisbonTime(busy.StartDateTime) +
+            : LOBA_AC_DataHora.localTime(busy.StartDateTime) +
               '–' +
-              LOBA_AC_DataHora.lisbonTime(busy.EndDateTime)) +
+              LOBA_AC_DataHora.localTime(busy.EndDateTime)) +
           ')'
       );
       clashes++;
@@ -292,7 +292,7 @@ public with sharing class LOBA_AC_Reagendar {
     // Only the fields that change: a queried task carries read-only ones (IsClosed) that user mode refuses.
     Task change = new Task(Id = record.Id, ActivityDate = pedido.dia);
     if (record.IsReminderSet == true && record.ReminderDateTime != null) {
-      change.ReminderDateTime = LOBA_AC_DataHora.lisbon(
+      change.ReminderDateTime = LOBA_AC_DataHora.inZone(
         pedido.dia,
         Time.newInstance(9, 0, 0, 0)
       );
@@ -350,7 +350,7 @@ public with sharing class LOBA_AC_Reagendar {
         ? DEFAULT_MINUTES
         : (Integer) ((old.EndDateTime.getTime() - old.StartDateTime.getTime()) /
           60000));
-    Datetime starts = LOBA_AC_DataHora.lisbon(pedido.dia, clock);
+    Datetime starts = LOBA_AC_DataHora.inZone(pedido.dia, clock);
     Event fresh = new Event(
       Subject = old.Subject,
       StartDateTime = starts,
@@ -360,15 +360,15 @@ public with sharing class LOBA_AC_Reagendar {
       Location = old.Location,
       Description = String.isBlank(old.Description)
         ? 'Reagendada de ' +
-          dayMonth(old.StartDateTime.date()) +
+          dayMonth(LOBA_AC_DataHora.localDay(old.StartDateTime)) +
           ' ' +
-          LOBA_AC_DataHora.lisbonTime(old.StartDateTime) +
+          LOBA_AC_DataHora.localTime(old.StartDateTime) +
           '.'
         : old.Description +
           '\n\nReagendada de ' +
-          dayMonth(old.StartDateTime.date()) +
+          dayMonth(LOBA_AC_DataHora.localDay(old.StartDateTime)) +
           ' ' +
-          LOBA_AC_DataHora.lisbonTime(old.StartDateTime) +
+          LOBA_AC_DataHora.localTime(old.StartDateTime) +
           '.'
     );
     // No plan week on the new meeting: it is the rep's own decision, so cancelling a plan keeps it and it is never
@@ -405,10 +405,10 @@ public with sharing class LOBA_AC_Reagendar {
    * @return «Esse dia já passou…» or «Essa hora já passou…», or null
    */
   private static String passed(Date day, Time clock) {
-    if (day < Date.today()) {
+    if (day < LOBA_AC_DataHora.today()) {
       return 'Esse dia já passou: escolhe hoje ou um dia à frente.';
     }
-    if (clock != null && LOBA_AC_DataHora.lisbon(day, clock) < Datetime.now()) {
+    if (clock != null && LOBA_AC_DataHora.inZone(day, clock) < Datetime.now()) {
       return 'Essa hora já passou: escolhe outra.';
     }
     return null;

@@ -104,8 +104,8 @@ public with sharing class LOBA_AC_CriarTarefaTrabalho {
     ) {
       // «O mais cedo possível»: the next full working hour, never one that has passed (the model used to send 9h).
       Datetime soonest = LOBA_AC_DataHora.nextWorkingHour(now);
-      day = LOBA_AC_DataHora.lisbonDay(soonest);
-      clock = LOBA_AC_DataHora.parseTime(LOBA_AC_DataHora.lisbonTime(soonest));
+      day = LOBA_AC_DataHora.localDay(soonest);
+      clock = LOBA_AC_DataHora.parseTime(LOBA_AC_DataHora.localTime(soonest));
       checkWhen(today, now);
       return;
     }
@@ -154,7 +154,7 @@ public with sharing class LOBA_AC_CriarTarefaTrabalho {
     } else if (
       kind != KIND_LOG &&
       clock != null &&
-      LOBA_AC_DataHora.lisbon(day, clock) < now
+      LOBA_AC_DataHora.inZone(day, clock) < now
     ) {
       // A task's hour is its reminder: today at an hour that has passed is refused like a meeting's.
       error = 'Essa hora já passou: escolhe outra.';
@@ -337,9 +337,9 @@ public with sharing class LOBA_AC_CriarTarefaTrabalho {
             '» (' +
             (busy.IsAllDayEvent
               ? 'dia inteiro'
-              : LOBA_AC_DataHora.lisbonTime(busy.StartDateTime) +
+              : LOBA_AC_DataHora.localTime(busy.StartDateTime) +
                 '–' +
-                LOBA_AC_DataHora.lisbonTime(busy.EndDateTime)) +
+                LOBA_AC_DataHora.localTime(busy.EndDateTime)) +
             ')'
         );
         clashes++;

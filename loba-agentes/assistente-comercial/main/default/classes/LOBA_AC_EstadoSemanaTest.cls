@@ -189,6 +189,8 @@ private class LOBA_AC_EstadoSemanaTest {
   }
 
   private static LOBA_AC_EstadoSemana.Response ask(String detail) {
+    // Noon in Lisbon, whatever the zone of whoever runs the tests.
+    LOBA_AC_Config.overrides.put(LOBA_AC_Config.TIME_ZONE, 'Europe/Lisbon');
     LOBA_AC_EstadoSemana.nowOverride = WEDNESDAY_NOON;
     LOBA_AC_EstadoSemana.Request request = new LOBA_AC_EstadoSemana.Request();
     request.detalhe = detail;

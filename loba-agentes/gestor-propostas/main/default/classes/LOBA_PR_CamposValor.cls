@@ -152,7 +152,7 @@ public with sharing class LOBA_PR_CamposValor {
     try {
       Date day = LOBA_AC_DataHora.parseDay(
         raw,
-        LOBA_AC_DataHora.lisbonDay(Datetime.now()),
+        LOBA_AC_DataHora.today(),
         LOBA_AC_DataHora.Direction.FUTURE
       );
       if (day != null) {
@@ -195,12 +195,12 @@ public with sharing class LOBA_PR_CamposValor {
     try {
       Date day = LOBA_AC_DataHora.parseDay(
         parts.group(1),
-        LOBA_AC_DataHora.lisbonDay(Datetime.now()),
+        LOBA_AC_DataHora.today(),
         LOBA_AC_DataHora.Direction.FUTURE
       );
       Time moment = LOBA_AC_DataHora.parseTime(parts.group(2));
       if (day != null && moment != null) {
-        return LOBA_AC_DataHora.lisbon(day, moment);
+        return LOBA_AC_DataHora.inZone(day, moment);
       }
     } catch (Exception e) {
       // Falls through to the message below.

@@ -4,7 +4,7 @@
  * (HOJE, INICIO, FIM) and the one place the week is worked out, shared by the loader, the planner and the actions.
  *
  * @example
- * LOBA_AC_PlanoJanela window = LOBA_AC_PlanoJanela.de(null, false, LOBA_AC_DataHora.localDay(Datetime.now()), Datetime.now());
+ * LOBA_AC_PlanoJanela window = LOBA_AC_PlanoJanela.de(null, false, LOBA_AC_DataHora.today(), Datetime.now());
  */
 public with sharing class LOBA_AC_PlanoJanela {
   /** Monday of the plan's week; also the filter token INICIO. */

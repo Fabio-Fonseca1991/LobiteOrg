@@ -115,7 +115,7 @@ public with sharing class LOBA_AC_CriarTarefa {
     category='LOBA'
   )
   public static List<Response> criar(List<Request> requests) {
-    Date today = Date.today();
+    Date today = LOBA_AC_DataHora.today();
     Datetime now = Datetime.now();
     List<LOBA_AC_CriarTarefaTrabalho> works = new List<LOBA_AC_CriarTarefaTrabalho>();
     for (Request request : requests) {

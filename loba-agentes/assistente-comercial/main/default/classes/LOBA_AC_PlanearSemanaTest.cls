@@ -95,7 +95,7 @@ private class LOBA_AC_PlanearSemanaTest {
     LOBA_AC_Config.overrides.put(LOBA_AC_Config.PLAN_NEXT_WEEK_DAY, '8');
     LOBA_AC_FontePlano.recordsOverride = new List<LOBA_AC_FontePlano>();
     Date nextMonday = LOBA_AC_PlanoSemana.mondayOf(
-        LOBA_AC_DataHora.localDay(Datetime.now())
+        LOBA_AC_DataHora.today()
       )
       .addDays(7);
 
@@ -118,7 +118,7 @@ private class LOBA_AC_PlanearSemanaTest {
     LOBA_AC_Config.overrides.put(LOBA_AC_Config.PLAN_NEXT_WEEK_DAY, '1');
     LOBA_AC_FontePlano.recordsOverride = new List<LOBA_AC_FontePlano>();
     Date nextMonday = LOBA_AC_PlanoSemana.mondayOf(
-        LOBA_AC_DataHora.localDay(Datetime.now())
+        LOBA_AC_DataHora.today()
       )
       .addDays(7);
 

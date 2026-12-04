@@ -8,7 +8,7 @@
  */
 @IsTest
 private class LOBA_AC_AnularPlanoTest {
-  private static final Date TODAY = LOBA_AC_DataHora.localDay(Datetime.now());
+  private static final Date TODAY = LOBA_AC_DataHora.today();
   private static final Date MONDAY = LOBA_AC_PlanoSemana.mondayOf(TODAY)
     .addDays(7);
   private static final String WEEK = LOBA_AC_PlanoSemana.isoWeek(MONDAY);

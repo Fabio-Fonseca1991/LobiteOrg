@@ -40,7 +40,7 @@ public class LOBA_AC_ApagarDados {
   }
 
   public static Date today() {
-    return LOBA_AC_DataHora.localDay(Datetime.now());
+    return LOBA_AC_DataHora.today();
   }
 
   public static String tomorrowWeek() {

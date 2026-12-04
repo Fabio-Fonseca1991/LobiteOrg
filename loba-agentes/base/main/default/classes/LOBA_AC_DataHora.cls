@@ -1,15 +1,14 @@
 /**
- * Days and times in the rep's own words, and Lisbon local time (Passo 6). The agent passes what the rep said
+ * Days and times in the rep's own words, and local time (Passo 6). The agent passes what the rep said
  * ("amanhã", "quinta", "dia 22", "22/10", "2026-10-22"; "15h", "15:30", "3 da tarde"), so Apex, not the model, turns
- * it into a date. Times are Europe/Lisbon whatever the user's time zone.
+ * it into a date. Local means one zone for every action: the setting Fuso_Horario when the org sets a valid one, else
+ * the running user's own time zone (zone()); "today" is the day there (today()), never the server's.
  *
  * @example
- * Date day = LOBA_AC_DataHora.parseDay('quinta', Date.today(), LOBA_AC_DataHora.Direction.FUTURE);
- * Datetime starts = LOBA_AC_DataHora.lisbon(day, LOBA_AC_DataHora.parseTime('15h'));
+ * Date day = LOBA_AC_DataHora.parseDay('quinta', LOBA_AC_DataHora.today(), LOBA_AC_DataHora.Direction.FUTURE);
+ * Datetime starts = LOBA_AC_DataHora.inZone(day, LOBA_AC_DataHora.parseTime('15h'));
  */
 public with sharing class LOBA_AC_DataHora {
-  /** The sales team's time zone. */
-  public static final String LISBON = 'Europe/Lisbon';
   /** Weekdays without accents, Monday first (as LOBA_AC_PlanoSemana.weekdayIndex counts them). */
   private static final List<String> WEEKDAYS = new List<String>{
     'segunda',
@@ -266,27 +265,25 @@ public with sharing class LOBA_AC_DataHora {
   }
 
   /**
-   * A Lisbon local date and time as an instant (summer time included).
+   * Kept for code built on version 0.4: an org that upgrades installs the base before the agents, and until then their
+   * old classes call these names. The zone is zone(), no longer always Lisbon. New code calls inZone().
    * @param day The day
-   * @param localTime The time in Lisbon
+   * @param localTime The local time
    * @return The instant
    */
   public static Datetime lisbon(Date day, Time localTime) {
-    Datetime asGmt = Datetime.newInstanceGmt(day, localTime);
-    return asGmt.addSeconds(
-      -TimeZone.getTimeZone(LISBON).getOffset(asGmt) / 1000
-    );
+    return inZone(day, localTime);
   }
 
   /**
-   * «O mais cedo possível»: the next full hour in Lisbon between 09:00 and 19:00 on a working day; later in the evening,
+   * «O mais cedo possível»: the next full local hour between 09:00 and 19:00 on a working day; later in the evening,
    * at the weekend or on a holiday (LOBA_AC_Feriados), 09:00 of the next working day. Never an hour that has passed.
    * @param now Now
-   * @return The Lisbon day and time, as an instant
+   * @return The local day and time, as an instant
    */
   public static Datetime nextWorkingHour(Datetime now) {
-    Date day = Date.valueOf(now.format('yyyy-MM-dd', LISBON));
-    Integer hour = Math.max(Integer.valueOf(now.format('H', LISBON)) + 1, 9);
+    Date day = localDay(now);
+    Integer hour = Math.max(Integer.valueOf(now.format('H', zone())) + 1, 9);
     Map<Date, String> holidays = LOBA_AC_Feriados.holidays(
       day,
       day.addDays(14)
@@ -298,7 +295,7 @@ public with sharing class LOBA_AC_DataHora {
         day = day.addDays(1);
       }
     }
-    return lisbon(day, Time.newInstance(hour, 0, 0, 0));
+    return inZone(day, Time.newInstance(hour, 0, 0, 0));
   }
 
   private static Boolean isWorkingDay(Date day, Map<Date, String> holidays) {
@@ -307,25 +304,33 @@ public with sharing class LOBA_AC_DataHora {
   }
 
   /**
-   * The Lisbon day of an instant.
+   * Kept for code built on version 0.4 (see lisbon()): the day in zone(). New code calls localDay().
    * @param moment An instant
-   * @return The day in Lisbon
+   * @return The local day
    */
   public static Date lisbonDay(Datetime moment) {
-    return Date.valueOf(moment.format('yyyy-MM-dd', LISBON));
+    return localDay(moment);
   }
 
   /**
-   * "HH:mm" in Lisbon.
+   * Kept for code built on version 0.4 (see lisbon()): "HH:mm" in zone(). New code calls localTime().
    * @param moment An instant
    * @return The time as the rep reads it
    */
   public static String lisbonTime(Datetime moment) {
-    return moment.format('HH:mm', LISBON);
+    return localTime(moment);
   }
 
   /**
-   * The zone the newer actions use: the setting Fuso_Horario when valid, else the running user's own time zone.
+   * Today in zone(): the rep's day, not the server's (Date.today() is the running user's, which is not the org's setting).
+   * @return The local day now
+   */
+  public static Date today() {
+    return localDay(Datetime.now());
+  }
+
+  /**
+   * The zone every action uses: the setting Fuso_Horario when valid, else the running user's own time zone.
    * @return A time zone id, e.g. Europe/Lisbon
    */
   public static String zone() {
@@ -355,14 +360,16 @@ public with sharing class LOBA_AC_DataHora {
     return asGmt.addSeconds(-zoneOf.getOffset(guess) / 1000);
   }
 
-  /** The day of an instant in {@link #zone}. */
+  /** The day of an instant in {@link #zone}; null for none. */
   public static Date localDay(Datetime moment) {
-    return Date.valueOf(moment.format('yyyy-MM-dd', zone()));
+    return moment == null
+      ? null
+      : Date.valueOf(moment.format('yyyy-MM-dd', zone()));
   }
 
-  /** "HH:mm" of an instant in {@link #zone}. */
+  /** "HH:mm" of an instant in {@link #zone}; null for none. */
   public static String localTime(Datetime moment) {
-    return moment.format('HH:mm', zone());
+    return moment == null ? null : moment.format('HH:mm', zone());
   }
 
   /**

@@ -62,7 +62,7 @@ private class LOBA_PR_DecidirTextoTest {
     );
     Assert.areEqual(
       LOBA_AC_OpportunityContextFormatter.formatDate(
-        LOBA_AC_DataHora.lisbonDay(Datetime.now())
+        LOBA_AC_DataHora.today()
       ),
       LOBA_PR_DecidirTexto.dayOf(Datetime.now())
     );

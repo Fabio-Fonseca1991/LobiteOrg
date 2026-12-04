@@ -16,7 +16,6 @@ public with sharing class LOBA_AC_EstadoSemana {
   private static final String TASKS = 'tarefas';
   private static final String MEETINGS = 'reunioes';
   private static final String EMAILS = 'emails';
-  private static final String LISBON = 'Europe/Lisbon';
   private static final Integer MAX_TO_CONFIRM = 3;
   private static final Integer MAX_LINES = 10;
   private static final Map<String, String> STATE_LABEL = new Map<String, String>{
@@ -124,13 +123,13 @@ public with sharing class LOBA_AC_EstadoSemana {
     Week(Datetime now) {
       this.now = now;
       Id rep = UserInfo.getUserId();
-      Date today = Date.valueOf(now.format('yyyy-MM-dd', LISBON));
+      Date today = LOBA_AC_DataHora.localDay(now);
       days = LOBA_AC_EstadoSemanaRegras.weekOf(today);
-      Datetime starts = LOBA_AC_DataHora.lisbon(
+      Datetime starts = LOBA_AC_DataHora.inZone(
         days[0],
         Time.newInstance(0, 0, 0, 0)
       );
-      Datetime ends = LOBA_AC_DataHora.lisbon(
+      Datetime ends = LOBA_AC_DataHora.inZone(
         days[1].addDays(1),
         Time.newInstance(0, 0, 0, 0)
       );
@@ -341,13 +340,13 @@ public with sharing class LOBA_AC_EstadoSemana {
       item.tipo == LOBA_AC_EstadoSemanaRegras.TIPO_REUNIAO &&
       item.quando != null
     ) {
-      Date day = Date.valueOf(item.quando.format('yyyy-MM-dd', LISBON));
+      Date day = LOBA_AC_DataHora.localDay(item.quando);
       parts.add(
         LOBA_AC_DataHora.weekdayName(day) +
           ' ' +
           dayMonth(day) +
           ' às ' +
-          LOBA_AC_DataHora.lisbonTime(item.quando)
+          LOBA_AC_DataHora.localTime(item.quando)
       );
     } else if (item.dia != null) {
       parts.add(

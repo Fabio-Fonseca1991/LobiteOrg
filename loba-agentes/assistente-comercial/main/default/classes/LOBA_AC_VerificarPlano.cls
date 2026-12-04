@@ -162,7 +162,7 @@ public with sharing class LOBA_AC_VerificarPlano {
       return;
     }
     Date monday = LOBA_AC_PlanoSemana.mondayOf(
-      LOBA_AC_DataHora.localDay(Datetime.now())
+      LOBA_AC_DataHora.today()
     );
     for (String slot : slots) {
       String line = lineOutside(slot, minutes, monday, hours);
@@ -341,7 +341,7 @@ public with sharing class LOBA_AC_VerificarPlano {
 
   /** The planner skips holidays only when the Business Hours knows them: none in a year is almost surely a gap. */
   private static void checkHolidays(List<String> found) {
-    Date today = LOBA_AC_DataHora.localDay(Datetime.now());
+    Date today = LOBA_AC_DataHora.today();
     if (LOBA_AC_Feriados.holidays(today, today.addMonths(12)).isEmpty()) {
       found.add(
         String.format(

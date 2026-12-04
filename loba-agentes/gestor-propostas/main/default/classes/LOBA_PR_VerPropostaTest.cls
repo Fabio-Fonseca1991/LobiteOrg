@@ -116,6 +116,8 @@ private class LOBA_PR_VerPropostaTest {
 
   @IsTest
   static void shouldListTheOtherProposalsAndTheRuleThatChoseTheCurrentOne() {
+    // The creation day is read in the configured zone, whatever the zone of whoever runs the tests.
+    LOBA_AC_Config.overrides.put(LOBA_AC_Config.TIME_ZONE, 'Europe/Lisbon');
     Quote current = proposal('Presented', null, false);
     Quote other = LOBA_PR_TestData.quote(
       LOBA_PR_TestData.QUOTE_TWO,
