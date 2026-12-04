@@ -1352,6 +1352,20 @@
         <value>O PDF mais recente da proposta nº {0} é «{1}», de {2}.</value>
     </labels>
     <labels>
+        <fullName>LOBA_PR_Pdf_Desatualizado</fullName>
+        <language>pt_PT</language>
+        <protected>false</protected>
+        <shortDescription>PDF desatualizado</shortDescription>
+        <value>Atenção: a proposta nº {0} mudou depois do PDF mais recente (no total ou nas linhas): não o envies assim ao cliente.</value>
+    </labels>
+    <labels>
+        <fullName>LOBA_PR_Pdf_DesatualizadoEstado</fullName>
+        <language>pt_PT</language>
+        <protected>false</protected>
+        <shortDescription>PDF desatualizado num estado sem PDF</shortDescription>
+        <value>A proposta nº {0} mudou depois do PDF mais recente e está {1}: não envies esse PDF. Gero um novo depois de a apresentares ou, se precisar de aprovação, de a enviares para aprovação.</value>
+    </labels>
+    <labels>
         <fullName>LOBA_PR_Pdf_EstadoSemPdf</fullName>
         <language>pt_PT</language>
         <protected>false</protected>
@@ -1364,6 +1378,13 @@
         <protected>false</protected>
         <shortDescription>PDF criado</shortDescription>
         <value>Criei o PDF «{1}» da proposta nº {0}.</value>
+    </labels>
+    <labels>
+        <fullName>LOBA_PR_Pdf_GeradoNovo</fullName>
+        <language>pt_PT</language>
+        <protected>false</protected>
+        <shortDescription>Novo PDF criado, o anterior desatualizado</shortDescription>
+        <value>A proposta nº {0} mudou depois do PDF anterior, por isso criei um novo: «{1}».</value>
     </labels>
     <labels>
         <fullName>LOBA_PR_Pdf_JaTem</fullName>
@@ -1399,6 +1420,13 @@
         <protected>false</protected>
         <shortDescription>Pagina configurada nao existe</shortDescription>
         <value>A página «{0}» não existe nesta organização, por isso não consigo gerar o PDF.</value>
+    </labels>
+    <labels>
+        <fullName>LOBA_PR_Pdf_PossoGerarNovo</fullName>
+        <language>pt_PT</language>
+        <protected>false</protected>
+        <shortDescription>Oferta de um novo PDF</shortDescription>
+        <value>Se quiseres, gero um novo.</value>
     </labels>
     <labels>
         <fullName>LOBA_PR_Pdf_SemPagina</fullName>

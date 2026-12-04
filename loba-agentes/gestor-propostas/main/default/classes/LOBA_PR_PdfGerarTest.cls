@@ -156,7 +156,7 @@ private class LOBA_PR_PdfGerarTest {
   }
 
   @IsTest
-  static void shouldNeverMakeASecondDocument_WhenOneExists() {
+  static void shouldNotMakeASecondDocument_WhenTheLatestStillMatches() {
     withPage();
     Quote presented = quote(LOBA_AC_Config.QUOTE_STATUS_PRESENTED);
     QuoteDocument existing = addDocument(presented.Id);
@@ -179,6 +179,108 @@ private class LOBA_PR_PdfGerarTest {
       ),
       response.resumo
     );
+  }
+
+  // ─── Generate: when the latest no longer matches ─────────────────────
+
+  /** A proposal with one line of 2 × 100, its PDF made then, and the line's quantity raised to 3 since. */
+  private static Quote withOutdatedPdf(String statusRole) {
+    Quote proposal = quote(statusRole);
+    QuoteLineItem line = LOBA_PR_TestData.createLine(
+      proposal.Id,
+      'Forno Pdf Teste',
+      2,
+      100
+    );
+    addDocument(proposal.Id);
+    update new QuoteLineItem(Id = line.Id, Quantity = 3);
+    return proposal;
+  }
+
+  private static String warning(Quote proposal) {
+    return String.format(
+      System.Label.LOBA_PR_Pdf_Desatualizado,
+      new List<String>{ proposal.QuoteNumber }
+    );
+  }
+
+  @IsTest
+  static void shouldCreateANewDocument_WhenTheLatestNoLongerMatchesTheProposal() {
+    withPage();
+    Quote presented = withOutdatedPdf(LOBA_AC_Config.QUOTE_STATUS_PRESENTED);
+    Id oldId = [SELECT Id FROM QuoteDocument WHERE QuoteId = :presented.Id].Id;
+    Bytes render = new Bytes();
+    LOBA_PR_Pdf.desenhador = render;
+
+    LOBA_PR_Pdf.Response response = run(String.valueOf(presented.Id), 'gerar');
+
+    Assert.isTrue(response.sucesso, '' + response.erro);
+    Assert.isTrue(response.gerado);
+    Assert.areEqual(presented.Id, render.askedQuote);
+    Assert.areEqual(2, documents(presented.Id), 'The old one stays');
+    QuoteDocument created = [
+      SELECT Id, Name
+      FROM QuoteDocument
+      WHERE QuoteId = :presented.Id AND Id != :oldId
+    ];
+    Assert.areEqual(String.valueOf(created.Id), response.documentoId);
+    Assert.areEqual(
+      String.format(
+        System.Label.LOBA_PR_Pdf_GeradoNovo,
+        new List<String>{ presented.QuoteNumber, created.Name }
+      ),
+      response.resumo
+    );
+  }
+
+  @IsTest
+  static void shouldRefuseAndWarn_WhenTheLatestNoLongerMatchesAndTheStatusHasNoPdf() {
+    withPage();
+    Quote draft = withOutdatedPdf(null);
+    Bytes render = new Bytes();
+    LOBA_PR_Pdf.desenhador = render;
+
+    LOBA_PR_Pdf.Response response = run(String.valueOf(draft.Id), 'gerar');
+
+    Assert.isFalse(response.sucesso);
+    Assert.areEqual(
+      String.format(
+        System.Label.LOBA_PR_Pdf_DesatualizadoEstado,
+        new List<String>{
+          draft.QuoteNumber,
+          LOBA_PR_EstadoPropostaTestHelp.label(draft.Status)
+        }
+      ),
+      response.erro
+    );
+    Assert.isNull(render.askedQuote, 'Nothing was rendered');
+    Assert.areEqual(1, documents(draft.Id));
+  }
+
+  @IsTest
+  static void shouldWarnFirst_WhenTheLatestNoLongerMatchesAndTheRenderFails() {
+    withPage();
+    Quote presented = withOutdatedPdf(LOBA_AC_Config.QUOTE_STATUS_PRESENTED);
+    LOBA_PR_Pdf.desenhador = new Fails();
+
+    LOBA_PR_Pdf.Response response = run(String.valueOf(presented.Id), 'gerar');
+
+    Assert.isFalse(response.sucesso);
+    Assert.isTrue(
+      response.erro.startsWith(warning(presented) + ' '),
+      response.erro
+    );
+    Assert.isTrue(
+      response.erro.contains(
+        String.format(
+            System.Label.LOBA_PR_Pdf_NaoGerado,
+            new List<String>{ presented.QuoteNumber, '' }
+          )
+          .substringBefore(': ')
+      ),
+      response.erro
+    );
+    Assert.areEqual(1, documents(presented.Id));
   }
 
   // ─── Generate: what happens ──────────────────────────────────────────

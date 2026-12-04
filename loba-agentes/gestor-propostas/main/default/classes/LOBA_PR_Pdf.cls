@@ -1,19 +1,28 @@
 /**
- * Agent action "LOBA PDF da proposta": shows a proposal's PDF, or generates it when the org has none. The user asked for
- * exactly this, so there is no preview and no token. It never sends anything to anyone.
+ * Agent action "LOBA PDF da proposta": shows a proposal's PDF, or generates it when the org has none or the latest no
+ * longer matches the proposal. The user asked for exactly this, so there is no preview and no token. It never sends
+ * anything to anyone.
+ *
+ * Out of date: the latest PDF no longer says what the proposal says when its total (QuoteDocument.GrandTotal, which the
+ * platform keeps from the moment the document was made) differs from the proposal's now, or when a line changed after
+ * the document was made (a change of text alone leaves the total and the proposal's own date as they were). A change of
+ * status, owner or dates alone does not make it out of date: presenting or accepting a proposal is not a reason for a new
+ * PDF.
  *
  * Show («mostrar», the default): the proposal's documents (QuoteDocument, newest first, read as the user): the latest as
- * the record card, a line with its name and date and how many others there are. With none: when the proposal's status
- * is one that has a PDF (LOBA_AC_Config.PDF_STATUSES) and it changed less than five minutes ago, the organisation's own
- * automation may still be generating it and the answer says so; otherwise it says there is none and, when the org names
- * a page and the status allows it, that it can be generated; when the status has no PDF yet, it says what comes first.
+ * the record card, a line with its name and date and how many others there are; when it is out of date, a warning not to
+ * send it and, when a new one can be generated, the offer. With none: when the proposal's status is one that has a PDF
+ * (LOBA_AC_Config.PDF_STATUSES) and it changed less than five minutes ago, the organisation's own automation may still be
+ * generating it and the answer says so; otherwise it says there is none and, when the org names a page and the status
+ * allows it, that it can be generated; when the status has no PDF yet, it says what comes first.
  *
  * Generate («gerar»): only when the org names a page (LOBA_AC_Config.QUOTE_PDF_PAGE), the page exists, the status is in
- * PDF_STATUSES and the proposal has no document (it never makes a second one: it shows the one there is). The page is
- * rendered for the quote before anything is written, and the QuoteDocument is inserted as the user. A closed deal does
- * not stop it: an accepted proposal belongs to a won deal and still has its PDF. A failure to render or to insert is
- * answered in the org's words (LOBA_PR_Erros), says that the PDF was not created and, for the render, that the page needs
- * the user's access.
+ * PDF_STATUSES and the proposal has no document or its latest is out of date (it never makes a second copy of a PDF that
+ * still matches: it shows the one there is). The page is rendered for the quote before anything is written, and the
+ * QuoteDocument is inserted as the user; an older document stays, as the history of what was sent. A closed deal does not
+ * stop it: an accepted proposal belongs to a won deal and still has its PDF. A failure to render or to insert is answered
+ * in the org's words (LOBA_PR_Erros), says that the PDF was not created and, for the render, that the page needs the
+ * user's access; when the latest is out of date, the answer starts with the warning not to send it.
  *
  * Inside a test the platform's render throws (docs/produto/propostas-escrita.md, row 21), so the render goes through a
  * replaceable seam, desenhador.
@@ -41,7 +50,7 @@ public with sharing class LOBA_PR_Pdf {
     public String registoAberto;
     @InvocableVariable(
       label='Modo'
-      description='«mostrar» (o valor por omissão) mostra o PDF que a proposta já tem; «gerar» cria-o a partir da página da organização quando a proposta ainda não tem nenhum'
+      description='«mostrar» (o valor por omissão) mostra o PDF que a proposta já tem e avisa quando já não corresponde à proposta; «gerar» cria-o a partir da página da organização quando a proposta ainda não tem nenhum ou o mais recente já não corresponde'
     )
     public String modo;
   }
@@ -110,7 +119,7 @@ public with sharing class LOBA_PR_Pdf {
    */
   @InvocableMethod(
     label='LOBA PDF da proposta'
-    description='Mostra o PDF de uma proposta, ou gera-o a partir da página da organização quando a proposta ainda não tem nenhum (só numa proposta apresentada ou aceite). Nunca envia nada ao cliente.'
+    description='Mostra o PDF de uma proposta, ou gera-o a partir da página da organização quando a proposta ainda não tem nenhum ou o mais recente já não corresponde ao total ou às linhas (só numa proposta apresentada ou aceite). Nunca envia nada ao cliente.'
     category='LOBA'
   )
   public static List<Response> tratar(List<Request> requests) {
@@ -156,20 +165,35 @@ public with sharing class LOBA_PR_Pdf {
     response.propostaNumero = proposal.QuoteNumber;
     List<QuoteDocument> documents = documentsOf(proposal.Id);
     if (!documents.isEmpty()) {
-      return show(response, proposal, documents, mode == MODE_GENERATE);
+      Boolean outdated = isOutdated(proposal, documents[0]);
+      if (outdated && mode == MODE_GENERATE) {
+        return generate(response, proposal, true);
+      }
+      return show(
+        response,
+        proposal,
+        documents,
+        mode == MODE_GENERATE,
+        outdated
+      );
     }
     return mode == MODE_SHOW
       ? none(response, proposal)
-      : generate(response, proposal);
+      : generate(response, proposal, false);
   }
 
   // ─── Show ────────────────────────────────────────────────────────────
 
+  /**
+   * The latest document as the card. Asked to generate, it says why it made no other (the latest still matches); when
+   * the latest is out of date (only when asked to show), it warns not to send it and offers a new one when it can.
+   */
   private static Response show(
     Response response,
     Quote proposal,
     List<QuoteDocument> documents,
-    Boolean askedToGenerate
+    Boolean askedToGenerate,
+    Boolean outdated
   ) {
     QuoteDocument latest = documents[0];
     List<String> sentences = new List<String>();
@@ -193,6 +217,12 @@ public with sharing class LOBA_PR_Pdf {
         }
       )
     );
+    if (outdated) {
+      sentences.add(outdatedWarning(proposal));
+      if (pageError() == null && hasPdfStatus(proposal)) {
+        sentences.add(System.Label.LOBA_PR_Pdf_PossoGerarNovo);
+      }
+    }
     if (documents.size() > 1) {
       sentences.add(
         String.format(
@@ -234,15 +264,26 @@ public with sharing class LOBA_PR_Pdf {
 
   // ─── Generate ────────────────────────────────────────────────────────
 
-  private static Response generate(Response response, Quote proposal) {
+  /**
+   * Generates the proposal's PDF. Replacing: the proposal has documents but the latest is out of date, so every refusal
+   * starts with the warning not to send it, and the answer says why there is a new one.
+   */
+  private static Response generate(
+    Response response,
+    Quote proposal,
+    Boolean replacing
+  ) {
+    String warning = replacing ? outdatedWarning(proposal) + ' ' : '';
     String pageProblem = pageError();
     if (pageProblem != null) {
-      response.erro = pageProblem;
+      response.erro = warning + pageProblem;
       return response;
     }
     if (!hasPdfStatus(proposal)) {
       response.erro = String.format(
-        System.Label.LOBA_PR_Pdf_EstadoSemPdf,
+        replacing
+          ? System.Label.LOBA_PR_Pdf_DesatualizadoEstado
+          : System.Label.LOBA_PR_Pdf_EstadoSemPdf,
         new List<String>{
           proposal.QuoteNumber,
           LOBA_AC_PicklistLabels.labelOf(Quote.Status, proposal.Status)
@@ -260,7 +301,8 @@ public with sharing class LOBA_PR_Pdf {
         response,
         proposal,
         LOBA_PR_Erros.fromException(e),
-        page
+        page,
+        warning
       );
     }
     if (pdf == null || pdf.size() == 0) {
@@ -268,7 +310,8 @@ public with sharing class LOBA_PR_Pdf {
         response,
         proposal,
         System.Label.LOBA_PR_Pdf_Vazio,
-        page
+        page,
+        warning
       );
     }
     try {
@@ -278,7 +321,8 @@ public with sharing class LOBA_PR_Pdf {
         response,
         proposal,
         LOBA_PR_Erros.fromException(e),
-        null
+        null,
+        warning
       );
     }
     List<QuoteDocument> documents = documentsOf(proposal.Id);
@@ -287,14 +331,17 @@ public with sharing class LOBA_PR_Pdf {
         response,
         proposal,
         System.Label.LOBA_PR_Pdf_Vazio,
-        null
+        null,
+        warning
       );
     }
     return done(
       response,
       new List<String>{
         String.format(
-          System.Label.LOBA_PR_Pdf_Gerado,
+          replacing
+            ? System.Label.LOBA_PR_Pdf_GeradoNovo
+            : System.Label.LOBA_PR_Pdf_Gerado,
           new List<String>{ proposal.QuoteNumber, documents[0].Name }
         )
       },
@@ -303,25 +350,31 @@ public with sharing class LOBA_PR_Pdf {
     );
   }
 
-  /** The PDF was not created: says so with the reason and, for a render, that the page needs the user's access. */
+  /**
+   * The PDF was not created: says so with the reason and, for a render, that the page needs the user's access; after the
+   * warning when the latest PDF is out of date (blank otherwise).
+   */
   private static Response notCreated(
     Response response,
     Quote proposal,
     String reason,
-    String page
+    String page,
+    String warning
   ) {
     String sentence = String.format(
       System.Label.LOBA_PR_Pdf_NaoGerado,
       new List<String>{ proposal.QuoteNumber, reason }
     );
-    response.erro = page == null
-      ? sentence
-      : sentence +
-        ' ' +
-        String.format(
-          System.Label.LOBA_PR_Pdf_AcessoPagina,
-          new List<String>{ page }
-        );
+    response.erro =
+      warning +
+      (page == null
+        ? sentence
+        : sentence +
+          ' ' +
+          String.format(
+            System.Label.LOBA_PR_Pdf_AcessoPagina,
+            new List<String>{ page }
+          ));
     return response;
   }
 
@@ -366,6 +419,38 @@ public with sharing class LOBA_PR_Pdf {
       .contains(proposal.Status);
   }
 
+  /**
+   * The latest PDF no longer says what the proposal says: its total, kept by the platform from when it was made, differs
+   * from the proposal's now, or a line changed after it was made. Status, owner and dates alone do not count. Lines the
+   * user cannot read leave only the total to compare.
+   */
+  private static Boolean isOutdated(Quote proposal, QuoteDocument latest) {
+    if (
+      latest.GrandTotal != null &&
+      proposal.GrandTotal != null &&
+      latest.GrandTotal != proposal.GrandTotal
+    ) {
+      return true;
+    }
+    try {
+      return [
+        SELECT COUNT()
+        FROM QuoteLineItem
+        WHERE QuoteId = :proposal.Id AND LastModifiedDate > :latest.CreatedDate
+        WITH USER_MODE
+      ] > 0;
+    } catch (QueryException e) {
+      return false;
+    }
+  }
+
+  private static String outdatedWarning(Quote proposal) {
+    return String.format(
+      System.Label.LOBA_PR_Pdf_Desatualizado,
+      new List<String>{ proposal.QuoteNumber }
+    );
+  }
+
   /** The proposal changed in the last few minutes (a PDF the org generates may still be on its way). */
   private static Boolean changedRecently(Id quoteId) {
     List<Quote> rows = [
@@ -380,7 +465,7 @@ public with sharing class LOBA_PR_Pdf {
 
   private static List<QuoteDocument> documentsOf(Id quoteId) {
     return [
-      SELECT Id, Name, CreatedDate, QuoteId
+      SELECT Id, Name, CreatedDate, QuoteId, GrandTotal
       FROM QuoteDocument
       WHERE QuoteId = :quoteId
       WITH USER_MODE

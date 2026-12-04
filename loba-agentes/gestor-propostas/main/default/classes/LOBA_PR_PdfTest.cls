@@ -1,5 +1,6 @@
 /**
- * Tests of LOBA_PR_Pdf: showing a proposal's documents and generating one when there is none. The platform's render
+ * Tests of LOBA_PR_Pdf: showing a proposal's documents, and the warning when the latest no longer matches the proposal
+ * (its total, or a line changed after it; not a change of status). The platform's render
  * throws inside a test (docs/produto/propostas-escrita.md, row 21), so a test replaces it with a seam
  * (LOBA_PR_Pdf.desenhador) that gives bytes, throws or returns nothing; the real render is exercised only for the failure
  * the platform gives inside a test. The package ships no page, so a test also says whether the configured page exists
@@ -203,6 +204,89 @@ private class LOBA_PR_PdfTest {
         System.Label.LOBA_PR_Pdf_SemPdf,
         new List<String>{ presented.QuoteNumber }
       ),
+      response.resumo
+    );
+  }
+
+  // ─── A PDF that no longer matches the proposal ───────────────────────
+
+  /** A presented proposal with one line of 2 × 100 and its PDF, made after the line. */
+  private static Quote presentedWithPdf() {
+    Quote presented = quote(LOBA_AC_Config.QUOTE_STATUS_PRESENTED);
+    LOBA_PR_TestData.createLine(presented.Id, 'Forno Pdf Teste', 2, 100);
+    addDocument(presented.Id);
+    return presented;
+  }
+
+  private static QuoteLineItem lineOf(Id quoteId) {
+    return [SELECT Id FROM QuoteLineItem WHERE QuoteId = :quoteId LIMIT 1];
+  }
+
+  private static String warning(Quote proposal) {
+    return String.format(
+      System.Label.LOBA_PR_Pdf_Desatualizado,
+      new List<String>{ proposal.QuoteNumber }
+    );
+  }
+
+  @IsTest
+  static void shouldWarnNotToSendTheLatest_WhenTheTotalChangedAfterIt() {
+    withPage();
+    Quote presented = presentedWithPdf();
+    update new QuoteLineItem(Id = lineOf(presented.Id).Id, Quantity = 3);
+
+    LOBA_PR_Pdf.Response response = run(String.valueOf(presented.Id), null);
+
+    Assert.isTrue(response.sucesso, '' + response.erro);
+    Assert.isFalse(response.gerado);
+    Assert.isNotNull(response.documentoId, 'The latest is still the card');
+    Assert.isTrue(response.resumo.contains(warning(presented)), response.resumo);
+    Assert.isTrue(
+      response.resumo.contains(System.Label.LOBA_PR_Pdf_PossoGerarNovo),
+      'It offers a new one: ' + response.resumo
+    );
+    Assert.areEqual(1, documents(presented.Id), 'Showing writes nothing');
+  }
+
+  @IsTest
+  static void shouldWarnNotToSendTheLatest_WhenALineChangedAfterItWithTheSameTotal() {
+    Quote presented = presentedWithPdf();
+    QuoteDocument latest = [
+      SELECT Id
+      FROM QuoteDocument
+      WHERE QuoteId = :presented.Id
+    ];
+    Test.setCreatedDate(latest.Id, Datetime.now().addMinutes(-10));
+    update new QuoteLineItem(
+      Id = lineOf(presented.Id).Id,
+      Description = 'Só o texto da linha mudou'
+    );
+
+    LOBA_PR_Pdf.Response response = run(String.valueOf(presented.Id), null);
+
+    Assert.isTrue(response.sucesso, '' + response.erro);
+    Assert.isTrue(response.resumo.contains(warning(presented)), response.resumo);
+    Assert.isFalse(
+      response.resumo.contains(System.Label.LOBA_PR_Pdf_PossoGerarNovo),
+      'No page named: no offer to generate: ' + response.resumo
+    );
+  }
+
+  @IsTest
+  static void shouldNotWarn_WhenOnlyTheStatusChangedAfterThePdf() {
+    // Presenting or accepting a proposal changes the proposal, not what its PDF says.
+    withPage();
+    Quote presented = presentedWithPdf();
+    update new Quote(
+      Id = presented.Id,
+      Status = LOBA_AC_Config.get(LOBA_AC_Config.QUOTE_STATUS_ACCEPTED)
+    );
+
+    LOBA_PR_Pdf.Response response = run(String.valueOf(presented.Id), null);
+
+    Assert.isTrue(response.sucesso, '' + response.erro);
+    Assert.isFalse(
+      response.resumo.contains(warning(presented)),
       response.resumo
     );
   }
