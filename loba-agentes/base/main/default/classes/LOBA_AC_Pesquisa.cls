@@ -2,9 +2,12 @@
  * Finds the deal or account a sales rep names in a conversation with the Agente Comercial ("a Acme",
  * "o Holiday Inn"), among the records the rep can see (user mode). Accepts an Id (alone or after its object name,
  * as the agent copies the record open on the rep's page: «Opportunity 006…») or part of a name, ignores
- * case and accents, finds the rep's own records also by their words in any order ("Acme Sales Cloud" finds
+ * case and accents, finds records also by their words in any order ("Acme Sales Cloud" finds
  * "Acme · Implementação Sales Cloud"), and returns the candidates when the name is not unique so
- * the agent can ask which one. opportunitiesOrPage() also turns the quote or account open on the page into its deals.
+ * the agent can ask which one. Every record the rep can see is searched, however many there are: SOQL's LIKE ignores
+ * case but not accents, so the query also looks for the name with each letter an accent can change as a wildcard,
+ * and the matching in Apex keeps only the real matches. opportunitiesOrPage() also turns the quote or account open on
+ * the page into its deals.
  * A deal's label shows its value: the field the org names in LOBA_Config_Org__mdt Campo_Valor (LOBA_AC_CampoValor).
  *
  * @example
@@ -16,7 +19,19 @@ public with sharing class LOBA_AC_Pesquisa {
   /** Shorter words ("o", "do", "de") are left out of the match by words. */
   public static final Integer MIN_WORD_LENGTH = 3;
 
-  private static final Integer MAX_ROWS = 500;
+  /** Most rows each query reads (tests lower it to prove the search reaches records beyond the first by name). */
+  @TestVisible
+  private static Integer maxRows = 500;
+  /** Where a deal's name is looked for: its own name and its account's. */
+  private static final List<String> DEAL_NAME_FIELDS = new List<String>{
+    'Name',
+    'Account.Name'
+  };
+  private static final List<String> ACCOUNT_NAME_FIELDS = new List<String>{
+    'Name'
+  };
+  /** The plain letters plain() gives for accented ones: in a folded LIKE pattern each stands for any one character. */
+  private static final String FOLDED_LETTERS = '[aeiouc]';
   /** What a deal's label reads; the value fields are added by LOBA_AC_CampoValor. */
   private static final List<String> DEAL_FIELDS = new List<String>{
     'Id',
@@ -88,13 +103,15 @@ public with sharing class LOBA_AC_Pesquisa {
     Set<Id> opportunityIds = validIds(terms, Opportunity.SObjectType);
     Map<String, Object> binds = new Map<String, Object>{
       'opportunityIds' => opportunityIds,
-      'maxRows' => MAX_ROWS
+      'maxRows' => maxRows
     };
-    String named = nameFilter(likePatterns(terms), binds);
+    String named = nameFilter(likePatterns(terms), DEAL_NAME_FIELDS, binds);
+    String folded = foldedFilter(terms, DEAL_NAME_FIELDS, binds);
     try {
       if (!opportunityIds.isEmpty()) {
         rows.addAll(selectDeals(DEAL_FIELDS, 'Id IN :opportunityIds', binds));
       }
+      // The name as typed first: those deals lead the candidates.
       if (named != null) {
         rows.addAll(
           selectDeals(
@@ -104,15 +121,17 @@ public with sharing class LOBA_AC_Pesquisa {
           )
         );
       }
-      // LIKE is accent-sensitive ("Gale" misses "Galé"): every open deal the user can see is compared without
-      // accents too, not only his own (a manager who owns none typed «pasteis de belem», 2026-11-02).
-      rows.addAll(
-        selectDeals(
-          DEAL_FIELDS,
-          'IsClosed = FALSE ORDER BY Name LIMIT :maxRows',
-          binds
-        )
-      );
+      // LIKE is accent-sensitive ("Gale" misses "Galé"): the name folded, and its words in any order, among every
+      // open deal the user can see, not only his own (a manager who owns none typed «pasteis de belem», 2026-11-02).
+      if (folded != null) {
+        rows.addAll(
+          selectDeals(
+            DEAL_FIELDS,
+            'IsClosed = FALSE AND (' + folded + ') ORDER BY Name LIMIT :maxRows',
+            binds
+          )
+        );
+      }
     } catch (QueryException e) {
       // The rep can't read opportunities: every term stays without matches.
       return result;
@@ -204,6 +223,8 @@ public with sharing class LOBA_AC_Pesquisa {
     List<Account> rows = new List<Account>();
     Set<Id> accountIds = validIds(terms, Account.SObjectType);
     List<String> patterns = likePatterns(terms);
+    Map<String, Object> binds = new Map<String, Object>{ 'maxRows' => maxRows };
+    String folded = foldedFilter(terms, ACCOUNT_NAME_FIELDS, binds);
     try {
       rows.addAll(
         [
@@ -213,6 +234,7 @@ public with sharing class LOBA_AC_Pesquisa {
           WITH USER_MODE
         ]
       );
+      // The name as typed first: those accounts lead the candidates.
       rows.addAll(
         [
           SELECT Id, Name, BillingCity, Industry
@@ -220,18 +242,21 @@ public with sharing class LOBA_AC_Pesquisa {
           WHERE Name LIKE :patterns
           WITH USER_MODE
           ORDER BY Name
-          LIMIT :MAX_ROWS
+          LIMIT :maxRows
         ]
       );
-      rows.addAll(
-        [
-          SELECT Id, Name, BillingCity, Industry
-          FROM Account
-          WITH USER_MODE
-          ORDER BY Name
-          LIMIT :MAX_ROWS
-        ]
-      );
+      // LIKE is accent-sensitive: the name folded, and its words in any order, among every account the user can see.
+      if (folded != null) {
+        rows.addAll(
+          (List<Account>) Database.queryWithBinds(
+            'SELECT Id, Name, BillingCity, Industry FROM Account WHERE ' +
+              folded +
+              ' ORDER BY Name LIMIT :maxRows',
+            binds,
+            AccessLevel.USER_MODE
+          )
+        );
+      }
     } catch (QueryException e) {
       return result;
     }
@@ -402,7 +427,7 @@ public with sharing class LOBA_AC_Pesquisa {
       Map<String, Object> binds = new Map<String, Object>{
         'quoteDealIds' => quotesByDeal.keySet(),
         'accountIds' => accountIds,
-        'maxRows' => MAX_ROWS
+        'maxRows' => maxRows
       };
       for (
         Opportunity deal : selectDeals(
@@ -456,35 +481,100 @@ public with sharing class LOBA_AC_Pesquisa {
   }
 
   /**
-   * "Name LIKE :pattern0 OR Account.Name LIKE :pattern0 OR …": each pattern becomes a bind of its own, added to the
+   * "(Name LIKE :pattern0 OR Account.Name LIKE :pattern0) OR …": each pattern becomes a bind of its own, added to the
    * binds; null without patterns.
    */
   private static String nameFilter(
     List<String> patterns,
+    List<String> fields,
     Map<String, Object> binds
   ) {
     List<String> filters = new List<String>();
     for (Integer i = 0; i < patterns.size(); i++) {
       String bind = 'pattern' + i;
       binds.put(bind, patterns[i]);
-      filters.add('Name LIKE :' + bind + ' OR Account.Name LIKE :' + bind);
+      filters.add(inAnyField(fields, bind));
     }
     return filters.isEmpty() ? null : String.join(filters, ' OR ');
+  }
+
+  /**
+   * The terms without accents, for LIKE: each term's plain form with every letter an accent can change (á, ç: a, e,
+   * i, o, u, c) as the one-character wildcard, so "gale" finds "Galé" and "Gonçalves" "goncalves"; and the term's
+   * words in any order, each folded the same way, all in the record's or its account's name. A superset of what fill()
+   * accepts: fill() then keeps only the real matches. Patterns with no letter or digit left are not sent (they would
+   * read every record). Each pattern becomes a bind of its own, added to the binds; null when nothing is left.
+   */
+  private static String foldedFilter(
+    List<String> terms,
+    List<String> fields,
+    Map<String, Object> binds
+  ) {
+    List<String> filters = new List<String>();
+    List<String> searched = terms ?? new List<String>();
+    for (Integer t = 0; t < searched.size(); t++) {
+      String wanted = plain(withoutWildcards(searched[t]));
+      String bind = 'folded' + t;
+      if (putFolded(binds, bind, wanted)) {
+        filters.add(inAnyField(fields, bind));
+      }
+      List<String> words = significantWords(wanted);
+      List<String> wordFilters = new List<String>();
+      for (Integer w = 0; w < words.size(); w++) {
+        String wordBind = bind + '_' + w;
+        if (putFolded(binds, wordBind, words[w])) {
+          wordFilters.add(inAnyField(fields, wordBind));
+        }
+      }
+      if (!wordFilters.isEmpty()) {
+        filters.add('(' + String.join(wordFilters, ' AND ') + ')');
+      }
+    }
+    return filters.isEmpty() ? null : String.join(filters, ' OR ');
+  }
+
+  /** Adds "%folded text%" as a bind when the folded text keeps a letter or digit; true when it was added. */
+  private static Boolean putFolded(
+    Map<String, Object> binds,
+    String bind,
+    String plainText
+  ) {
+    String folded = plainText.replaceAll(FOLDED_LETTERS, '_');
+    if (folded.replaceAll('[_\\s]', '') == '') {
+      return false;
+    }
+    binds.put(bind, '%' + folded + '%');
+    return true;
+  }
+
+  /** "(Name LIKE :bind OR Account.Name LIKE :bind)" for the given fields. */
+  private static String inAnyField(List<String> fields, String bind) {
+    List<String> checks = new List<String>();
+    for (String field : fields) {
+      checks.add(field + ' LIKE :' + bind);
+    }
+    return '(' + String.join(checks, ' OR ') + ')';
   }
 
   /** "%term%" for each non-blank term, without the LIKE wildcards the rep may have typed. */
   private static List<String> likePatterns(List<String> terms) {
     List<String> patterns = new List<String>();
     for (String term : terms ?? new List<String>()) {
-      String cleaned = (term ?? '')
-        .replace('%', '')
-        .replace('_', ' ')
-        .normalizeSpace();
+      String cleaned = withoutWildcards(term);
       if (cleaned != '') {
         patterns.add('%' + cleaned + '%');
       }
     }
     return patterns;
+  }
+
+  /** The term as text for LIKE: without its wildcards (%, _) and LIKE's escape character (\), spaces normalised. */
+  private static String withoutWildcards(String term) {
+    return (term ?? '')
+      .replace('%', '')
+      .replace('_', ' ')
+      .replace('\\', ' ')
+      .normalizeSpace();
   }
 
   private static List<String> withoutBlanks(List<String> values) {

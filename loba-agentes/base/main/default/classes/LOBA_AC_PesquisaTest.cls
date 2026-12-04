@@ -1,7 +1,8 @@
 /**
  * Tests for the deal and account search (LOBA_AC_Pesquisa) on LOBA's model: by Id, by name without case or accents,
- * by words in any order, candidates, the deals of the account open on the page, and the value a deal's label shows
- * (the field the org configures, else Amount). The rep's words are only ever bind values.
+ * by words in any order, also beyond the first rows by name, candidates, the deals of the account open on the page,
+ * and the value a deal's label shows (the field the org configures, else Amount). The rep's words are only ever bind
+ * values.
  */
 @IsTest
 private class LOBA_AC_PesquisaTest {
@@ -285,6 +286,78 @@ private class LOBA_AC_PesquisaTest {
       2,
       matches.get('Teste AC').ids.size(),
       'Both accounts, for the rep to pick'
+    );
+  }
+
+  // ─── Beyond the first rows by name ───────────────────────────────────
+  // SOQL's LIKE ignores case but not accents. With room for two rows per query, the two setup deals and accounts come
+  // first by name: a search that compared only the first rows without accents would miss the record named here.
+
+  private static Opportunity galeDeal() {
+    Opportunity gale = LOBA_AC_TestData.newOpportunity(
+      accountId(CAFE),
+      'Vila Galé Teste',
+      LOBA_AC_Config.STAGE_QUALIFY,
+      7000,
+      Date.today().addDays(30)
+    );
+    insert gale;
+    return gale;
+  }
+
+  @IsTest
+  static void shouldFindADealWithoutItsAccents_BeyondTheFirstRowsByName() {
+    Opportunity gale = galeDeal();
+    LOBA_AC_Pesquisa.maxRows = 2;
+
+    Test.startTest();
+    LOBA_AC_Pesquisa.Matches matches = opportunities('vila gale');
+    Test.stopTest();
+
+    Assert.areEqual(
+      new List<Id>{ gale.Id },
+      matches.ids,
+      'Galé found as gale: ' + matches.labels
+    );
+  }
+
+  @IsTest
+  static void shouldFindADealByItsWordsInAnyOrder_BeyondTheFirstRowsByName() {
+    Opportunity gale = galeDeal();
+    LOBA_AC_Pesquisa.maxRows = 2;
+
+    Test.startTest();
+    LOBA_AC_Pesquisa.Matches matches = opportunities('teste da vila');
+    Test.stopTest();
+
+    Assert.areEqual(
+      new List<Id>{ gale.Id },
+      matches.ids,
+      'Its words in another order: ' + matches.labels
+    );
+  }
+
+  @IsTest
+  static void shouldFindAnAccountWithoutItsAccents_BeyondTheFirstRowsByName() {
+    Account optica = LOBA_AC_TestData.newAccount('Óptica Gonçalves Teste AC');
+    insert optica;
+    LOBA_AC_Pesquisa.maxRows = 2;
+
+    Test.startTest();
+    Map<String, LOBA_AC_Pesquisa.Matches> matches = LOBA_AC_Pesquisa.accounts(
+      new List<String>{ 'optica goncalves', 'goncalves optica' }
+    );
+    Test.stopTest();
+
+    Assert.areEqual(
+      new List<Id>{ optica.Id },
+      matches.get('optica goncalves').ids,
+      'Ó and ç found as o and c: ' + matches.get('optica goncalves').labels
+    );
+    Assert.areEqual(
+      new List<Id>{ optica.Id },
+      matches.get('goncalves optica').ids,
+      'Its words in another order: ' + matches.get('goncalves optica').labels
     );
   }
 
