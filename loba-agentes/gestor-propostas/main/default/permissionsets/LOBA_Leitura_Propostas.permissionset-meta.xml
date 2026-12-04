@@ -13,7 +13,7 @@
         <enabled>true</enabled>
     </classAccesses>
     <description
-  >Leitura de propostas (Quotes) pelos agentes LOBA: as ações «LOBA Listar propostas» e «LOBA Ler proposta», e o cumprimento. Só dá acesso às classes; os registos dependem do que o utilizador já lê. Atribuir além de LOBA_Assistente_Comercial, se houver.</description>
+  >Só a leitura de propostas com o agente: «LOBA Listar propostas», «LOBA Ler proposta» e o cumprimento, para quem consulta sem escrever (LOBA_Gestor_Propostas já as inclui). Só as classes: os registos são os que o utilizador já lê.</description>
     <hasActivationRequired>false</hasActivationRequired>
     <label>LOBA Leitura de propostas</label>
 </PermissionSet>

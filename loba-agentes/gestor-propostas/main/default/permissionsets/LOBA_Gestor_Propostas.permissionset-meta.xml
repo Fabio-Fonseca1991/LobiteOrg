@@ -25,6 +25,10 @@
         <enabled>true</enabled>
     </classAccesses>
     <classAccesses>
+        <apexClass>LOBA_PR_ConsultarPropostas</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
+    <classAccesses>
         <apexClass>LOBA_PR_CriarProposta</apexClass>
         <enabled>true</enabled>
     </classAccesses>
@@ -40,8 +44,12 @@
         <apexClass>LOBA_PR_Pdf</apexClass>
         <enabled>true</enabled>
     </classAccesses>
+    <classAccesses>
+        <apexClass>LOBA_PR_VerProposta</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
     <description
-  >As ações com que o agente de propostas escreve: catálogo, criar e alterar proposta, aprovação, decisão, estado, PDF, negócio e ativos, e o cumprimento (classe da base). Só o acesso às classes: os objetos, os campos e a página do PDF são da organização.</description>
+  >Todas as ações do agente de propostas (catálogo, ler e listar, criar e alterar, aprovação, estado, PDF, negócio e ativos) e o cumprimento: basta este conjunto para o agente. Só as classes: os objetos, os campos e a página do PDF são da organização.</description>
     <hasActivationRequired>false</hasActivationRequired>
     <label>LOBA Gestor de Propostas</label>
 </PermissionSet>
