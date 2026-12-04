@@ -34,7 +34,7 @@ Contents: 0 Overview and map · 1 Before you start · 2 Discovery · 3 The packa
 5. You write one settings record per fact the org must tell the agents (stage names, quote statuses, fields, record types) and deploy them.
 6. You run the self-check action as the rep. It tells you which settings name something the org does not have.
 7. You generate the proposals agent's script from a template and a values file, check it, publish it **inactive**, and let a person activate it.
-8. You derive the sales assistant's script by hand from the nearest worked example, check it, publish it **inactive**, and let a person activate it.
+8. You generate the sales assistant's script from its template and a values file (as for the proposals agent), check it, publish it **inactive**, and let a person activate it.
 9. You create test deals, run scripted conversations on the draft and on the published agent as the rep and as the approver, read every reply, and clean up.
 10. You write down what you did in the client's repo, so the next person finds the truth there.
 
@@ -46,7 +46,7 @@ Contents: 0 Overview and map · 1 Before you start · 2 Discovery · 3 The packa
 | **Settings**                | One `LOBA_Config_Org__mdt` record per key: the client's words (stage names, record types, quote statuses, field names). **[0.3.0]** also `LOBA_Modelo_Prompt__mdt` records: the client's registered prompt templates | Client repo, `force-app/main/default/customMetadata/`                          | `sf project deploy start --manifest ...` from the client repo                                                                                                                                                                                                       |
 | **Values file**             | JSON with the client's own words for the proposals agent: company, examples, labels, refusal sentences                                                                                                               | Client repo, `config/agentes-loba/gestor-de-propostas.valores.json`            | Not deployed. It is the input of the generator                                                                                                                                                                                                                      |
 | **Generated agent script**  | The proposals agent's `.agent` file, written by `scripts/produto/gerar_agente.py` from the product template and the values file. Never edited by hand                                                                | Client repo, `force-app/main/default/aiAuthoringBundles/<Agent>/<Agent>.agent` | `sf agent publish authoring-bundle` (it is source, not package content: Salesforce does not let you create a packageable agent template from an Agent Script agent, and whether an unlocked package could carry the agent at all is unverified, so it stays source) |
-| **Sales assistant script**  | Derived by hand (no template yet) from the nearest worked example                                                                                                                                                    | Same place, another bundle                                                     | Same                                                                                                                                                                                                                                                                |
+| **Sales assistant script**  | Generated like the proposals agent's, from `docs/produto/modelos/agente-comercial.agent` and the client's values file. Never edited by hand | Same place, another bundle |
 | **Client's own automation** | The client's buttons, flows, prompt templates, permission sets, test-data scripts, conversation cases                                                                                                                | The client's repos (Lobauto: two, see below)                                   | Client's own deploys                                                                                                                                                                                                                                                |
 
 ### The repositories and branches (state on 2026-11-25)
@@ -675,7 +675,9 @@ Each retrieved bundle's `bundle-meta.xml` names its version in `<target>` (`<Age
 
 ## 7. The sales assistant
 
-**It has no template and no generator yet.** Its script is derived by hand from the nearest worked example. (Later phases would turn the rest into rules; not built.) Do this carefully.
+**Its script is generated, like the proposals agent's** (a change of tools after 0.5.0; the packages are unchanged). The product holds `docs/produto/modelos/agente-comercial.agent` (the template), `agente-comercial.valores.json` (a neutral example of the client's words) and `agente-comercial.bundle-meta.xml`; `scripts/produto/gerar_agente.py` writes the client's script from them, as 6.3 describes for the proposals agent. Never edit a generated script by hand: change the values file, or the template when the change is for every client. Sections 7.0 to 7.7 explain the parts the template carries.
+
+**Proof that the template loses nothing:** generated from the original client's words, with its settings, the template gave a script **identical byte for byte** to the one that had been copied by hand (2 682 lines, same SHA-256), and `--check` reported 0 differing lines. With the week planner switched off the generated script has 8 routes instead of 11, each with exactly one `available when` line, and the lint reports 0 findings (`testes.md`).
 
 ### 7.0 Its saves are not the proposals agent's saves, and the lint says so
 
@@ -686,6 +688,8 @@ The lint of 6.3 was written for the proposals agent's script. **On Lobauto's `As
 So, for a sales assistant derived from version 9, run the lint and expect **0 findings**. For an older script that still gives the model a save tool, expect those findings, **do not remove them to make the lint pass**, and do not weaken the lint. Instead prove by conversation (9.3) that **nothing saves after a «não», a thanks, or a changed subject** (cases with `not_called` and `wrote: false`), and that a save happens only after the preview and a clear yes. "Lint clean" in 10.1 applies to both agents when the sales assistant is derived from version 9.
 
 ### 7.1 Starting points
+
+The template is the starting point now; the table below says what the worked example holds, which is what the template was made from.
 
 | Script                                                                                                                                                                                                                                                                | Where                                                                                                                                                                                                                                                                                                                                                                    |
 | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -707,7 +711,9 @@ Lobauto's routes (copy the shape, change the words):
 
 ### 7.2 What to change for a new client
 
-**Strip from Lobauto's script** everything that is Lobauto's: leads and the lead routes, vehicles (`viaturas`), `falta_para_cpcv`, `LeadsMaisImportantes`, `ProximosTestDrives`, the Lobauto picklist words and field names, the routes `pesquisa_de_empresa` and `sugestao_de_frota`, and the welcome text. Keep the product's `LOBA_AC_*` tools and the router shape.
+**Write the client's values file** (copy `modelos/agente-comercial.valores.json` into the client's repo, for example `config/agentes-loba/assistente-comercial.valores.json`) and generate the script; there is nothing to strip. Keys of `valores`: `empresa`, `empresa_descricao` (the persona sentence: «És o <agente_nome> da <empresa>, <empresa_descricao>»), `agente_api`, `agente_nome`, `locale` (`en_US`: no pt_PT exists in Agentforce), `outro_agente` (the proposals agent's name, used only when its capability is on) and the examples the instructions quote (`exemplo_negocio`, `exemplo_negocio_2`, `exemplo_conta`, `exemplo_contacto_1` to `3`, `exemplo_nota`: use the client's own kind of names, never a real person's). `capacidades` switches `apagar` (7.6), `outro_agente` and, if the client wants it fixed in the file, `planeador`; **the planner follows the setting `Capacidade_Planeador` (only the value «Sim» switches it on; «Não» or empty is off) when the values file does not name it**, as long as `--config` is passed. `blocos` replaces a whole prose block by name (`cabecalho`, `sistema_idioma`, `boas_vindas`, `agente_descricao`, `router_notas`, `emails_rascunho`: see the `#{{bloco …}}` lines of the template) and `sim_mais` adds the client's own yes words to the word-for-word yes key. The words of the short no and of a thanks (`nao`, `agradecimentos`) have defaults: set them only to change them.
+
+The template keeps the product's Apex targets (`LOBA_AC_*`) and the router's shape. **A client's own actions, routes or areas are not in it**: if every client would need one, add it to the product's template; otherwise keep a copy of the template in the client's repo, add the client's own work there, and generate from that copy (never edit the generated script).
 
 **Deploy the client's own Apex first.** Every `apex://<Class>` target that is the client's own (Lobauto: `ConsultarCatalogoDeFrota`, `EstadoDoNegocio`, ... in `LOBAUTO-agentes`) must be deployed **before** `sf agent validate`, together with the fields it reads; otherwise validate fails. (`ConsultarCatalogoDeFrota.cls` exists in both Lobauto worktrees: deploy it from one place only.)
 
@@ -738,7 +744,15 @@ sf api request rest "/services/data/v67.0/actions/custom/apex/<Class>" --target-
 
 ### 7.3 Derive, check, publish
 
-**Do:** copy the bundle into the client repo under the new agent's API name; edit the script; give the reps access to the new agent (a new agent needs its own `agentAccesses` entry, 4.5; Lobauto's reps also get it through its own `Vendas_Base`); then run the lint **from the product repo root** and validate **from the client repo**:
+**Do:** create `force-app/main/default/aiAuthoringBundles/<SalesAgent>/` in the client repo with `<SalesAgent>.bundle-meta.xml` copied from `docs/produto/modelos/agente-comercial.bundle-meta.xml`; write the values file (7.2); generate the script and check it (6.3's commands, with the sales template and `--config` the client's `customMetadata` folder); give the reps access to the new agent (a new agent needs its own `agentAccesses` entry, 4.5); then run the lint **from the product repo root** and validate **from the client repo**:
+
+```powershell
+cd "<path>\LobiteOrg-pacote"
+python -I scripts/produto/gerar_agente.py docs/produto/modelos/agente-comercial.agent <client>/config/agentes-loba/assistente-comercial.valores.json <client>/force-app/main/default/aiAuthoringBundles/<SalesAgent>/<SalesAgent>.agent --config <client>/force-app/main/default/customMetadata
+python -I scripts/produto/gerar_agente.py docs/produto/modelos/agente-comercial.agent <client>/config/agentes-loba/assistente-comercial.valores.json <client>/force-app/main/default/aiAuthoringBundles/<SalesAgent>/<SalesAgent>.agent --config <client>/force-app/main/default/customMetadata --check
+```
+
+Then the lint, from the product repo root, and validate, from the client repo:
 
 ```powershell
 cd "<path>\LobiteOrg-pacote"
@@ -748,7 +762,7 @@ sf agent validate authoring-bundle --api-name <SalesAgent> --target-org <Client>
 ```
 
 Run the draft conversations (9.4), then publish inactive (6.5, owner's OK), clean the repo (6.6), activate by a person (6.8).
-**You should see:** the lint reports **0 findings** on a script derived from version 9 (an older script that gives the model a save tool shows the R6 findings explained in 7.0); validate succeeds; each area calls its tool in the traces.
+**You should see:** `--check` exits 0; the lint reports **0 findings** (an older script copied by hand that gives the model a save tool shows the R6 findings explained in 7.0, but a generated one never does); validate succeeds; each area calls its tool in the traces.
 **If not:** see 12. The two commonest: a route description with a negative list; a missing input on an action.
 
 ### 7.4 The client's real phrasings must go through the router before publishing
@@ -764,9 +778,7 @@ Also **[0.3.0]**: `LOBA_AC_CriarTarefa` takes a client's name sent in the contac
 
 ### 7.6 [0.4.0] Add the delete of a task or meeting
 
-**[0.4.0]** adds the action `LOBA_AC_ApagarAtividade` (a rep deletes one task or meeting of his own, after a summary and a bare «sim») and the read-only list `LOBA_AC_ConsultarAgenda` (his tasks and meetings of a day, a week or a client, numbered, so a delete can take the number). The Apex side comes with the package; **the agent side does not**, because Agent Script is not packaged: you add it to the client's sales agent by hand.
-
-**Do:** follow `apagar-atividade.md` (what the rep sees, what is refused, the settings, the rep's access, the script step by step, the checks, the traps), copying the blocks from `modelos/blocos/apagar.md`. Give the rep the permission set `LOBA_Assistente_Comercial` first (4.2): without class access the tool is silently dropped.
+**[0.4.0]** adds the action `LOBA_AC_ApagarAtividade` (a rep deletes one task or meeting of his own, after a summary and a bare «sim») and the read-only list `LOBA_AC_ConsultarAgenda` (his tasks and meetings of a day, a week or a client, numbered, so a delete can take the number). The Apex side comes with the package; **the agent side is not packaged** (Agent Script is not), but **the sales template carries it** (the regions `#{{se apagar}}`): leave `"apagar": true` in the values file and generate, or set it to `false` for a client who must not delete. For a script that was written by hand before the template, follow `apagar-atividade.md` (what the rep sees, what is refused, the settings, the rep's access, the script step by step, the checks, the traps), copying the blocks from `modelos/blocos/apagar.md`; with the template, `apagar-atividade.md` is what the generated regions do and what to check. Give the rep the permission set `LOBA_Assistente_Comercial` first (4.2): without class access the tool is silently dropped.
 **You should see:** the lint (7.3) reports 0 findings with its rules R6b, R7b, R8 and R10 on the new lines; validate succeeds; a conversation case shows «apaga a tarefa …» calling the action `apagar` with `confirmar` false (the tool `preparar_apagar`) and no write, and the next bare «sim» deleting; «que tarefas tenho amanhã?» calls `agenda` (block 13) and lists the rep's task.
 **If not:** the traps of `apagar-atividade.md`, section 8. The commonest: a rep who has no class access; an `available when` that was added as a second line instead of joined with `and`.
 
@@ -774,7 +786,7 @@ Also **[0.3.0]**: `LOBA_AC_CriarTarefa` takes a client's name sent in the contac
 
 **Not yet followed end to end in a client org.** The Apex was proven in scratch orgs and the agent blocks passed the lint only; follow this step slowly the first time and write down what differs.
 
-**[0.4.0]** adds three actions (`LOBA_AC_PlanearSemana`, `LOBA_AC_AgendarSemana`, `LOBA_AC_AnularPlano`) and the row type `LOBA_Fonte_Plano__mdt`. The planner ships **off**: installing 0.4.0 changes nothing for a client until the steps below are done. The set-up is in `configuracao.md` («The week planner»); the contract is `planeador.md`; the agent lines are `modelos/blocos/planeador.md`. As with the delete, **the agent side does not come with the package**: you add it to the client's sales agent by hand.
+**[0.4.0]** adds three actions (`LOBA_AC_PlanearSemana`, `LOBA_AC_AgendarSemana`, `LOBA_AC_AnularPlano`) and the row type `LOBA_Fonte_Plano__mdt`. The planner ships **off**: installing 0.4.0 changes nothing for a client until the steps below are done. The set-up is in `configuracao.md` («The week planner»); the contract is `planeador.md`; the agent lines are `modelos/blocos/planeador.md`. As with the delete, **the agent side does not come with the package**; the sales template carries it, switched by `Capacidade_Planeador` (step 7).
 
 **Do, in this order:**
 
@@ -784,7 +796,7 @@ Also **[0.3.0]**: `LOBA_AC_CriarTarefa` takes a client's name sent in the contac
 4. **Check the holidays.** In the Business Hours named by `Horario_Empresa` (else the default), enter the public holidays of the next 12 months. Without them the plan books visits on holidays; the self-check says so.
 5. **Deploy, then run the self-check as a rep** (not as the administrator). With the switch off and every row inactive it reports only a planner key that cannot be read (`Plano_*`, `Capacidade_Planeador`), and nothing about rows, slots, channels or holidays. Turn on the rows one by one, deploy, run it again, and fix every `Fonte_<id>: …` line until none is left.
 6. **Switch it on:** `Capacidade_Planeador` = `Sim`. The self-check should now end with `Planear a semana: sim (Capacidade_Planeador; N fontes ativas).` and `Distância entre visitas: sim|não (N contas com coordenadas).` Expect `não (0 …)` when no account has coordinates: that is allowed, the plan then orders a day by priority only.
-7. **Add the blocks** of `modelos/blocos/planeador.md` to the sales agent, in its order (variables, the three action definitions, the four tools, the yes lines, the `before_reasoning` steps, the branches, the instructions, the router routes and guard). Copy the router lines to **every other route** as the file says, or the guard does not hold. Give the rep the permission set `LOBA_Assistente_Comercial` first (4.2) and, to write, create access on Event and Task.
+7. **Generate the script with the planner on.** The template carries the planner's blocks (variables, the three action definitions, the four tools, the yes lines, the `before_reasoning` steps, the branches, the instructions, the router routes and the guard on every other route) in regions that exist only when the capability is on, so nothing is added by hand: pass `--config` and the generator reads `Capacidade_Planeador` (only «Sim» counts). With the setting off or empty the regions are gone and each route still has exactly one `available when` line. (`modelos/blocos/planeador.md` stays as the description of what the regions hold, and for a script written before the template.) Give the rep the permission set `LOBA_Assistente_Comercial` first (4.2) and, to write, create access on Event and Task.
 8. **Lint, validate, draft check.** `python -I specs/conversas/lint_agent.py <the agent script>` must report 0 findings; then validate the bundle and run the conversation cases of section 12 of the blocks file on the draft (`specs/conversas/run.py … --live`), then on the published agent as the rep (`--published`).
 
 **You should see:** «organiza a minha semana» calls `planear_semana`, writes nothing, and shows the plan by day with numbers; «tira a 3» calls `ajustar_plano` and renumbers; «sim» in the turn right after the plan runs `agendar_semana` (the script runs it, not the model) and the events and tasks appear in the rep's calendar and list, tagged with the week; «apaga a 3» then prepares the delete of what was just created; «anula o plano» shows a summary and deletes only after a bare «sim»; a «não», a thanks or another subject saves nothing. With the switch off, any of the three answers that the planner is not switched on.

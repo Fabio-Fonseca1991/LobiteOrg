@@ -134,6 +134,17 @@ How to run them so they mean something:
 
 Each tool with a `--selftest` (`run.py`, `gerar_agente.py`, `propor_config.py`) checks itself without an org.
 
+**The sales assistant's template (tools only, 2026-12-04).** What was run, from the product repo, with the original client's repo (`migrateTeste1`) as a read-only source:
+
+| Check | Command (short) | Result |
+| ----- | --------------- | ------ |
+| Generator self-test | `python -I scripts/produto/gerar_agente.py --selftest` | `selftest: OK` (new cases: planner setting «Sim», «sim», «Não», empty, none, no `--config`; an unreferenced capability is not asked for; inline texts; `#{{nao}}`, `#{{nao_obrigado}}`, `#{{sim_simples}}`; markers) |
+| Byte for byte | generate `agente-comercial.agent` with a values file holding the original script's words (kept outside the repo: it holds a client's words) and `--config` its `customMetadata`, then `--check` against that script | exit 0, 0 differing lines; `filecmp` identical; SHA-256 `c3babb33…e77b` on both, 2 682 lines |
+| Planner off | same, with `Capacidade_Planeador` empty and with «Não» | planner region gone (1 mention left, in the client's header comment); 8 routes, each with exactly one `available when` line (11 with the planner on); 1 919 lines |
+| Lint | `python -I specs/conversas/lint_agent.py <output>` on the planner-on, planner-off and neutral-example outputs (on and off) | 0 findings each |
+| Proposals unchanged | the proposals template and the client's values, `--check` against its script, with the 0.5.0 generator (`git show 165bee7:scripts/produto/gerar_agente.py`) and with this one | both exit 0; the two generated files have the same SHA-256 |
+| Validate | `sf agent validate authoring-bundle` in the scratch org | **not proven**: the call timed out on the network (`fetch failed`, connect timeout) twice for each of the two bundles; repeat it from a network that reaches the Agentforce service |
+
 ## State on 2026-11-25
 
 Package and fixtures together, one class at a time: 1 093 tests pass, 95 % coverage (run `707RK0000BaiL5e`, the evening of 2026-11-25, with the source of 0.3.0; 1 052 that afternoon for 0.2.0, run `707RK0000BafYKd`; 1 036 that morning, run `707RK0000Bab2UZ`). The asset action (`LOBA_PR_AtivosNegocio`, `LOBA_PR_AtivosNegocioLeitura`) reaches 85 % and 87 % from the package tests alone and 96 % with the fixture test `LOBA_Fixture_AtivosTest`, because an empty org has no lookup to Asset on its deal lines. The successful approval calls of `LOBA_PR_AprovacaoPlataforma` likewise run only against the fixture approval process.

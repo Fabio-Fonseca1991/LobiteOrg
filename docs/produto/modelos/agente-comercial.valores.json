@@ -1,0 +1,56 @@
+{
+  "valores": {
+    "empresa": "Empresa Exemplo",
+    "empresa_descricao": "que vende equipamento e serviços a empresas",
+    "agente_api": "Assistente_Comercial",
+    "agente_nome": "Assistente Comercial",
+    "locale": "en_US",
+    "outro_agente": "Gestor de Propostas",
+    "exemplo_negocio": "<cliente>",
+    "exemplo_negocio_2": "<outro cliente>",
+    "exemplo_conta": "<conta>",
+    "exemplo_contacto_1": "<contacto 1>",
+    "exemplo_contacto_2": "<contacto 2>",
+    "exemplo_contacto_3": "<contacto 3>",
+    "exemplo_nota": "<o que o cliente disse>"
+  },
+  "capacidades": {
+    "apagar": true,
+    "outro_agente": true
+  },
+  "blocos": {},
+  "sim": [],
+  "sim_mais": [
+    [
+      "marca",
+      "Marca"
+    ],
+    [
+      "podes marcar",
+      "Podes marcar"
+    ],
+    [
+      "pode marcar",
+      "Pode marcar"
+    ],
+    [
+      "sim, marca",
+      "Sim, marca"
+    ],
+    [
+      "sim, podes marcar",
+      "Sim, podes marcar"
+    ],
+    [
+      "sim, reagenda",
+      "Sim, reagenda"
+    ],
+    [
+      "reagenda",
+      "Reagenda"
+    ]
+  ],
+  "nao": [],
+  "agradecimentos": [],
+  "substituicoes": []
+}

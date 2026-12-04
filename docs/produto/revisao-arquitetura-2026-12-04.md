@@ -94,7 +94,7 @@ M17 and M18 are numbered after the reviewers' list because they came from the do
 
 1. **Where the packages live.** The Dev Hub is a free Developer Edition org, and a package probably cannot move to another Dev Hub (to verify). If so, moving later means new package ids for every client.
 2. **An installation key** on released versions, to protect a commercial product.
-3. **The sales assistant's template and generator**, as the proposals agent has: today each org's sales script is copied by hand from another client's (about a day).
+3. **The sales assistant's template and generator**, as the proposals agent has: ~~today each org's sales script is copied by hand from another client's (about a day)~~. **Done (F5, 2026-12-04, tools only):** `modelos/agente-comercial.agent`, its values file and `gerar_agente.py`; byte-identical to the original script, planner off proven, lint 0 findings; validate in a scratch org still to run (`testes.md`).
 4. **Continuous integration** that runs the four states of `testes.md` on every pull request.
 5. **Version control for the client folders** (`migrateTeste1`, `ddSolar`).
 

@@ -2,6 +2,14 @@
 
 Newest first.
 
+## Unreleased: tools (0.5.1, not released)
+
+Tools and docs only: **no package changes**, no new package version, nothing to install or upgrade in a client org.
+
+- **The sales assistant has a template and a generator, as the proposals agent has** (review item F5 of `revisao-arquitetura-2026-12-04.md`). `docs/produto/modelos/agente-comercial.agent` is the sales script with every client word turned into a value (`{{empresa}}`, `{{agente_nome}}`, the examples the instructions quote), prose blocks (`#{{bloco …}}`) and three capability switches (`planeador`, `apagar`, `outro_agente`). With it come `agente-comercial.valores.json` (a neutral pt-PT example) and `agente-comercial.bundle-meta.xml`. Each org's sales script is generated and checked (`--check`) instead of copied by hand from another client's (about a day's work).
+- **`scripts/produto/gerar_agente.py`**: the capabilities a template names are the only ones looked up (the proposals agent's output is unchanged); `planeador` follows the setting `Capacidade_Planeador`, where only the value «Sim» counts as on (a «Não» used to count as on for any setting with a value); `apagar` and `outro_agente` come from the values file; inline texts `{{?capacidade|texto}}` and `{{?!capacidade|texto}}`; the directives `#{{sim_simples}}` (a bare sim also sets `sim_turno`, what lint rule R10 asks of a delete), `#{{nao}}` and `#{{nao_obrigado}}` (the short no, and a thanks counted as one), with defaults; `"sim_mais"` for a client's own yes words; the `# bloco:` marker comments are left out of the output unless the values file says `"manter_marcas": true`.
+- **Proof:** generated from the original script's own words, the template gives that script **byte for byte** (2 682 lines, same SHA-256, 0 differing lines); with the planner off the script has 8 routes instead of 11, each with one `available when` line, and the lint reports 0 findings; the proposals agent's script is identical to what the 0.5.0 generator gives (`testes.md`).
+
 ## 0.5.0 (released 2026-12-04): three packages
 
 The product is now three packages instead of one, so that a client who buys one agent does not install the other (Fábio, 2026-12-04). Before the release, a review of the three packages (security and access, Apex reliability, tests and docs: `revisao-arquitetura-2026-12-04.md`) found the faults that this version fixes, listed under «Fixed before the release». They change what some actions find or answer, and one permission set's access, never an action's inputs or outputs, so an org's agent scripts and settings stay as they are.

@@ -103,7 +103,7 @@ python -I specs/conversas/lint_agent.py <the .agent file>
 sf agent validate authoring-bundle --api-name <agent> --target-org <alias>
 ```
 
-Pass `--config` on every run, the check included: without it every capability is on. Adding `--check` writes nothing and tells you whether the script in the repo is still what the template and the values generate (exit 1 when it differs, 2 when the run itself failed): run it before every publish. A script edited by hand loses the next product fix.
+Pass `--config` on every run, the check included: without it every capability is on. (The sales assistant's template, `modelos/agente-comercial.agent`, is generated the same way; its values and its week-planner switch are in `guia-migracao-passo-a-passo.md`, section 7.2.) Adding `--check` writes nothing and tells you whether the script in the repo is still what the template and the values generate (exit 1 when it differs, 2 when the run itself failed): run it before every publish. A script edited by hand loses the next product fix.
 
 Rules for the wording you write in `blocos`:
 
