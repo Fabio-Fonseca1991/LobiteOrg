@@ -51,6 +51,15 @@ All tests of the base and of each agent were run in every state a package can be
 - The upgrade, in a scratch org holding 0.4.0.2 with settings records of the three types, the five permission sets assigned and values in the three fields: after the three installs every record, assignment and value was unchanged, each component belonged to its new package, and all tests passed with the team set on whoever ran them: 1 466, 0 failures (2026-12-04).
 - A client's own deploys run none of the packages' tests: a check-only deploy with `RunLocalTests` in a scratch org holding the three packages ran only the deployed class's own test (2026-12-04).
 
+### Proven after the release
+
+- **The upgrade in a test client org** (the evening of 2026-12-04). The org held 0.4.0.2, both agents published, its own settings records (10 rows and 5 planner sources), four permission set assignments and open tasks of its own. The base was installed with `--upgrade-type DeprecateOnly`, then the two agents, all for administrators only. Afterwards:
+  - Every component of 0.4.0.2 belonged to one of the three packages, so the org keeps no deprecated leftover: the 210 classes and the new test class (31 in the base, 90 in each agent), 24 fields, 3 objects, 5 permission sets, the custom permission, and the 429 labels with the 4 new ones.
+  - The settings records, the assignments, the field access, the team permission in the System Administrator profile and the tasks were unchanged; the two proposals sets gained the class access listed above (12 and 3 classes).
+  - The self-check answered word for word as before.
+  - Seven read-only questions to the published agents (four to the sales agent, three to the proposals agent) took the same route, actions and cards as before the upgrade. The agents were not republished.
+  - No tests were run there: the reference runs are the states above, never a client org, whose own automation can make them fail.
+
 ### Known limits
 
 - **Who gets the team view depends on the install option** (found on 2026-12-04, true since the team permission exists, so also in 0.4.0): an install for administrators only switches `LOBA_AC_Ver_Equipa` on in the System Administrator profile, an install for all users in every profile. Install for administrators only, and switch it off in that profile where an administrator should see only his own: `instalar-num-cliente.md`, sections 2 and 3.
