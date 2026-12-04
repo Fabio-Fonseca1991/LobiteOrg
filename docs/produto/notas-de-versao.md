@@ -57,7 +57,7 @@ All tests of the base and of each agent were run in every state a package can be
   - Every component of 0.4.0.2 belonged to one of the three packages, so the org keeps no deprecated leftover: the 210 classes and the new test class (31 in the base, 90 in each agent), 24 fields, 3 objects, 5 permission sets, the custom permission, and the 429 labels with the 4 new ones.
   - The settings records, the assignments, the field access, the team permission in the System Administrator profile and the tasks were unchanged; the two proposals sets gained the class access listed above (12 and 3 classes).
   - The self-check answered word for word as before.
-  - Seven read-only questions to the published agents (four to the sales agent, three to the proposals agent) took the same route, actions and cards as before the upgrade. The agents were not republished.
+  - Seven read-only questions to the published agents (four to the sales agent, three to the proposals agent) took the same route, actions and cards as before the upgrade, and the answers gave the same facts and figures; only the model's wording varied. The agents were not republished.
   - No tests were run there: the reference runs are the states above, never a client org, whose own automation can make them fail.
 
 ### Known limits
