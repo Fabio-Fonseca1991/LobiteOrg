@@ -6,7 +6,7 @@
     },
     {
       "versionName": "ver 0.5",
-      "versionNumber": "0.5.0.NEXT",
+      "versionNumber": "0.5.1.NEXT",
       "path": "loba-agentes/base",
       "default": false,
       "package": "LOBA Agentes Base",
@@ -15,7 +15,7 @@
     },
     {
       "versionName": "ver 0.5",
-      "versionNumber": "0.5.0.NEXT",
+      "versionNumber": "0.5.1.NEXT",
       "path": "loba-agentes/assistente-comercial",
       "default": false,
       "package": "LOBA Assistente Comercial",
@@ -34,7 +34,7 @@
     },
     {
       "versionName": "ver 0.5",
-      "versionNumber": "0.5.0.NEXT",
+      "versionNumber": "0.5.1.NEXT",
       "path": "loba-agentes/gestor-propostas",
       "default": false,
       "package": "LOBA Gestor de Propostas",
@@ -69,7 +69,6 @@
     "LOBA Agentes@0.4.0-2": "04tak000000yvhlAAA",
     "LOBA Assistente Comercial": "0Hoak00000083TlCAI",
     "LOBA Gestor de Propostas": "0Hoak00000083VNCAY",
-    "LOBA Agentes Base@0.5.0-2": "04tak000000zK9tAAE",
     "LOBA Agentes Base@0.5.0-3": "04tak000000zQVRAA2",
     "LOBA Assistente Comercial@0.5.0-2": "04tak000000zQaHAAU",
     "LOBA Gestor de Propostas@0.5.0-3": "04tak000000zQYfAAM"
