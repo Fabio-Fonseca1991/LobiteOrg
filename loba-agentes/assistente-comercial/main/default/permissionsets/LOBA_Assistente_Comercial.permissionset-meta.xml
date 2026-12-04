@@ -173,7 +173,7 @@
         <name>LOBA_Modelo_Prompt__mdt</name>
     </customMetadataTypeAccesses>
     <description
-  >Assistente Comercial LOBA (fase 1): acesso às ações Apex do agente, à configuração da org e aos campos que ele lê e escreve (resultado das reuniões, plano da semana, canal do contacto). O acesso ao agente está em LOBA_Assistente_Comercial_Agente.</description>
+  >Assistente Comercial LOBA: acesso às ações Apex do agente, à configuração da org e aos campos que ele lê e escreve (resultado das reuniões, plano da semana, canal do contacto). O acesso ao agente é dado pelo conjunto do cliente, depois de publicar.</description>
     <fieldPermissions>
         <editable>true</editable>
         <field>Contact.LOBA_Canal_Preferido__c</field>
