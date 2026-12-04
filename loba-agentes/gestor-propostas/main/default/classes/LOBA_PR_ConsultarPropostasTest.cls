@@ -329,6 +329,8 @@ private class LOBA_PR_ConsultarPropostasTest {
 
   @IsTest
   static void shouldListNothing_WhenTheUserHasNoProposals() {
+    // A rep's answer: the install of the base gives the team view to administrators, and the test may run as one.
+    LOBA_AC_Equipa.teamViewForTests = false;
     LOBA_PR_ConsultarPropostas.Response response = runList('', null);
 
     Assert.isTrue(response.sucesso, 'Erro: ' + response.erro);

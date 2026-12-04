@@ -89,13 +89,18 @@ private class LOBA_AC_ModelosPromptTest {
   @IsTest
   static void shouldRunTheOrgsQuery_WhenNothingIsOverridden() {
     // The real read is a SOQL query (getAll() cuts long text to 255 characters). A test cannot insert a record, so it
-    // only proves the query is valid and an empty org comes back empty; the 5000-character read is a manual probe
-    // (docs/produto/modelos-prompt.md).
+    // only proves the query is valid and lists what the org has (none in an empty org); the 5000-character read is a
+    // manual probe (docs/produto/modelos-prompt.md).
+    LOBA_AC_ModelosPromptRegisto.useOrgRecords = true;
 
     LOBA_AC_ModelosPrompt.Response response = run('listar', null, null);
 
     Assert.isTrue(response.sucesso);
-    Assert.areEqual(0, response.quantidade);
+    Assert.areEqual(
+      [SELECT COUNT() FROM LOBA_Modelo_Prompt__mdt WHERE LOBA_Ativo__c = TRUE],
+      response.quantidade,
+      'The org\'s active templates'
+    );
   }
 
   @IsTest

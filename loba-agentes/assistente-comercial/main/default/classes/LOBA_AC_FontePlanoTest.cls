@@ -145,6 +145,7 @@ private class LOBA_AC_FontePlanoTest {
     // A test cannot create custom metadata, so this proves the query is valid and reads once; that long text is not
     // cut to 255 characters is the reason for SOQL (getAll() cuts it) and cannot be proven here.
     LOBA_AC_FontePlano.recordsOverride = null;
+    LOBA_AC_FontePlano.useOrgRecords = true;
 
     List<LOBA_AC_FontePlano> first = LOBA_AC_FontePlano.todas();
     List<LOBA_AC_FontePlano> second = LOBA_AC_FontePlano.todas();
@@ -194,6 +195,7 @@ private class LOBA_AC_FontePlanoTest {
     );
     System.runAs(rep) {
       LOBA_AC_FontePlano.recordsOverride = null;
+      LOBA_AC_FontePlano.useOrgRecords = true;
 
       Assert.isNotNull(LOBA_AC_FontePlano.todas(), 'A list');
       Assert.isNotNull(LOBA_AC_FontePlano.ativas(), 'A list');

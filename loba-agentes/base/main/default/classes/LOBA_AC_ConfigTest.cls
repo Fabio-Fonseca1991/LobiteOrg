@@ -463,4 +463,46 @@ private class LOBA_AC_ConfigTest {
     );
     Assert.isNull(LOBA_AC_Config.defaultValue('Chave_Desconhecida'), 'Unknown');
   }
+
+  @IsTest
+  static void shouldIgnoreTheOrgsRecords_UnderTestByDefault() {
+    // A client org has its own records (Etapa_Proposta and the rest); a package test must not depend on them.
+    for (
+      String key : new List<String>{
+        LOBA_AC_Config.STAGE_PROPOSAL,
+        LOBA_AC_Config.DECISION_MAKER_ROLE,
+        LOBA_AC_Config.TIME_ZONE,
+        LOBA_AC_Config.PDF_STATUSES
+      }
+    ) {
+      Assert.areEqual(
+        LOBA_AC_Config.defaultValue(key),
+        LOBA_AC_Config.get(key),
+        'The default, whatever the org says: ' + key
+      );
+    }
+  }
+
+  @IsTest
+  static void shouldReadTheOrgsRecords_WhenATestTurnsTheReadingOn() {
+    LOBA_AC_Config.useOrgRecords = true;
+    Map<String, LOBA_Config_Org__mdt> rows = LOBA_Config_Org__mdt.getAll();
+
+    for (LOBA_Config_Org__mdt row : rows.values()) {
+      if (String.isNotBlank(row.LOBA_Valor__c)) {
+        Assert.areEqual(
+          row.LOBA_Valor__c.trim(),
+          LOBA_AC_Config.get(row.DeveloperName),
+          'The org\'s record: ' + row.DeveloperName
+        );
+      }
+    }
+    if (!rows.containsKey(LOBA_AC_Config.PLAN_MAX_KM)) {
+      Assert.areEqual(
+        '50',
+        LOBA_AC_Config.get(LOBA_AC_Config.PLAN_MAX_KM),
+        'No record: the default'
+      );
+    }
+  }
 }

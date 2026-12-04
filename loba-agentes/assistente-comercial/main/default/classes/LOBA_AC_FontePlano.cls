@@ -96,10 +96,21 @@ public with sharing class LOBA_AC_FontePlano implements Comparable {
   private static List<LOBA_Fonte_Plano__mdt> orgRows;
 
   /**
+   * Whether the org's rows are read. Off under test: a test cannot insert custom metadata, so a package test that read
+   * a client org's rows would give a different result in each org; it sees none, or its recordsOverride. A test that
+   * proves the query turns it on.
+   */
+  @TestVisible
+  private static Boolean useOrgRecords = !Test.isRunningTest();
+
+  /**
    * SOQL, not getAll(): getAll() cuts long text fields (the filter) to 255 characters. System mode: the rows are the
    * organisation's settings, read like the other LOBA settings; the plan itself reads as the user.
    */
   private static List<LOBA_Fonte_Plano__mdt> lerDaOrg() {
+    if (orgRows == null && !useOrgRecords) {
+      orgRows = new List<LOBA_Fonte_Plano__mdt>();
+    }
     if (orgRows == null) {
       orgRows = [
         SELECT

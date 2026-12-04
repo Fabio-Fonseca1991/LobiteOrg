@@ -207,16 +207,48 @@ private class LOBA_AC_PlanoCaminhoTest {
 
   @IsTest
   static void shouldRefuseWhatTheRepCannotRead() {
+    // Who reads a package field depends on how its package came: a source deploy or the package's own build gives it
+    // to no profile (the refusals below are proven there), an install for all users to every profile (there the path
+    // is the user's to read). Event.LOBA_Resultado__c is this package's own, so its own build proves the refusal; the
+    // base's field is installed for all users in that build, so its refusal is proven where the base is not.
     User rep = LOBA_AC_PlanoTestApoio.rep();
     User blind = LOBA_AC_TestData.createUser('Standard User', null);
+    Boolean readsOwnField = LOBA_AC_TestPerfis.profileReads(
+      blind.ProfileId,
+      'Event.LOBA_Resultado__c'
+    );
+    Boolean readsBaseField = LOBA_AC_TestPerfis.profileReads(
+      blind.ProfileId,
+      'Contact.LOBA_Canal_Preferido__c'
+    );
     System.runAs(rep) {
       Assert.isTrue(
-        path('Contact', 'LOBA_Canal_Preferido__c').filtravel,
+        path('Event', 'LOBA_Resultado__c').filtravel,
         'The rep with the permission set reads the package field'
+      );
+      Assert.isTrue(
+        path('Contact', 'LOBA_Canal_Preferido__c').filtravel,
+        'And the base\'s field'
       );
     }
     System.runAs(blind) {
-      refused('Contact', 'LOBA_Canal_Preferido__c');
+      if (readsOwnField) {
+        Assert.isTrue(
+          path('Event', 'LOBA_Resultado__c').filtravel,
+          'His profile reads it here'
+        );
+      } else {
+        refused('Event', 'LOBA_Resultado__c');
+      }
+      if (readsBaseField) {
+        Assert.isTrue(
+          path('Contact', 'LOBA_Canal_Preferido__c').filtravel,
+          'His profile reads it here'
+        );
+      } else {
+        refused('Contact', 'LOBA_Canal_Preferido__c');
+      }
+      // Contacts is a child list, not a lookup: refused whoever reads the field.
       refused('Opportunity', 'Account.Contacts.LOBA_Canal_Preferido__c');
       Assert.areEqual('Name', path('Contact', 'Name').soql, 'The rest is fine');
     }

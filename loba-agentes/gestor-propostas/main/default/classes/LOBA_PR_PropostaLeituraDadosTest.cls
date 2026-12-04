@@ -164,6 +164,9 @@ private class LOBA_PR_PropostaLeituraDadosTest {
       TEAM_PERMISSION_SET
     );
 
+    // The first premise is fixed: an install of the base gives the team view to administrators (for admins only) or to
+    // everyone (for all users); LOBA_AC_EquipaTest proves the platform rule. The second half asks the platform again.
+    LOBA_AC_Equipa.teamViewForTests = false;
     System.runAs(administrator) {
       Assert.isFalse(LOBA_AC_Equipa.seesTheTeam(), 'No team view');
       LOBA_PR_PropostaLeitura.Encontrada own = LOBA_PR_PropostaLeitura.find(
@@ -180,6 +183,7 @@ private class LOBA_PR_PropostaLeituraDadosTest {
         'And is told they are not his'
       );
     }
+    LOBA_AC_Equipa.teamViewForTests = null;
     System.runAs(manager) {
       Assert.isTrue(LOBA_AC_Equipa.seesTheTeam(), 'Team view');
       LOBA_PR_PropostaLeitura.Encontrada found = LOBA_PR_PropostaLeitura.find(

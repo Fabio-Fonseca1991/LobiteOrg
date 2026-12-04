@@ -139,6 +139,9 @@ private class LOBA_AC_ListarOportunidadesTest {
 
   @IsTest
   static void shouldListOnlyHisOwn_ForARep() {
+    // The premise is fixed: an install for all users gives every profile the team view (LOBA_AC_EquipaTest proves the
+    // platform rule where nothing grants it).
+    LOBA_AC_Equipa.teamViewForTests = false;
     User rep = newRep();
     insert rep;
     System.runAs(rep) {
@@ -151,7 +154,10 @@ private class LOBA_AC_ListarOportunidadesTest {
 
   @IsTest
   static void shouldListOnlyHisOwn_WhenAnAdministratorLacksTheTeamPermission() {
-    // View All Data (his profile's) lets him read every deal; it does not make him the team's manager.
+    // View All Data (his profile's) lets him read every deal; without the team view he still lists only his own. The
+    // premise is fixed: an install for admins only gives the System Administrator profile the team view, and
+    // LOBA_AC_EquipaTest proves that View All Data alone does not.
+    LOBA_AC_Equipa.teamViewForTests = false;
     User administrator = LOBA_AC_TestData.createUser(
       'System Administrator',
       null
@@ -160,7 +166,7 @@ private class LOBA_AC_ListarOportunidadesTest {
     System.runAs(administrator) {
       Assert.isFalse(
         LOBA_AC_Equipa.seesTheTeam(),
-        'View All Data alone is not the team view'
+        'An administrator without the team view'
       );
       LOBA_AC_ListarOportunidades.Response response = listDeals('', '');
       Assert.isTrue(response.sucesso, 'Erro: ' + response.erro);

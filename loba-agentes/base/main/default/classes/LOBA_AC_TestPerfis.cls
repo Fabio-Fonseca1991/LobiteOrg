@@ -56,6 +56,66 @@ public class LOBA_AC_TestPerfis {
   }
 
   /**
+   * Whether a profile itself grants a custom permission. An install for admins only gives the package's custom
+   * permission to System Administrator, an install for all users to every profile (the build of a package that depends
+   * on the base installs it that way). A test whose premise is "this user lacks it" checks the premise with this.
+   * @param profileId The profile
+   * @param permissionName The custom permission's API name
+   * @return True when the profile grants it
+   */
+  public static Boolean profileGrants(Id profileId, String permissionName) {
+    List<CustomPermission> permissions = [
+      SELECT Id
+      FROM CustomPermission
+      WHERE DeveloperName = :permissionName
+      LIMIT 1
+    ];
+    return !permissions.isEmpty() &&
+      [
+        SELECT COUNT()
+        FROM SetupEntityAccess
+        WHERE
+          SetupEntityId = :permissions[0].Id
+          AND Parent.ProfileId = :profileId
+      ] > 0;
+  }
+
+  /**
+   * Whether a profile itself lets its users edit a field (an install for all users gives every profile the package's
+   * fields). A test whose premise is "this user cannot edit the field" checks the premise with this.
+   * @param profileId The profile
+   * @param field The field as Object.Field, e.g. Contact.LOBA_Canal_Preferido__c
+   * @return True when the profile grants edit on it
+   */
+  public static Boolean profileEdits(Id profileId, String field) {
+    return [
+      SELECT COUNT()
+      FROM FieldPermissions
+      WHERE
+        Field = :field
+        AND PermissionsEdit = TRUE
+        AND Parent.ProfileId = :profileId
+    ] > 0;
+  }
+
+  /**
+   * Whether a profile itself lets its users read a field (see profileEdits).
+   * @param profileId The profile
+   * @param field The field as Object.Field, e.g. Event.LOBA_Resultado__c
+   * @return True when the profile grants read on it
+   */
+  public static Boolean profileReads(Id profileId, String field) {
+    return [
+      SELECT COUNT()
+      FROM FieldPermissions
+      WHERE
+        Field = :field
+        AND PermissionsRead = TRUE
+        AND Parent.ProfileId = :profileId
+    ] > 0;
+  }
+
+  /**
    * Makes sure a test user can create, edit and delete tasks and events, whatever its profile gives: a test-only
    * permission set with Edit Tasks and Edit Events, assigned inside System.runAs (a user and a setup record in one
    * transaction would be MIXED_DML otherwise). The package's own permission sets carry no user permissions.

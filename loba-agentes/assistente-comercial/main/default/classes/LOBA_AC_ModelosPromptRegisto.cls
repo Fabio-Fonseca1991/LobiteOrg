@@ -13,6 +13,13 @@ public with sharing class LOBA_AC_ModelosPromptRegisto {
   @TestVisible
   private static List<LOBA_Modelo_Prompt__mdt> registos;
 
+  /**
+   * Whether the org's records are read when no test gave its own. Off under test: a package test that read a client
+   * org's templates would give a different result in each org; it sees none. A test that proves the query turns it on.
+   */
+  @TestVisible
+  private static Boolean useOrgRecords = !Test.isRunningTest();
+
   /** An input's API name: what the platform accepts and what the action can read back from a line. */
   private static final Pattern NOME = Pattern.compile('[A-Za-z][A-Za-z0-9_]*');
 
@@ -68,6 +75,9 @@ public with sharing class LOBA_AC_ModelosPromptRegisto {
   }
 
   private static List<LOBA_Modelo_Prompt__mdt> lerDaOrg() {
+    if (!useOrgRecords) {
+      return new List<LOBA_Modelo_Prompt__mdt>();
+    }
     return [
       SELECT
         DeveloperName,

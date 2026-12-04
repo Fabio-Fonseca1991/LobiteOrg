@@ -234,6 +234,14 @@ public with sharing class LOBA_AC_Config {
   private static Map<String, String> overrides = new Map<String, String>();
   private static Map<String, String> cache;
 
+  /**
+   * Whether get reads the org's records. Off under test: a test cannot insert custom metadata, so a package test that
+   * read a client org's records would give a different result in each org; it sees the defaults and its overrides.
+   * A test that proves the reading turns it on before the first get.
+   */
+  @TestVisible
+  private static Boolean useOrgRecords = !Test.isRunningTest();
+
   private LOBA_AC_Config() {
     // Static methods only.
   }
@@ -249,7 +257,10 @@ public with sharing class LOBA_AC_Config {
     }
     if (cache == null) {
       cache = new Map<String, String>();
-      for (LOBA_Config_Org__mdt row : LOBA_Config_Org__mdt.getAll().values()) {
+      Map<String, LOBA_Config_Org__mdt> rows = useOrgRecords
+        ? LOBA_Config_Org__mdt.getAll()
+        : new Map<String, LOBA_Config_Org__mdt>();
+      for (LOBA_Config_Org__mdt row : rows.values()) {
         if (String.isNotBlank(row.LOBA_Valor__c)) {
           cache.put(row.DeveloperName, row.LOBA_Valor__c.trim());
         }

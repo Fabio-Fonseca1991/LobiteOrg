@@ -494,12 +494,21 @@ private class LOBA_PR_ErrosTest {
     );
     insert person;
     User rep = LOBA_PR_TestData.createRep();
+    // A real refusal needs a rep whose profile does not edit the package's field, as where nothing installed the base
+    // for all users (the base's own build, a source deploy, an install for admins only): those runs prove the mapping.
+    // An install for all users gives every profile the field: there the refusal must not appear.
+    Boolean profileEdits = LOBA_AC_TestPerfis.profileEdits(
+      rep.ProfileId,
+      'Contact.LOBA_Canal_Preferido__c'
+    );
+    String fieldRefusal = 'Não tens acesso ao campo LOBA_Canal_Preferido__c.';
     String message;
     System.runAs(rep) {
       try {
         person.LOBA_Canal_Preferido__c = 'Email';
         update as user person;
-        Assert.fail(
+        Assert.isTrue(
+          profileEdits,
           'A rep without the field permission cannot edit the preferred channel'
         );
       } catch (Exception e) {
@@ -507,11 +516,15 @@ private class LOBA_PR_ErrosTest {
       }
     }
 
-    Assert.areEqual(
-      'Não tens acesso ao campo LOBA_Canal_Preferido__c.',
-      message,
-      'Real field refusal'
-    );
+    if (profileEdits) {
+      Assert.areNotEqual(
+        fieldRefusal,
+        message,
+        'His profile edits the field: no field refusal'
+      );
+    } else {
+      Assert.areEqual(fieldRefusal, message, 'Real field refusal');
+    }
   }
 
   @IsTest

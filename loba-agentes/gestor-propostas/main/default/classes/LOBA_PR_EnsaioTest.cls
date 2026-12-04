@@ -198,6 +198,13 @@ private class LOBA_PR_EnsaioTest {
     );
     insert person;
     User rep = LOBA_PR_TestData.createRep();
+    // The refusal needs a rep whose profile does not edit the base's field: so it is where the base was deployed from
+    // source or installed for admins only. The build of this package installs the base for all users, which gives every
+    // profile the field: there the rehearsal must go through.
+    Boolean profileEdits = LOBA_AC_TestPerfis.profileEdits(
+      rep.ProfileId,
+      'Contact.LOBA_Canal_Preferido__c'
+    );
     System.runAs(rep) {
       LOBA_PR_Ensaio.Resultado r = LOBA_PR_Ensaio.run(
         new List<SObject>{
@@ -205,8 +212,12 @@ private class LOBA_PR_EnsaioTest {
         },
         new List<String>{ 'LOBA_Canal_Preferido__c' }
       );
-      Assert.isTrue(r.refused, 'O comercial não edita um campo sem acesso.');
-      Assert.isTrue(String.isNotBlank(r.message));
+      if (profileEdits) {
+        Assert.isFalse(r.refused, 'His profile edits the field: ' + why(r));
+      } else {
+        Assert.isTrue(r.refused, 'O comercial não edita um campo sem acesso.');
+        Assert.isTrue(String.isNotBlank(r.message));
+      }
       LOBA_PR_Ensaio.Resultado ok = LOBA_PR_Ensaio.run(
         new List<SObject>{ new Contact(Id = person.Id, Title = 'Chefe') },
         new List<String>{ 'Title' }

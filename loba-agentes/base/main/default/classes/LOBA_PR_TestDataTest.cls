@@ -210,6 +210,17 @@ private class LOBA_PR_TestDataTest {
   @IsTest
   static void shouldGiveARepWhoCannotEditWhatIsCalculatedOrNotOnHisProfile() {
     User rep = LOBA_PR_TestData.createRep();
+    // The package's field and custom permission reach a profile only through the install: none from a source deploy
+    // or the base's own build (where these asserts prove "no"), every profile from an install for all users. The rep
+    // has no permission set, so his access is exactly his profile's.
+    Boolean profileEdits = LOBA_AC_TestPerfis.profileEdits(
+      rep.ProfileId,
+      'Contact.LOBA_Canal_Preferido__c'
+    );
+    Boolean profileGrantsTeam = LOBA_AC_TestPerfis.profileGrants(
+      rep.ProfileId,
+      LOBA_AC_Equipa.TEAM_PERMISSION
+    );
 
     System.runAs(rep) {
       Assert.isFalse(
@@ -220,13 +231,15 @@ private class LOBA_PR_TestDataTest {
         Product2.SObjectType.getDescribe().isCreateable(),
         'A rep does not create products'
       );
-      Assert.isFalse(
+      Assert.areEqual(
+        profileEdits,
         Contact.LOBA_Canal_Preferido__c.getDescribe().isUpdateable(),
-        'A package field is editable only with the package permission set'
+        'A package field is editable only through the package permission set or his profile'
       );
-      Assert.isFalse(
-        FeatureManagement.checkPermission('LOBA_AC_Ver_Equipa'),
-        'Not a team viewer'
+      Assert.areEqual(
+        profileGrantsTeam,
+        FeatureManagement.checkPermission(LOBA_AC_Equipa.TEAM_PERMISSION),
+        'A team viewer only through the permission set or his profile'
       );
     }
   }
