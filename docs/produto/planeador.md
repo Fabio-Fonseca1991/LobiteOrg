@@ -433,7 +433,7 @@ A value that cannot be read (a slot «25:00», a day «9», a duration «abc») 
 
 ## 4. The custom metadata type `LOBA_Fonte_Plano__mdt`
 
-Label «LOBA Fonte do plano», plural «LOBA Fontes do plano», visibility Public, shipped **with no records**. The record's `DeveloperName` is the source's id (`Item.fonte`), its `MasterLabel` is the fallback subject. Fields are `SubscriberControlled` and live in `loba-agentes/main/default/objects/LOBA_Fonte_Plano__mdt/fields/`.
+Label «LOBA Fonte do plano», plural «LOBA Fontes do plano», visibility Public, shipped **with no records**. The record's `DeveloperName` is the source's id (`Item.fonte`), its `MasterLabel` is the fallback subject. Fields are `SubscriberControlled` and live in `loba-agentes/assistente-comercial/main/default/objects/LOBA_Fonte_Plano__mdt/fields/`.
 
 | API name                    | Type                  | Length / values                                                                   | Meaning                                                                                                                                  |
 | --------------------------- | --------------------- | --------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |

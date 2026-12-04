@@ -77,6 +77,8 @@ sf api request rest "/services/data/v67.0/actions/custom/apex/LOBA_AC_VerificarC
 
 The backslashes before the inner quotes are for Windows PowerShell 5.1, which otherwise strips them and the call answers `JSON_PARSER_ERROR` (tried on 2026-11-25; in bash write `'{"inputs":[{}]}'`). A rep cannot run anonymous Apex, so this REST call is how you run any product action as the rep.
 
+**Since 0.5.0 the self-check comes with the sales assistant's package.** A client who has only the proposals agent has no `LOBA_AC_VerificarConfig`, so the call above cannot work there. In that org, check each setting against the org by hand: every field, stage, status, record type and page a key names exists, and the rep can read (and, for `Campos_Negocio_Escrita`, edit) the fields; then the conversation checks show what the agent can do. Moving the self-check's common part to the base is the next step (`notas-de-versao.md`, 0.5.0, «Known limits»).
+
 ## The values file and the script
 
 The agent script has two kinds of text. The structure (variables, the router, the saves the script runs, the tools and the action definitions) is the product's and must be the same for every client: the safety of the agent is there. What the client says in its own words is in the **values file**.

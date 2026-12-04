@@ -2,6 +2,65 @@
 
 Newest first.
 
+## 0.5.0 (released 2026-12-04): three packages
+
+The product is now three packages instead of one, so that a client who buys one agent does not install the other (Fábio, 2026-12-04). Before the release, a review of the three packages (security and access, Apex reliability, tests and docs: `revisao-arquitetura-2026-12-04.md`) found the faults that this version fixes, listed under «Fixed before the release». They change what some actions find or answer, and one permission set's access, never an action's inputs or outputs, so an org's agent scripts and settings stay as they are.
+
+| Package                     | Build      | Subscriber version | Alias                                | Coverage |
+| --------------------------- | ---------- | ------------------ | ------------------------------------ | -------- |
+| `LOBA Agentes Base`         | 0.5.0.3    | `04tak000000zQVRAA2` | `LOBA Agentes Base@0.5.0-3`        | 94 %     |
+| `LOBA Assistente Comercial` | 0.5.0.2    | `04tak000000zQaHAAU` | `LOBA Assistente Comercial@0.5.0-2` | 96 %   |
+| `LOBA Gestor de Propostas`  | 0.5.0.3    | `04tak000000zQYfAAM` | `LOBA Gestor de Propostas@0.5.0-3` | 95 %     |
+
+Git tag `loba-agentes-0.5.0`. What is in each, how to build them and how to install them: `pacote.md` and `instalar-num-cliente.md` (section 2). The other 0.5.0 builds stay betas and are never released: the morning's rehearsals built without validation (base 0.5.0.1, sales agent 0.5.0.1, proposals agent 0.5.0.1 and 0.5.0.2) and base 0.5.0.2 (`04tak000000zK9tAAE`), built before the review's fixes.
+
+### The split
+
+- **`LOBA Agentes Base` is the old package "LOBA Agentes"** (same package id, renamed), reduced to what both agents use: 15 classes with their tests, the settings type `LOBA_Config_Org__mdt`, the contact field `LOBA_Canal_Preferido__c`, the team permission (`LOBA_AC_Ver_Equipa` and the permission set `LOBA_Assistente_Comercial_Equipa`, relabelled «LOBA Agentes (equipa)»).
+- **`LOBA Assistente Comercial`** (new package) took the sales agent: 45 classes with their tests, 203 labels, the planner's and the prompt templates' settings types, the two Activity fields, `LOBA_Assistente_Comercial` and `LOBA_AC_Campos`.
+- **`LOBA Gestor de Propostas`** (new package) took the proposals agent: 35 classes with their tests, 230 labels (four of them new, for the PDF below), `LOBA_Gestor_Propostas` and `LOBA_Leitura_Propostas`.
+- **The two proposals permission sets also open the greeting action** (`LOBA_AC_UtilizadorAtual`, now a class of the base). Before, a rep got it through the sales agent's set; a proposals-only org has no such set.
+- **No class was renamed.** A class of the base is still called `LOBA_AC_…` or `LOBA_PR_…`; the folder says where it lives.
+- Test code only: `LOBA_AC_TestData.newContact` writes the contact's channel only when the running user may edit that field, so the base's and the proposals agent's tests run without the sales agent's field permission set; new `LOBA_AC_EquipaTest` in the base.
+- Tools and docs: `scripts/produto/rotulos.py` knows the three label files (`--pacote`, `move`, and a check that refuses a label used from the wrong package or present in two); the repo folder is `loba-agentes/base`, `loba-agentes/assistente-comercial`, `loba-agentes/gestor-propostas`.
+
+### Fixed before the release
+
+- **The name search finds a record written without its accents among everything the rep can see** (`LOBA_AC_Pesquisa`). SOQL's `LIKE` ignores case but not accents, so a name typed without them («vila gale», «optica goncalves») was compared only over the first 500 open deals or accounts by name: in an org with more, the agent answered «não encontrei» for a record the rep can see. The query now also looks for each term with every letter an accent can change as a one-character wildcard, and for its words in any order. Every name-based action goes through this search (summaries, tasks, proposals, the PDF).
+- **The emails to answer keep the newest** (`LOBA_AC_EmailSelector`). The selector read the oldest 200 unanswered client emails of the period, so in a busy mailbox this morning's urgent email was the one left out.
+- **A proposal's PDF is never handed over once it no longer matches the proposal** (`LOBA_PR_Pdf`). A PDF is out of date when its total differs from the proposal's or a line changed after it; a change of status alone does not count. The agent then warns not to send it and, where the org can generate, offers a new one; «gera o PDF» makes a new document and keeps the old one as the record of what was sent. Before, once a proposal had a PDF, the agent always showed it and refused to make another, so after a renegotiation it handed over the old numbers.
+- **Days and times are read in the one zone the org configures** (`LOBA_AC_DataHora` and the actions that call it). Half of the actions wrote and read times in Lisbon, hard-coded, and took «today» from the running user's zone. Now every action uses the setting `Fuso_Horario`, or else the user's own zone, as the newer actions already did. In an org whose setting is blank and whose reps are in Lisbon nothing changes. `lisbon()`, `lisbonDay()` and `lisbonTime()` stay as aliases, because during an upgrade the agents' 0.4 classes still call them.
+- **`LOBA_Gestor_Propostas` holds every action of the proposals agent.** It lacked the two read actions («LOBA Listar propostas», «LOBA Ler proposta»), so a rep who had only that set lost them without a word. `LOBA_Leitura_Propostas` stays for people who only read proposals.
+- **The tests no longer depend on how the packages were installed, on the org's own settings records or on the time zone of whoever runs them** (`testes.md`). Before, the sales agent's first validated build failed, an installed org failed 3 to 6 tests and an org with six settings failed 41.
+
+### Requirements
+
+Not new, but written wrongly until now: **Quotes must be on for every install**, also for a client without the proposals agent, because the base names the Quote object in its Apex; **Enhanced Email for the sales agent**. And **install for administrators only**, never for all users. `instalar-num-cliente.md`, sections 0 and 2.
+
+### Upgrading an org from 0.4.0
+
+Three installs: the base with `--upgrade-type DeprecateOnly`, then each agent (`pacote.md`, «Upgrade an org from 0.4.0»). **Without that option the first install can delete the agents' classes** (Salesforce's default deletes what a new version no longer holds when it can; not tried). Nothing is republished and no setting changes.
+
+### Proven before the release
+
+All tests of the base and of each agent were run in every state a package can be in (`testes.md`, «The states the tests are proven in»):
+
+- Nothing installed, each agent with the base deployed from source into an empty scratch org: 193 tests for the base alone, 787 with the sales agent and 872 with the proposals agent, 0 failures (2026-12-04).
+- The base installed for all users, as an agent's build installs it, with the base and each agent deployed over it: 787 tests (sales agent) and 872 (proposals agent), 0 failures, on the final source (2026-12-04). The two agents' release builds ran their tests in this state too, against the base's release build.
+- The packages installed for administrators only: the three release builds in an empty scratch org, base first, then all tests: 1 466, 0 failures (2026-12-04).
+- The upgrade, in a scratch org holding 0.4.0.2 with settings records of the three types, the five permission sets assigned and values in the three fields: after the three installs every record, assignment and value was unchanged, each component belonged to its new package, and all tests passed with the team set on whoever ran them: 1 466, 0 failures (2026-12-04).
+- A client's own deploys run none of the packages' tests: a check-only deploy with `RunLocalTests` in a scratch org holding the three packages ran only the deployed class's own test (2026-12-04).
+
+### Known limits
+
+- **Who gets the team view depends on the install option** (found on 2026-12-04, true since the team permission exists, so also in 0.4.0): an install for administrators only switches `LOBA_AC_Ver_Equipa` on in the System Administrator profile, an install for all users in every profile. Install for administrators only, and switch it off in that profile where an administrator should see only his own: `instalar-num-cliente.md`, sections 2 and 3.
+- **Amounts are written with «€»** in the actions' texts, whatever the org's currency (carried from 0.4.0; the tests assert the symbol, so nothing warns). For a client whose currency is not the euro, this is fixed first.
+- **A proposals-only org has no self-check.** The action «LOBA Verificar configuração» (`LOBA_AC_VerificarConfig`) is in the sales agent's package, because most of what it checks is the sales agent's. To move its common part to the base is the next step.
+- **In an org without the proposals agent, the self-check still lists «O que o agente de propostas faz nesta organização»** and its lines: that list is computed from the settings and the user's permissions, not from which packages are installed. Ignore those lines there; the two lines about the sales agent (delete, week planner) are at the end. To be split with the self-check itself.
+- **An org that upgrades and keeps one agent** still holds the other agent's classes, labels and permission sets as deprecated leftovers of the old package. They are the 0.4 versions, so their tests lack 0.5.0's fixes: with only the sales agent installed, the base's and the sales agent's tests passed (193 and 594) and 1 of the leftovers' 673 failed for a runner holding the team set (2026-12-04). Delete them, once no agent calls them, with a destructive deploy (`pacote.md`, «Upgrade an org from 0.4.0»).
+- The PDF guide `guia-fazer-o-pacote.pdf` still describes building the single package of 0.4.x. The commands that changed are in `pacote.md`, «Build, promote, install».
+- The other limits of 0.4.0, below, still hold.
+
 ## 0.4.0 (released 2026-12-02, build 0.4.0.2)
 
 Subscriber version `04tak000000yvhlAAA`, alias `LOBA Agentes@0.4.0-2`, coverage 95 %, git tag `loba-agentes-0.4.0`. Built from the committed source (`3d0e69a`), installed over build 0.4.0.1 in a scratch org, promoted, and installed the same day over 0.3.0 in two test client orgs. In each, the self-check and the package's actions were run afterwards. Build 0.4.0.1 (`04tak000000yoOXAAY`) stays a beta and was never released.

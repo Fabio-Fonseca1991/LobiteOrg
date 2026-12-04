@@ -23,12 +23,13 @@
       "definitionFile": "config/loba-agentes-scratch-def.json",
       "dependencies": [
         {
-          "package": "LOBA Agentes Base",
-          "versionNumber": "0.5.0.LATEST"
+          "package": "LOBA Agentes Base@0.5.0-3"
         }
       ],
       "apexTestAccess": {
-        "permissionSets": ["LOBA_AC_Campos"]
+        "permissionSets": [
+          "LOBA_AC_Campos"
+        ]
       }
     },
     {
@@ -41,8 +42,7 @@
       "definitionFile": "config/loba-agentes-scratch-def.json",
       "dependencies": [
         {
-          "package": "LOBA Agentes Base",
-          "versionNumber": "0.5.0.LATEST"
+          "package": "LOBA Agentes Base@0.5.0-3"
         }
       ]
     },
@@ -68,6 +68,10 @@
     "LOBA Agentes@0.4.0-1": "04tak000000yoOXAAY",
     "LOBA Agentes@0.4.0-2": "04tak000000yvhlAAA",
     "LOBA Assistente Comercial": "0Hoak00000083TlCAI",
-    "LOBA Gestor de Propostas": "0Hoak00000083VNCAY"
+    "LOBA Gestor de Propostas": "0Hoak00000083VNCAY",
+    "LOBA Agentes Base@0.5.0-2": "04tak000000zK9tAAE",
+    "LOBA Agentes Base@0.5.0-3": "04tak000000zQVRAA2",
+    "LOBA Assistente Comercial@0.5.0-2": "04tak000000zQaHAAU",
+    "LOBA Gestor de Propostas@0.5.0-3": "04tak000000zQYfAAM"
   }
 }
