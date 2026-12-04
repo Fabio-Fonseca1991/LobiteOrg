@@ -52,9 +52,17 @@ public class LOBA_AC_TestData {
       LastName = lastName,
       Title = 'Diretor de TI',
       Email = LOBA_AC_Pesquisa.plain(firstName + '.' + lastName)
-          .replace(' ', '.') + '@exemplo.invalid',
-      LOBA_Canal_Preferido__c = channel
+          .replace(' ', '.') + '@exemplo.invalid'
     );
+    // The preferred channel is a packaged field that only the sales agent's permission set opens (LOBA_AC_Campos).
+    // The tests of the base and of the proposals agent run without that set and never read the channel: for them
+    // the contact goes without one. The sales agent's tests run with it, so theirs keeps the channel.
+    if (
+      channel != null &&
+      Contact.LOBA_Canal_Preferido__c.getDescribe().isCreateable()
+    ) {
+      person.LOBA_Canal_Preferido__c = channel;
+    }
     setRecordType(person, contactRecordTypeId());
     return (Contact) fillRequired(person);
   }

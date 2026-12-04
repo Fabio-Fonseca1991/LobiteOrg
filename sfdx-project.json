@@ -5,16 +5,46 @@
       "default": true
     },
     {
-      "versionName": "ver 0.4",
-      "versionNumber": "0.4.1.NEXT",
-      "path": "loba-agentes",
+      "versionName": "ver 0.5",
+      "versionNumber": "0.5.0.NEXT",
+      "path": "loba-agentes/base",
       "default": false,
-      "package": "LOBA Agentes",
-      "versionDescription": "Agentes de vendas LOBA: motor configuravel por cliente (assistente comercial e gestor de propostas)",
+      "package": "LOBA Agentes Base",
+      "versionDescription": "Agentes de vendas LOBA, base comum: configuracao por cliente, pesquisa, datas e erros que os dois agentes usam",
+      "definitionFile": "config/loba-agentes-scratch-def.json"
+    },
+    {
+      "versionName": "ver 0.5",
+      "versionNumber": "0.5.0.NEXT",
+      "path": "loba-agentes/assistente-comercial",
+      "default": false,
+      "package": "LOBA Assistente Comercial",
+      "versionDescription": "Agentes de vendas LOBA: assistente comercial (pipeline, emails, semana, agenda, plano da semana). Precisa de LOBA Agentes Base",
       "definitionFile": "config/loba-agentes-scratch-def.json",
+      "dependencies": [
+        {
+          "package": "LOBA Agentes Base",
+          "versionNumber": "0.5.0.LATEST"
+        }
+      ],
       "apexTestAccess": {
         "permissionSets": ["LOBA_AC_Campos"]
       }
+    },
+    {
+      "versionName": "ver 0.5",
+      "versionNumber": "0.5.0.NEXT",
+      "path": "loba-agentes/gestor-propostas",
+      "default": false,
+      "package": "LOBA Gestor de Propostas",
+      "versionDescription": "Agentes de vendas LOBA: gestor de propostas (catalogo, criar e alterar, aprovacao, PDF, negocio). Precisa de LOBA Agentes Base",
+      "definitionFile": "config/loba-agentes-scratch-def.json",
+      "dependencies": [
+        {
+          "package": "LOBA Agentes Base",
+          "versionNumber": "0.5.0.LATEST"
+        }
+      ]
     },
     {
       "path": "loba-sandbox",
@@ -30,12 +60,14 @@
   "sfdcLoginUrl": "https://login.salesforce.com",
   "sourceApiVersion": "67.0",
   "packageAliases": {
-    "LOBA Agentes": "0Hoak0000007pIjCAI",
+    "LOBA Agentes Base": "0Hoak0000007pIjCAI",
     "LOBA Agentes@0.1.0-1": "04tak000000xN73AAE",
     "LOBA Agentes@0.1.0-2": "04tak000000xNBtAAM",
     "LOBA Agentes@0.2.0-1": "04tak000000xnBBAAY",
     "LOBA Agentes@0.3.0-1": "04tak000000xqfJAAQ",
     "LOBA Agentes@0.4.0-1": "04tak000000yoOXAAY",
-    "LOBA Agentes@0.4.0-2": "04tak000000yvhlAAA"
+    "LOBA Agentes@0.4.0-2": "04tak000000yvhlAAA",
+    "LOBA Assistente Comercial": "0Hoak00000083TlCAI",
+    "LOBA Gestor de Propostas": "0Hoak00000083VNCAY"
   }
 }

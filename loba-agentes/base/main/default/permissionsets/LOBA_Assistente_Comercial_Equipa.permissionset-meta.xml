@@ -5,7 +5,7 @@
         <name>LOBA_AC_Ver_Equipa</name>
     </customPermissions>
     <description
-  >Vista de equipa nos assistentes LOBA, para gestores comerciais: listam as oportunidades da equipa a que têm acesso, não só as suas. Atribuir além de LOBA_Assistente_Comercial. Não é atribuído no deploy e não dá acesso a registos.</description>
+  >Vista de equipa nos agentes LOBA, para gestores comerciais: listam as oportunidades e as propostas da equipa a que têm acesso, não só as suas. Atribuir além do conjunto do agente. Não é atribuído no deploy e não dá acesso a registos.</description>
     <hasActivationRequired>false</hasActivationRequired>
-    <label>LOBA Assistente Comercial (equipa)</label>
+    <label>LOBA Agentes (equipa)</label>
 </PermissionSet>

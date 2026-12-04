@@ -1,6 +1,10 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <PermissionSet xmlns="http://soap.sforce.com/2006/04/metadata">
     <classAccesses>
+        <apexClass>LOBA_AC_UtilizadorAtual</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
+    <classAccesses>
         <apexClass>LOBA_PR_ConsultarPropostas</apexClass>
         <enabled>true</enabled>
     </classAccesses>
@@ -9,7 +13,7 @@
         <enabled>true</enabled>
     </classAccesses>
     <description
-  >Leitura de propostas (Quotes) pelos assistentes LOBA: as ações «LOBA Listar propostas» e «LOBA Ler proposta». Só dá acesso às duas classes; os registos continuam a depender do que o utilizador já pode ler. Atribuir além de LOBA_Assistente_Comercial.</description>
+  >Leitura de propostas (Quotes) pelos agentes LOBA: as ações «LOBA Listar propostas» e «LOBA Ler proposta», e o cumprimento. Só dá acesso às classes; os registos dependem do que o utilizador já lê. Atribuir além de LOBA_Assistente_Comercial, se houver.</description>
     <hasActivationRequired>false</hasActivationRequired>
     <label>LOBA Leitura de propostas</label>
 </PermissionSet>
