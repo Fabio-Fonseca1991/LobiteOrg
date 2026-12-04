@@ -461,6 +461,29 @@ private class LOBA_AC_AcoesTest {
     );
   }
 
+  @IsTest
+  static void shouldKeepTheNewestEmails_WhenTheMailboxHasMoreThanTheSelectorReads() {
+    // A busy mailbox has more unanswered emails than one query reads: the newest come, the oldest are left out.
+    LOBA_AC_EmailSelector.maxRows = 1;
+    receiveFromAna('Pedido antigo', 50);
+    receiveFromAna('Pedido recente', 2);
+
+    Test.startTest();
+    LOBA_AC_EmailsPorResponder.Response response = emailsToAnswer(null);
+    Test.stopTest();
+
+    Assert.isTrue(response.sucesso, 'Erro: ' + response.erro);
+    Assert.areEqual(1, response.total, response.lista);
+    Assert.isTrue(
+      response.lista.contains('Pedido recente'),
+      'The newest: ' + response.lista
+    );
+    Assert.isFalse(
+      response.lista.contains('Pedido antigo'),
+      'Not the oldest: ' + response.lista
+    );
+  }
+
   /** An email from the decision-maker on the deal of the setup, still to answer. */
   private static void receiveFromAna(String subject, Integer hoursAgo) {
     LOBA_AC_TestData.insertEmails(

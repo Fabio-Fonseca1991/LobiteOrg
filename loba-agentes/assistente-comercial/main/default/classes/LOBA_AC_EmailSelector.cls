@@ -6,7 +6,9 @@
  * own (LOBA_Config_Org__mdt Campo_Valor, checked against the schema by LOBA_AC_CampoValor), and every value is a bind.
  */
 public inherited sharing class LOBA_AC_EmailSelector {
-  private static final Integer MAX_ROWS = 200;
+  /** Most rows a query reads (tests lower it to prove which rows stay). */
+  @TestVisible
+  private static Integer maxRows = 200;
   /** New (0) or Read (1): received and not marked Replied (2). */
   private static final Set<String> NOT_REPLIED = new Set<String>{ '0', '1' };
   private static final Set<String> TO_USER = new Set<String>{
@@ -25,7 +27,8 @@ public inherited sharing class LOBA_AC_EmailSelector {
   };
 
   /**
-   * Client emails sent to a user since a moment and not marked Replied, oldest first, each with its sender.
+   * Client emails sent to a user since a moment and not marked Replied, newest first, each with its sender. At most
+   * maxRows: in a busy mailbox the oldest beyond them are left out, never the newest (the caller ranks what comes).
    * @param userId The rep
    * @param since Oldest message date to include
    * @return EmailMessages with subject, text, sender, date, related record and the FromAddress relation
@@ -62,8 +65,8 @@ public inherited sharing class LOBA_AC_EmailSelector {
           WHERE RelationId = :userId AND RelationType IN :TO_USER
         )
       WITH USER_MODE
-      ORDER BY MessageDate
-      LIMIT :MAX_ROWS
+      ORDER BY MessageDate DESC
+      LIMIT :maxRows
     ];
   }
 
@@ -119,7 +122,7 @@ public inherited sharing class LOBA_AC_EmailSelector {
         AND EmailMessage.Incoming = FALSE
         AND EmailMessage.MessageDate >= :since
       WITH USER_MODE
-      LIMIT :MAX_ROWS
+      LIMIT :maxRows
     ]) {
       keepLatest(lastByContact, sent.RelationId, sent.EmailMessage.MessageDate);
     }
@@ -136,7 +139,7 @@ public inherited sharing class LOBA_AC_EmailSelector {
           WHERE Incoming = TRUE
         )
       WITH USER_MODE
-      LIMIT :MAX_ROWS
+      LIMIT :maxRows
     ]) {
       keepLatest(lastByContact, done.WhoId, momentOf(done));
     }
@@ -151,7 +154,7 @@ public inherited sharing class LOBA_AC_EmailSelector {
         AND (LOBA_Resultado__c = NULL
         OR LOBA_Resultado__c = 'Realizada')
       WITH USER_MODE
-      LIMIT :MAX_ROWS
+      LIMIT :maxRows
     ]) {
       keepLatest(lastByContact, meeting.WhoId, meeting.StartDateTime);
     }
@@ -195,7 +198,7 @@ public inherited sharing class LOBA_AC_EmailSelector {
         ' LIMIT :maxRows',
       new Map<String, Object>{
         'contactIds' => contactIds,
-        'maxRows' => MAX_ROWS
+        'maxRows' => maxRows
       },
       AccessLevel.USER_MODE
     );
